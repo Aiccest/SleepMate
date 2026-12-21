@@ -10,6 +10,7 @@ on:
     branches:
       - main
       - android-no-camera-3099
+      - no-camera
       - variant/2506-no-camera-overlay
       - refactor/variant-awake-overlay-controller
       - experiment/four-path-exposure-enhancement
