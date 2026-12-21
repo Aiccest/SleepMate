@@ -1,0 +1,85 @@
+package com.sleepmate.app
+
+
+/**
+ * Process-wide coordination for protection-service start/stop requests.
+ *
+ * The service and JVM tests share this exact implementation so request ordering,
+ * deduplication, and recovery suppression are not tested through a detached model.
+ */
+internal class ProtectionLifecycleRequestCoordinator {
+    private val requestLock = Any()
+    private var nextStartRequestId = 0L
+    private var pendingStartRequest: Long? = null
+    private var stopPending = false
+
+    fun <T> withLock(block: () -> T): T = synchronized(requestLock, block)
+
+    fun tryMarkPending(): Long? = synchronized(requestLock) {
+        if (pendingStartRequest != null) return@synchronized null
+        nextStartRequestId++
+        pendingStartRequest = nextStartRequestId
+        nextStartRequestId
+    }
+
+    fun clearDelivered(requestId: Long?) = synchronized(requestLock) {
+        if (requestId != null && pendingStartRequest == requestId) {
+            pendingStartRequest = null
+        }
+    }
+
+    fun clear() = synchronized(requestLock) {
+        pendingStartRequest = null
+    }
+
+    fun isPending(): Boolean = synchronized(requestLock) {
+        pendingStartRequest != null
+    }
+
+    fun isStopPending(): Boolean = synchronized(requestLock) { stopPending }
+
+    fun markStopPending() = synchronized(requestLock) {
+        stopPending = true
+    }
+
+    fun clearStopPending() = synchronized(requestLock) {
+        stopPending = false
+    }
+
+    /** Called only for a fresh, explicit user start—not for recovery or stale delivery. */
+    fun beginExplicitStart() = clearStopPending()
+
+    fun shouldRestore(desiredEnabled: Boolean): Boolean = synchronized(requestLock) {
+        !stopPending && desiredEnabled
+    }
+
+    /**
+     * Applies the serialized decision used when Android delivers a queued start.
+     * Any queued start is rejected after an explicit stop.
+     */
+    fun acceptStartDelivery(
+        requestId: Long?,
+        desiredEnabled: () -> Boolean,
+        startForeground: () -> Unit
+    ): Boolean = withLock {
+        if (stopPending || !desiredEnabled()) {
+            clearDelivered(requestId)
+            false
+        } else {
+            try {
+                startForeground()
+                true
+            } finally {
+                clearDelivered(requestId)
+            }
+        }
+    }
+
+    fun shouldSkipStart(
+        running: Boolean,
+        explicitRestartAfterStop: Boolean = false
+    ): Boolean {
+        if (stopPending) return true
+        return running && !explicitRestartAfterStop
+    }
+}
