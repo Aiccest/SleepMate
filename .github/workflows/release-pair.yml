@@ -212,8 +212,8 @@ jobs:
           CAMERA_VERSION: ${{ needs.camera.outputs.version }}
           CAMERA_VERSION_CODE: ${{ needs.camera.outputs.version_code }}
           NO_CAMERA_SHA: ${{ needs.no_camera.outputs.sha }}
-          NO_CAMERA_VERSION: ${{ needs.no-camera.outputs.version }}
-          NO_CAMERA_VERSION_CODE: ${{ needs.no-camera.outputs.version_code }}
+          NO_CAMERA_VERSION: ${{ needs.no_camera.outputs.version }}
+          NO_CAMERA_VERSION_CODE: ${{ needs.no_camera.outputs.version_code }}
         run: |
           test -n "$GH_TOKEN"
           tag="sleepmate-pair-build-$RUN_NUMBER"
