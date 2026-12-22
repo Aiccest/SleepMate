@@ -1826,31 +1826,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
     }
 
-    private fun notification(message: String): Notification {
-        val openAppIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-        }
-        val contentPendingIntent = PendingIntent.getActivity(
-            this, 0, openAppIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        return NotificationCompat.Builder(this, PROTECTION_NOTIFICATION_CHANNEL_ID)
-            .setContentIntent(contentPendingIntent)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
-            .setContentTitle("SleepMate")
-            .setContentText(message)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .build()
-    }
-
     private fun updateNotification(notice: ProtectionNotice) {
         val message = ProtectionNoticeText.render(notice)
         if (lastProtectionNotice == notice) return
         val instance = System.identityHashCode(this)
         SleepMateLog.add(this, "通知刷新请求；instance=$instance；pid=${Process.myPid()}；内容=$message")
         try {
-            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(message))
+            publishProtectionNotification(this, message)
             lastProtectionNotice = notice
             SleepMateLog.add(this, "通知更新请求已提交；instance=$instance；内容=$message")
         } catch (e: SecurityException) {
@@ -1891,6 +1873,41 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val PREFERENCES_NAME = "sleepmate_protection_state"
         private const val KEY_PROTECTION_DESIRED = "protection_enabled"
         private const val EXTRA_START_REQUEST_ID = "protection_start_request_id"
+
+        /**
+         * The only NotificationManager publication path for the persistent
+         * protection notification, shared by the Service and recovery callbacks.
+         */
+        private fun publishProtectionNotification(context: Context, message: String) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channel = NotificationChannel(
+                    PROTECTION_NOTIFICATION_CHANNEL_ID,
+                    "SleepMate 保护状态",
+                    NotificationManager.IMPORTANCE_LOW
+                )
+                context.getSystemService(NotificationManager::class.java)
+                    .createNotificationChannel(channel)
+            }
+            val openAppIntent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            val contentPendingIntent = PendingIntent.getActivity(
+                context,
+                0,
+                openAppIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val notification = NotificationCompat.Builder(context, PROTECTION_NOTIFICATION_CHANNEL_ID)
+                .setContentIntent(contentPendingIntent)
+                .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+                .setContentTitle("SleepMate")
+                .setContentText(message)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .build()
+            context.getSystemService(NotificationManager::class.java)
+                .notify(NOTIFICATION_ID, notification)
+        }
 
         private fun isProtectionDesired(context: Context): Boolean {
             return try {
@@ -2026,34 +2043,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 SleepMateLog.add(context, "保护恢复未完成；发布E类通知；原因=$message")
                 try {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        val channel = NotificationChannel(
-                            PROTECTION_NOTIFICATION_CHANNEL_ID,
-                            "SleepMate 保护状态",
-                            NotificationManager.IMPORTANCE_LOW
-                        )
-                        context.getSystemService(NotificationManager::class.java)
-                            .createNotificationChannel(channel)
-                    }
-                    val openAppIntent = Intent(context, MainActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                    }
-                    val contentPendingIntent = PendingIntent.getActivity(
-                        context,
-                        0,
-                        openAppIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                    val notificationManager = context.getSystemService(NotificationManager::class.java)
-                    val notice = NotificationCompat.Builder(context, PROTECTION_NOTIFICATION_CHANNEL_ID)
-                        .setContentIntent(contentPendingIntent)
-                        .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
-                        .setContentTitle("SleepMate")
-                        .setContentText(message)
-                        .setOngoing(true)
-                        .setOnlyAlertOnce(true)
-                        .build()
-                    notificationManager.notify(NOTIFICATION_ID, notice)
+                    publishProtectionNotification(context, message)
                     SleepMateLog.add(context, "保护恢复通知发布请求已提交；内容=$message")
                 } catch (error: Exception) {
                     SleepMateLog.add(
