@@ -106,6 +106,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var sensorRegistered = false
     private var motionSensorAccuracyReliable = true
     private var motionReference: AccelerometerReference? = null
+    private var motionDiagnosticSampleCountInRound = 0
     private var sensorRegisteredAtElapsedMs = 0L
     @Volatile private var lastSensorEventAtElapsedMs = 0L
     private var lastInvalidMotionSampleLogAtElapsedMs = 0L
@@ -1258,6 +1259,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         lastSensorEventAtElapsedMs = 0L
         lastInvalidMotionSampleLogAtElapsedMs = 0L
         stillSince = 0L
+        motionDiagnosticSampleCountInRound = 0
         SleepMateLog.record(this, "motion sensor register result=$sensorRegistered")
     }
 
@@ -1310,6 +1312,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 lastSensorEventAtElapsedMs = 0L
                 stillSince = 0L
                 motionReference = null
+                motionDiagnosticSampleCountInRound = 0
             }
         }
         try {
@@ -1453,6 +1456,26 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             magnitudeThreshold = MOVEMENT_THRESHOLD,
             orientationDeltaThreshold = ORIENTATION_MOVEMENT_THRESHOLD
         )
+        val sampleIndex = ++motionDiagnosticSampleCountInRound
+        val gravityDelta = kotlin.math.abs(magnitude - SensorManager.GRAVITY_EARTH)
+        val vectorDelta = reference?.let {
+            val dx = values[0] - it.x
+            val dy = values[1] - it.y
+            val dz = values[2] - it.z
+            kotlin.math.sqrt(dx * dx + dy * dy + dz * dz)
+        }
+        val motionReason = when {
+            reference == null -> "baseline"
+            gravityDelta > MOVEMENT_THRESHOLD -> "magnitude"
+            vectorDelta != null && vectorDelta > ORIENTATION_MOVEMENT_THRESHOLD -> "orientation"
+            else -> "still"
+        }
+        if (sampleIndex <= 3 || isMotion) {
+            SleepMateLog.record(
+                this,
+                "运动样本诊断：本轮序号=$sampleIndex；XYZ=(${values[0]},${values[1]},${values[2]})；合量=$magnitude；重力偏差=$gravityDelta；参考方向=${reference?.let { "(${it.x},${it.y},${it.z})" } ?: "尚未建立"}；方向变化量=${vectorDelta ?: "未比较"}；合量阈值=$MOVEMENT_THRESHOLD；方向阈值=$ORIENTATION_MOVEMENT_THRESHOLD；判定=$isMotion；原因=$motionReason"
+            )
+        }
         if (reference == null) {
             // Keep the first valid gravity vector for this sensor round.
             // Updating it every sample would hide slow device rotation.
