@@ -26,6 +26,26 @@ class ProtectionNoticeTextTest {
     }
 
     @Test
+    fun rendersForegroundUnknownReasonsExplicitly() {
+        assertEquals(
+            "无法确认所选应用是否在前台；请检查使用情况访问权限",
+            ProtectionNoticeText.render(
+                ProtectionNotice.ForegroundStateUnknown(
+                    ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
+                )
+            )
+        )
+        assertEquals(
+            "无法确认所选应用是否在前台；睡眠检测已暂停，正在重试",
+            ProtectionNoticeText.render(
+                ProtectionNotice.ForegroundStateUnknown(
+                    ProtectionNotice.ForegroundUnknownReason.RETRYING
+                )
+            )
+        )
+    }
+
+    @Test
     fun rendersForegroundRecoveryWithoutTreatingUnknownAsBackground() {
         assertEquals("无法确认所选应用是否在前台；正在恢复前台状态", ProtectionNoticeText.render(ProtectionNotice.ForegroundStateRecovering))
     }
