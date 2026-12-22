@@ -90,7 +90,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  no-camera:
+  no_camera:
     name: Build no-camera ARM64 APK
     runs-on: ubuntu-latest
     outputs:
@@ -186,8 +186,8 @@ jobs:
 
   publish:
     name: Publish both APKs to SleepMate-Android
-    needs: [camera, no-camera]
-    if: ${{ needs.camera.result == 'success' && needs.no-camera.result == 'success' }}
+    needs: [camera, no_camera]
+    if: ${{ needs.camera.result == 'success' && needs.no_camera.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -211,7 +211,7 @@ jobs:
           CAMERA_SHA: ${{ needs.camera.outputs.sha }}
           CAMERA_VERSION: ${{ needs.camera.outputs.version }}
           CAMERA_VERSION_CODE: ${{ needs.camera.outputs.version_code }}
-          NO_CAMERA_SHA: ${{ needs.no-camera.outputs.sha }}
+          NO_CAMERA_SHA: ${{ needs.no_camera.outputs.sha }}
           NO_CAMERA_VERSION: ${{ needs.no-camera.outputs.version }}
           NO_CAMERA_VERSION_CODE: ${{ needs.no-camera.outputs.version_code }}
         run: |
