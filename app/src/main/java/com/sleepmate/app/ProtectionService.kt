@@ -959,6 +959,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             usageActivityState = checkNotNull(resolvedState)
             lastForegroundEventTimestamp = resolvedLastForegroundEventTimestamp
             processedUsageEvents.clear()
+            logSelectedForegroundSnapshot(selected, "replay_done")
         } else {
             snapshots = readEvents(
                 (lastUsageEventQueryAt - USAGE_EVENT_OVERLAP_MS).coerceAtLeast(0L)
@@ -1073,8 +1074,30 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             )
             lastLoggedForegroundPackage = foreground
         }
+        logSelectedForegroundSnapshot(selected, "incremental")
         setTargetAppForeground(selectedAppVisible)
         return true
+    }
+
+    private fun logSelectedForegroundSnapshot(selected: Set<String>, phase: String) {
+        val selectedVisibleKeys = usageActivityState.visibleActivityKeys
+            .filter { it.substringBefore('\u0000') in selected }
+        val selectedResumedCounts = usageActivityState.resumedCounts
+            .filterKeys { it.substringBefore('\u0000') in selected }
+        val selectedPausedVisibleCounts = usageActivityState.pausedVisibleCounts
+            .filterKeys { it.substringBefore('\u0000') in selected }
+        val latestResumed = latestResumedActivityKey
+            ?.replace('\u0000', '/')
+            ?: "none"
+        val selectedAppVisible = selectedVisibleKeys.isNotEmpty()
+        SleepMateLog.add(
+            this,
+            "fgSnapshot phase=$phase; selectedVisibleKeys=$selectedVisibleKeys; " +
+                "selectedResumedCounts=$selectedResumedCounts; " +
+                "selectedPausedVisibleCounts=$selectedPausedVisibleCounts; " +
+                "latestResumed=$latestResumed; selectedAppVisible=$selectedAppVisible; " +
+                "targetAppForeground=$targetAppForeground"
+        )
     }
 
     private fun getDefaultLauncherPackage(): String? {
