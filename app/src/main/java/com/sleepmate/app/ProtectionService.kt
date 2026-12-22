@@ -85,7 +85,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private val triggered = AtomicBoolean(false)
 
     @Volatile private var screenInteractive = true
-    @Volatile private var lastNotificationMessage: String? = null
+    @Volatile private var lastProtectionNotice: ProtectionNotice? = null
 
     private var detectionJob: Job? = null
     private var protectionJob: Job? = null
@@ -278,11 +278,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // Re-delivered reconcile/selection-change requests must not replace
                 // an active detection or sleep-confirmation status with the startup text.
                 val initialNotificationMessage = if (running.value) {
-                    lastNotificationMessage ?: ProtectionNoticeText.render(ProtectionNotice.WaitingForMonitoringConditions)
+                    lastProtectionNotice?.let(ProtectionNoticeText::render) ?: ProtectionNoticeText.render(ProtectionNotice.WaitingForMonitoringConditions)
                 } else {
-                    "睡眠保护已启动，正在等待监测条件"
+                    ProtectionNoticeText.render(ProtectionNotice.WaitingForMonitoringConditions)
                 }
-                lastNotificationMessage = initialNotificationMessage
+                lastProtectionNotice = if (running.value) lastProtectionNotice else ProtectionNotice.WaitingForMonitoringConditions
                 startForeground(NOTIFICATION_ID, notification(initialNotificationMessage))
                 foregroundPromotionElapsedMs =
                     SystemClock.elapsedRealtime() - startCommandEnteredAtElapsedMs
@@ -1815,12 +1815,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     private fun updateNotification(notice: ProtectionNotice) {
         val message = ProtectionNoticeText.render(notice)
-        if (lastNotificationMessage == message) return
+        if (lastProtectionNotice == notice) return
         val instance = System.identityHashCode(this)
         SleepMateLog.add(this, "通知刷新请求；instance=$instance；pid=${Process.myPid()}；内容=$message")
         try {
             getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(message))
-            lastNotificationMessage = message
+            lastProtectionNotice = notice
             SleepMateLog.add(this, "通知更新请求已提交；instance=$instance；内容=$message")
         } catch (e: SecurityException) {
             SleepMateLog.add(
