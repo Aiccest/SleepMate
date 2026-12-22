@@ -109,6 +109,38 @@ class AccelerometerMotionPolicyTest {
     }
 
     @Test
+    fun firstSampleWithTransientMagnitudeDeviationOnlyEstablishesBaseline() {
+        assertFalse(
+            isAccelerometerMotion(
+                magnitude = gravity + 2.5f,
+                x = 0f,
+                y = 0f,
+                z = gravity + 2.5f,
+                reference = null,
+                gravityMagnitude = gravity,
+                magnitudeThreshold = 1.0f,
+                orientationDeltaThreshold = 1.5f
+            )
+        )
+    }
+
+    @Test
+    fun laterSampleStillDetectsMagnitudeDeviationAfterBaseline() {
+        assertTrue(
+            isAccelerometerMotion(
+                magnitude = gravity + 1.1f,
+                x = 0f,
+                y = 0f,
+                z = gravity + 1.1f,
+                reference = AccelerometerReference(0f, 0f, gravity),
+                gravityMagnitude = gravity,
+                magnitudeThreshold = 1.0f,
+                orientationDeltaThreshold = 1.5f
+            )
+        )
+    }
+
+    @Test
     fun firstSampleEstablishesBaselineWithoutInventingRotation() {
         assertFalse(
             isAccelerometerMotion(
