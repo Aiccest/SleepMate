@@ -125,7 +125,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     dismissSleepPrompt()
                     stillSince = 0L
                     unregisterMotionSensor("屏幕关闭", "暂停全部检测")
-                    updateNotification("屏幕已关闭；睡眠检测已暂停")
+                    SleepMateLog.add(this, "屏幕已关闭；睡眠检测已暂停")
                 }
                 Intent.ACTION_SCREEN_ON -> {
                     screenInteractive = true
@@ -1256,7 +1256,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     // active while the configured full waiting interval is incomplete.
                     unregisterMotionSensor("完整检测间隔尚未满足", "继续等待剩余时间")
                     val remainingMinutes = ((remainingMs + 59_999L) / 60_000L).coerceAtLeast(1L)
-                    updateNotificationIfChanged("仍在等待完整检测间隔；约剩余${remainingMinutes}分钟")
+                    SleepMateLog.add(this@ProtectionService, "仍在等待完整检测间隔；约剩余${remainingMinutes}分钟")
                     SleepMateLog.addVerbose(
                         this@ProtectionService,
                         "full idle interval not reached; idleForMs=$idleFor remainingMs=$remainingMs; sensor registration deferred"
@@ -1269,7 +1269,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // The complete configured wait must elapse before the accelerometer
             // is registered. It remains unregistered throughout any remaining wait.
             if (!(isMotionSensorRegistrationUsable(sensorRegistered, sensorRegisteredAtElapsedMs) && lastSensorEventAtElapsedMs == 0L)) {
-                updateNotificationIfChanged("检测间隔已结束；正在检查运动传感器状态")
+                SleepMateLog.add(this@ProtectionService, "检测间隔已结束；正在检查运动传感器状态")
             }
             if (!isMotionSensorRegistrationUsable(sensorRegistered, sensorRegisteredAtElapsedMs)) {
                 SleepMateLog.record(this@ProtectionService, "完整检测间隔已满足；开始注册运动传感器")
@@ -1280,7 +1280,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         this@ProtectionService,
                         "motion sensor registration unavailable; retrying after configured interval=" + retryIntervalMs + "ms"
                     )
-                    updateNotification("运动传感器暂不可用；按设定间隔重新检测")
+                    SleepMateLog.add(this@ProtectionService, "运动传感器暂不可用；按设定间隔重新检测")
                     scheduleDetection(retryIntervalMs)
                     return@launch
                 }
@@ -1305,7 +1305,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         this@ProtectionService,
                         "waiting for first accelerometer sample; registrationAgeMs=$sensorRegistrationAgeMs remainingMs=$remainingSampleWaitMs"
                     )
-                    updateNotificationIfChanged("正在等待首个有效运动传感器数据")
+                    SleepMateLog.add(this@ProtectionService, "正在等待首个有效运动传感器数据")
                     scheduleDetection(remainingSampleWaitMs.coerceAtLeast(250L), requireIdle)
                     return@launch
                 }
@@ -1320,7 +1320,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this@ProtectionService,
                     "motion sensor sampling invalid; retrying after configured interval=" + retryIntervalMs + "ms"
                 )
-                updateNotification("运动传感器数据无效；按设定间隔重新检测")
+                SleepMateLog.add(this@ProtectionService, "运动传感器数据无效；按设定间隔重新检测")
                 scheduleDetection(retryIntervalMs)
                 return@launch
             }
@@ -1503,13 +1503,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             },
             onFailure = { error ->
                 SleepMateLog.add(this@ProtectionService, "睡眠确认提示未能保持显示：${error.javaClass.simpleName}: ${error.message}")
-                updateNotification("睡眠确认提示未能保持显示；将按设定间隔重试")
+                SleepMateLog.add(this@ProtectionService, "睡眠确认提示未能保持显示；将按设定间隔重试")
                 unregisterMotionSensor("睡眠确认叠层显示失败", "按设定间隔重试")
                 scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this@ProtectionService))
             }
         )
         if (!shown) return
-        updateNotification("正在等待睡眠确认提示响应（最多10秒）")
+        SleepMateLog.add(this, "正在等待睡眠确认提示响应（最多10秒）")
         SleepMateLog.add(this, "已显示全屏睡眠确认叠层；style=deep_graphite；timeoutMs=10000")
         unregisterMotionSensor("睡眠确认叠层已显示", "等待用户响应")
     }
@@ -1560,7 +1560,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     isProtectionDesired(this@ProtectionService)
                 ) {
                     val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
-                    updateNotification("保护流程未完成；按设定间隔恢复检测")
+                    updateNotification("睡眠保护已启动，正在等待监测条件")
                     scheduleDetection(retryIntervalMs)
                 }
             }
@@ -1733,7 +1733,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             this,
             "motion sensor accuracy changed reliable=$reliable status=$accuracy; stillness continuity reset"
         )
-        updateNotificationIfChanged(
+        SleepMateLog.add(
+            this,
             if (reliable) "运动传感器数据已恢复；重新累计静止时间"
             else "运动传感器数据不可靠；暂停静止判断"
         )
@@ -1818,20 +1819,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private fun updateNotification(message: String) {
-        val isUserVisibleState =
-            message == "睡眠保护已启动，正在等待监测条件" ||
-                message == "已离开所选应用，睡眠检测已暂停" ||
-                message == "手机已静止，等待连续静止约8秒" ||
-                Regex("^已进入所选应用；\\d+分钟后启动静止检测$").matches(message) ||
-                Regex("^检测到手机活动；传感器已停止，\\d+分钟后重新检测$").matches(message) ||
-                message == "需要允许显示在其他应用上层，才能显示睡眠确认提示" ||
-                Regex("^已确认仍然清醒；\\d+分钟后重新检测$").matches(message) ||
-                message == "等待系统允许恢复" ||
-                message == "需要打开应用恢复"
-        if (!isUserVisibleState) {
-            SleepMateLog.add(this, "通知状态未对用户展示；保留当前通知；内容=$message")
-            return
-        }
         val instance = System.identityHashCode(this)
         SleepMateLog.add(this, "通知刷新请求；instance=$instance；pid=${Process.myPid()}；内容=$message")
         try {
