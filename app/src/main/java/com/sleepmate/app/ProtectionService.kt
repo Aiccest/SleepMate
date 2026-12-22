@@ -419,7 +419,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     // running on the basis of that stale snapshot.
                     markForegroundStateUnknown(
                         reason = "前台监测循环异常：${e.javaClass.simpleName}",
-                        notificationMessage = "无法确认所选应用是否在前台；睡眠检测已暂停，正在重试"
+                        notificationReason = ProtectionNotice.ForegroundUnknownReason.RETRYING
                     )
                 }
                 val now = SystemClock.elapsedRealtime()
@@ -482,7 +482,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             markForegroundStateUnknown(
                 reason = "设备仍处于锁屏状态",
                 resetRecoveryThrottle = true,
-                notificationMessage = "等待解锁后恢复前台监测"
+                notificationReason = ProtectionNotice.ForegroundUnknownReason.WAITING_FOR_UNLOCK
             )
             return false
         }
@@ -591,7 +591,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             ) {
                 markForegroundStateUnknown(
                     reason = "前台历史恢复仍处于重试间隔内",
-                    notificationMessage = "无法确认所选应用是否在前台；正在恢复前台状态"
+                    notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING
                 )
                 return false
             }
