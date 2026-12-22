@@ -26,27 +26,15 @@ class ProtectionNoticeTextTest {
     }
 
     @Test
-    fun rendersForegroundUnknownReasonsExplicitly() {
-        assertEquals(
-            "无法确认所选应用是否在前台；请检查使用情况访问权限",
-            ProtectionNoticeText.render(
-                ProtectionNotice.ForegroundStateUnknown(
-                    ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
-                )
+    fun unknownAndRecoveringForegroundStatesUseTheAgreedWaitingNotice() {
+        val expected = "睡眠保护已启动，正在等待监测条件"
+        assertEquals(expected, ProtectionNoticeText.render(ProtectionNotice.ForegroundStateRecovering))
+        ProtectionNotice.ForegroundUnknownReason.values().forEach { reason ->
+            assertEquals(
+                expected,
+                ProtectionNoticeText.render(ProtectionNotice.ForegroundStateUnknown(reason))
             )
-        )
-        assertEquals(
-            "无法确认所选应用是否在前台；睡眠检测已暂停，正在重试",
-            ProtectionNoticeText.render(
-                ProtectionNotice.ForegroundStateUnknown(
-                    ProtectionNotice.ForegroundUnknownReason.RETRYING
-                )
-            )
-        )
+        }
     }
 
-    @Test
-    fun rendersForegroundRecoveryWithoutTreatingUnknownAsBackground() {
-        assertEquals("无法确认所选应用是否在前台；正在恢复前台状态", ProtectionNoticeText.render(ProtectionNotice.ForegroundStateRecovering))
-    }
 }
