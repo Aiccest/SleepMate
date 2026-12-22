@@ -277,13 +277,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             ) {
                 // Re-delivered reconcile/selection-change requests must not replace
                 // an active detection or sleep-confirmation status with the startup text.
-                val initialNotificationMessage = if (running.value) {
-                    lastProtectionNotice?.let(ProtectionNoticeText::render) ?: ProtectionNoticeText.render(ProtectionNotice.WaitingForMonitoringConditions)
+                val initialNotice = if (running.value) {
+                    lastProtectionNotice ?: ProtectionNotice.WaitingForMonitoringConditions
                 } else {
-                    ProtectionNoticeText.render(ProtectionNotice.WaitingForMonitoringConditions)
+                    ProtectionNotice.WaitingForMonitoringConditions
                 }
-                lastProtectionNotice = if (running.value) lastProtectionNotice else ProtectionNotice.WaitingForMonitoringConditions
-                startForeground(NOTIFICATION_ID, notification(initialNotificationMessage))
+                startForeground(
+                    NOTIFICATION_ID,
+                    notification(ProtectionNoticeText.render(initialNotice))
+                )
+                lastProtectionNotice = initialNotice
                 foregroundPromotionElapsedMs =
                     SystemClock.elapsedRealtime() - startCommandEnteredAtElapsedMs
                 // Publish running only after Android has accepted the foreground-service
