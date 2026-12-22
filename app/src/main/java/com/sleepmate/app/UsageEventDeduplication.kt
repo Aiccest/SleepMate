@@ -126,15 +126,21 @@ internal fun reduceUsageActivityState(
                 resumed.keys.removeAll { it.startsWith(packagePrefix) }
                 pausedVisible.keys.removeAll { it.startsWith(packagePrefix) }
             } else {
-                // STOPPED closes one paused-visible instance first. If no PAUSED
-                // was reported (or replay began after it), close one resumed one.
-                val pausedRemaining = (pausedVisible[activityKey] ?: 0) - 1
-                if (pausedRemaining > 0) pausedVisible[activityKey] = pausedRemaining
-                else if (pausedRemaining == 0) pausedVisible.remove(activityKey)
-                else {
-                    val resumedRemaining = (resumed[activityKey] ?: 0) - 1
-                    if (resumedRemaining > 0) resumed[activityKey] = resumedRemaining
-                    else resumed.remove(activityKey)
+                // STOPPED closes the Activity's remaining paused-visible state.
+                // With no resumed instance left, retaining extra PAUSED counts
+                // leaves a phantom visible Activity when an OEM repeats PAUSED.
+                val resumedCount = resumed[activityKey] ?: 0
+                if (resumedCount == 0) {
+                    pausedVisible.remove(activityKey)
+                } else {
+                    val pausedRemaining = (pausedVisible[activityKey] ?: 0) - 1
+                    if (pausedRemaining > 0) pausedVisible[activityKey] = pausedRemaining
+                    else if (pausedRemaining == 0) pausedVisible.remove(activityKey)
+                    else {
+                        val resumedRemaining = resumedCount - 1
+                        if (resumedRemaining > 0) resumed[activityKey] = resumedRemaining
+                        else resumed.remove(activityKey)
+                    }
                 }
 
                 if ((pausedVisible[activityKey] ?: 0) + (resumed[activityKey] ?: 0) > 0) {
