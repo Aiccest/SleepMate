@@ -189,7 +189,7 @@ class MainActivity : ComponentActivity() {
                     "${error.javaClass.simpleName}: ${error.message ?: "no_message"}"
             )
             android.util.Log.w("SleepMate", "$reason automatic protection recovery failed", error)
-            ProtectionService.notifyRecoveryRequired(this, "等待系统允许恢复")
+            ProtectionService.notifyRecoveryRequired(this, ProtectionNotice.RecoveryReason.SYSTEM_REJECTED_START)
         }
     }
 
@@ -590,7 +590,7 @@ private fun SleepMateApp(activity: MainActivity) {
                                 android.util.Log.e("SleepMate", "Unable to start protection service", error)
                                 // Publish only if the explicit start intent remains
                                 // enabled and no service actually reached foreground.
-                                ProtectionService.notifyRecoveryRequired(activity, "等待系统允许恢复")
+                                ProtectionService.notifyRecoveryRequired(activity, ProtectionNotice.RecoveryReason.SYSTEM_REJECTED_START)
                                 android.widget.Toast.makeText(
                                     activity,
                                     "保护启动失败，请检查应用存储状态后重试",
