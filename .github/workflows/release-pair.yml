@@ -225,8 +225,6 @@ jobs:
           | Camera | $CAMERA_VERSION | $CAMERA_VERSION_CODE | camera | $CAMERA_SHA |
           | No-camera | $NO_CAMERA_VERSION | $NO_CAMERA_VERSION_CODE | no-camera | $NO_CAMERA_SHA |
 
-          Source repository: https://github.com/Aiccest/SleepMate
-          Workflow run: https://github.com/Aiccest/SleepMate/actions/runs/$GITHUB_RUN_ID
           EOF
           )"
           gh release create "$tag" \
