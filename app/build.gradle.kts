@@ -16,7 +16,7 @@ android {
             // Release targets 64-bit ARM phones only.
             abiFilters += targetAbis.split(",").map { it.trim() }
         }
-        versionCode = 6
+        versionCode = 7
         versionName = "1.3.1-nocamera"
     }
     signingConfigs {
