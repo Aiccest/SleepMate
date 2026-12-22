@@ -25,8 +25,11 @@ internal fun isAccelerometerMotion(
     magnitudeThreshold: Float,
     orientationDeltaThreshold: Float
 ): Boolean {
-    if (abs(magnitude - gravityMagnitude) > magnitudeThreshold) return true
+    // The first valid sample only establishes this registration round's baseline.
+    // It may arrive while the sensor is settling, so its absolute magnitude is
+    // not evidence of user movement. Later samples use the existing thresholds.
     if (reference == null) return false
+    if (abs(magnitude - gravityMagnitude) > magnitudeThreshold) return true
 
     val dx = x - reference.x
     val dy = y - reference.y
