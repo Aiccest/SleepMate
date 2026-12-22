@@ -694,7 +694,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 )
                 markForegroundStateUnknown(
                     reason = "前台历史回放后仍没有可确认的活动页面",
-                    notificationMessage = "无法确认所选应用是否在前台；正在恢复前台状态"
+                    notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING
                 )
                 // The history query itself succeeded, so its reducer state is a
                 // valid continuation point even though it did not identify an
