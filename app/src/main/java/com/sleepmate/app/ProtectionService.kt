@@ -284,7 +284,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 startForeground(
                     NOTIFICATION_ID,
-                    notification(ProtectionNoticeText.render(initialNotice))
+                    buildProtectionNotification(this, ProtectionNoticeText.render(initialNotice))
                 )
                 lastProtectionNotice = initialNotice
                 foregroundPromotionElapsedMs =
@@ -1888,6 +1888,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 context.getSystemService(NotificationManager::class.java)
                     .createNotificationChannel(channel)
             }
+            context.getSystemService(NotificationManager::class.java)
+                .notify(NOTIFICATION_ID, buildProtectionNotification(context, message))
+        }
+
+        private fun buildProtectionNotification(context: Context, message: String): Notification {
             val openAppIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             }
@@ -1897,7 +1902,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 openAppIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            val notification = NotificationCompat.Builder(context, PROTECTION_NOTIFICATION_CHANNEL_ID)
+            return NotificationCompat.Builder(context, PROTECTION_NOTIFICATION_CHANNEL_ID)
                 .setContentIntent(contentPendingIntent)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
                 .setContentTitle("SleepMate")
@@ -1905,8 +1910,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .build()
-            context.getSystemService(NotificationManager::class.java)
-                .notify(NOTIFICATION_ID, notification)
         }
 
         private fun isProtectionDesired(context: Context): Boolean {
