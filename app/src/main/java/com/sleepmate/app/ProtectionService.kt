@@ -359,7 +359,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     )
                     markForegroundStateUnknown(
                         reason = "服务恢复/监测应用列表变更后的前台刷新异常：${error.javaClass.simpleName}",
-                        notificationMessage = "无法确认所选应用是否在前台；睡眠检测已暂停，正在重试"
+                        notificationReason = ProtectionNotice.ForegroundUnknownReason.RETRYING
                     )
                 }
             }
@@ -869,7 +869,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 "服务恢复后历史回放仅找到非所选应用页面；暂不判定已离开，等待恢复后的新RESUMED事件；latest=${foreground ?: "无/未知"}"
             )
-            updateNotificationIfChanged("无法确认所选应用是否在前台；正在恢复前台状态")
+            updateNotification(ProtectionNotice.ForegroundStateRecovering)
             return false
         }
         serviceRecoveryNeedsFreshForegroundEvent = false
@@ -919,7 +919,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private fun markForegroundStateUnknown(
         reason: String,
         resetRecoveryThrottle: Boolean = false,
-        notificationMessage: String = "无法确认所选应用是否在前台；请检查使用情况访问权限"
+        notificationReason: ProtectionNotice.ForegroundUnknownReason = ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
     ) {
         val wasKnown = foregroundStateKnown
         val wasAwaitingFreshForegroundResume = awaitingForegroundResumeAfterRecovery
@@ -955,7 +955,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         if (sensorRegistered) {
             unregisterMotionSensor("前台状态未知", "暂停新检测")
         }
-        updateNotification(notificationMessage)
+        updateNotification(ProtectionNotice.ForegroundStateUnknown(notificationReason))
     }
 
     private fun setTargetAppForeground(active: Boolean) {
