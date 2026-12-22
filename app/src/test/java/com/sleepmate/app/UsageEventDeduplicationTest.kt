@@ -273,6 +273,20 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
+    fun stoppedClearsRepeatedPausedCountsWhenNoResumedInstanceRemains() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
+
+        assertEquals(2, state.pausedVisibleCounts["browser\u0000BrowserActivity"])
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
+
+        assertFalse(state.visibleActivityKeys.contains("browser\u0000BrowserActivity"))
+        assertFalse(state.pausedVisibleCounts.containsKey("browser\u0000BrowserActivity"))
+    }
+
+    @Test
     fun stoppedEventIsOnlyUsedOnAndroid10AndLater() {
         assertTrue(isUsageActivityStoppedEvent(UsageEvents.Event.ACTIVITY_STOPPED, Build.VERSION_CODES.Q))
         assertFalse(isUsageActivityStoppedEvent(UsageEvents.Event.ACTIVITY_STOPPED, Build.VERSION_CODES.P))
