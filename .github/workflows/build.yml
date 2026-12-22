@@ -29,6 +29,7 @@ on:
       - change/system-media-key-dispatch
       - port/3079-safe-improvements-to-2662
       - simplify/3091-confirmed-sleep-execution
+      - refactor/notification-state
 
 # Builds and artifact uploads need no repository write access.
 permissions:
