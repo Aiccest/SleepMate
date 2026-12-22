@@ -7,7 +7,7 @@ package com.sleepmate.app
 internal sealed class ProtectionNotice {
     data object WaitingForMonitoringConditions : ProtectionNotice()
     data object ForegroundStateRecovering : ProtectionNotice()
-    enum class ForegroundUnknownReason { CHECK_USAGE_ACCESS, RETRYING }
+    enum class ForegroundUnknownReason { CHECK_USAGE_ACCESS, RETRYING, WAITING_FOR_UNLOCK, RECOVERING }
     data class ForegroundStateUnknown(val reason: ForegroundUnknownReason) : ProtectionNotice()
     data object TargetAppLeft : ProtectionNotice()
     data class TargetAppEntered(val intervalMinutes: Int) : ProtectionNotice()
@@ -32,6 +32,8 @@ internal object ProtectionNoticeText {
         is ProtectionNotice.ForegroundStateUnknown -> when (notice.reason) {
             ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS -> "无法确认所选应用是否在前台；请检查使用情况访问权限"
             ProtectionNotice.ForegroundUnknownReason.RETRYING -> "无法确认所选应用是否在前台；睡眠检测已暂停，正在重试"
+            ProtectionNotice.ForegroundUnknownReason.WAITING_FOR_UNLOCK -> "等待解锁后恢复前台监测"
+            ProtectionNotice.ForegroundUnknownReason.RECOVERING -> "无法确认所选应用是否在前台；正在恢复前台状态"
         }
         ProtectionNotice.TargetAppLeft -> "已离开所选应用，睡眠检测已暂停"
         is ProtectionNotice.TargetAppEntered -> "已进入所选应用；${notice.intervalMinutes}分钟后启动静止检测"
