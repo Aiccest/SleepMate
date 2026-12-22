@@ -85,7 +85,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private val triggered = AtomicBoolean(false)
 
     @Volatile private var screenInteractive = true
-    @Volatile private var lastProtectionNotice: ProtectionNotice? = null
+    @Volatile private var lastProtectionNoticeText: String? = null
 
     private var detectionJob: Job? = null
     private var protectionJob: Job? = null
@@ -278,15 +278,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // Re-delivered reconcile/selection-change requests must not replace
                 // an active detection or sleep-confirmation status with the startup text.
                 val initialNotice = if (running.value) {
-                    lastProtectionNotice ?: ProtectionNotice.WaitingForMonitoringConditions
+                    lastProtectionNoticeText ?: ProtectionNoticeText.render(ProtectionNotice.WaitingForMonitoringConditions)
                 } else {
-                    ProtectionNotice.WaitingForMonitoringConditions
+                    ProtectionNoticeText.render(ProtectionNotice.WaitingForMonitoringConditions)
                 }
                 startForeground(
                     NOTIFICATION_ID,
-                    buildProtectionNotification(this, ProtectionNoticeText.render(initialNotice))
+                    buildProtectionNotification(this, initialNotice)
                 )
-                lastProtectionNotice = initialNotice
+                lastProtectionNoticeText = initialNotice
                 foregroundPromotionElapsedMs =
                     SystemClock.elapsedRealtime() - startCommandEnteredAtElapsedMs
                 // Publish running only after Android has accepted the foreground-service
@@ -1828,12 +1828,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     private fun updateNotification(notice: ProtectionNotice) {
         val message = ProtectionNoticeText.render(notice)
-        if (lastProtectionNotice == notice) return
+        if (lastProtectionNoticeText == message) return
         val instance = System.identityHashCode(this)
         SleepMateLog.add(this, "通知刷新请求；instance=$instance；pid=${Process.myPid()}；内容=$message")
         try {
             publishProtectionNotification(this, message)
-            lastProtectionNotice = notice
+            lastProtectionNoticeText = message
             SleepMateLog.add(this, "通知更新请求已提交；instance=$instance；内容=$message")
         } catch (e: SecurityException) {
             SleepMateLog.add(
