@@ -140,7 +140,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         // the cached targetAppForeground value here: screen-off has
                         // deliberately reset it to false, so doing so can overwrite
                         // the recovery result with a stale "left selected app" notice.
-                        updateNotification("无法确认所选应用是否在前台；正在恢复前台状态")
+                        updateNotification(ProtectionNotice.ForegroundStateRecovering)
                         startForegroundMonitor()
                     }
                 }
@@ -278,7 +278,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // Re-delivered reconcile/selection-change requests must not replace
                 // an active detection or sleep-confirmation status with the startup text.
                 val initialNotificationMessage = if (running.value) {
-                    lastNotificationMessage ?: "睡眠保护已启动，正在等待监测条件"
+                    lastNotificationMessage ?: ProtectionNoticeText.render(ProtectionNotice.WaitingForMonitoringConditions)
                 } else {
                     "睡眠保护已启动，正在等待监测条件"
                 }
@@ -308,7 +308,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         Log.w(TAG, "Unable to remove the failed foreground notification", cleanupError)
                     }
                 }
-                notifyRecoveryRequired(this@ProtectionService, "等待系统允许恢复")
+                notifyRecoveryRequired(this@ProtectionService, ProtectionNotice.RecoveryReason.SYSTEM_REJECTED_START)
                 stopSelf(startId)
             }
             return START_NOT_STICKY
@@ -837,7 +837,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         ) {
             // A historical or immediately-paused RESUMED record is not enough to
             // establish the current foreground state.
-            updateNotificationIfChanged("睡眠保护已启动，正在等待监测条件")
+            updateNotification(ProtectionNotice.WaitingForMonitoringConditions)
             return false
         }
         if (awaitingForegroundResumeAfterRecovery) {
@@ -944,7 +944,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // The first foreground query can fail before any known state exists.
             // Avoid repeating teardown/logging when there is nothing to stop, but
             // do not skip cleanup if an earlier platform unregister failed.
-            updateNotificationIfChanged(notificationMessage)
+            updateNotification(ProtectionNotice.ForegroundStateRecovering)
             return
         }
         SleepMateLog.add(this, "所选应用前台状态变为未知：$reason；暂停检测但不判定为用户离开应用")
@@ -975,7 +975,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             triggered.set(false)
             if (screenInteractive) {
                 val minutes = DetectionIntervalPreferences.getMinutes(this)
-                updateNotification("已进入所选应用；${minutes}分钟后启动静止检测")
+                updateNotification(ProtectionNotice.TargetAppEntered(minutes))
                 scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this), requireIdle = true)
             }
         } else {
@@ -987,7 +987,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (protectionJob?.isCompleted != false) {
                 triggered.set(false)
             }
-            updateNotification("已离开所选应用，睡眠检测已暂停")
+            updateNotification(ProtectionNotice.TargetAppLeft)
         }
     }
 
@@ -1222,7 +1222,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // the full user-configured waiting interval has elapsed.
             val minutes = DetectionIntervalPreferences.getMinutes(this)
             unregisterMotionSensor("检测到手机活动", "重新等待${minutes}分钟")
-            updateNotificationIfChanged("检测到手机活动；传感器已停止，${minutes}分钟后重新检测")
+            updateNotification(ProtectionNotice.PhoneActive(minutes))
             scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this), requireIdle = true)
         } else if (stillSince == 0L) {
             stillSince = sampleAtElapsedMs
@@ -1327,7 +1327,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
             val stillFor = if (stillSince == 0L) 0L else sensorCheckNow - stillSince
             if (stillFor < PHONE_STILL_REQUIRED_MS) {
-                updateNotificationIfChanged("手机已静止，等待连续静止约8秒")
+                updateNotification(ProtectionNotice.PhoneStill)
                 scheduleDetection((PHONE_STILL_REQUIRED_MS - stillFor).coerceAtLeast(1000L), requireIdle)
                 return@launch
             }
@@ -1348,7 +1348,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             isKeyguardLockedSafely() || awakeCheckOverlayController?.isShowing == true
         ) return
         if (!Settings.canDrawOverlays(this)) {
-            updateNotification("需要允许显示在其他应用上层，才能显示睡眠确认提示")
+            updateNotification(ProtectionNotice.OverlayPermissionRequired)
             SleepMateLog.add(this, "睡眠确认提示未显示：悬浮窗权限未授予")
             unregisterMotionSensor("悬浮窗权限不可用", "按设定间隔重试")
             scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this))
@@ -1464,7 +1464,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             triggered.set(false); lastActivityAt = SystemClock.elapsedRealtime(); stillSince = 0L
             unregisterMotionSensor("用户确认仍然清醒", "按设定间隔重新等待")
             val interval = DetectionIntervalPreferences.getIntervalMs(this)
-            updateNotification("已确认仍然清醒；${DetectionIntervalPreferences.getMinutes(this)}分钟后重新检测")
+            updateNotification(ProtectionNotice.AwakeConfirmed(DetectionIntervalPreferences.getMinutes(this)))
             SleepMateLog.add(this, "用户点击我还醒着；本轮睡眠保护取消")
             scheduleDetection(interval, requireIdle = true)
         }
@@ -1560,7 +1560,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     isProtectionDesired(this@ProtectionService)
                 ) {
                     val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
-                    updateNotification("睡眠保护已启动，正在等待监测条件")
+                    updateNotification(ProtectionNotice.WaitingForMonitoringConditions)
                     scheduleDetection(retryIntervalMs)
                 }
             }
@@ -1764,7 +1764,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 )
                 // If Android rejects the background FGS start, keep a normal
                 // recovery notice visible instead of silently losing all status.
-                notifyRecoveryRequired(this, "等待系统允许恢复")
+                notifyRecoveryRequired(this, ProtectionNotice.RecoveryReason.SYSTEM_REJECTED_START)
                 Log.e(TAG, "Unable to restart protection after task removal", error)
             }
         }
@@ -1813,12 +1813,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             .build()
     }
 
-    private fun updateNotificationIfChanged(message: String) {
+    private fun updateNotification(notice: ProtectionNotice) {
+        val message = ProtectionNoticeText.render(notice)
         if (lastNotificationMessage == message) return
-        updateNotification(message)
-    }
-
-    private fun updateNotification(message: String) {
         val instance = System.identityHashCode(this)
         SleepMateLog.add(this, "通知刷新请求；instance=$instance；pid=${Process.myPid()}；内容=$message")
         try {
@@ -1987,11 +1984,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
          * Publishes a recovery notice only while protection is still desired and
          * no foreground service owns the persistent notification.
          */
-        fun notifyRecoveryRequired(context: Context, message: String) {
-            if (message != "等待系统允许恢复" && message != "需要打开应用恢复") {
-                SleepMateLog.add(context, "拒绝发布非白名单恢复通知；内容=$message")
-                return
-            }
+        fun notifyRecoveryRequired(context: Context, reason: ProtectionNotice.RecoveryReason) {
+            val message = ProtectionNoticeText.render(ProtectionNotice.RecoveryRequired(reason))
             // Serialize the final state check and notification replacement with
             // startForeground() and explicit stop. A delayed recovery notice must
             // never overwrite a newly promoted foreground-service notification.
