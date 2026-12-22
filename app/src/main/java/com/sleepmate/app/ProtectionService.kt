@@ -944,7 +944,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // The first foreground query can fail before any known state exists.
             // Avoid repeating teardown/logging when there is nothing to stop, but
             // do not skip cleanup if an earlier platform unregister failed.
-            updateNotification(ProtectionNotice.ForegroundStateRecovering)
+            updateNotification(ProtectionNotice.ForegroundStateUnknown(notificationReason))
             return
         }
         SleepMateLog.add(this, "所选应用前台状态变为未知：$reason；暂停检测但不判定为用户离开应用")
