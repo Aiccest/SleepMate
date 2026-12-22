@@ -125,7 +125,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     dismissSleepPrompt()
                     stillSince = 0L
                     unregisterMotionSensor("屏幕关闭", "暂停全部检测")
-                    SleepMateLog.add(this, "屏幕已关闭；睡眠检测已暂停")
+                    SleepMateLog.add(this@ProtectionService, "屏幕已关闭；睡眠检测已暂停")
                 }
                 Intent.ACTION_SCREEN_ON -> {
                     screenInteractive = true
@@ -1987,7 +1987,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
          * Publishes a recovery notice only while protection is still desired and
          * no foreground service owns the persistent notification.
          */
-        fun notifyRecoveryRequired(context: Context, reason: ProtectionNotice.RecoveryReason) {
+        internal fun notifyRecoveryRequired(context: Context, reason: ProtectionNotice.RecoveryReason) {
             val message = ProtectionNoticeText.render(ProtectionNotice.RecoveryRequired(reason))
             // Serialize the final state check and notification replacement with
             // startForeground() and explicit stop. A delayed recovery notice must
