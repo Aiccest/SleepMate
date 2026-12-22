@@ -442,6 +442,20 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
     }
 
+    /**
+     * Reconcile the foreground monitor independently from the Service's foreground
+     * status. A promoted Service can outlive a cancelled monitor coroutine.
+     */
+    private fun reconcileForegroundMonitor(reason: String) {
+        if (!running.value || !isProtectionDesired(this) || !screenInteractive) return
+        if (foregroundMonitorJob?.isActive == true) return
+        SleepMateLog.addCritical(
+            this,
+            "服务仍在前台但监测循环未运行；重新启动监测；原因=$reason；instance=${System.identityHashCode(this)}"
+        )
+        startForegroundMonitor()
+    }
+
     private fun stopForegroundMonitor() {
         if (foregroundMonitorJob != null) SleepMateLog.add(this, "前台应用监测循环已请求停止/暂停")
         foregroundMonitorJob?.cancel()
@@ -1761,6 +1775,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             this,
             "SleepMate最近任务被划掉；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；startAction=$lastStartAction；startId=$lastStartId；期望保持开启=$protectionDesired；服务运行中=$serviceRunning；监测循环活动=${foregroundMonitorJob?.isActive == true}；屏幕亮起=$screenInteractive；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage；rootAction=${rootIntent?.action}"
         )
+        if (protectionDesired && serviceRunning && screenInteractive) {
+            reconcileForegroundMonitor("最近任务移除")
+        }
         if (shouldRequestTaskRemovalRecovery(protectionDesired, serviceRunning)) {
             try {
                 // Task removal can be followed by immediate teardown of a bind-created
@@ -2053,9 +2070,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // A failed persistence write must not let Activity recreation undo
                 // an explicit stop request in the still-running process.
                 if (!lifecycleRequests.shouldRestore(isProtectionDesired(context))) return@withLock
-                // The active service already polls foreground state. Reopening the UI
-                // must not enqueue another foreground promotion and duplicate refresh.
-                if (!running.value) requestServiceStart(context, ACTION_RECOVER)
+                // A foreground Service does not prove that its monitor coroutine
+                // is still active. Reconcile the monitor without promoting the Service
+                // again; otherwise request a normal Service recovery.
+                if (running.value) {
+                    activeInstance?.reconcileForegroundMonitor("重新打开应用")
+                } else {
+                    requestServiceStart(context, ACTION_RECOVER)
+                }
             }
         }
 
