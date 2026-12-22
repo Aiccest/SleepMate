@@ -691,6 +691,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
 
             snapshots = resolvedRecentSnapshots ?: run {
+                // The fallback replay can finish just as a screen or selection
+                // transition invalidates it. Check before committing its reducer
+                // state or publishing an unknown notice.
+                if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
+                    return false
+                }
                 SleepMateLog.add(
                     this,
                     "前台历史恢复仍无法明确；已达到24小时最大回放范围；保持待确认并稍后重试，不将未知状态判定为离开目标应用"
@@ -726,6 +732,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
             // Keep the reconstructed state; replaying the same history again below
             // would repeat the expensive reducer pass without changing its result.
+            // No suspension occurs between this generation check and the commit:
+            // the service reducer and screen receiver both run on the main thread.
+            if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
+                return false
+            }
             usageActivityState = checkNotNull(resolvedState)
             lastForegroundEventTimestamp = resolvedLastForegroundEventTimestamp
             processedUsageEvents.clear()
