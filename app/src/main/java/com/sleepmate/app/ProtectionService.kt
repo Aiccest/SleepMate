@@ -719,13 +719,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 continuationRecentSnapshots = recovered.second
                 continuationLastForegroundEventTimestamp = recovered.third
 
-                val candidateForegroundState = resolveSelectedForegroundState(
+                val candidateSelectedAppVisible = isSelectedAppVisible(
                     candidateState.visibleActivityKeys,
                     selected
                 )
-                if (candidateForegroundState == SelectedForegroundState.SELECTED_APP ||
-                    candidateForegroundState == SelectedForegroundState.OTHER_APP
-                ) {
+                if (candidateSelectedAppVisible != null) {
                     resolvedRecentSnapshots = recovered.second
                     resolvedState = candidateState
                     resolvedLastForegroundEventTimestamp = recovered.third
@@ -915,12 +913,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             awaitingForegroundResumeAfterTimestamp = 0L
             serviceRecoveryNeedsFreshForegroundEvent = false
         }
-        val selectedForegroundState = resolveSelectedForegroundState(
+        val selectedAppActive = isSelectedAppVisible(
             usageActivityState.visibleActivityKeys,
             selected
-        )
-        val foregroundDecision = resolveForegroundMonitorDecision(selectedForegroundState)
-        if (foregroundDecision == ForegroundMonitorDecision.UNKNOWN) {
+        ) ?: run {
             lastForegroundPackage = null
             val resumedPackages = usageActivityState.resumedCounts.entries
                 .filter { it.value > 0 }
@@ -936,7 +932,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             )
             return false
         }
-        val selectedAppActive = foregroundDecision == ForegroundMonitorDecision.SELECTED_APP
         val foreground = if (selectedAppActive) {
             usageActivityState.visibleActivityKeys
                 .lastOrNull { it.substringBefore('\u0000') in selected }
