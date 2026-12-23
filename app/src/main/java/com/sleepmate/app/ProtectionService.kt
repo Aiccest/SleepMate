@@ -612,6 +612,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
 
         val isInitialRecovery = lastUsageEventQueryAt == 0L
+        var resolvedForegroundAmbiguous = false
         val snapshots: List<UsageEventSnapshot>
         if (isInitialRecovery) {
             // Widen the startup replay only while the current foreground Activity
@@ -643,7 +644,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             var continuationState: UsageActivityState? = null
             var continuationRecentSnapshots: List<UsageEventSnapshot> = emptyList()
             var continuationLastForegroundEventTimestamp = 0L
-            var resolvedForegroundAmbiguous = false
             for (windowMs in recoveryWindows) {
                 val candidate = readEvents((now - windowMs).coerceAtLeast(0L)) ?: return false
                 // Do not widen an obsolete query after a screen or selection change.
