@@ -98,6 +98,13 @@ internal fun reduceUsageActivityState(
 
     when {
         isUsageActivityResumedEvent(eventType, sdkInt) -> {
+            if (sdkInt < Build.VERSION_CODES.Q) {
+                // Before Android 10, MOVE_TO_FOREGROUND represents the single
+                // resumed foreground Activity. A later event supersedes stale
+                // counts when an OEM omits the matching MOVE_TO_BACKGROUND.
+                resumed.clear()
+                current.visibleActivityKeys.clear()
+            }
             // Reinsert so the latest key follows the most recent resume event.
             val resumedCount = (resumed.remove(activityKey) ?: 0) + 1
             resumed[activityKey] = resumedCount
