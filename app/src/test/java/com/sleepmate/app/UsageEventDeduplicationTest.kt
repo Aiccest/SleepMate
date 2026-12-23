@@ -180,19 +180,19 @@ class UsageEventDeduplicationTest {
 
 
     @Test
-    fun selectedAppCoveredByAnotherResumedSplitScreenAppIsInactive() {
+    fun selectedAppRemainsActiveWhenPausedButVisibleBehindAnotherSplitScreenApp() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q)
 
         assertTrue(state.visibleActivityKeys.contains("selected\u0000Reader"))
-        assertFalse(
+        assertTrue(
             isSelectedAppActiveForSdk(
                 Build.VERSION_CODES.Q,
                 state.latestActivityKey?.substringBefore('\u0000'),
                 setOf("selected"),
-                state.resumedCounts.keys
+                state.visibleActivityKeys
             )
         )
     }
@@ -211,7 +211,7 @@ class UsageEventDeduplicationTest {
                 Build.VERSION_CODES.Q,
                 state.latestActivityKey?.substringBefore('\u0000'),
                 setOf("selected"),
-                state.resumedCounts.keys
+                state.visibleActivityKeys
             )
         )
     }
@@ -227,7 +227,7 @@ class UsageEventDeduplicationTest {
                 Build.VERSION_CODES.Q,
                 state.latestActivityKey?.substringBefore('\u0000'),
                 setOf("selected"),
-                state.resumedCounts.keys
+                state.visibleActivityKeys
             )
         )
     }
@@ -273,6 +273,22 @@ class UsageEventDeduplicationTest {
 
         assertFalse(state.visibleActivityKeys.contains("browser\u0000BrowserActivity"))
         assertFalse(state.pausedVisibleCounts.containsKey("browser\u0000BrowserActivity"))
+    }
+
+
+    @Test
+    fun lateStoppedEventDoesNotConsumeNewSameClassResumedInstance() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
+
+        // The old instance's STOPPED arrives after the new instance resumed.
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q)
+
+        assertEquals(1, state.resumedCounts["reader\\u0000Main"])
+        assertTrue(state.visibleActivityKeys.contains("reader\\u0000Main"))
+        assertTrue(state.pausedVisibleCounts.isEmpty())
     }
 
     @Test
