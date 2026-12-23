@@ -294,11 +294,10 @@ class UsageEventDeduplicationTest {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q)
 
-        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
-        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
+        assertFalse(state.visibleActivityKeys.contains("reader\u0000Main"))
+        assertTrue(state.resumedActivityKeys.isEmpty())
         assertTrue(state.pausedVisibleActivityKeys.isEmpty())
     }
 
@@ -340,7 +339,7 @@ class UsageEventDeduplicationTest {
 
 
     @Test
-    fun lateStoppedEventDoesNotConsumeNewSameClassResumedInstance() {
+    fun stoppedAfterNewResumeKeepsClassResumed() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q)
@@ -425,6 +424,34 @@ class UsageEventDeduplicationTest {
         )
         assertEquals(SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND, state)
         assertEquals(true, state.isSelectedAppActive())
+    }
+
+    @Test
+    fun selectedAppLifecycleTransitionsStayOneFakeOneAndZero() {
+        val state = UsageActivityState()
+        repeat(3) {
+            reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
+        }
+        assertEquals(
+            SelectedAppForegroundState.FOREGROUND,
+            resolveSelectedAppForegroundState(state.visibleActivityKeys, state.latestActivityKey, setOf("selected"))
+        )
+
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", Build.VERSION_CODES.Q)
+        repeat(2) {
+            reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", Build.VERSION_CODES.Q)
+        }
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "launcher", "Home", Build.VERSION_CODES.Q)
+        assertEquals(
+            SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND,
+            resolveSelectedAppForegroundState(state.visibleActivityKeys, state.latestActivityKey, setOf("selected"))
+        )
+
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader", Build.VERSION_CODES.Q)
+        assertEquals(
+            SelectedAppForegroundState.NOT_VISIBLE,
+            resolveSelectedAppForegroundState(state.visibleActivityKeys, state.latestActivityKey, setOf("selected"))
+        )
     }
 
     @Test
