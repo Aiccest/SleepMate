@@ -162,19 +162,19 @@ internal fun reduceUsageActivityState(
 internal enum class SelectedForegroundState {
     SELECTED_APP,
     OTHER_APP,
-    NO_RESUMED_ACTIVITY
+    NO_VISIBLE_ACTIVITY
 }
 
+/** A selected package remains active while any of its Activity records are visible. */
 internal fun resolveSelectedForegroundState(
-    resumedCounts: Map<String, Int>,
+    visibleActivityKeys: Set<String>,
     selectedPackages: Set<String>
 ): SelectedForegroundState {
-    val resumedPackages = resumedCounts.entries
-        .filter { it.value > 0 }
-        .map { it.key.substringBefore('\u0000') }
+    val visiblePackages = visibleActivityKeys
+        .map { it.substringBefore('\u0000') }
         .toSet()
-    if (resumedPackages.isEmpty()) return SelectedForegroundState.NO_RESUMED_ACTIVITY
-    return if (resumedPackages.any { it in selectedPackages }) {
+    if (visiblePackages.isEmpty()) return SelectedForegroundState.NO_VISIBLE_ACTIVITY
+    return if (visiblePackages.any { it in selectedPackages }) {
         SelectedForegroundState.SELECTED_APP
     } else {
         SelectedForegroundState.OTHER_APP
@@ -193,7 +193,7 @@ internal fun resolveForegroundMonitorDecision(
 ): ForegroundMonitorDecision = when (state) {
     SelectedForegroundState.SELECTED_APP -> ForegroundMonitorDecision.SELECTED_APP
     SelectedForegroundState.OTHER_APP -> ForegroundMonitorDecision.OTHER_APP
-    SelectedForegroundState.NO_RESUMED_ACTIVITY -> ForegroundMonitorDecision.UNKNOWN
+    SelectedForegroundState.NO_VISIBLE_ACTIVITY -> ForegroundMonitorDecision.UNKNOWN
 }
 
 /** Avoids repeating a foreground transition when the published state is already current. */
