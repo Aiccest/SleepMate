@@ -180,19 +180,19 @@ class UsageEventDeduplicationTest {
 
 
     @Test
-    fun selectedAppCoveredByAnotherResumedSplitScreenAppRemainsActiveWhileVisible() {
+    fun selectedAppCoveredByAnotherResumedSplitScreenAppIsInactive() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q)
 
         assertTrue(state.visibleActivityKeys.contains("selected\u0000Reader"))
-        assertTrue(
+        assertFalse(
             isSelectedAppActiveForSdk(
                 Build.VERSION_CODES.Q,
                 state.latestActivityKey?.substringBefore('\u0000'),
                 setOf("selected"),
-                state.visibleActivityKeys
+                state.resumedCounts.keys
             )
         )
     }
@@ -211,7 +211,7 @@ class UsageEventDeduplicationTest {
                 Build.VERSION_CODES.Q,
                 state.latestActivityKey?.substringBefore('\u0000'),
                 setOf("selected"),
-                state.visibleActivityKeys
+                state.resumedCounts.keys
             )
         )
     }
