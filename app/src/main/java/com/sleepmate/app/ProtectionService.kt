@@ -643,6 +643,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             var continuationState: UsageActivityState? = null
             var continuationRecentSnapshots: List<UsageEventSnapshot> = emptyList()
             var continuationLastForegroundEventTimestamp = 0L
+            var resolvedForegroundAmbiguous = false
             for (windowMs in recoveryWindows) {
                 val candidate = readEvents((now - windowMs).coerceAtLeast(0L)) ?: return false
                 // Do not widen an obsolete query after a screen or selection change.
@@ -701,18 +702,32 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 continuationRecentSnapshots = recovered.second
                 continuationLastForegroundEventTimestamp = recovered.third
 
-                if (candidateLatest != null && (candidateState.resumedCounts[candidateLatest] ?: 0) > 0) {
+                val candidateForegroundState = resolveSelectedForegroundState(
+                    candidateState.resumedCounts,
+                    selected
+                )
+                if (candidateForegroundState == SelectedForegroundState.SELECTED_APP ||
+                    candidateForegroundState == SelectedForegroundState.OTHER_APP ||
+                    candidateForegroundState == SelectedForegroundState.AMBIGUOUS
+                ) {
                     resolvedRecentSnapshots = recovered.second
                     resolvedState = candidateState
                     resolvedLastForegroundEventTimestamp = recovered.third
+                    resolvedForegroundAmbiguous =
+                        candidateForegroundState == SelectedForegroundState.AMBIGUOUS
                     val recoveredActivePages = candidateState.resumedCounts.entries
-                        .filter { it.key.substringBefore('\u0000') in selected }
+                        .filter { it.value > 0 }
                         .joinToString(",") { entry ->
                             "${entry.key.substringBefore('\u0000')}/${entry.key.substringAfter('\u0000')}×${entry.value}"
                         }
+                    val resolution = if (resolvedForegroundAmbiguous) {
+                        "多应用同时RESUMED，前台焦点未知"
+                    } else {
+                        "前台历史恢复已明确"
+                    }
                     SleepMateLog.add(
                         this,
-                        "前台历史恢复已明确；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest.substringBefore('\u0000')}；最新页面恢复计数=$latestResumeCount；全部恢复页面=[$activePageSummary]；所选应用恢复页面=[${recoveredActivePages.ifEmpty { "无" }}]；事件时间倒序相邻对=$replayOutOfOrderPairs；最近10条事件=[$replayEventTail]；无需继续向更早历史追溯"
+                        "$resolution；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新页面恢复计数=$latestResumeCount；全部恢复页面=[$activePageSummary]；当前恢复页面=[$recoveredActivePages]；事件时间倒序相邻对=$replayOutOfOrderPairs；最近10条事件=[$replayEventTail]；无需继续向更早历史追溯"
                     )
                     break
                 }
@@ -887,12 +902,26 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             awaitingForegroundResumeAfterTimestamp = 0L
             serviceRecoveryNeedsFreshForegroundEvent = false
         }
+        val selectedForegroundState = resolveSelectedForegroundState(
+            usageActivityState.resumedCounts,
+            selected
+        )
+        if (selectedForegroundState == SelectedForegroundState.AMBIGUOUS || resolvedForegroundAmbiguous) {
+            lastForegroundPackage = null
+            SleepMateLog.add(
+                this,
+                "多个不同应用同时处于RESUMED；UsageEvents无法确认哪个窗口拥有焦点；保留增量事件状态与查询锚点，暂停睡眠检测"
+            )
+            markForegroundStateUnknown(
+                reason = "多个分屏应用同时处于RESUMED，无法确定顶层焦点",
+                notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING,
+                preserveUsageEventState = true
+            )
+            return false
+        }
         val foreground = latestResumedActivityKey?.substringBefore('\u0000')
         lastForegroundPackage = foreground
-        val selectedAppActive = isSelectedAppActive(
-            latestResumedPackage = foreground,
-            selectedPackages = selected
-        )
+        val selectedAppActive = selectedForegroundState == SelectedForegroundState.SELECTED_APP
         if (shouldDeferRecoveredNonTargetForeground(
                 isServiceRecovery = serviceRecoveryNeedsFreshForegroundEvent,
                 selectedAppResumed = selectedAppActive,
@@ -959,25 +988,26 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private fun markForegroundStateUnknown(
         reason: String,
         resetRecoveryThrottle: Boolean = false,
-        notificationReason: ProtectionNotice.ForegroundUnknownReason = ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
+        notificationReason: ProtectionNotice.ForegroundUnknownReason = ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS,
+        preserveUsageEventState: Boolean = false
     ) {
         val wasKnown = foregroundStateKnown
         val wasAwaitingFreshForegroundResume = awaitingForegroundResumeAfterRecovery
         foregroundStateKnown = false
         targetAppForeground = false
-        awaitingForegroundResumeAfterRecovery = wasAwaitingFreshForegroundResume
-        awaitingForegroundResumeAfterTimestamp =
-            if (wasAwaitingFreshForegroundResume) System.currentTimeMillis() else 0L
-        // The event stream can no longer be trusted as a continuous timeline.
-        // Force a fresh bounded reconstruction on the next successful query.
-        lastUsageEventQueryAt = 0L
-        lastForegroundEventTimestamp = 0L
-        // Permission restoration should recover immediately. Query failures,
-        // however, must retain the 15-second retry throttle instead of polling
-        // the same failing UsageEvents range on every foreground-monitor tick.
-        if (resetRecoveryThrottle) lastInitialUsageRecoveryAttemptElapsedMs = 0L
-        usageActivityState = UsageActivityState()
-        processedUsageEvents.clear()
+        if (!preserveUsageEventState) {
+            awaitingForegroundResumeAfterRecovery = wasAwaitingFreshForegroundResume
+            awaitingForegroundResumeAfterTimestamp =
+                if (wasAwaitingFreshForegroundResume) System.currentTimeMillis() else 0L
+            // Query failures break the event timeline and require a bounded replay.
+            // Multi-resume ambiguity is different: the event stream is valid, only
+            // the top-resumed window is unknown, so retain its incremental anchor.
+            lastUsageEventQueryAt = 0L
+            lastForegroundEventTimestamp = 0L
+            if (resetRecoveryThrottle) lastInitialUsageRecoveryAttemptElapsedMs = 0L
+            usageActivityState = UsageActivityState()
+            processedUsageEvents.clear()
+        }
         val hasActiveDetectionResources =
             wasKnown || detectionJob?.isActive == true || awakeCheckOverlayController?.isShowing == true || sensorRegistered
         if (!hasActiveDetectionResources) {
