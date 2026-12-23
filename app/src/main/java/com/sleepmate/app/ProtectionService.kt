@@ -429,7 +429,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 val now = SystemClock.elapsedRealtime()
                 if (now - lastMonitorHeartbeatAt >= MONITOR_HEARTBEAT_LOG_INTERVAL_MS) {
                     lastMonitorHeartbeatAt = now
-                    SleepMateLog.add(this@ProtectionService, "前台监测心跳正常；instance=${System.identityHashCode(this@ProtectionService)}；pid=${Process.myPid()}；循环活动=${foregroundMonitorJob?.isActive == true}；屏幕亮起=$screenInteractive；前台状态已确认=$foregroundStateKnown；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage")
+                    SleepMateLog.add(this@ProtectionService, "前台监测循环心跳（仅表示协程仍在运行）；instance=${System.identityHashCode(this@ProtectionService)}；pid=${Process.myPid()}；循环活动=${foregroundMonitorJob?.isActive == true}；屏幕亮起=$screenInteractive；前台状态已确认=$foregroundStateKnown；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage")
                 }
                 delay(if (targetAppForeground) ACTIVE_FOREGROUND_POLL_MS else IDLE_FOREGROUND_POLL_MS)
             }
