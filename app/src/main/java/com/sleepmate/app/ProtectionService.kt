@@ -316,48 +316,19 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             return START_NOT_STICKY
         }
         initializeRuntimeAfterForegroundPromotion()
-        // A live monitor may currently be sleeping in its polling delay. A
-        // changed target list must invalidate the old foreground decision now,
-        // not keep analyzing an app that the user has just deselected.
+        // A recovery or target-selection change needs a fresh query now, not
+        // after the current monitor's polling delay. Reconcile by restarting
+        // the single monitor loop; it owns the immediate query and retry path.
         val requiresImmediateForegroundRefresh = intent == null ||
             intent.action == ACTION_START ||
             intent.action == ACTION_RECOVER ||
             intent.action == ACTION_SELECTION_CHANGED
         if (requiresImmediateForegroundRefresh) {
-            // Invalidate any poll already suspended in UsageEvents before starting
-            // this refresh, so an older result cannot publish after the recovery.
             foregroundRefreshGeneration.incrementAndGet()
+            reconcileForegroundMonitor("服务恢复/应用列表变更")
+        } else {
+            startForegroundMonitor()
         }
-        if (requiresImmediateForegroundRefresh && foregroundMonitorJob?.isActive == true) {
-            // Capture before launch so a later recovery can invalidate even a
-            // coroutine that has not yet been scheduled.
-            val refreshGeneration = foregroundRefreshGeneration.get()
-            scope.launch {
-                try {
-                    refreshForegroundState()
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (error: Exception) {
-                    // Do not let an exception from this refresh overwrite a newer
-                    // recovery/selection/screen transition.
-                    if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
-                        return@launch
-                    }
-                    SleepMateLog.add(
-                        this@ProtectionService,
-                        "服务恢复/监测应用列表变更后立即刷新前台状态失败；转为未知并暂停检测：" +
-                            "${error.javaClass.simpleName}: ${error.message}"
-                    )
-                    markForegroundStateUnknown(
-                        reason = "服务恢复/监测应用列表变更后的前台刷新异常：${error.javaClass.simpleName}",
-                        notificationReason = ProtectionNotice.ForegroundUnknownReason.RETRYING
-                    )
-                }
-            }
-        }
-        // When no monitor is active, startForegroundMonitor() launches the
-        // initial refresh; UsageEvents retrieval is suspended onto Dispatchers.IO.
-        startForegroundMonitor()
         scope.launch(Dispatchers.IO) {
             recordServiceCreationDiagnostics()
             SleepMateLog.add(
