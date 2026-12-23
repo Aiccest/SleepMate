@@ -451,12 +451,22 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private suspend fun refreshForegroundState(queryTimeoutMs: Long = USAGE_EVENTS_QUERY_TIMEOUT_MS): Boolean {
+        val refreshGeneration = foregroundRefreshGeneration.get()
+        var acquiredRefreshMutex = false
         val refreshed = withTimeoutOrNull(queryTimeoutMs) {
-            foregroundRefreshMutex.withLock { refreshForegroundStateLocked(queryTimeoutMs) }
+            foregroundRefreshMutex.withLock {
+                acquiredRefreshMutex = true
+                refreshForegroundStateLocked(queryTimeoutMs)
+            }
         }
         if (refreshed != null) return refreshed
+        // A caller that only timed out waiting for the mutex does not own the
+        // active query and must not invalidate its result or publish unknown.
+        if (!acquiredRefreshMutex || refreshGeneration != foregroundRefreshGeneration.get()) {
+            return false
+        }
         foregroundRefreshGeneration.incrementAndGet()
-        markForegroundStateUnknown("等待前台状态刷新超时")
+        markForegroundStateUnknown("前台状态查询执行超时")
         return false
     }
 
