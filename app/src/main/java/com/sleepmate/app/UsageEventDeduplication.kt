@@ -161,15 +161,14 @@ internal fun reduceUsageActivityState(
 }
 
 /**
- * UsageEvents does not expose top-resumed focus. If selected and non-selected
- * packages both remain RESUMED, event order cannot establish which group owns
- * focus. Multiple packages within only one group are still unambiguous.
+ * UsageEvents does not expose top-resumed focus. In Android multi-window and
+ * floating-window modes, more than one package can remain RESUMED; a selected
+ * package that is still RESUMED remains an active monitoring target.
  */
 internal enum class SelectedForegroundState {
     SELECTED_APP,
     OTHER_APP,
-    NO_RESUMED_ACTIVITY,
-    AMBIGUOUS
+    NO_RESUMED_ACTIVITY
 }
 
 internal fun resolveSelectedForegroundState(
@@ -181,12 +180,10 @@ internal fun resolveSelectedForegroundState(
         .map { it.key.substringBefore('\u0000') }
         .toSet()
     if (resumedPackages.isEmpty()) return SelectedForegroundState.NO_RESUMED_ACTIVITY
-    val hasSelectedPackage = resumedPackages.any { it in selectedPackages }
-    val hasOtherPackage = resumedPackages.any { it !in selectedPackages }
-    return when {
-        hasSelectedPackage && hasOtherPackage -> SelectedForegroundState.AMBIGUOUS
-        hasSelectedPackage -> SelectedForegroundState.SELECTED_APP
-        else -> SelectedForegroundState.OTHER_APP
+    return if (resumedPackages.any { it in selectedPackages }) {
+        SelectedForegroundState.SELECTED_APP
+    } else {
+        SelectedForegroundState.OTHER_APP
     }
 }
 
@@ -202,8 +199,7 @@ internal fun resolveForegroundMonitorDecision(
 ): ForegroundMonitorDecision = when (state) {
     SelectedForegroundState.SELECTED_APP -> ForegroundMonitorDecision.SELECTED_APP
     SelectedForegroundState.OTHER_APP -> ForegroundMonitorDecision.OTHER_APP
-    SelectedForegroundState.NO_RESUMED_ACTIVITY,
-    SelectedForegroundState.AMBIGUOUS -> ForegroundMonitorDecision.UNKNOWN
+    SelectedForegroundState.NO_RESUMED_ACTIVITY -> ForegroundMonitorDecision.UNKNOWN
 }
 
 /** Avoids repeating a foreground transition when the published state is already current. */
