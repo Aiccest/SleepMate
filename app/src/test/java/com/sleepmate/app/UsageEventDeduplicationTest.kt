@@ -209,13 +209,13 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun differentPackagesResumedSimultaneouslyAreAmbiguous() {
+    fun selectedPackageRemainsActiveWhenDifferentPackageIsAlsoResumed() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q)
 
         assertEquals(
-            SelectedForegroundState.AMBIGUOUS,
+            SelectedForegroundState.SELECTED_APP,
             resolveSelectedForegroundState(state.resumedCounts, setOf("selected"))
         )
     }
