@@ -12,12 +12,14 @@ import java.util.concurrent.TimeoutException
  * Runs blocking UsageStats reads on one dedicated worker.
  *
  * A timed-out caller does not cancel the underlying task: Binder calls may ignore
- * interruption. The worker remains occupied until the task really returns, so a
- * stuck query cannot cause an unbounded queue of replacement queries.
+ * interruption. A long-stuck worker can be quarantined once another worker is
+ * installed, while at most one abandoned query is allowed to remain in flight.
  */
 internal class UsageEventsQueryExecutor<T>(
-    private val executor: ExecutorService = Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, "SleepMate-UsageEvents").apply { isDaemon = true }
+    private val executorFactory: () -> ExecutorService = {
+        Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "SleepMate-UsageEvents").apply { isDaemon = true }
+        }
     }
 ) : AutoCloseable {
     sealed class Outcome<out T> {
@@ -29,36 +31,57 @@ internal class UsageEventsQueryExecutor<T>(
     }
 
     private val lock = Any()
+    private var executor = executorFactory()
     private var inFlight = false
+    private var inFlightStartedAtNanos = 0L
+    private var activeQueryId = 0L
+    private var abandonedQueries = 0
     private var closed = false
 
     fun execute(timeoutMs: Long, query: () -> T): Outcome<T> {
         require(timeoutMs > 0L)
+        val queryId: Long
         val future: Future<T> = synchronized(lock) {
             if (closed) return Outcome.Closed
             if (inFlight) return Outcome.Busy
             inFlight = true
+            inFlightStartedAtNanos = System.nanoTime()
+            queryId = ++activeQueryId
             try {
                 executor.submit<T> {
                     try {
                         query()
                     } finally {
                         synchronized(lock) {
-                            inFlight = false
+                            if (activeQueryId == queryId) {
+                                inFlight = false
+                                inFlightStartedAtNanos = 0L
+                            } else {
+                                abandonedQueries = (abandonedQueries - 1).coerceAtLeast(0)
+                            }
                         }
                     }
                 }
             } catch (error: RejectedExecutionException) {
                 inFlight = false
+                inFlightStartedAtNanos = 0L
                 return Outcome.Closed
             } catch (error: Exception) {
                 inFlight = false
+                inFlightStartedAtNanos = 0L
                 return Outcome.Failed(error)
             }
         }
 
         return try {
-            Outcome.Success(future.get(timeoutMs, TimeUnit.MILLISECONDS))
+            val value = future.get(timeoutMs, TimeUnit.MILLISECONDS)
+            synchronized(lock) {
+                when {
+                    closed -> Outcome.Closed
+                    activeQueryId != queryId -> Outcome.TimedOut
+                    else -> Outcome.Success(value)
+                }
+            }
         } catch (_: TimeoutException) {
             // Deliberately do not cancel: Future cancellation can report completion
             // while a synchronous Binder call is still executing underneath.
@@ -71,15 +94,43 @@ internal class UsageEventsQueryExecutor<T>(
         }
     }
 
+    /**
+     * Replace a worker only after a sustained hang. The old Binder call may ignore
+     * interruption, so never abandon a second worker while the first abandoned
+     * query is still running.
+     */
+    fun recoverIfStuck(minimumStuckMs: Long): Boolean {
+        require(minimumStuckMs > 0L)
+        synchronized(lock) {
+            if (closed || !inFlight || abandonedQueries > 0) return false
+            val stuckForNanos = System.nanoTime() - inFlightStartedAtNanos
+            if (stuckForNanos < TimeUnit.MILLISECONDS.toNanos(minimumStuckMs)) return false
+            val replacement = try {
+                executorFactory()
+            } catch (_: Exception) {
+                return false
+            }
+            val abandonedExecutor = executor
+            executor = replacement
+            abandonedQueries += 1
+            inFlight = false
+            inFlightStartedAtNanos = 0L
+            activeQueryId += 1L
+            abandonedExecutor.shutdownNow()
+            return true
+        }
+    }
+
     internal fun isBusyForTest(): Boolean = synchronized(lock) { inFlight }
 
     override fun close() {
-        synchronized(lock) {
+        val currentExecutor = synchronized(lock) {
             if (closed) return
             closed = true
+            executor
         }
         // This requests interruption; it cannot guarantee termination of Binder.
-        executor.shutdownNow()
+        currentExecutor.shutdownNow()
     }
 }
 
