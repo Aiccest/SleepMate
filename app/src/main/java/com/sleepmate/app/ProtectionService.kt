@@ -492,9 +492,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             markForegroundStateUnknown("使用情况访问权限不可用", resetRecoveryThrottle = true)
             return false
         }
-        // Resolve the launcher once per poll. Initial recovery may replay many
-        // UsageEvents; querying PackageManager inside that loop repeats the same work.
-        val defaultLauncherPackage = getDefaultLauncherPackage()
         // UsageEvents timestamps use wall-clock time, but retry throttling must
         // use the monotonic elapsed-realtime clock so clock corrections cannot
         // postpone foreground-state recovery or trigger a rapid retry loop.
@@ -822,7 +819,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         isUsageActivityStoppedEvent(item.eventType, Build.VERSION.SDK_INT) -> "STOPPED"
                         else -> item.eventType.toString()
                     }
-                    if (item.packageName in selected || item.packageName == defaultLauncherPackage) {
+                    if (item.packageName in selected) {
                         SleepMateLog.add(
                             this,
                             "UsageEvents重叠去重跳过：t=${item.timestamp}；type=$duplicateEventType；event=${item.packageName}/${className ?: "<null>"}；queryStart=$deduplicationWindowStart"
@@ -953,16 +950,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 "latestResumed=$latestResumed; selectedAppVisible=$selectedAppVisible; " +
                 "targetAppForeground=$targetAppForeground"
         )
-    }
-
-    private fun getDefaultLauncherPackage(): String? {
-        return try {
-            val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-            packageManager.resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
-                ?.activityInfo?.packageName
-        } catch (_: Exception) {
-            null
-        }
     }
 
     private fun markForegroundStateUnknown(
