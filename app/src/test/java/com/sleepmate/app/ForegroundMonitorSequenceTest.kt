@@ -1,0 +1,203 @@
+package com.sleepmate.app
+
+import android.app.usage.UsageEvents
+import android.os.Build
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ForegroundMonitorSequenceTest {
+    private data class PublishedState(
+        var known: Boolean = false,
+        var selectedActive: Boolean = false,
+        var notice: ProtectionNotice = ProtectionNotice.ForegroundStateRecovering
+    )
+
+    private fun applyDecision(state: PublishedState, decision: ForegroundMonitorDecision) {
+        when (decision) {
+            ForegroundMonitorDecision.UNKNOWN -> {
+                state.known = false
+                state.selectedActive = false
+                state.notice = ProtectionNotice.ForegroundStateUnknown(
+                    ProtectionNotice.ForegroundUnknownReason.RECOVERING
+                )
+            }
+            ForegroundMonitorDecision.SELECTED_APP -> {
+                if (shouldApplyTargetForegroundTransition(state.known, state.selectedActive, true)) {
+                    state.known = true
+                    state.selectedActive = true
+                    state.notice = ProtectionNotice.TargetAppEntered(5)
+                }
+            }
+            ForegroundMonitorDecision.OTHER_APP -> {
+                if (shouldApplyTargetForegroundTransition(state.known, state.selectedActive, false)) {
+                    state.known = true
+                    state.selectedActive = false
+                    state.notice = ProtectionNotice.TargetAppLeft
+                }
+            }
+        }
+    }
+
+    private fun applyLifecycle(
+        activityState: UsageActivityState,
+        event: Int,
+        packageName: String,
+        activity: String
+    ) {
+        reduceUsageActivityState(
+            activityState,
+            event,
+            packageName,
+            activity,
+            Build.VERSION_CODES.Q
+        )
+    }
+
+    @Test
+    fun repeatedSplitScreenSwitchesDoNotLetPausedVisibleResidueKeepSelectedAppActive() {
+        val activities = UsageActivityState()
+        val published = PublishedState()
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
+        applyDecision(
+            published,
+            resolveForegroundMonitorDecision(
+                resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+            )
+        )
+        assertEquals(
+            "已进入所选应用；5分钟后启动静止检测",
+            ProtectionNoticeText.render(published.notice)
+        )
+
+        repeat(8) {
+            // The selected window loses RESUMED but remains visible. Deliberately
+            // omit STOPPED to reproduce the stale visibility evidence from #81.
+            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
+            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
+            val otherDecision = resolveForegroundMonitorDecision(
+                resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+            )
+            assertEquals(ForegroundMonitorDecision.OTHER_APP, otherDecision)
+            applyDecision(published, otherDecision)
+            assertEquals(
+                "已离开所选应用，睡眠检测已暂停",
+                ProtectionNoticeText.render(published.notice)
+            )
+            assertTrue(activities.visibleActivityKeys.contains("selected\u0000Reader"))
+
+            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
+            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
+            val selectedDecision = resolveForegroundMonitorDecision(
+                resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+            )
+            assertEquals(ForegroundMonitorDecision.SELECTED_APP, selectedDecision)
+            applyDecision(published, selectedDecision)
+            assertEquals(
+                "已进入所选应用；5分钟后启动静止检测",
+                ProtectionNoticeText.render(published.notice)
+            )
+        }
+
+        // The reducer may still contain many paused-visible records, but those
+        // records cannot override the RESUMED foreground decision.
+        assertTrue(activities.pausedVisibleCounts["selected\u0000Reader"]!! > 0)
+        assertEquals(
+            SelectedForegroundState.SELECTED_APP,
+            resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+        )
+    }
+
+    @Test
+    fun simultaneousSelectedAndOtherResumesPublishUnknownAndRecoverOnNextUnambiguousEvent() {
+        val activities = UsageActivityState()
+        val published = PublishedState()
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
+        applyDecision(
+            published,
+            resolveForegroundMonitorDecision(
+                resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+            )
+        )
+        assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
+        val ambiguous = resolveForegroundMonitorDecision(
+            resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+        )
+        assertEquals(ForegroundMonitorDecision.UNKNOWN, ambiguous)
+        applyDecision(published, ambiguous)
+        assertFalse(published.known)
+        assertEquals(
+            "睡眠保护已启动，正在等待监测条件",
+            ProtectionNoticeText.render(published.notice)
+        )
+
+        // Once the other window pauses, the selected package is the only
+        // remaining RESUMED group and the normal entered notice can return.
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
+        val recovered = resolveForegroundMonitorDecision(
+            resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+        )
+        assertEquals(ForegroundMonitorDecision.SELECTED_APP, recovered)
+        applyDecision(published, recovered)
+        assertTrue(published.known)
+        assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
+    }
+
+    @Test
+    fun noResumedActivityIsUnknownRatherThanAnAppLeftTransition() {
+        val decision = resolveForegroundMonitorDecision(SelectedForegroundState.NO_RESUMED_ACTIVITY)
+        assertEquals(ForegroundMonitorDecision.UNKNOWN, decision)
+
+        val published = PublishedState(known = true, selectedActive = true)
+        applyDecision(published, decision)
+
+        assertFalse(published.known)
+        assertFalse(published.selectedActive)
+        assertEquals(
+            "睡眠保护已启动，正在等待监测条件",
+            ProtectionNoticeText.render(published.notice)
+        )
+        assertFalse(shouldApplyTargetForegroundTransition(true, false, false))
+    }
+
+    @Test
+    fun repeatedSameForegroundStateDoesNotRepublishTransition() {
+        assertTrue(shouldApplyTargetForegroundTransition(false, false, false))
+        assertTrue(shouldApplyTargetForegroundTransition(true, false, true))
+        assertTrue(shouldApplyTargetForegroundTransition(true, true, false))
+        assertFalse(shouldApplyTargetForegroundTransition(true, true, true))
+        assertFalse(shouldApplyTargetForegroundTransition(true, false, false))
+    }
+
+    @Test
+    fun everyUsageEventsQueryFailureBecomesUnknownInsteadOfAppLeft() {
+        val failures = listOf(
+            UsageEventsQueryExecutor.Outcome.TimedOut,
+            UsageEventsQueryExecutor.Outcome.Busy,
+            UsageEventsQueryExecutor.Outcome.Failed(IllegalStateException("query failed")),
+            UsageEventsQueryExecutor.Outcome.Closed
+        )
+
+        failures.forEach { outcome ->
+            val notice = foregroundQueryFailureNotice(outcome)
+            assertEquals(
+                ProtectionNotice.ForegroundStateUnknown(
+                    ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
+                ),
+                notice
+            )
+            assertEquals(
+                "睡眠保护已启动，正在等待监测条件",
+                ProtectionNoticeText.render(notice!!)
+            )
+        }
+
+        assertNull(foregroundQueryFailureNotice(UsageEventsQueryExecutor.Outcome.Success(emptyList())))
+    }
+}
