@@ -889,8 +889,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         val foreground = latestResumedActivityKey?.substringBefore('\u0000')
         lastForegroundPackage = foreground
-        val selectedAppActive = isSelectedAppActiveForSdk(
-            sdkInt = Build.VERSION.SDK_INT,
+        val selectedAppActive = isSelectedAppActive(
             latestResumedPackage = foreground,
             selectedPackages = selected
         )
