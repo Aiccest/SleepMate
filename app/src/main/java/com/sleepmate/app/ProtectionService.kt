@@ -685,7 +685,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
                     return false
                 }
-                val candidateState = recovered.first
+                val candidateState = recovered.state
                 val candidateLatest = candidateState.latestActivityKey
                 val latestResumeCount = candidateLatest?.let { candidateState.resumedCounts[it] ?: 0 } ?: 0
                 val activePageSummary = candidateState.resumedCounts.entries.joinToString(",") { entry ->
