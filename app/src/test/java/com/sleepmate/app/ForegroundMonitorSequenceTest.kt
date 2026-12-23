@@ -112,7 +112,7 @@ class ForegroundMonitorSequenceTest {
     }
 
     @Test
-    fun simultaneousSelectedAndOtherResumesPublishUnknownAndRecoverOnNextUnambiguousEvent() {
+    fun selectedAppRemainsActiveWhenOtherAppsAreAlsoResumedInMultiWindow() {
         val activities = UsageActivityState()
         val published = PublishedState()
 
@@ -125,27 +125,27 @@ class ForegroundMonitorSequenceTest {
         )
         assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
 
+        // Android multi-resume keeps both split-screen and floating-window
+        // activities RESUMED. The selected app remains eligible for monitoring.
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
-        val ambiguous = resolveForegroundMonitorDecision(
+        val selectedStillActive = resolveForegroundMonitorDecision(
             resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
         )
-        assertEquals(ForegroundMonitorDecision.UNKNOWN, ambiguous)
-        applyDecision(published, ambiguous)
-        assertFalse(published.known)
+        assertEquals(ForegroundMonitorDecision.SELECTED_APP, selectedStillActive)
+        applyDecision(published, selectedStillActive)
+        assertTrue(published.known)
+        assertTrue(published.selectedActive)
         assertEquals(
-            "睡眠保护已启动，正在等待监测条件",
+            "已进入所选应用；5分钟后启动静止检测",
             ProtectionNoticeText.render(published.notice)
         )
 
-        // Once the other window pauses, the selected package is the only
-        // remaining RESUMED group and the normal entered notice can return.
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
-        val recovered = resolveForegroundMonitorDecision(
+        val afterOtherPauses = resolveForegroundMonitorDecision(
             resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
         )
-        assertEquals(ForegroundMonitorDecision.SELECTED_APP, recovered)
-        applyDecision(published, recovered)
-        assertTrue(published.known)
+        assertEquals(ForegroundMonitorDecision.SELECTED_APP, afterOtherPauses)
+        applyDecision(published, afterOtherPauses)
         assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
     }
 
