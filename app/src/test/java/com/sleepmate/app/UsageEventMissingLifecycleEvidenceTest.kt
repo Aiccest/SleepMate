@@ -3,6 +3,7 @@ package com.sleepmate.app
 import android.app.usage.UsageEvents
 import android.os.Build
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -43,14 +44,39 @@ class UsageEventMissingLifecycleEvidenceTest {
     }
 
     @Test
-    fun stoppedWithoutPriorPausedDoesNotCloseResumedCount() {
+    fun stoppedWithoutPriorPausedClosesUnmatchedResumedActivity() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader", Build.VERSION_CODES.Q)
 
-        // STOPPED is intentionally not allowed to consume a possibly newer
-        // same-class RESUMED instance because UsageEvents exposes no instance ID.
+        assertFalse(state.resumedCounts.containsKey("selected\u0000Reader"))
+        assertFalse(state.visibleActivityKeys.contains("selected\u0000Reader"))
+    }
+
+    @Test
+    fun repeatedStoppedWithoutPausedDoesNotAccumulatePhantomResumedActivities() {
+        val state = UsageActivityState()
+        repeat(3) {
+            reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
+            reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader", Build.VERSION_CODES.Q)
+        }
+
+        assertTrue(state.resumedCounts.isEmpty())
+        assertTrue(state.visibleActivityKeys.isEmpty())
+    }
+
+    @Test
+    fun stoppedAfterPausedClosesOldInstanceWithoutConsumingNewResumedInstance() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
+
+        // The old instance's STOPPED arrives after the new instance resumed.
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader", Build.VERSION_CODES.Q)
+
         assertEquals(1, state.resumedCounts["selected\u0000Reader"])
         assertTrue(state.visibleActivityKeys.contains("selected\u0000Reader"))
+        assertTrue(state.pausedVisibleCounts.isEmpty())
     }
 }
