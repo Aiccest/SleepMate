@@ -331,6 +331,32 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
+    fun stoppedWithoutPausedClosesOneUnmatchedResumedInstance() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
+
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q)
+
+        assertTrue(state.resumedCounts.isEmpty())
+        assertFalse(state.visibleActivityKeys.contains("reader\\u0000Main"))
+        assertEquals(SelectedForegroundState.NO_RESUMED_ACTIVITY,
+            resolveSelectedForegroundState(state.resumedCounts, setOf("reader")))
+    }
+
+    @Test
+    fun stoppedWithoutPausedClosesOnlyOneOfMultipleUnmatchedResumedInstances() {
+        val state = UsageActivityState()
+        repeat(2) {
+            reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
+        }
+
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q)
+
+        assertEquals(1, state.resumedCounts["reader\\u0000Main"])
+        assertTrue(state.visibleActivityKeys.contains("reader\\u0000Main"))
+    }
+
+    @Test
     fun stoppedWithoutClassNameDoesNotClearResumedActivitiesInPackage() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
