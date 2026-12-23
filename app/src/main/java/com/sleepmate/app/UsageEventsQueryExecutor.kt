@@ -158,3 +158,7 @@ internal data class UsageEventSnapshot(
     val packageName: String,
     val className: String?
 )
+/** One UsageEvents worker budget for the whole app process, across Service recreation. */
+internal object ProcessUsageEventsQueryExecutor {
+    val instance = UsageEventsQueryExecutor<List<UsageEventSnapshot>?>()
+}
