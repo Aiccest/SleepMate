@@ -233,6 +233,30 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
+    fun multipleSelectedPackagesResumedAreStillSelectedForeground() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected.reader", "Reader", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected.video", "Video", Build.VERSION_CODES.Q)
+
+        assertEquals(
+            SelectedForegroundState.SELECTED_APP,
+            resolveSelectedForegroundState(state.resumedCounts, setOf("selected.reader", "selected.video"))
+        )
+    }
+
+    @Test
+    fun multipleNonSelectedPackagesResumedAreStillOtherForeground() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other.reader", "Reader", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other.video", "Video", Build.VERSION_CODES.Q)
+
+        assertEquals(
+            SelectedForegroundState.OTHER_APP,
+            resolveSelectedForegroundState(state.resumedCounts, setOf("selected"))
+        )
+    }
+
+    @Test
     fun noResumedActivityIsNotMistakenForAnotherApp() {
         assertEquals(
             SelectedForegroundState.NO_RESUMED_ACTIVITY,
