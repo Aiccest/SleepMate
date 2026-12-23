@@ -6,6 +6,8 @@ on:
   pull_request:
     branches:
       - main
+      - fix/split-screen-foreground-selection
+      - fix/split-screen-foreground-ambiguity
   push:
     branches:
       - main
