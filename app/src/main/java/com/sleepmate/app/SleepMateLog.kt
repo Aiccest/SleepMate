@@ -149,6 +149,7 @@ object SleepMateLog {
         Thread(runnable, "SleepMateLogWriter").apply { isDaemon = true }
     }
     private val stateLock = Any()
+    private val diagnosticSettingsLock = Any()
     private val pendingEntries = mutableListOf<QueuedEntry>()
     private val writeOperations = ArrayDeque<WriteOperation>()
     private var writerScheduled = false
@@ -477,7 +478,7 @@ object SleepMateLog {
         key: String,
         enabled: Boolean,
         defaultValue: Boolean,
-    ): Boolean = synchronized(stateLock) {
+    ): Boolean = synchronized(diagnosticSettingsLock) {
         var preferences: android.content.SharedPreferences? = null
         var hadStoredValue = false
         var previousValue = defaultValue
