@@ -1067,7 +1067,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         lastForegroundPackage = foreground
         val selectedVisibleActivities = usageActivityState.visibleActivityKeys
             .filter { it.substringBefore('\u0000') in selected }
-        val selectedAppVisible = selectedVisibleActivities.isNotEmpty()
+        val selectedAppActive = isSelectedAppActiveForSdk(
+            sdkInt = Build.VERSION.SDK_INT,
+            latestResumedPackage = foreground,
+            selectedPackages = selected,
+            resumedActivityKeys = usageActivityState.resumedCounts.keys
+        )
         if (lastLoggedForegroundPackage != foreground) {
             SleepMateLog.add(
                 this,
