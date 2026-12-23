@@ -57,12 +57,10 @@ class ForegroundMonitorSequenceTest {
             ProtectionNoticeText.render(published.notice)
         )
 
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
         repeat(8) { switch ->
-            if (switch > 0) {
-                applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
-            }
-            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
-            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
+            val otherActivity = "Video$switch"
+            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", otherActivity)
             val selectedStillVisible =
                 isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
             assertEquals(true, selectedStillVisible)
@@ -73,7 +71,7 @@ class ForegroundMonitorSequenceTest {
                 ProtectionNoticeText.render(published.notice)
             )
 
-            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
+            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", otherActivity)
             assertEquals(
                 true,
                 isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
