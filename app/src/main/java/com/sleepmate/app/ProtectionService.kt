@@ -60,7 +60,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private val processedUsageEvents = LinkedHashSet<String>()
     private var foregroundMonitorJob: Job? = null
     private var lastMonitorHeartbeatAt = 0L
-    private var lastLoggedForegroundPackage: String? = null
+    private var lastLoggedForegroundSnapshot: String? = null
     private var lastStartAction: String = "尚未收到启动请求"
     private var lastStartId: Int = 0
     private var sensorRegistered = false
@@ -247,7 +247,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             usageActivityState = UsageActivityState()
             processedUsageEvents.clear()
             lastForegroundPackage = null
-            lastLoggedForegroundPackage = null
+            lastLoggedForegroundSnapshot = null
         }
         val deliveredStartRequestId = intent
             ?.getLongExtra(EXTRA_START_REQUEST_ID, -1L)
@@ -475,7 +475,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             processedUsageEvents.clear()
             awaitingForegroundEventSinceWallTimeMs = 0L
             lastForegroundPackage = null
-            lastLoggedForegroundPackage = null
+            lastLoggedForegroundSnapshot = null
             setTargetAppForeground(false)
             return true
         }
@@ -923,17 +923,19 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 ?.substringBefore('\u0000')
         lastForegroundPackage = foreground
 
-        if (lastLoggedForegroundPackage != foreground) {
+        val selectedForegroundLabel = when (selectedForegroundState) {
+            SelectedAppForegroundState.FOREGROUND -> "1"
+            SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> "假1"
+            SelectedAppForegroundState.NOT_VISIBLE -> "0"
+            SelectedAppForegroundState.UNKNOWN -> "未知"
+        }
+        val foregroundSnapshot = "${foreground ?: "无/未知"}($selectedForegroundLabel)"
+        if (lastLoggedForegroundSnapshot != foregroundSnapshot) {
             SleepMateLog.add(
                 this,
-                "前台应用识别变化：${lastLoggedForegroundPackage ?: "无/未知"} → ${foreground ?: "无/未知"}；所选应用状态=${when (selectedForegroundState) {
-                    SelectedAppForegroundState.FOREGROUND -> "1"
-                    SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> "假1"
-                    SelectedAppForegroundState.NOT_VISIBLE -> "0"
-                    SelectedAppForegroundState.UNKNOWN -> "未知"
-                }}"
+                "前台应用识别变化：${lastLoggedForegroundSnapshot ?: "无/未知"} → $foregroundSnapshot"
             )
-            lastLoggedForegroundPackage = foreground
+            lastLoggedForegroundSnapshot = foregroundSnapshot
         }
         setTargetAppForeground(selectedAppActive)
         return true
