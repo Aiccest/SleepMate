@@ -630,7 +630,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
 
         val isInitialRecovery = lastUsageEventQueryAt == 0L
-        var resolvedForegroundAmbiguous = false
         val snapshots: List<UsageEventSnapshot>
         if (isInitialRecovery) {
             // Widen the startup replay only while the current foreground Activity
@@ -731,8 +730,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     resolvedRecentSnapshots = recovered.second
                     resolvedState = candidateState
                     resolvedLastForegroundEventTimestamp = recovered.third
-                    resolvedForegroundAmbiguous =
-                        candidateForegroundState == SelectedForegroundState.AMBIGUOUS
                     val recoveredActivePages = candidateState.resumedCounts.entries
                         .filter { it.value > 0 }
                         .joinToString(",") { entry ->
@@ -925,7 +922,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             selected
         )
         val foregroundDecision = resolveForegroundMonitorDecision(selectedForegroundState)
-        if (foregroundDecision == ForegroundMonitorDecision.UNKNOWN || resolvedForegroundAmbiguous) {
+        if (foregroundDecision == ForegroundMonitorDecision.UNKNOWN) {
             lastForegroundPackage = null
             val resumedPackages = usageActivityState.resumedCounts.entries
                 .filter { it.value > 0 }
@@ -933,13 +930,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 .distinct()
                 .sorted()
                 .joinToString(",")
-            val reason = if (
-                selectedForegroundState == SelectedForegroundState.AMBIGUOUS || resolvedForegroundAmbiguous
-            ) {
-                "多个不同应用同时处于RESUMED（$resumedPackages），无法确定顶层焦点"
-            } else {
-                "当前没有可确认的RESUMED页面"
-            }
+            val reason = "当前没有可确认的RESUMED页面（$resumedPackages）"
             markForegroundStateUnknown(
                 reason = "$reason；保留事件状态与查询锚点",
                 notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING,
