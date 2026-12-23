@@ -1081,7 +1081,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             lastLoggedForegroundPackage = foreground
         }
         logSelectedForegroundSnapshot(selected, "incremental")
-        setTargetAppForeground(selectedAppVisible)
+        setTargetAppForeground(selectedAppActive)
         return true
     }
 
