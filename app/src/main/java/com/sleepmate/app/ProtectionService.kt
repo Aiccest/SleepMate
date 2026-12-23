@@ -900,7 +900,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             if (!isInitialRecovery && eventTypeName != null) {
                 val eventPackage = item.packageName
-                val relevant = eventPackage in selected ||
+                val relevant = eventTypeName == "STOPPED" ||
+                    eventPackage in selected ||
                     selectedVisibleBefore != selectedVisibleAfter ||
                     diagnosticMatches.isNotEmpty()
                 if (relevant) {
