@@ -286,7 +286,7 @@ class UsageEventDeduplicationTest {
         // The old instance's STOPPED arrives after the new instance resumed.
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q)
 
-        assertEquals(1, state.resumedCounts["reader\\u0000Main"])
+        assertEquals(1, state.resumedCounts["reader\u0000Main"])
         assertTrue(state.visibleActivityKeys.contains("reader\\u0000Main"))
         assertTrue(state.pausedVisibleCounts.isEmpty())
     }
