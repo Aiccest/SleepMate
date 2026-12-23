@@ -163,6 +163,35 @@ class ForegroundMonitorSequenceTest {
     }
 
     @Test
+    fun repeatedSplitScreenFocusChangesDoNotKeepSelectedAppVisibleAfterStopped() {
+        val activities = UsageActivityState()
+        val published = PublishedState()
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
+        applyDecision(published, isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected")))
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
+        assertTrue(activities.pausedVisibleCounts.isEmpty())
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader")
+
+        val selectedVisible = isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
+        assertEquals(false, selectedVisible)
+        applyDecision(published, selectedVisible)
+        assertEquals(
+            "已离开所选应用，睡眠检测已暂停",
+            ProtectionNoticeText.render(published.notice)
+        )
+    }
+
+    @Test
     fun repeatedSameForegroundStateDoesNotRepublishTransition() {
         val state = PublishedState(selectedActive = true, notice = ProtectionNotice.TargetAppEntered(5))
         val originalNotice = state.notice
