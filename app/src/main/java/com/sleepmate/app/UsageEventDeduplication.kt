@@ -123,22 +123,12 @@ internal fun reduceUsageActivityState(
                 resumed.keys.removeAll { it.startsWith(packagePrefix) }
                 pausedVisible.keys.removeAll { it.startsWith(packagePrefix) }
             } else {
-                // STOPPED closes the Activity's remaining paused-visible state.
-                // With no resumed instance left, retaining extra PAUSED counts
-                // leaves a phantom visible Activity when an OEM repeats PAUSED.
-                val resumedCount = resumed[activityKey] ?: 0
-                if (resumedCount == 0) {
-                    pausedVisible.remove(activityKey)
-                } else {
-                    val pausedRemaining = (pausedVisible[activityKey] ?: 0) - 1
-                    if (pausedRemaining > 0) pausedVisible[activityKey] = pausedRemaining
-                    else if (pausedRemaining == 0) pausedVisible.remove(activityKey)
-                    else {
-                        val resumedRemaining = resumedCount - 1
-                        if (resumedRemaining > 0) resumed[activityKey] = resumedRemaining
-                        else resumed.remove(activityKey)
-                    }
-                }
+                // STOPPED closes paused-visible state only. UsageEvents has no
+                // Activity instance ID, so a late STOPPED must never consume a
+                // RESUMED count that may belong to a newer instance of this class.
+                val pausedRemaining = (pausedVisible[activityKey] ?: 0) - 1
+                if (pausedRemaining > 0) pausedVisible[activityKey] = pausedRemaining
+                else if (pausedRemaining <= 0) pausedVisible.remove(activityKey)
 
                 if ((pausedVisible[activityKey] ?: 0) + (resumed[activityKey] ?: 0) > 0) {
                     current.visibleActivityKeys.add(activityKey)
@@ -151,17 +141,16 @@ internal fun reduceUsageActivityState(
 }
 
 /**
- * Android 10+ can keep a selected app visible while another app is resumed
- * (split-screen). Visibility alone does not mean the selected app is active;
- * use the Activity's RESUMED state to decide whether monitoring should run.
+ * On Android 10+, a selected app remains in the monitoring scope while any
+ * of its Activities are visible, including a PAUSED split-screen Activity.
  */
 internal fun isSelectedAppActiveForSdk(
     sdkInt: Int,
     latestResumedPackage: String?,
     selectedPackages: Set<String>,
-    resumedActivityKeys: Set<String>
+    visibleActivityKeys: Set<String>
 ): Boolean = if (sdkInt >= Build.VERSION_CODES.Q) {
-    resumedActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
+    visibleActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
 } else {
     latestResumedPackage != null && latestResumedPackage in selectedPackages
 }
