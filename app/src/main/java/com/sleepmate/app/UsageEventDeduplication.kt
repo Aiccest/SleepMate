@@ -169,10 +169,9 @@ internal fun isSelectedAppVisible(
 
 /** Avoids repeating a foreground transition when the published state is already current. */
 internal fun shouldApplyTargetForegroundTransition(
-    foregroundStateKnown: Boolean,
-    currentTargetAppForeground: Boolean,
+    currentTargetAppForeground: Boolean?,
     nextTargetAppForeground: Boolean
-): Boolean = !foregroundStateKnown || currentTargetAppForeground != nextTargetAppForeground
+): Boolean = currentTargetAppForeground != nextTargetAppForeground
 
 /** Query failures never prove that the selected app was left. */
 internal fun foregroundQueryFailureNotice(
