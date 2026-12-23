@@ -95,7 +95,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private val foregroundRefreshMutex = Mutex()
     // Invalidates results whose UsageEvents read overlapped a screen-off or target change.
     private val foregroundRefreshGeneration = AtomicLong(0L)
-    private val usageEventsQueryExecutor = UsageEventsQueryExecutor<List<UsageEventSnapshot>?>()
+    private val usageEventsQueryExecutor = ProcessUsageEventsQueryExecutor.instance
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
@@ -1878,7 +1878,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         protectionJob?.cancel()
         foregroundMonitorJob?.cancel()
         scope.cancel()
-        usageEventsQueryExecutor.close()
         unregisterMotionSensor("保护服务销毁", "服务停止")
         if (screenReceiverRegistered) {
             try { unregisterReceiver(screenReceiver) } catch (_: Exception) { }
