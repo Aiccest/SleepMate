@@ -463,10 +463,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         foregroundMonitorJob = null
     }
 
-    private suspend fun refreshForegroundState(): Boolean =
-        foregroundRefreshMutex.withLock { refreshForegroundStateLocked() }
+    private suspend fun refreshForegroundState(queryTimeoutMs: Long = USAGE_EVENTS_QUERY_TIMEOUT_MS): Boolean =
+        foregroundRefreshMutex.withLock { refreshForegroundStateLocked(queryTimeoutMs) }
 
-    private suspend fun refreshForegroundStateLocked(): Boolean {
+    private suspend fun refreshForegroundStateLocked(queryTimeoutMs: Long): Boolean {
         if (!screenInteractive) return false
         val refreshGeneration = foregroundRefreshGeneration.get()
         val selected = try {
@@ -536,7 +536,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
         suspend fun readEvents(startTime: Long): List<UsageEventSnapshot>? {
             val outcome = withContext(Dispatchers.IO) {
-                usageEventsQueryExecutor.execute(USAGE_EVENTS_QUERY_TIMEOUT_MS) {
+                usageEventsQueryExecutor.execute(queryTimeoutMs) {
                     val events = usageStatsManager.queryEvents(startTime, now) ?: return@execute null
                     val result = ArrayList<UsageEventSnapshot>()
                     val event = UsageEvents.Event()
@@ -567,7 +567,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 UsageEventsQueryExecutor.Outcome.TimedOut -> {
                     if (screenInteractive && refreshGeneration == foregroundRefreshGeneration.get()) {
-                        SleepMateLog.add(this, "UsageEvents查询超过" + USAGE_EVENTS_QUERY_TIMEOUT_MS + "毫秒；前台状态转为未知，暂停检测；等待当前系统查询实际结束后再重试")
+                        SleepMateLog.add(this, "UsageEvents查询超过" + queryTimeoutMs + "毫秒；前台状态转为未知，暂停检测；等待当前系统查询实际结束后再重试")
                         markForegroundStateUnknown("UsageEvents查询超时")
                     }
                     return null
@@ -1675,7 +1675,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             for (checkAtMs in listOf(500L, 1500L)) {
                 delay(checkAtMs - previousCheckAt)
                 previousCheckAt = checkAtMs
-                val usageQuerySucceeded = refreshForegroundState()
+                val usageQuerySucceeded = refreshForegroundState(queryTimeoutMs = 1_500L)
                 val freshLauncherEvent = lastForegroundEventTimestamp > homeRequestAt
                 returnedToLauncher = usageQuerySucceeded && freshLauncherEvent &&
                     lastForegroundPackage == homeHandler.packageName
