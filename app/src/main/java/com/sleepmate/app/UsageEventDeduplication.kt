@@ -164,7 +164,7 @@ internal fun isSelectedAppVisible(
     selectedPackages: Set<String>
 ): Boolean? {
     if (visibleActivityKeys.isEmpty()) return null
-    return visibleActivityKeys.any { it.substringBefore('\\u0000') in selectedPackages }
+    return visibleActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
 }
 
 /** Avoids repeating a foreground transition when the published state is already current. */
