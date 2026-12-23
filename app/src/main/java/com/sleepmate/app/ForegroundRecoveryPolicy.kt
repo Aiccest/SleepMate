@@ -23,14 +23,14 @@ internal fun shouldDeferRecoveredNonTargetForeground(
             RECOVERED_FOREGROUND_PRE_CREATION_GRACE_MS
 
 
-/** A RESUMED record is fresh only when it occurred after the current unresolved wait began. */
-internal fun isForegroundResumeEventFresh(
+/** A lifecycle record is fresh only when it occurred after the current unresolved wait began. */
+internal fun isForegroundLifecycleEventFresh(
     eventTimestamp: Long,
     waitingStartedAtWallTimeMs: Long
 ): Boolean = waitingStartedAtWallTimeMs > 0L && eventTimestamp >= waitingStartedAtWallTimeMs
 
-/** A fresh RESUMED event resolves recovery only if an Activity remains resumed. */
+/** A fresh lifecycle record resolves recovery when at least one Activity remains visible. */
 internal fun shouldResolveForegroundRecoveryWait(
-    observedFreshResume: Boolean,
-    hasActiveResumedActivity: Boolean
-): Boolean = observedFreshResume && hasActiveResumedActivity
+    observedFreshLifecycleEvent: Boolean,
+    hasVisibleActivity: Boolean
+): Boolean = observedFreshLifecycleEvent && hasVisibleActivity
