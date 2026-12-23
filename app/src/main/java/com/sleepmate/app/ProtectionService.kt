@@ -575,7 +575,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 UsageEventsQueryExecutor.Outcome.TimedOut -> {
                     if (screenInteractive && refreshGeneration == foregroundRefreshGeneration.get()) {
                         SleepMateLog.add(this, "UsageEvents查询超过" + queryTimeoutMs + "毫秒；前台状态转为未知，暂停检测；等待当前系统查询实际结束后再重试")
-                        markForegroundStateUnknown("UsageEvents查询超时")
+                        markForegroundStateUnknown(
+                            "UsageEvents查询超时",
+                            notificationReason = foregroundQueryFailureNotice(outcome)?.reason
+                                ?: ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
+                        )
                     }
                     return null
                 }
@@ -592,7 +596,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         } else {
                             SleepMateLog.add(this, "上一条UsageEvents查询仍未实际结束；本轮不启动并行查询，前台状态保持未知")
                         }
-                        markForegroundStateUnknown("UsageEvents查询仍在执行")
+                        markForegroundStateUnknown(
+                            "UsageEvents查询仍在执行",
+                            notificationReason = foregroundQueryFailureNotice(outcome)?.reason
+                                ?: ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
+                        )
                     }
                     return null
                 }
@@ -601,11 +609,21 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     val error = outcome.error
                     SleepMateLog.add(this, "UsageStats前台事件查询/读取失败：" + error.javaClass.simpleName + ": " + error.message + "；状态转为未知，暂停检测并稍后重试")
                     Log.e(TAG, "前台应用事件查询/读取失败", error)
-                    markForegroundStateUnknown("UsageEvents查询或读取异常")
+                    markForegroundStateUnknown(
+                        "UsageEvents查询或读取异常",
+                        notificationReason = foregroundQueryFailureNotice(outcome)?.reason
+                            ?: ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
+                    )
                     return null
                 }
                 UsageEventsQueryExecutor.Outcome.Closed -> {
-                    if (screenInteractive && refreshGeneration == foregroundRefreshGeneration.get()) markForegroundStateUnknown("UsageEvents查询执行器已关闭")
+                    if (screenInteractive && refreshGeneration == foregroundRefreshGeneration.get()) {
+                        markForegroundStateUnknown(
+                            "UsageEvents查询执行器已关闭",
+                            notificationReason = foregroundQueryFailureNotice(outcome)?.reason
+                                ?: ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
+                        )
+                    }
                     return null
                 }
             }
@@ -906,7 +924,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             usageActivityState.resumedCounts,
             selected
         )
-        if (selectedForegroundState == SelectedForegroundState.AMBIGUOUS || resolvedForegroundAmbiguous) {
+        val foregroundDecision = resolveForegroundMonitorDecision(selectedForegroundState)
+        if (foregroundDecision == ForegroundMonitorDecision.UNKNOWN || resolvedForegroundAmbiguous) {
             lastForegroundPackage = null
             val resumedPackages = usageActivityState.resumedCounts.entries
                 .filter { it.value > 0 }
@@ -914,8 +933,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 .distinct()
                 .sorted()
                 .joinToString(",")
+            val reason = if (
+                selectedForegroundState == SelectedForegroundState.AMBIGUOUS || resolvedForegroundAmbiguous
+            ) {
+                "多个不同应用同时处于RESUMED（$resumedPackages），无法确定顶层焦点"
+            } else {
+                "当前没有可确认的RESUMED页面"
+            }
             markForegroundStateUnknown(
-                reason = "多个不同应用同时处于RESUMED（$resumedPackages），无法确定顶层焦点；保留事件状态与查询锚点",
+                reason = "$reason；保留事件状态与查询锚点",
                 notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING,
                 preserveUsageEventState = true
             )
@@ -923,7 +949,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         val foreground = latestResumedActivityKey?.substringBefore('\u0000')
         lastForegroundPackage = foreground
-        val selectedAppActive = selectedForegroundState == SelectedForegroundState.SELECTED_APP
+        val selectedAppActive = foregroundDecision == ForegroundMonitorDecision.SELECTED_APP
         if (shouldDeferRecoveredNonTargetForeground(
                 isServiceRecovery = serviceRecoveryNeedsFreshForegroundEvent,
                 selectedAppResumed = selectedAppActive,
@@ -1002,8 +1028,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             awaitingForegroundResumeAfterTimestamp =
                 if (wasAwaitingFreshForegroundResume) System.currentTimeMillis() else 0L
             // Query failures break the event timeline and require a bounded replay.
-            // Multi-resume ambiguity is different: the event stream is valid, only
-            // the top-resumed window is unknown, so retain its incremental anchor.
+            // A valid event stream with no decisive foreground page (multi-resume or
+            // no RESUMED Activity) is not a query failure; retain its reducer state
+            // and incremental anchor while waiting for the next lifecycle event.
             lastUsageEventQueryAt = 0L
             lastForegroundEventTimestamp = 0L
             if (resetRecoveryThrottle) lastInitialUsageRecoveryAttemptElapsedMs = 0L
@@ -1031,7 +1058,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private fun setTargetAppForeground(active: Boolean) {
-        if (foregroundStateKnown && targetAppForeground == active) return
+        if (!shouldApplyTargetForegroundTransition(foregroundStateKnown, targetAppForeground, active)) return
         foregroundStateKnown = true
         targetAppForeground = active
         SleepMateLog.add(this, if (active) "所选监测应用进入前台；恢复睡眠检测" else "已离开全部所选监测应用；暂停睡眠检测")
