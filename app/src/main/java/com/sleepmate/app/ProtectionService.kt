@@ -908,12 +908,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         )
         if (selectedForegroundState == SelectedForegroundState.AMBIGUOUS || resolvedForegroundAmbiguous) {
             lastForegroundPackage = null
-            SleepMateLog.add(
-                this,
-                "多个不同应用同时处于RESUMED；UsageEvents无法确认哪个窗口拥有焦点；保留增量事件状态与查询锚点，暂停睡眠检测"
-            )
+            val resumedPackages = usageActivityState.resumedCounts.entries
+                .filter { it.value > 0 }
+                .map { it.key.substringBefore('\u0000') }
+                .distinct()
+                .sorted()
+                .joinToString(",")
             markForegroundStateUnknown(
-                reason = "多个分屏应用同时处于RESUMED，无法确定顶层焦点",
+                reason = "多个不同应用同时处于RESUMED（$resumedPackages），无法确定顶层焦点；保留事件状态与查询锚点",
                 notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING,
                 preserveUsageEventState = true
             )
