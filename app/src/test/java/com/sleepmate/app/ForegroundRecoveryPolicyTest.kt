@@ -10,7 +10,7 @@ class ForegroundRecoveryPolicyTest {
         assertTrue(
             shouldDeferRecoveredNonTargetForeground(
                 isServiceRecovery = true,
-                selectedAppResumed = false,
+                selectedAppVisible = false,
                 latestResumedEventTimestamp = 8_999L,
                 serviceCreatedAtWallTimeMs = 10_000L
             )
@@ -22,7 +22,7 @@ class ForegroundRecoveryPolicyTest {
         assertFalse(
             shouldDeferRecoveredNonTargetForeground(
                 isServiceRecovery = true,
-                selectedAppResumed = false,
+                selectedAppVisible = false,
                 latestResumedEventTimestamp = 9_933L,
                 serviceCreatedAtWallTimeMs = 10_000L
             )
@@ -34,7 +34,7 @@ class ForegroundRecoveryPolicyTest {
         assertFalse(
             shouldDeferRecoveredNonTargetForeground(
                 isServiceRecovery = true,
-                selectedAppResumed = false,
+                selectedAppVisible = false,
                 latestResumedEventTimestamp =
                     10_000L - RECOVERED_FOREGROUND_PRE_CREATION_GRACE_MS,
                 serviceCreatedAtWallTimeMs = 10_000L
@@ -47,7 +47,7 @@ class ForegroundRecoveryPolicyTest {
         assertTrue(
             shouldDeferRecoveredNonTargetForeground(
                 isServiceRecovery = true,
-                selectedAppResumed = false,
+                selectedAppVisible = false,
                 latestResumedEventTimestamp =
                     10_000L - RECOVERED_FOREGROUND_PRE_CREATION_GRACE_MS - 1L,
                 serviceCreatedAtWallTimeMs = 10_000L
@@ -60,7 +60,7 @@ class ForegroundRecoveryPolicyTest {
         assertFalse(
             shouldDeferRecoveredNonTargetForeground(
                 isServiceRecovery = true,
-                selectedAppResumed = true,
+                selectedAppVisible = true,
                 latestResumedEventTimestamp = 8_000L,
                 serviceCreatedAtWallTimeMs = 10_000L
             )
@@ -72,7 +72,7 @@ class ForegroundRecoveryPolicyTest {
         assertFalse(
             shouldDeferRecoveredNonTargetForeground(
                 isServiceRecovery = true,
-                selectedAppResumed = false,
+                selectedAppVisible = false,
                 latestResumedEventTimestamp = 10_000L,
                 serviceCreatedAtWallTimeMs = 10_000L
             )
@@ -84,7 +84,7 @@ class ForegroundRecoveryPolicyTest {
         assertFalse(
             shouldDeferRecoveredNonTargetForeground(
                 isServiceRecovery = false,
-                selectedAppResumed = false,
+                selectedAppVisible = false,
                 latestResumedEventTimestamp = 8_000L,
                 serviceCreatedAtWallTimeMs = 10_000L
             )
