@@ -683,9 +683,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 val candidateState = recovered.state
                 val candidateLatest = candidateState.latestActivityKey
-                val latestResumeCount = candidateLatest?.let { candidateState.resumedCounts[it] ?: 0 } ?: 0
-                val activePageSummary = candidateState.resumedCounts.entries.joinToString(",") { entry ->
-                    "${entry.key.substringBefore('\u0000')}/${entry.key.substringAfter('\u0000')}×${entry.value}"
+                val activePageSummary = candidateState.resumedActivityKeys.joinToString(",") { key ->
+                    "${key.substringBefore('\u0000')}/${key.substringAfter('\u0000')}"
                 }
                 val replayEventTail = candidate.takeLast(10).joinToString(" || ") { item ->
                     val typeName = when {
@@ -718,7 +717,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     val resolution = "前台历史恢复已明确"
                     SleepMateLog.add(
                         this,
-                        "$resolution；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新页面恢复计数=$latestResumeCount；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=${recovered.outOfOrderAdjacentPairs}；最近10条事件=[$replayEventTail]；无需继续向更早历史追溯"
+                        "$resolution；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新活动页面=$candidateLatest；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=${recovered.outOfOrderAdjacentPairs}；最近10条事件=[$replayEventTail]；无需继续向更早历史追溯"
                     )
                     break
                 }
@@ -866,16 +865,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 val eventPackage = item.packageName
                 val relevant = eventPackage in selected || selectedVisibleBefore != selectedVisibleAfter
                 if (relevant) {
-                    val resumedSelected = usageActivityState.resumedCounts.entries
-                        .filter { it.key.substringBefore('\u0000') in selected }
-                        .sumOf { it.value }
-                    val pausedVisibleSelected = usageActivityState.pausedVisibleCounts.entries
-                        .filter { it.key.substringBefore('\u0000') in selected }
-                        .sumOf { it.value }
+                    val resumedSelectedKeys = usageActivityState.resumedActivityKeys
+                        .filter { it.substringBefore('\u0000') in selected }
+                    val pausedVisibleSelectedKeys = usageActivityState.pausedVisibleActivityKeys
+                        .filter { it.substringBefore('\u0000') in selected }
                     val latestResumedPackage = latestResumedActivityKey?.substringBefore('\u0000')
                     SleepMateLog.add(
                         this,
-                        "所选应用可见性取证：t=${item.timestamp}；type=$eventTypeName；event=${eventPackage}/${className ?: "<null>"}；resumedSelected=$resumedSelected；pausedVisibleSelected=$pausedVisibleSelected；visibleHasSelected=$selectedVisibleAfter；latestResumed=${latestResumedPackage ?: "无"}"
+                        "所选应用可见性取证：t=${item.timestamp}；type=$eventTypeName；event=${eventPackage}/${className ?: "<null>"}；resumedSelectedKeys=$resumedSelectedKeys；pausedVisibleSelectedKeys=$pausedVisibleSelectedKeys；visibleHasSelected=$selectedVisibleAfter；latestResumed=${latestResumedPackage ?: "无"}"
                     )
                 }
             }
@@ -901,9 +898,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         awaitingForegroundEventSinceWallTimeMs = 0L
         val selectedAppActive = selectedAppVisible ?: run {
             lastForegroundPackage = null
-            val resumedPackages = usageActivityState.resumedCounts.entries
-                .filter { it.value > 0 }
-                .map { it.key.substringBefore('\u0000') }
+            val resumedPackages = usageActivityState.resumedActivityKeys
+                .map { it.substringBefore('\u0000') }
                 .distinct()
                 .sorted()
                 .joinToString(",")
@@ -944,10 +940,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private fun logSelectedForegroundSnapshot(selected: Set<String>, phase: String) {
         val selectedVisibleKeys = usageActivityState.visibleActivityKeys
             .filter { it.substringBefore('\u0000') in selected }
-        val selectedResumedCounts = usageActivityState.resumedCounts
-            .filterKeys { it.substringBefore('\u0000') in selected }
-        val selectedPausedVisibleCounts = usageActivityState.pausedVisibleCounts
-            .filterKeys { it.substringBefore('\u0000') in selected }
+        val selectedResumedKeys = usageActivityState.resumedActivityKeys
+            .filter { it.substringBefore('\u0000') in selected }
+        val selectedPausedVisibleKeys = usageActivityState.pausedVisibleActivityKeys
+            .filter { it.substringBefore('\u0000') in selected }
         val latestResumed = latestResumedActivityKey
             ?.replace('\u0000', '/')
             ?: "none"
@@ -959,8 +955,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         SleepMateLog.add(
             this,
             "fgSnapshot phase=$phase; selectedVisibleKeys=$selectedVisibleKeys; " +
-                "selectedResumedCounts=$selectedResumedCounts; " +
-                "selectedPausedVisibleCounts=$selectedPausedVisibleCounts; " +
+                "selectedResumedKeys=$selectedResumedKeys; " +
+                "selectedPausedVisibleKeys=$selectedPausedVisibleKeys; " +
                 "latestResumed=$latestResumed; selectedAppState=${when (selectedForegroundState) {
                     SelectedAppForegroundState.FOREGROUND -> "1"
                     SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> "假1"
