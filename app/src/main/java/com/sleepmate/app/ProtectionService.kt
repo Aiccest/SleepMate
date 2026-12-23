@@ -136,7 +136,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     if (running.value) {
                         // The monitor's first refresh is asynchronous. Do not publish
                         // the cached targetAppForeground value here: screen-off has
-                        // deliberately reset it to false, so doing so can overwrite
+                        // deliberately invalidated it to unknown, so doing so can overwrite
                         // the recovery result with a stale "left selected app" notice.
                         updateNotification(ProtectionNotice.ForegroundStateRecovering)
                         startForegroundMonitor()
