@@ -883,7 +883,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             sdkInt = Build.VERSION.SDK_INT,
             latestResumedPackage = foreground,
             selectedPackages = selected,
-            resumedActivityKeys = usageActivityState.resumedCounts.keys
+            resumedActivityKeys = usageActivityState.visibleActivityKeys
         )
         if (shouldDeferRecoveredNonTargetForeground(
                 isServiceRecovery = serviceRecoveryNeedsFreshForegroundEvent,
