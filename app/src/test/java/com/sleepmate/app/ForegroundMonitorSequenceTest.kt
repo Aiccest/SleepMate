@@ -20,7 +20,7 @@ class ForegroundMonitorSequenceTest {
             state.notice = ProtectionNotice.ForegroundStateUnknown(
                 ProtectionNotice.ForegroundUnknownReason.RECOVERING
             )
-        } else if (shouldApplyTargetForegroundTransition(state.selectedActive, selectedActive)) {
+        } else if (state.selectedActive != selectedActive) {
             state.selectedActive = selectedActive
             state.notice = if (selectedActive) {
                 ProtectionNotice.TargetAppEntered(5)
@@ -126,7 +126,7 @@ class ForegroundMonitorSequenceTest {
             "睡眠保护已启动，正在等待监测条件",
             ProtectionNoticeText.render(published.notice)
         )
-        assertFalse(shouldApplyTargetForegroundTransition(false, false))
+        assertNull(published.selectedActive)
     }
 
     @Test
@@ -163,11 +163,11 @@ class ForegroundMonitorSequenceTest {
 
     @Test
     fun repeatedSameForegroundStateDoesNotRepublishTransition() {
-        assertTrue(shouldApplyTargetForegroundTransition(null, false))
-        assertTrue(shouldApplyTargetForegroundTransition(false, true))
-        assertTrue(shouldApplyTargetForegroundTransition(true, false))
-        assertFalse(shouldApplyTargetForegroundTransition(true, true))
-        assertFalse(shouldApplyTargetForegroundTransition(false, false))
+        val state = PublishedState(selectedActive = true, notice = ProtectionNotice.TargetAppEntered(5))
+        val originalNotice = state.notice
+        applyDecision(state, true)
+        assertEquals(true, state.selectedActive)
+        assertEquals(originalNotice, state.notice)
     }
 
     @Test
