@@ -301,7 +301,7 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun stoppedClearsRepeatedPausedCountsWhenNoResumedInstanceRemains() {
+    fun stoppedClosesOnlyOneOfMultiplePausedSameClassInstances() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
@@ -310,8 +310,8 @@ class UsageEventDeduplicationTest {
         assertEquals(2, state.pausedVisibleCounts["browser\u0000BrowserActivity"])
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
 
-        assertFalse(state.visibleActivityKeys.contains("browser\u0000BrowserActivity"))
-        assertFalse(state.pausedVisibleCounts.containsKey("browser\u0000BrowserActivity"))
+        assertTrue(state.visibleActivityKeys.contains("browser\u0000BrowserActivity"))
+        assertEquals(1, state.pausedVisibleCounts["browser\u0000BrowserActivity"])
     }
 
 
