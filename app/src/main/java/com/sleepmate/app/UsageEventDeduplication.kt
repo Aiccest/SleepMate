@@ -156,8 +156,8 @@ internal fun reduceUsageActivityState(
 
 /**
  * UsageEvents does not expose top-resumed focus. In Android multi-window and
- * floating-window modes, more than one package can remain RESUMED; a selected
- * package that is still RESUMED remains an active monitoring target.
+ * floating-window modes, an Activity can be PAUSED while it remains visible.
+ * A selected package with any visible Activity remains an active target.
  */
 internal enum class SelectedForegroundState {
     SELECTED_APP,
