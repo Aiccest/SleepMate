@@ -1,5 +1,6 @@
 package com.sleepmate.app
 
+import java.util.concurrent.CancellationException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.ExecutorService
@@ -34,6 +35,7 @@ internal class UsageEventsQueryExecutor<T>(
     private var executor = executorFactory()
     private var inFlight = false
     private var inFlightStartedAtNanos = 0L
+    private var activeQueryStarted = false
     private var activeQueryId = 0L
     private var abandonedQueries = 0
     private var closed = false
@@ -46,17 +48,30 @@ internal class UsageEventsQueryExecutor<T>(
             if (inFlight) return Outcome.Busy
             inFlight = true
             inFlightStartedAtNanos = System.nanoTime()
+            activeQueryStarted = false
             queryId = ++activeQueryId
             try {
                 executor.submit<T> {
+                    var started = false
                     try {
+                        val shouldRun = synchronized(lock) {
+                            if (activeQueryId == queryId) {
+                                activeQueryStarted = true
+                                started = true
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                        if (!shouldRun) throw CancellationException("UsageEvents query was superseded")
                         query()
                     } finally {
                         synchronized(lock) {
                             if (activeQueryId == queryId) {
                                 inFlight = false
                                 inFlightStartedAtNanos = 0L
-                            } else {
+                                activeQueryStarted = false
+                            } else if (started) {
                                 abandonedQueries = (abandonedQueries - 1).coerceAtLeast(0)
                             }
                         }
@@ -65,10 +80,12 @@ internal class UsageEventsQueryExecutor<T>(
             } catch (error: RejectedExecutionException) {
                 inFlight = false
                 inFlightStartedAtNanos = 0L
+                activeQueryStarted = false
                 return Outcome.Closed
             } catch (error: Exception) {
                 inFlight = false
                 inFlightStartedAtNanos = 0L
+                activeQueryStarted = false
                 return Outcome.Failed(error)
             }
         }
@@ -112,9 +129,10 @@ internal class UsageEventsQueryExecutor<T>(
             }
             val abandonedExecutor = executor
             executor = replacement
-            abandonedQueries += 1
+            if (activeQueryStarted) abandonedQueries += 1
             inFlight = false
             inFlightStartedAtNanos = 0L
+            activeQueryStarted = false
             activeQueryId += 1L
             abandonedExecutor.shutdownNow()
             return true
