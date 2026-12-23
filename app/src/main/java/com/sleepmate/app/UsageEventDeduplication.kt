@@ -183,3 +183,38 @@ internal fun resolveSelectedForegroundState(
         else -> SelectedForegroundState.OTHER_APP
     }
 }
+
+/** A foreground decision that is safe to use for protection and notification transitions. */
+internal enum class ForegroundMonitorDecision {
+    SELECTED_APP,
+    OTHER_APP,
+    UNKNOWN
+}
+
+internal fun resolveForegroundMonitorDecision(
+    state: SelectedForegroundState
+): ForegroundMonitorDecision = when (state) {
+    SelectedForegroundState.SELECTED_APP -> ForegroundMonitorDecision.SELECTED_APP
+    SelectedForegroundState.OTHER_APP -> ForegroundMonitorDecision.OTHER_APP
+    SelectedForegroundState.NO_RESUMED_ACTIVITY,
+    SelectedForegroundState.AMBIGUOUS -> ForegroundMonitorDecision.UNKNOWN
+}
+
+/** Avoids repeating a foreground transition when the published state is already current. */
+internal fun shouldApplyTargetForegroundTransition(
+    foregroundStateKnown: Boolean,
+    currentTargetAppForeground: Boolean,
+    nextTargetAppForeground: Boolean
+): Boolean = !foregroundStateKnown || currentTargetAppForeground != nextTargetAppForeground
+
+/** Query failures never prove that the selected app was left. */
+internal fun foregroundQueryFailureNotice(
+    outcome: UsageEventsQueryExecutor.Outcome<*>
+): ProtectionNotice.ForegroundStateUnknown? = when (outcome) {
+    is UsageEventsQueryExecutor.Outcome.Success -> null
+    UsageEventsQueryExecutor.Outcome.TimedOut,
+    UsageEventsQueryExecutor.Outcome.Busy,
+    is UsageEventsQueryExecutor.Outcome.Failed,
+    UsageEventsQueryExecutor.Outcome.Closed ->
+        ProtectionNotice.ForegroundStateUnknown(ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS)
+}
