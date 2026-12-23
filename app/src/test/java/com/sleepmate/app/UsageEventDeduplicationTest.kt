@@ -287,7 +287,7 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q)
 
         assertEquals(1, state.resumedCounts["reader\u0000Main"])
-        assertTrue(state.visibleActivityKeys.contains("reader\\u0000Main"))
+        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
         assertTrue(state.pausedVisibleCounts.isEmpty())
     }
 
@@ -297,8 +297,8 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null, Build.VERSION_CODES.Q)
 
-        assertEquals(1, state.resumedCounts["reader\\u0000Main"])
-        assertTrue(state.visibleActivityKeys.contains("reader\\u0000Main"))
+        assertEquals(1, state.resumedCounts["reader\u0000Main"])
+        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
     }
 
     @Test
