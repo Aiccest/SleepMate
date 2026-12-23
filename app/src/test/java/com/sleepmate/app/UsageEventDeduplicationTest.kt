@@ -292,6 +292,16 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
+    fun stoppedWithoutClassNameDoesNotClearResumedActivitiesInPackage() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null, Build.VERSION_CODES.Q)
+
+        assertEquals(1, state.resumedCounts["reader\\u0000Main"])
+        assertTrue(state.visibleActivityKeys.contains("reader\\u0000Main"))
+    }
+
+    @Test
     fun stoppedEventIsIgnoredBeforeAndroid10() {
         assertFalse(isUsageActivityStoppedEvent(UsageEvents.Event.ACTIVITY_STOPPED, Build.VERSION_CODES.P))
         assertTrue(isUsageActivityStoppedEvent(UsageEvents.Event.ACTIVITY_STOPPED, Build.VERSION_CODES.Q))
