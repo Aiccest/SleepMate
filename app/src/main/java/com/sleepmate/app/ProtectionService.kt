@@ -906,8 +906,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 hasVisibleActivity = usageActivityState.visibleActivityKeys.isNotEmpty()
             )
         ) {
-            // A historical or immediately-paused RESUMED record is not enough to
-            // establish the current foreground state.
+            // Historical Activity records alone are not enough to establish current
+            // visibility; wait for a fresh lifecycle event.
             updateNotification(ProtectionNotice.WaitingForMonitoringConditions)
             return false
         }
@@ -948,19 +948,19 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         lastForegroundPackage = foreground
         if (shouldDeferRecoveredNonTargetForeground(
                 isServiceRecovery = serviceRecoveryNeedsFreshForegroundEvent,
-                selectedAppResumed = selectedAppActive,
+                selectedAppVisible = selectedAppActive,
                 latestResumedEventTimestamp = lastForegroundEventTimestamp,
                 serviceCreatedAtWallTimeMs = serviceCreatedAtWallTimeMs
             )) {
             // A restored desktop/other-app Activity may predate service recreation.
-            // Only a RESUMED event at or after this instance was created can prove
-            // that the user actually moved to another app during recovery.
+            // Only a fresh lifecycle transition can prove the current foreground
+            // state after service recreation.
             serviceRecoveryNeedsFreshForegroundEvent = false
             awaitingForegroundResumeAfterRecovery = true
             awaitingForegroundResumeAfterTimestamp = System.currentTimeMillis()
             SleepMateLog.add(
                 this,
-                "服务恢复后历史回放仅找到非所选应用页面；暂不判定已离开，等待恢复后的新RESUMED事件；latest=${foreground ?: "无/未知"}"
+                "服务恢复后历史回放仅找到非所选应用页面；暂不判定已离开，等待恢复后的新Activity生命周期事件；latest=${foreground ?: "无/未知"}"
             )
             updateNotification(ProtectionNotice.ForegroundStateRecovering)
             return false
