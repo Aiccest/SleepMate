@@ -57,7 +57,10 @@ class ForegroundMonitorSequenceTest {
             ProtectionNoticeText.render(published.notice)
         )
 
-        repeat(8) {
+        repeat(8) { switch ->
+            if (switch > 0) {
+                applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
+            }
             applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
             applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
             val selectedStillVisible =
