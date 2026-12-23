@@ -301,6 +301,28 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
+    fun repeatedResumePauseCyclesDoNotAccumulateStaleVisibleInstances() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q)
+        assertEquals(1, state.pausedVisibleCounts["reader\u0000Main"])
+
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
+        assertTrue(state.pausedVisibleCounts.isEmpty())
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q)
+        assertEquals(1, state.pausedVisibleCounts["reader\u0000Main"])
+
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
+        assertTrue(state.pausedVisibleCounts.isEmpty())
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q)
+
+        assertFalse(state.visibleActivityKeys.contains("reader\u0000Main"))
+        assertTrue(state.pausedVisibleCounts.isEmpty())
+        assertTrue(state.resumedCounts.isEmpty())
+    }
+
+    @Test
     fun stoppedClosesOnlyOneOfMultiplePausedSameClassInstances() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
