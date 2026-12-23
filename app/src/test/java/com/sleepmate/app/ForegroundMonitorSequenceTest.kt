@@ -100,7 +100,7 @@ class ForegroundMonitorSequenceTest {
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader")
         assertFalse(activities.visibleActivityKeys.contains("selected\u0000Reader"))
         assertEquals(
-            SelectedForegroundState.NO_VISIBLE_ACTIVITY,
+            SelectedForegroundState.OTHER_APP,
             resolveSelectedForegroundState(activities.visibleActivityKeys, setOf("selected"))
         )
     }
