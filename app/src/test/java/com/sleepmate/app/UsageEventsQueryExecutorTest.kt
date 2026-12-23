@@ -1,0 +1,67 @@
+package com.sleepmate.app
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+class UsageEventsQueryExecutorTest {
+    @Test fun returnsCompletedQuery() {
+        val executor = UsageEventsQueryExecutor<Int>()
+        try {
+            assertEquals(
+                UsageEventsQueryExecutor.Outcome.Success(42),
+                executor.execute(1_000) { 42 }
+            )
+            assertFalse(executor.isBusyForTest())
+        } finally {
+            executor.close()
+        }
+    }
+
+    @Test fun timeoutKeepsUnderlyingQueryInFlightAndRejectsAnother() {
+        val executor = UsageEventsQueryExecutor<Int>()
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        try {
+            assertEquals(
+                UsageEventsQueryExecutor.Outcome.TimedOut,
+                executor.execute(30) {
+                    started.countDown()
+                    release.await()
+                    7
+                }
+            )
+            assertTrue(started.await(1, TimeUnit.SECONDS))
+            assertTrue(executor.isBusyForTest())
+            assertEquals(
+                UsageEventsQueryExecutor.Outcome.Busy,
+                executor.execute(1_000) { 9 }
+            )
+            release.countDown()
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(1)
+            while (executor.isBusyForTest() && System.nanoTime() < deadline) {
+                Thread.sleep(5)
+            }
+            assertFalse(executor.isBusyForTest())
+            assertEquals(
+                UsageEventsQueryExecutor.Outcome.Success(9),
+                executor.execute(1_000) { 9 }
+            )
+        } finally {
+            release.countDown()
+            executor.close()
+        }
+    }
+
+    @Test fun closeRejectsNewQueries() {
+        val executor = UsageEventsQueryExecutor<Int>()
+        executor.close()
+        assertEquals(
+            UsageEventsQueryExecutor.Outcome.Closed,
+            executor.execute(1_000) { 1 }
+        )
+    }
+}
