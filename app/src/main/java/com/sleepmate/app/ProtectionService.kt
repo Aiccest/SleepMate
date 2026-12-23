@@ -1011,7 +1011,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private fun setTargetAppForeground(active: Boolean) {
-        if (!shouldApplyTargetForegroundTransition(targetAppForeground, active)) return
+        if (targetAppForeground == active) return
         targetAppForeground = active
         SleepMateLog.add(this, if (active) "所选监测应用进入前台；恢复睡眠检测" else "已离开全部所选监测应用；暂停睡眠检测")
         if (active) {
