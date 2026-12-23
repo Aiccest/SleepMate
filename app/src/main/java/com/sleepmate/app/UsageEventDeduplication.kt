@@ -124,12 +124,18 @@ internal fun reduceUsageActivityState(
                     it.startsWith(packagePrefix) && it !in resumed.keys
                 }
             } else {
-                // STOPPED closes paused-visible state only. UsageEvents has no
-                // Activity instance ID, so a late STOPPED must never consume a
-                // RESUMED count that may belong to a newer instance of this class.
-                val pausedRemaining = (pausedVisible[activityKey] ?: 0) - 1
-                if (pausedRemaining > 0) pausedVisible[activityKey] = pausedRemaining
-                else if (pausedRemaining <= 0) pausedVisible.remove(activityKey)
+                // STOPPED must never consume a RESUMED count: without an
+                // Activity instance ID it may belong to an older same-class instance.
+                // If no instance remains resumed, clear repeated PAUSED records for
+                // this class so an OEM duplicate cannot leave a phantom visible page.
+                val resumedCount = resumed[activityKey] ?: 0
+                if (resumedCount == 0) {
+                    pausedVisible.remove(activityKey)
+                } else {
+                    val pausedRemaining = (pausedVisible[activityKey] ?: 0) - 1
+                    if (pausedRemaining > 0) pausedVisible[activityKey] = pausedRemaining
+                    else pausedVisible.remove(activityKey)
+                }
 
                 if ((pausedVisible[activityKey] ?: 0) + (resumed[activityKey] ?: 0) > 0) {
                     current.visibleActivityKeys.add(activityKey)
