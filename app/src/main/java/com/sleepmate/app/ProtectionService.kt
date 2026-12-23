@@ -409,8 +409,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         if (!running.value || !isProtectionDesired(this) || !screenInteractive) return
         if (foregroundMonitorJob?.isActive == true) {
             // An active Job only proves that its coroutine has not completed.
-            // On explicit lifecycle reconciliation, restart it so a fresh
-            // UsageEvents refresh is guaranteed instead of trusting a stale poll.
+            // On explicit lifecycle reconciliation, request a new immediate poll
+            // instead of trusting the current poll or its previous cached result.
             foregroundMonitorJob?.cancel()
             foregroundMonitorJob = null
             SleepMateLog.add(
