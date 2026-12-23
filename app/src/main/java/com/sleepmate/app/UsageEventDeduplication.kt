@@ -125,16 +125,20 @@ internal fun reduceUsageActivityState(
                 }
             } else {
                 val pausedCount = pausedVisible[activityKey] ?: 0
-                if (pausedCount > 0) {
-                    // A normal PAUSED -> STOPPED pair closes the paused instance,
-                    // without consuming a newer same-class RESUMED instance.
+                val resumedCount = resumed[activityKey] ?: 0
+                if (pausedCount > 0 && resumedCount > 0) {
+                    // Close the paused instance first, preserving a newer
+                    // same-class RESUMED instance.
                     if (pausedCount > 1) pausedVisible[activityKey] = pausedCount - 1
                     else pausedVisible.remove(activityKey)
+                } else if (pausedCount > 0) {
+                    // With no remaining RESUMED instance, a STOPPED event closes
+                    // the stale paused evidence for this Activity class.
+                    pausedVisible.remove(activityKey)
                 } else {
                     // Some device/window transitions deliver STOPPED without the
-                    // matching PAUSED. Leaving RESUMED untouched makes each such
-                    // transition accumulate a permanently visible phantom Activity.
-                    val resumedCount = resumed[activityKey] ?: 0
+                    // matching PAUSED. Close one unmatched RESUMED instance rather
+                    // than accumulating a permanently visible phantom Activity.
                     if (resumedCount > 1) resumed[activityKey] = resumedCount - 1
                     else resumed.remove(activityKey)
                 }
