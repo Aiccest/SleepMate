@@ -729,15 +729,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     resolvedRecentSnapshots = recovered.second
                     resolvedState = candidateState
                     resolvedLastForegroundEventTimestamp = recovered.third
-                    val recoveredActivePages = candidateState.resumedCounts.entries
-                        .filter { it.value > 0 }
-                        .joinToString(",") { entry ->
-                            "${entry.key.substringBefore('\u0000')}/${entry.key.substringAfter('\u0000')}×${entry.value}"
+                    val recoveredVisiblePages = candidateState.visibleActivityKeys
+                        .joinToString(",") { key ->
+                            "${key.substringBefore('\u0000')}/${key.substringAfter('\u0000')}"
                         }
                     val resolution = "前台历史恢复已明确"
                     SleepMateLog.add(
                         this,
-                        "$resolution；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新页面恢复计数=$latestResumeCount；全部恢复页面=[$activePageSummary]；当前恢复页面=[$recoveredActivePages]；事件时间倒序相邻对=$replayOutOfOrderPairs；最近10条事件=[$replayEventTail]；无需继续向更早历史追溯"
+                        "$resolution；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新页面恢复计数=$latestResumeCount；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=$replayOutOfOrderPairs；最近10条事件=[$replayEventTail]；无需继续向更早历史追溯"
                     )
                     break
                 }
@@ -939,11 +938,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         val selectedAppActive = foregroundDecision == ForegroundMonitorDecision.SELECTED_APP
         val foreground = if (selectedAppActive) {
-            usageActivityState.resumedCounts.keys
+            usageActivityState.visibleActivityKeys
                 .lastOrNull { it.substringBefore('\u0000') in selected }
                 ?.substringBefore('\u0000')
         } else {
-            latestResumedActivityKey?.substringBefore('\u0000')
+            usageActivityState.visibleActivityKeys
+                .lastOrNull { it.substringBefore('\u0000') !in selected }
+                ?.substringBefore('\u0000')
         }
         lastForegroundPackage = foreground
         if (shouldDeferRecoveredNonTargetForeground(
