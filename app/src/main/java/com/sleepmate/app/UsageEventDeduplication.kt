@@ -106,6 +106,14 @@ internal fun reduceUsageActivityState(
                 // resumed foreground Activity. A later event supersedes stale
                 // counts when an OEM omits the matching MOVE_TO_BACKGROUND.
                 resumed.clear()
+            } else {
+                // A same-class Activity that resumes again is no longer paused.
+                // UsageEvents exposes no instance ID, so prefer consuming one
+                // paused occurrence rather than accumulating stale visibility
+                // across repeated split-screen focus changes.
+                val pausedRemaining = (pausedVisible[activityKey] ?: 0) - 1
+                if (pausedRemaining > 0) pausedVisible[activityKey] = pausedRemaining
+                else pausedVisible.remove(activityKey)
             }
             // Reinsert so the latest key follows the most recent resume event.
             val resumedCount = (resumed.remove(activityKey) ?: 0) + 1
