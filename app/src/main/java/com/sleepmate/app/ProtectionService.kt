@@ -606,6 +606,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
         }
 
+        data class RecoveredHistory(
+            val state: UsageActivityState,
+            val recentEvents: List<UsageEventSnapshot>,
+            val latestResumedTimestamp: Long,
+            val outOfOrderAdjacentPairs: Int
+        )
+
         val isInitialRecovery = lastUsageEventQueryAt == 0L
         val snapshots: List<UsageEventSnapshot>
         if (isInitialRecovery) {
@@ -670,7 +677,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             latestResumedTimestamp = item.timestamp
                         }
                     }
-                    Triple(state, recentEvents, latestResumedTimestamp)
+                    val outOfOrderPairs = candidate.zipWithNext().count { (before, after) ->
+                        after.timestamp < before.timestamp
+                    }
+                    RecoveredHistory(state, recentEvents, latestResumedTimestamp, outOfOrderPairs)
                 } ?: return false
                 if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
                     return false
@@ -691,21 +701,18 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     }
                     "${item.timestamp}:$typeName:${item.packageName}/${item.className ?: "<null>"}"
                 }
-                val replayOutOfOrderPairs = candidate.zipWithNext().count { (before, after) ->
-                    after.timestamp < before.timestamp
-                }
                 continuationState = candidateState
-                continuationRecentSnapshots = recovered.second
-                continuationLastForegroundEventTimestamp = recovered.third
+                continuationRecentSnapshots = recovered.recentEvents
+                continuationLastForegroundEventTimestamp = recovered.latestResumedTimestamp
 
                 val candidateSelectedAppVisible = isSelectedAppVisible(
                     candidateState.visibleActivityKeys,
                     selected
                 )
                 if (candidateSelectedAppVisible != null) {
-                    resolvedRecentSnapshots = recovered.second
+                    resolvedRecentSnapshots = recovered.recentEvents
                     resolvedState = candidateState
-                    resolvedLastForegroundEventTimestamp = recovered.third
+                    resolvedLastForegroundEventTimestamp = recovered.latestResumedTimestamp
                     val recoveredVisiblePages = candidateState.visibleActivityKeys
                         .joinToString(",") { key ->
                             "${key.substringBefore('\u0000')}/${key.substringAfter('\u0000')}"
@@ -713,7 +720,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     val resolution = "前台历史恢复已明确"
                     SleepMateLog.add(
                         this,
-                        "$resolution；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新页面恢复计数=$latestResumeCount；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=$replayOutOfOrderPairs；最近10条事件=[$replayEventTail]；无需继续向更早历史追溯"
+                        "$resolution；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新页面恢复计数=$latestResumeCount；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=${recovered.outOfOrderAdjacentPairs}；最近10条事件=[$replayEventTail]；无需继续向更早历史追溯"
                     )
                     break
                 }
