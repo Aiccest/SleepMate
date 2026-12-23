@@ -1254,7 +1254,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // the full user-configured waiting interval has elapsed.
             val minutes = DetectionIntervalPreferences.getMinutes(this)
             unregisterMotionSensor("检测到手机活动", "重新等待${minutes}分钟")
-            updateNotification(ProtectionNotice.PhoneActive(minutes))
+            updateNotification(ProtectionNotice.PhoneActive(minutes), forceRefresh = true)
             scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this), requireIdle = true)
         } else if (stillSince == 0L) {
             stillSince = sampleAtElapsedMs
@@ -1831,9 +1831,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
     }
 
-    private fun updateNotification(notice: ProtectionNotice) {
+    private fun updateNotification(notice: ProtectionNotice, forceRefresh: Boolean = false) {
         val message = ProtectionNoticeText.render(notice)
-        if (lastProtectionNoticeText == message) return
+        if (!forceRefresh && lastProtectionNoticeText == message) return
         val instance = System.identityHashCode(this)
         SleepMateLog.add(this, "通知刷新请求；instance=$instance；pid=${Process.myPid()}；内容=$message")
         try {
@@ -1912,6 +1912,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
                 .setContentTitle("SleepMate")
                 .setContentText(message)
+                .setWhen(System.currentTimeMillis())
+                .setShowWhen(true)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .build()
