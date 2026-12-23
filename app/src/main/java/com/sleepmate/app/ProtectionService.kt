@@ -701,10 +701,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 continuationRecentSnapshots = recovered.recentEvents
                 continuationLastForegroundEventTimestamp = recovered.latestResumedTimestamp
 
-                val candidateSelectedAppVisible = isSelectedAppVisible(
+                val candidateForegroundState = resolveSelectedAppForegroundState(
                     candidateState.visibleActivityKeys,
+                    candidateState.latestActivityKey,
                     selected
                 )
+                val candidateSelectedAppVisible = candidateForegroundState.isSelectedAppActive()
                 if (candidateSelectedAppVisible != null) {
                     resolvedRecentSnapshots = recovered.recentEvents
                     resolvedState = candidateState
@@ -880,10 +882,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
 
         lastUsageEventQueryAt = advanceUsageEventQueryAnchor(lastUsageEventQueryAt, now)
-        val selectedAppVisible = isSelectedAppVisible(
+        val selectedForegroundState = resolveSelectedAppForegroundState(
             usageActivityState.visibleActivityKeys,
+            usageActivityState.latestActivityKey,
             selected
         )
+        val selectedAppVisible = selectedForegroundState.isSelectedAppActive()
         if (awaitingForegroundEventSinceWallTimeMs > 0L &&
             !shouldResolveForegroundRecoveryWait(
                 selectedAppVisible = selectedAppVisible,
@@ -922,7 +926,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         if (lastLoggedForegroundPackage != foreground) {
             SleepMateLog.add(
                 this,
-                "前台应用识别变化：${lastLoggedForegroundPackage ?: "无/未知"} → ${foreground ?: "无/未知"}；所选应用仍处于前台或可见=$selectedAppActive"
+                "前台应用识别变化：${lastLoggedForegroundPackage ?: "无/未知"} → ${foreground ?: "无/未知"}；所选应用状态=${when (selectedForegroundState) {
+                    SelectedAppForegroundState.FOREGROUND -> "1"
+                    SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> "假1"
+                    SelectedAppForegroundState.NOT_VISIBLE -> "0"
+                    SelectedAppForegroundState.UNKNOWN -> "未知"
+                }}"
             )
             lastLoggedForegroundPackage = foreground
         }
@@ -940,14 +949,22 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val latestResumed = latestResumedActivityKey
             ?.replace('\u0000', '/')
             ?: "none"
-        val selectedAppVisible = selectedVisibleKeys.isNotEmpty()
+        val selectedForegroundState = resolveSelectedAppForegroundState(
+            usageActivityState.visibleActivityKeys,
+            usageActivityState.latestActivityKey,
+            selected
+        )
         SleepMateLog.add(
             this,
             "fgSnapshot phase=$phase; selectedVisibleKeys=$selectedVisibleKeys; " +
                 "selectedResumedCounts=$selectedResumedCounts; " +
                 "selectedPausedVisibleCounts=$selectedPausedVisibleCounts; " +
-                "latestResumed=$latestResumed; selectedAppVisible=$selectedAppVisible; " +
-                "targetAppForeground=$targetAppForeground"
+                "latestResumed=$latestResumed; selectedAppState=${when (selectedForegroundState) {
+                    SelectedAppForegroundState.FOREGROUND -> "1"
+                    SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> "假1"
+                    SelectedAppForegroundState.NOT_VISIBLE -> "0"
+                    SelectedAppForegroundState.UNKNOWN -> "未知"
+                }}; targetAppForeground=$targetAppForeground"
         )
     }
 
