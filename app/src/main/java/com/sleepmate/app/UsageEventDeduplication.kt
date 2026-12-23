@@ -152,3 +152,18 @@ internal fun reduceUsageActivityState(
         }
     }
 }
+
+/**
+ * A paused Activity can remain visible behind another split-screen app.
+ * Only a resumed selected Activity counts as active on Android 10+.
+ */
+internal fun isSelectedAppActiveForSdk(
+    sdkInt: Int,
+    latestResumedPackage: String?,
+    selectedPackages: Set<String>,
+    resumedActivityKeys: Set<String>
+): Boolean = if (sdkInt >= Build.VERSION_CODES.Q) {
+    resumedActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
+} else {
+    latestResumedPackage != null && latestResumedPackage in selectedPackages
+}
