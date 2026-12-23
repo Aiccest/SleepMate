@@ -180,19 +180,18 @@ class UsageEventDeduplicationTest {
 
 
     @Test
-    fun selectedAppRemainsActiveWhenPausedButVisibleBehindAnotherSplitScreenApp() {
+    fun pausedVisibleSelectedAppIsInactiveWhenAnotherSplitScreenAppResumes() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q)
 
         assertTrue(state.visibleActivityKeys.contains("selected\u0000Reader"))
-        assertTrue(
+        assertFalse(
             isSelectedAppActiveForSdk(
                 Build.VERSION_CODES.Q,
                 state.latestActivityKey?.substringBefore('\u0000'),
-                setOf("selected"),
-                state.visibleActivityKeys
+                setOf("selected")
             )
         )
     }
@@ -206,18 +205,17 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
 
-        assertTrue(
+        assertFalse(
             isSelectedAppActiveForSdk(
                 Build.VERSION_CODES.Q,
                 state.latestActivityKey?.substringBefore('\u0000'),
-                setOf("selected"),
-                state.visibleActivityKeys
+                setOf("selected")
             )
         )
     }
 
     @Test
-    fun multipleResumedSplitScreenActivitiesKeepSelectedAppActive() {
+    fun latestResumedSplitScreenAppDeterminesSelectedForeground() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q)
@@ -226,8 +224,7 @@ class UsageEventDeduplicationTest {
             isSelectedAppActiveForSdk(
                 Build.VERSION_CODES.Q,
                 state.latestActivityKey?.substringBefore('\u0000'),
-                setOf("selected"),
-                state.visibleActivityKeys
+                setOf("selected")
             )
         )
     }
@@ -242,8 +239,7 @@ class UsageEventDeduplicationTest {
             isSelectedAppActiveForSdk(
                 Build.VERSION_CODES.P,
                 state.latestActivityKey?.substringBefore('\u0000'),
-                setOf("selected"),
-                state.visibleActivityKeys
+                setOf("selected")
             )
         )
     }
