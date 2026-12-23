@@ -67,13 +67,16 @@ internal class UsageActivityState {
     val resumedCounts = LinkedHashMap<String, Int>()
     // Android 10+ PAUSED loses focus but can remain visible until STOPPED.
     val pausedVisibleCounts = HashMap<String, Int>()
-    val visibleActivityKeys = LinkedHashSet<String>()
+    val visibleActivityKeys: Set<String>
+        get() = LinkedHashSet<String>().apply {
+            resumedCounts.forEach { (key, count) -> if (count > 0) add(key) }
+            pausedVisibleCounts.forEach { (key, count) -> if (count > 0) add(key) }
+        }
     val latestActivityKey: String? get() = resumedCounts.keys.lastOrNull()
 
     fun clear() {
         resumedCounts.clear()
         pausedVisibleCounts.clear()
-        visibleActivityKeys.clear()
     }
 }
 
@@ -103,12 +106,10 @@ internal fun reduceUsageActivityState(
                 // resumed foreground Activity. A later event supersedes stale
                 // counts when an OEM omits the matching MOVE_TO_BACKGROUND.
                 resumed.clear()
-                current.visibleActivityKeys.clear()
             }
             // Reinsert so the latest key follows the most recent resume event.
             val resumedCount = (resumed.remove(activityKey) ?: 0) + 1
             resumed[activityKey] = resumedCount
-            current.visibleActivityKeys.add(activityKey)
         }
         isUsageActivityPausedEvent(eventType, sdkInt) -> {
             val remaining = (resumed[activityKey] ?: 0) - 1
@@ -118,18 +119,13 @@ internal fun reduceUsageActivityState(
             if (sdkInt >= Build.VERSION_CODES.Q) {
                 // PAUSED may be the first event in the bounded replay window.
                 pausedVisible[activityKey] = (pausedVisible[activityKey] ?: 0) + 1
-                current.visibleActivityKeys.add(activityKey)
             } else {
-                current.visibleActivityKeys.remove(activityKey)
             }
         }
         isUsageActivityStoppedEvent(eventType, sdkInt) -> {
             if (className == null) {
                 val packagePrefix = "$packageName\u0000"
                 pausedVisible.keys.removeAll { it.startsWith(packagePrefix) }
-                current.visibleActivityKeys.removeAll {
-                    it.startsWith(packagePrefix) && it !in resumed.keys
-                }
             } else {
                 // STOPPED must never consume a RESUMED count: without an
                 // Activity instance ID it may belong to an older same-class instance.
@@ -144,11 +140,6 @@ internal fun reduceUsageActivityState(
                     else pausedVisible.remove(activityKey)
                 }
 
-                if ((pausedVisible[activityKey] ?: 0) + (resumed[activityKey] ?: 0) > 0) {
-                    current.visibleActivityKeys.add(activityKey)
-                } else {
-                    current.visibleActivityKeys.remove(activityKey)
-                }
             }
         }
     }
