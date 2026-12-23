@@ -436,11 +436,22 @@ class ProtectionService : LifecycleService(), SensorEventListener {
      */
     private fun reconcileForegroundMonitor(reason: String) {
         if (!running.value || !isProtectionDesired(this) || !screenInteractive) return
-        if (foregroundMonitorJob?.isActive == true) return
-        SleepMateLog.addCritical(
-            this,
-            "服务仍在前台但监测循环未运行；重新启动监测；原因=$reason；instance=${System.identityHashCode(this)}"
-        )
+        if (foregroundMonitorJob?.isActive == true) {
+            // An active Job only proves that its coroutine has not completed.
+            // On explicit lifecycle reconciliation, restart it so a fresh
+            // UsageEvents refresh is guaranteed instead of trusting a stale poll.
+            foregroundMonitorJob?.cancel()
+            foregroundMonitorJob = null
+            SleepMateLog.add(
+                this,
+                "生命周期恢复请求触发前台监测重新刷新；原因=$reason；instance=${System.identityHashCode(this)}"
+            )
+        } else {
+            SleepMateLog.addCritical(
+                this,
+                "服务仍在前台但监测循环未运行；重新启动监测；原因=$reason；instance=${System.identityHashCode(this)}"
+            )
+        }
         startForegroundMonitor()
     }
 
