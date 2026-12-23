@@ -188,8 +188,8 @@ class UsageEventDeduplicationTest {
 
         assertTrue(state.visibleActivityKeys.contains("selected\u0000Reader"))
         assertEquals(
-            SelectedForegroundState.SELECTED_APP,
-            resolveSelectedForegroundState(state.visibleActivityKeys, setOf("selected"))
+            true,
+            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected"))
         )
     }
 
@@ -203,8 +203,8 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
 
         assertEquals(
-            SelectedForegroundState.SELECTED_APP,
-            resolveSelectedForegroundState(state.visibleActivityKeys, setOf("selected"))
+            true,
+            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected"))
         )
     }
 
@@ -215,8 +215,8 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q)
 
         assertEquals(
-            SelectedForegroundState.SELECTED_APP,
-            resolveSelectedForegroundState(state.visibleActivityKeys, setOf("selected"))
+            true,
+            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected"))
         )
     }
 
@@ -227,8 +227,8 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Player", Build.VERSION_CODES.Q)
 
         assertEquals(
-            SelectedForegroundState.SELECTED_APP,
-            resolveSelectedForegroundState(state.visibleActivityKeys, setOf("selected"))
+            true,
+            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected"))
         )
     }
 
@@ -239,8 +239,8 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected.video", "Video", Build.VERSION_CODES.Q)
 
         assertEquals(
-            SelectedForegroundState.SELECTED_APP,
-            resolveSelectedForegroundState(state.visibleActivityKeys, setOf("selected.reader", "selected.video"))
+            true,
+            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected.reader", "selected.video"))
         )
     }
 
@@ -251,16 +251,16 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other.video", "Video", Build.VERSION_CODES.Q)
 
         assertEquals(
-            SelectedForegroundState.OTHER_APP,
-            resolveSelectedForegroundState(state.visibleActivityKeys, setOf("selected"))
+            false,
+            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected"))
         )
     }
 
     @Test
     fun noResumedActivityIsNotMistakenForAnotherApp() {
         assertEquals(
-            SelectedForegroundState.NO_VISIBLE_ACTIVITY,
-            resolveSelectedForegroundState(emptySet(), setOf("selected"))
+            null,
+            isSelectedAppVisible(emptySet(), setOf("selected"))
         )
     }
 
@@ -270,8 +270,8 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q)
 
         assertEquals(
-            SelectedForegroundState.OTHER_APP,
-            resolveSelectedForegroundState(state.visibleActivityKeys, setOf("selected"))
+            false,
+            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected"))
         )
     }
 
@@ -282,8 +282,8 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.MOVE_TO_FOREGROUND, "launcher", "Home", Build.VERSION_CODES.P)
 
         assertEquals(
-            SelectedForegroundState.OTHER_APP,
-            resolveSelectedForegroundState(state.visibleActivityKeys, setOf("selected"))
+            false,
+            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected"))
         )
     }
 
