@@ -2,6 +2,7 @@ package com.sleepmate.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.CountDownLatch
@@ -119,4 +120,10 @@ class UsageEventsQueryExecutorTest {
             executor.execute(1_000) { 1 }
         )
     }
+    @Test fun processExecutorIsSharedAcrossServiceLifetimes() {
+        val firstServiceExecutor = ProcessUsageEventsQueryExecutor.instance
+        val recreatedServiceExecutor = ProcessUsageEventsQueryExecutor.instance
+        assertSame(firstServiceExecutor, recreatedServiceExecutor)
+    }
+
 }
