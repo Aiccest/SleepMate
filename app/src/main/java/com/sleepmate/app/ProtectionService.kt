@@ -717,7 +717,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     val resolution = "前台历史恢复已明确"
                     SleepMateLog.add(
                         this,
-                        "$resolution；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新活动页面=$candidateLatest；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=${recovered.outOfOrderAdjacentPairs}；最近10条事件=[$replayEventTail]；无需继续向更早历史追溯"
+                        "$resolution；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新活动页面=${candidateLatest?.replace('\u0000', '/') ?: "无"}；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=${recovered.outOfOrderAdjacentPairs}；最近10条事件=[$replayEventTail]；无需继续向更早历史追溯"
                     )
                     break
                 }
