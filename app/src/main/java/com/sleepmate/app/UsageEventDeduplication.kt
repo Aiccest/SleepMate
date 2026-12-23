@@ -159,9 +159,10 @@ internal fun isSelectedAppActiveForSdk(
     sdkInt: Int,
     latestResumedPackage: String?,
     selectedPackages: Set<String>,
-    visibleActivityKeys: Set<String>
+    resumedActivityKeys: Set<String>
 ): Boolean = if (sdkInt >= Build.VERSION_CODES.Q) {
-    visibleActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
+    // A paused Activity may remain visible behind another split-screen app.
+    resumedActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
 } else {
     latestResumedPackage != null && latestResumedPackage in selectedPackages
 }
