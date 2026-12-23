@@ -186,11 +186,11 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q)
 
-        assertTrue(state.visibleActivityKeys.contains("selected\\u0000Reader"))
+        assertTrue(state.visibleActivityKeys.contains("selected\u0000Reader"))
         assertFalse(
             isSelectedAppActiveForSdk(
                 Build.VERSION_CODES.Q,
-                state.latestActivityKey?.substringBefore('\\u0000'),
+                state.latestActivityKey?.substringBefore('\u0000'),
                 setOf("selected"),
                 state.resumedCounts.keys
             )
@@ -209,7 +209,7 @@ class UsageEventDeduplicationTest {
         assertTrue(
             isSelectedAppActiveForSdk(
                 Build.VERSION_CODES.Q,
-                state.latestActivityKey?.substringBefore('\\u0000'),
+                state.latestActivityKey?.substringBefore('\u0000'),
                 setOf("selected"),
                 state.resumedCounts.keys
             )
@@ -225,7 +225,7 @@ class UsageEventDeduplicationTest {
         assertTrue(
             isSelectedAppActiveForSdk(
                 Build.VERSION_CODES.Q,
-                state.latestActivityKey?.substringBefore('\\u0000'),
+                state.latestActivityKey?.substringBefore('\u0000'),
                 setOf("selected"),
                 state.resumedCounts.keys
             )
