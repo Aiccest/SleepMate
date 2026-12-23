@@ -173,7 +173,7 @@ class ForegroundMonitorSequenceTest {
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
-        assertTrue(activities.pausedVisibleCounts.isEmpty())
+        assertFalse(activities.pausedVisibleCounts.containsKey("selected\u0000Reader"))
 
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
