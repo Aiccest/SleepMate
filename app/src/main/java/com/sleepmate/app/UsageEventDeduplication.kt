@@ -119,7 +119,6 @@ internal fun reduceUsageActivityState(
             if (sdkInt >= Build.VERSION_CODES.Q) {
                 // PAUSED may be the first event in the bounded replay window.
                 pausedVisible[activityKey] = (pausedVisible[activityKey] ?: 0) + 1
-            } else {
             }
         }
         isUsageActivityStoppedEvent(eventType, sdkInt) -> {
@@ -139,7 +138,6 @@ internal fun reduceUsageActivityState(
                     if (pausedRemaining > 0) pausedVisible[activityKey] = pausedRemaining
                     else pausedVisible.remove(activityKey)
                 }
-
             }
         }
     }
