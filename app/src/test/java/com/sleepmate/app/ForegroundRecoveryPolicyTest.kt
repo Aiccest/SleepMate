@@ -13,6 +13,14 @@ class ForegroundRecoveryPolicyTest {
     }
 
     @Test
+    fun serviceCreationGraceAcceptsJustPrecedingResume() {
+        val serviceCreatedAt = 10_000L
+        val waitingStartedAt = serviceCreatedAt - 1_000L
+        assertTrue(isForegroundLifecycleEventFresh(9_000L, waitingStartedAt))
+        assertFalse(isForegroundLifecycleEventFresh(8_999L, waitingStartedAt))
+    }
+
+    @Test
     fun selectedAppVisibleInRecoveredHistoryIsAcceptedImmediately() {
         assertTrue(shouldResolveForegroundRecoveryWait(true, false, true))
     }
