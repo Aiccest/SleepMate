@@ -892,8 +892,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val selectedAppActive = isSelectedAppActiveForSdk(
             sdkInt = Build.VERSION.SDK_INT,
             latestResumedPackage = foreground,
-            selectedPackages = selected,
-            visibleActivityKeys = usageActivityState.visibleActivityKeys
+            selectedPackages = selected
         )
         if (shouldDeferRecoveredNonTargetForeground(
                 isServiceRecovery = serviceRecoveryNeedsFreshForegroundEvent,
