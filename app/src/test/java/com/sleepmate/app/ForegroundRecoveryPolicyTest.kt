@@ -92,14 +92,14 @@ class ForegroundRecoveryPolicyTest {
     }
 
     @Test
-    fun recoveryWaitRequiresResumeAfterWaitStarted() {
-        assertFalse(isForegroundResumeEventFresh(9_999L, 10_000L))
-        assertTrue(isForegroundResumeEventFresh(10_000L, 10_000L))
-        assertTrue(isForegroundResumeEventFresh(10_001L, 10_000L))
+    fun recoveryWaitRequiresLifecycleEventAfterWaitStarted() {
+        assertFalse(isForegroundLifecycleEventFresh(9_999L, 10_000L))
+        assertTrue(isForegroundLifecycleEventFresh(10_000L, 10_000L))
+        assertTrue(isForegroundLifecycleEventFresh(10_001L, 10_000L))
     }
 
     @Test
-    fun recoveryWaitRequiresFreshResumeAndStillActiveActivity() {
+    fun recoveryWaitRequiresFreshLifecycleEventAndVisibleActivity() {
         assertFalse(shouldResolveForegroundRecoveryWait(false, true))
         assertFalse(shouldResolveForegroundRecoveryWait(true, false))
         assertTrue(shouldResolveForegroundRecoveryWait(true, true))
