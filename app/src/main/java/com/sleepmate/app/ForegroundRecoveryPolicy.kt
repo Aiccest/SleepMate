@@ -13,12 +13,12 @@ internal const val RECOVERED_FOREGROUND_PRE_CREATION_GRACE_MS = 1_000L
 
 internal fun shouldDeferRecoveredNonTargetForeground(
     isServiceRecovery: Boolean,
-    selectedAppResumed: Boolean,
+    selectedAppVisible: Boolean,
     latestResumedEventTimestamp: Long,
     serviceCreatedAtWallTimeMs: Long
 ): Boolean =
     isServiceRecovery &&
-        !selectedAppResumed &&
+        !selectedAppVisible &&
         latestResumedEventTimestamp < serviceCreatedAtWallTimeMs -
             RECOVERED_FOREGROUND_PRE_CREATION_GRACE_MS
 
