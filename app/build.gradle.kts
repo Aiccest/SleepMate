@@ -29,6 +29,10 @@ android {
         }
     }
     buildTypes {
+        getByName("debug") {
+            // Keep the probe install separate from the signed production app.
+            applicationIdSuffix = ".focusprobe"
+        }
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
