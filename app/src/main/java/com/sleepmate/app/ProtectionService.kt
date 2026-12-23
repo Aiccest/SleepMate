@@ -720,7 +720,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 continuationLastForegroundEventTimestamp = recovered.third
 
                 val candidateForegroundState = resolveSelectedForegroundState(
-                    candidateState.resumedCounts,
+                    candidateState.visibleActivityKeys,
                     selected
                 )
                 if (candidateForegroundState == SelectedForegroundState.SELECTED_APP ||
@@ -821,7 +821,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // occurrence keys for that small tail instead of allocating a second
         // full-history list of base keys, keys, and zipped pairs.
         val recentEventOccurrences = HashMap<String, Int>()
-        var observedResumeAfterUnresolvedRecovery = false
+        var observedLifecycleEventAfterUnresolvedRecovery = false
         for (item in snapshots) {
             val className = item.className
             if (item.timestamp >= deduplicationWindowStart) {
@@ -847,10 +847,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
 
             if (!isInitialRecovery && awaitingForegroundResumeAfterRecovery &&
-                isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) &&
-                isForegroundResumeEventFresh(item.timestamp, awaitingForegroundResumeAfterTimestamp)
+                (
+                    isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) ||
+                        isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT) ||
+                        isUsageActivityStoppedEvent(item.eventType, Build.VERSION.SDK_INT)
+                    ) &&
+                isForegroundLifecycleEventFresh(item.timestamp, awaitingForegroundResumeAfterTimestamp)
             ) {
-                observedResumeAfterUnresolvedRecovery = true
+                observedLifecycleEventAfterUnresolvedRecovery = true
             }
             val eventTypeName = if (isInitialRecovery) null else when {
                 isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) -> "RESUMED"
@@ -898,8 +902,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         lastUsageEventQueryAt = advanceUsageEventQueryAnchor(lastUsageEventQueryAt, now)
         if (awaitingForegroundResumeAfterRecovery &&
             !shouldResolveForegroundRecoveryWait(
-                observedFreshResume = observedResumeAfterUnresolvedRecovery,
-                hasActiveResumedActivity = latestResumedActivityKey != null
+                observedFreshLifecycleEvent = observedLifecycleEventAfterUnresolvedRecovery,
+                hasVisibleActivity = usageActivityState.visibleActivityKeys.isNotEmpty()
             )
         ) {
             // A historical or immediately-paused RESUMED record is not enough to
@@ -913,7 +917,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             serviceRecoveryNeedsFreshForegroundEvent = false
         }
         val selectedForegroundState = resolveSelectedForegroundState(
-            usageActivityState.resumedCounts,
+            usageActivityState.visibleActivityKeys,
             selected
         )
         val foregroundDecision = resolveForegroundMonitorDecision(selectedForegroundState)
@@ -925,7 +929,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 .distinct()
                 .sorted()
                 .joinToString(",")
-            val reason = "当前没有可确认的RESUMED页面（$resumedPackages）"
+            val reason = "当前没有可确认的可见Activity（$resumedPackages）"
             markForegroundStateUnknown(
                 reason = "$reason；保留事件状态与查询锚点",
                 notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING,
