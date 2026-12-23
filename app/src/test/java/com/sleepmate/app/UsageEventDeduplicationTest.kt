@@ -113,18 +113,19 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "pkg.b", "B", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "pkg.b", "B", Build.VERSION_CODES.Q)
         assertEquals("pkg.a\u0000A", state.latestActivityKey)
-        assertEquals(1, state.resumedCounts["pkg.a\u0000A"])
-        assertFalse(state.resumedCounts.containsKey("pkg.b\u0000B"))
+        assertTrue(state.resumedActivityKeys.contains("pkg.a\u0000A"))
+        assertFalse(state.resumedActivityKeys.contains("pkg.b\u0000B"))
     }
 
     @Test
-    fun sameActivityClassPreservesOverlappingInstanceCount() {
+    fun repeatedSameClassResumeAndPauseEventsRemainIdempotent() {
         val state = UsageActivityState()
-        repeat(2) { reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "pkg", "Main", Build.VERSION_CODES.Q) }
+        repeat(3) { reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "pkg", "Main", Build.VERSION_CODES.Q) }
+        assertEquals(setOf("pkg\u0000Main"), state.resumedActivityKeys)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "pkg", "Main", Build.VERSION_CODES.Q)
-        assertEquals(1, state.resumedCounts["pkg\u0000Main"])
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "pkg", "Main", Build.VERSION_CODES.Q)
-        assertTrue(state.resumedCounts.isEmpty())
+        repeat(3) { reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "pkg", "Main", Build.VERSION_CODES.Q) }
+        assertTrue(state.resumedActivityKeys.isEmpty())
+        assertEquals(setOf("pkg\u0000Main"), state.pausedVisibleActivityKeys)
         assertEquals(null, state.latestActivityKey)
     }
 
@@ -133,7 +134,7 @@ class UsageEventDeduplicationTest {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "pkg", "Main", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.DEVICE_SHUTDOWN, "android", null, Build.VERSION_CODES.Q)
-        assertTrue(state.resumedCounts.isEmpty())
+        assertTrue(state.resumedActivityKeys.isEmpty())
         assertEquals(null, state.latestActivityKey)
     }
 
@@ -159,8 +160,9 @@ class UsageEventDeduplicationTest {
             }
         }
         assertEquals(whole.latestActivityKey, split.latestActivityKey)
-        assertEquals(whole.resumedCounts, split.resumedCounts)
-        assertEquals(listOf("pkg.a\u0000A"), whole.resumedCounts.keys.toList())
+        assertEquals(whole.resumedActivityKeys, split.resumedActivityKeys)
+        assertEquals(whole.pausedVisibleActivityKeys, split.pausedVisibleActivityKeys)
+        assertEquals(listOf("pkg.a\u0000A"), whole.resumedActivityKeys.toList())
     }
 
     @Test
@@ -288,7 +290,7 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun stoppedClosesOnlyOnePausedSameClassInstance() {
+    fun stoppedRemovesPausedSameClassVisibility() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q)
@@ -296,8 +298,8 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q)
 
         assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
-        assertEquals(1, state.resumedCounts["reader\u0000Main"])
-        assertTrue(state.pausedVisibleCounts.isEmpty())
+        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
+        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
     }
 
     @Test
@@ -305,35 +307,35 @@ class UsageEventDeduplicationTest {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q)
-        assertEquals(1, state.pausedVisibleCounts["reader\u0000Main"])
+        assertTrue(state.pausedVisibleActivityKeys.contains("reader\u0000Main"))
 
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
-        assertTrue(state.pausedVisibleCounts.isEmpty())
+        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q)
-        assertEquals(1, state.pausedVisibleCounts["reader\u0000Main"])
+        assertTrue(state.pausedVisibleActivityKeys.contains("reader\u0000Main"))
 
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
-        assertTrue(state.pausedVisibleCounts.isEmpty())
+        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q)
 
         assertFalse(state.visibleActivityKeys.contains("reader\u0000Main"))
-        assertTrue(state.pausedVisibleCounts.isEmpty())
-        assertTrue(state.resumedCounts.isEmpty())
+        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
+        assertTrue(state.resumedActivityKeys.isEmpty())
     }
 
     @Test
-    fun stoppedClosesOnlyOneOfMultiplePausedSameClassInstances() {
+    fun repeatedPausedAndStoppedEventsDoNotAccumulateOrLeaveVisibility() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
 
-        assertEquals(2, state.pausedVisibleCounts["browser\u0000BrowserActivity"])
+        assertEquals(setOf("browser\u0000BrowserActivity"), state.pausedVisibleActivityKeys)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
 
-        assertTrue(state.visibleActivityKeys.contains("browser\u0000BrowserActivity"))
-        assertEquals(1, state.pausedVisibleCounts["browser\u0000BrowserActivity"])
+        assertFalse(state.visibleActivityKeys.contains("browser\u0000BrowserActivity"))
+        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
     }
 
 
@@ -347,9 +349,9 @@ class UsageEventDeduplicationTest {
         // The old instance's STOPPED arrives after the new instance resumed.
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q)
 
-        assertEquals(1, state.resumedCounts["reader\u0000Main"])
+        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
         assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
-        assertTrue(state.pausedVisibleCounts.isEmpty())
+        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
     }
 
     @Test
@@ -358,7 +360,7 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null, Build.VERSION_CODES.Q)
 
-        assertEquals(1, state.resumedCounts["reader\u0000Main"])
+        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
         assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
     }
 
