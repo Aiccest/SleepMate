@@ -81,3 +81,10 @@ internal class UsageEventsQueryExecutor<T>(
         executor.shutdownNow()
     }
 }
+
+internal data class UsageEventSnapshot(
+    val timestamp: Long,
+    val eventType: Int,
+    val packageName: String,
+    val className: String?
+)
