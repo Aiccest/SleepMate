@@ -148,16 +148,12 @@ internal fun reduceUsageActivityState(
 }
 
 /**
- * On Android 10+, a selected app remains in the monitoring scope while any
- * of its Activities are visible, including a PAUSED split-screen Activity.
+ * UsageEvents cannot expose another app's top-resumed callback. The latest
+ * currently-resumed package is the best available foreground signal; a merely
+ * visible PAUSED split-screen Activity must not keep protection active.
  */
 internal fun isSelectedAppActiveForSdk(
     sdkInt: Int,
     latestResumedPackage: String?,
-    selectedPackages: Set<String>,
-    visibleActivityKeys: Set<String>
-): Boolean = if (sdkInt >= Build.VERSION_CODES.Q) {
-    visibleActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
-} else {
-    latestResumedPackage != null && latestResumedPackage in selectedPackages
-}
+    selectedPackages: Set<String>
+): Boolean = latestResumedPackage != null && latestResumedPackage in selectedPackages
