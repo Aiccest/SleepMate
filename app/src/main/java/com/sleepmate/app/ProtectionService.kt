@@ -724,8 +724,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     selected
                 )
                 if (candidateForegroundState == SelectedForegroundState.SELECTED_APP ||
-                    candidateForegroundState == SelectedForegroundState.OTHER_APP ||
-                    candidateForegroundState == SelectedForegroundState.AMBIGUOUS
+                    candidateForegroundState == SelectedForegroundState.OTHER_APP
                 ) {
                     resolvedRecentSnapshots = recovered.second
                     resolvedState = candidateState
@@ -735,11 +734,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         .joinToString(",") { entry ->
                             "${entry.key.substringBefore('\u0000')}/${entry.key.substringAfter('\u0000')}×${entry.value}"
                         }
-                    val resolution = if (resolvedForegroundAmbiguous) {
-                        "多应用同时RESUMED，前台焦点未知"
-                    } else {
-                        "前台历史恢复已明确"
-                    }
+                    val resolution = "前台历史恢复已明确"
                     SleepMateLog.add(
                         this,
                         "$resolution；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新页面恢复计数=$latestResumeCount；全部恢复页面=[$activePageSummary]；当前恢复页面=[$recoveredActivePages]；事件时间倒序相邻对=$replayOutOfOrderPairs；最近10条事件=[$replayEventTail]；无需继续向更早历史追溯"
