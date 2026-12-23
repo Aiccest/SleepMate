@@ -52,13 +52,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var lastForegroundEventTimestamp = 0L
     private var lastUsageEventQueryAt = 0L
     private var lastInitialUsageRecoveryAttemptElapsedMs = 0L
-    // After an empty 24-hour reconstruction, do not convert "no known Activity"
-    // into a confirmed background state until a new RESUMED event arrives.
-    private var awaitingForegroundResumeAfterRecovery = false
-    private var awaitingForegroundResumeAfterTimestamp = 0L
-    // After ACTION_RECOVER, a historical non-target RESUMED page alone is not enough
-    // to publish "left selected app"; wait for a post-recovery foreground event.
-    private var serviceRecoveryNeedsFreshForegroundEvent = false
+    // One timestamp covers service recreation and unresolved history replay.
+    private var awaitingForegroundEventSinceWallTimeMs = 0L
     // Shared lifecycle state for startup replay and incremental UsageEvents.
     private var usageActivityState = UsageActivityState()
     // Older resumed records can become stale when an OEM/force-stop path omits PAUSED.
@@ -110,8 +105,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     // bounded history reconstruction when monitoring resumes.
                     lastUsageEventQueryAt = 0L
                     lastInitialUsageRecoveryAttemptElapsedMs = 0L
-                    awaitingForegroundResumeAfterRecovery = false
-                    awaitingForegroundResumeAfterTimestamp = 0L
+                    awaitingForegroundEventSinceWallTimeMs = 0L
                     lastForegroundEventTimestamp = 0L
                     usageActivityState = UsageActivityState()
                     processedUsageEvents.clear()
@@ -239,7 +233,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             "保护服务 onStartCommand 入口；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；startId=$startId；action=$lastStartAction；flags=$flags；实例创建至命令入口耗时=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；thread=${Thread.currentThread().name}"
         )
         val isServiceRecreation = intent == null || intent.action == ACTION_RECOVER
-        serviceRecoveryNeedsFreshForegroundEvent = isServiceRecreation
+        awaitingForegroundEventSinceWallTimeMs = if (isServiceRecreation) {
+            (serviceCreatedAtWallTimeMs - 1_000L).coerceAtLeast(1L)
+        } else {
+            0L
+        }
         if (isServiceRecreation || intent?.action == ACTION_START) {
             // A new formal start must rebuild foreground state instead of reusing
             // an Activity cursor left by an earlier protection session.
@@ -251,8 +249,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             processedUsageEvents.clear()
             lastForegroundPackage = null
             lastLoggedForegroundPackage = null
-            awaitingForegroundResumeAfterRecovery = false
-            awaitingForegroundResumeAfterTimestamp = 0L
+
         }
         val deliveredStartRequestId = intent
             ?.getLongExtra(EXTRA_START_REQUEST_ID, -1L)
@@ -486,9 +483,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             lastForegroundEventTimestamp = 0L
             usageActivityState = UsageActivityState()
             processedUsageEvents.clear()
-            awaitingForegroundResumeAfterRecovery = false
-            awaitingForegroundResumeAfterTimestamp = 0L
-            serviceRecoveryNeedsFreshForegroundEvent = false
+            awaitingForegroundEventSinceWallTimeMs = 0L
             lastForegroundPackage = null
             lastLoggedForegroundPackage = null
             setTargetAppForeground(false)
@@ -761,8 +756,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             "${item.timestamp}:${item.eventType}:${item.packageName}:${item.className.orEmpty()}"
                         }
                     processedUsageEvents.addAll(buildUsageEventDeduplicationKeys(overlapKeys))
-                    awaitingForegroundResumeAfterRecovery = true
-                    awaitingForegroundResumeAfterTimestamp = now
+                    awaitingForegroundEventSinceWallTimeMs = now
                     SleepMateLog.add(
                         this,
                         "前台历史回放已建立增量续接点；后续仅查询新事件及5秒重叠区，不重复回放完整历史"
@@ -809,7 +803,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // occurrence keys for that small tail instead of allocating a second
         // full-history list of base keys, keys, and zipped pairs.
         val recentEventOccurrences = HashMap<String, Int>()
-        var observedLifecycleEventAfterUnresolvedRecovery = false
+        var observedFreshLifecycleEvent = isInitialRecovery &&
+            isForegroundLifecycleEventFresh(
+                lastForegroundEventTimestamp,
+                awaitingForegroundEventSinceWallTimeMs
+            )
         for (item in snapshots) {
             val className = item.className
             if (item.timestamp >= deduplicationWindowStart) {
@@ -834,15 +832,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
             }
 
-            if (!isInitialRecovery && awaitingForegroundResumeAfterRecovery &&
-                (
-                    isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) ||
-                        isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT) ||
-                        isUsageActivityStoppedEvent(item.eventType, Build.VERSION.SDK_INT)
-                    ) &&
-                isForegroundLifecycleEventFresh(item.timestamp, awaitingForegroundResumeAfterTimestamp)
+            if (awaitingForegroundEventSinceWallTimeMs > 0L &&
+                (isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) ||
+                    isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT) ||
+                    isUsageActivityStoppedEvent(item.eventType, Build.VERSION.SDK_INT)) &&
+                isForegroundLifecycleEventFresh(item.timestamp, awaitingForegroundEventSinceWallTimeMs)
             ) {
-                observedLifecycleEventAfterUnresolvedRecovery = true
+                observedFreshLifecycleEvent = true
             }
             val eventTypeName = if (isInitialRecovery) null else when {
                 isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) -> "RESUMED"
@@ -888,26 +884,22 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
 
         lastUsageEventQueryAt = advanceUsageEventQueryAnchor(lastUsageEventQueryAt, now)
-        if (awaitingForegroundResumeAfterRecovery &&
+        val selectedAppVisible = isSelectedAppVisible(
+            usageActivityState.visibleActivityKeys,
+            selected
+        )
+        if (awaitingForegroundEventSinceWallTimeMs > 0L &&
             !shouldResolveForegroundRecoveryWait(
-                observedFreshLifecycleEvent = observedLifecycleEventAfterUnresolvedRecovery,
+                selectedAppVisible = selectedAppVisible,
+                observedFreshLifecycleEvent = observedFreshLifecycleEvent,
                 hasVisibleActivity = usageActivityState.visibleActivityKeys.isNotEmpty()
             )
         ) {
-            // Historical Activity records alone are not enough to establish current
-            // visibility; wait for a fresh lifecycle event.
             updateNotification(ProtectionNotice.WaitingForMonitoringConditions)
             return false
         }
-        if (awaitingForegroundResumeAfterRecovery) {
-            awaitingForegroundResumeAfterRecovery = false
-            awaitingForegroundResumeAfterTimestamp = 0L
-            serviceRecoveryNeedsFreshForegroundEvent = false
-        }
-        val selectedAppActive = isSelectedAppVisible(
-            usageActivityState.visibleActivityKeys,
-            selected
-        ) ?: run {
+        awaitingForegroundEventSinceWallTimeMs = 0L
+        val selectedAppActive = selectedAppVisible ?: run {
             lastForegroundPackage = null
             val resumedPackages = usageActivityState.resumedCounts.entries
                 .filter { it.value > 0 }
@@ -933,26 +925,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 ?.substringBefore('\u0000')
         }
         lastForegroundPackage = foreground
-        if (shouldDeferRecoveredNonTargetForeground(
-                isServiceRecovery = serviceRecoveryNeedsFreshForegroundEvent,
-                selectedAppVisible = selectedAppActive,
-                latestResumedEventTimestamp = lastForegroundEventTimestamp,
-                serviceCreatedAtWallTimeMs = serviceCreatedAtWallTimeMs
-            )) {
-            // A restored desktop/other-app Activity may predate service recreation.
-            // Only a fresh lifecycle transition can prove the current foreground
-            // state after service recreation.
-            serviceRecoveryNeedsFreshForegroundEvent = false
-            awaitingForegroundResumeAfterRecovery = true
-            awaitingForegroundResumeAfterTimestamp = System.currentTimeMillis()
-            SleepMateLog.add(
-                this,
-                "服务恢复后历史回放仅找到非所选应用页面；暂不判定已离开，等待恢复后的新Activity生命周期事件；latest=${foreground ?: "无/未知"}"
-            )
-            updateNotification(ProtectionNotice.ForegroundStateRecovering)
-            return false
-        }
-        serviceRecoveryNeedsFreshForegroundEvent = false
+
         if (lastLoggedForegroundPackage != foreground) {
             SleepMateLog.add(
                 this,
@@ -1003,12 +976,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         preserveUsageEventState: Boolean = false
     ) {
         val wasKnown = targetAppForeground != null
-        val wasAwaitingFreshForegroundResume = awaitingForegroundResumeAfterRecovery
+        val wasAwaitingFreshForegroundEvent = awaitingForegroundEventSinceWallTimeMs > 0L
         targetAppForeground = null
         if (!preserveUsageEventState) {
-            awaitingForegroundResumeAfterRecovery = wasAwaitingFreshForegroundResume
-            awaitingForegroundResumeAfterTimestamp =
-                if (wasAwaitingFreshForegroundResume) System.currentTimeMillis() else 0L
+            awaitingForegroundEventSinceWallTimeMs =
+                if (wasAwaitingFreshForegroundEvent) System.currentTimeMillis() else 0L
             // Query failures break the event timeline and require a bounded replay.
             // A valid event stream with no decisive foreground page (multi-resume or
             // no RESUMED Activity) is not a query failure; retain its reducer state
