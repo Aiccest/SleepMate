@@ -938,9 +938,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             )
             return false
         }
-        val foreground = latestResumedActivityKey?.substringBefore('\u0000')
-        lastForegroundPackage = foreground
         val selectedAppActive = foregroundDecision == ForegroundMonitorDecision.SELECTED_APP
+        val foreground = if (selectedAppActive) {
+            usageActivityState.resumedCounts.keys
+                .lastOrNull { it.substringBefore('\u0000') in selected }
+                ?.substringBefore('\u0000')
+        } else {
+            latestResumedActivityKey?.substringBefore('\u0000')
+        }
+        lastForegroundPackage = foreground
         if (shouldDeferRecoveredNonTargetForeground(
                 isServiceRecovery = serviceRecoveryNeedsFreshForegroundEvent,
                 selectedAppResumed = selectedAppActive,
