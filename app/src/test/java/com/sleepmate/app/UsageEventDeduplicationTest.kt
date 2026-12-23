@@ -187,11 +187,9 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q)
 
         assertTrue(state.visibleActivityKeys.contains("selected\u0000Reader"))
-        assertFalse(
-            isSelectedAppActive(
-                state.latestActivityKey?.substringBefore('\u0000'),
-                setOf("selected")
-            )
+        assertEquals(
+            SelectedForegroundState.OTHER_APP,
+            resolveSelectedForegroundState(state.resumedCounts, setOf("selected"))
         )
     }
 
@@ -204,11 +202,9 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
 
-        assertTrue(
-            isSelectedAppActive(
-                state.latestActivityKey?.substringBefore('\u0000'),
-                setOf("selected")
-            )
+        assertEquals(
+            SelectedForegroundState.SELECTED_APP,
+            resolveSelectedForegroundState(state.resumedCounts, setOf("selected"))
         )
     }
 
