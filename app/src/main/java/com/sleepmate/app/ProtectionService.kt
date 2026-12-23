@@ -463,8 +463,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         foregroundMonitorJob = null
     }
 
-    private suspend fun refreshForegroundState(queryTimeoutMs: Long = USAGE_EVENTS_QUERY_TIMEOUT_MS): Boolean =
-        foregroundRefreshMutex.withLock { refreshForegroundStateLocked(queryTimeoutMs) }
+    private suspend fun refreshForegroundState(queryTimeoutMs: Long = USAGE_EVENTS_QUERY_TIMEOUT_MS): Boolean {
+        val refreshed = withTimeoutOrNull(queryTimeoutMs) {
+            foregroundRefreshMutex.withLock { refreshForegroundStateLocked(queryTimeoutMs) }
+        }
+        if (refreshed != null) return refreshed
+        foregroundRefreshGeneration.incrementAndGet()
+        markForegroundStateUnknown("等待前台状态刷新超时")
+        return false
+    }
 
     private suspend fun refreshForegroundStateLocked(queryTimeoutMs: Long): Boolean {
         if (!screenInteractive) return false
