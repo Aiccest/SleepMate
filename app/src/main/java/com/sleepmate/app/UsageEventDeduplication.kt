@@ -167,12 +167,12 @@ internal fun resolveSelectedForegroundState(
         .filter { it.value > 0 }
         .map { it.key.substringBefore('\u0000') }
         .toSet()
-    if (resumedPackages.size > 1) return SelectedForegroundState.AMBIGUOUS
-    val packageName = resumedPackages.singleOrNull()
-        ?: return SelectedForegroundState.NO_RESUMED_ACTIVITY
-    return if (packageName in selectedPackages) {
-        SelectedForegroundState.SELECTED_APP
-    } else {
-        SelectedForegroundState.OTHER_APP
+    if (resumedPackages.isEmpty()) return SelectedForegroundState.NO_RESUMED_ACTIVITY
+    val hasSelectedPackage = resumedPackages.any { it in selectedPackages }
+    val hasOtherPackage = resumedPackages.any { it !in selectedPackages }
+    return when {
+        hasSelectedPackage && hasOtherPackage -> SelectedForegroundState.AMBIGUOUS
+        hasSelectedPackage -> SelectedForegroundState.SELECTED_APP
+        else -> SelectedForegroundState.OTHER_APP
     }
 }
