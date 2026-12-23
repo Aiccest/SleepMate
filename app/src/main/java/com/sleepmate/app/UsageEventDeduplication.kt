@@ -146,10 +146,50 @@ internal fun reduceUsageActivityState(
 }
 
 /**
- * UsageEvents does not expose top-resumed focus. A visible selected Activity
- * counts as active even when PAUSED in multi-window mode. Null means no
- * visible Activity was reconstructed, so the foreground state is unknown.
+ * The business layer has three meaningful selected-app states:
+ * 0 = not visible, 1 = latest resumed app, fake-1 = visible but another app
+ * resumed more recently (for example a split-screen or floating window).
+ * Null is reserved for a snapshot with no reconstructed visible Activity.
  */
+internal enum class SelectedAppForegroundState {
+    NOT_VISIBLE,
+    FOREGROUND,
+    VISIBLE_NOT_FOREGROUND,
+    UNKNOWN
+}
+
+internal fun resolveSelectedAppForegroundState(
+    visibleActivityKeys: Set<String>,
+    latestResumedActivityKey: String?,
+    selectedPackages: Set<String>
+): SelectedAppForegroundState {
+    if (visibleActivityKeys.isEmpty()) return SelectedAppForegroundState.UNKNOWN
+
+    val selectedVisible = visibleActivityKeys.any {
+        it.substringBefore('\u0000') in selectedPackages
+    }
+    if (!selectedVisible) return SelectedAppForegroundState.NOT_VISIBLE
+
+    val latestResumedIsSelected = latestResumedActivityKey != null &&
+        latestResumedActivityKey in visibleActivityKeys &&
+        latestResumedActivityKey.substringBefore('\u0000') in selectedPackages
+
+    return if (latestResumedIsSelected) {
+        SelectedAppForegroundState.FOREGROUND
+    } else {
+        SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND
+    }
+}
+
+/** Converts the three business states to the existing protection gate. */
+internal fun SelectedAppForegroundState.isSelectedAppActive(): Boolean? = when (this) {
+    SelectedAppForegroundState.NOT_VISIBLE -> false
+    SelectedAppForegroundState.FOREGROUND,
+    SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> true
+    SelectedAppForegroundState.UNKNOWN -> null
+}
+
+/** Compatibility helper for callers that only need visible/not-visible. */
 internal fun isSelectedAppVisible(
     visibleActivityKeys: Set<String>,
     selectedPackages: Set<String>
