@@ -66,6 +66,24 @@ class UsageEventMissingLifecycleEvidenceTest {
     }
 
     @Test
+    fun stoppedWithoutPausedClosesOnlyOneOfMultipleSameClassResumedInstances() {
+        val state = UsageActivityState()
+        repeat(2) {
+            reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
+        }
+
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader", Build.VERSION_CODES.Q)
+
+        assertEquals(1, state.resumedCounts["selected\u0000Reader"])
+        assertTrue(state.visibleActivityKeys.contains("selected\u0000Reader"))
+
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader", Build.VERSION_CODES.Q)
+
+        assertFalse(state.resumedCounts.containsKey("selected\u0000Reader"))
+        assertFalse(state.visibleActivityKeys.contains("selected\u0000Reader"))
+    }
+
+    @Test
     fun stoppedAfterPausedClosesOldInstanceWithoutConsumingNewResumedInstance() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
