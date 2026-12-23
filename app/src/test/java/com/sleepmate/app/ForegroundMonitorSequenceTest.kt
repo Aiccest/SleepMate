@@ -241,6 +241,6 @@ class ForegroundMonitorSequenceTest {
             )
         }
 
-        assertNull(foregroundQueryFailureNotice(UsageEventsQueryExecutor.Outcome.Success(emptyList())))
+        assertNull(foregroundQueryFailureNotice(UsageEventsQueryExecutor.Outcome.Success<List<UsageEventSnapshot>>(emptyList())))
     }
 }
