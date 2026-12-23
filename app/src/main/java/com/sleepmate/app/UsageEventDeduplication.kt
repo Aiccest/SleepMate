@@ -119,9 +119,10 @@ internal fun reduceUsageActivityState(
         isUsageActivityStoppedEvent(eventType, sdkInt) -> {
             if (className == null) {
                 val packagePrefix = "$packageName\u0000"
-                current.visibleActivityKeys.removeAll { it.startsWith(packagePrefix) }
-                resumed.keys.removeAll { it.startsWith(packagePrefix) }
                 pausedVisible.keys.removeAll { it.startsWith(packagePrefix) }
+                current.visibleActivityKeys.removeAll {
+                    it.startsWith(packagePrefix) && it !in resumed.keys
+                }
             } else {
                 // STOPPED closes paused-visible state only. UsageEvents has no
                 // Activity instance ID, so a late STOPPED must never consume a
