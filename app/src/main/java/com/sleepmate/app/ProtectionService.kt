@@ -95,6 +95,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private val foregroundRefreshMutex = Mutex()
     // Invalidates results whose UsageEvents read overlapped a screen-off or target change.
     private val foregroundRefreshGeneration = AtomicLong(0L)
+    private val usageEventsQueryExecutor = UsageEventsQueryExecutor<List<UsageEventSnapshot>?>()
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
@@ -533,17 +534,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             return false
         }
 
-        data class UsageEventSnapshot(
-            val timestamp: Long,
-            val eventType: Int,
-            val packageName: String,
-            val className: String?
-        )
-
         suspend fun readEvents(startTime: Long): List<UsageEventSnapshot>? {
-            val snapshots = try {
-                withContext(Dispatchers.IO) {
-                    val events = usageStatsManager.queryEvents(startTime, now) ?: return@withContext null
+            val outcome = withContext(Dispatchers.IO) {
+                usageEventsQueryExecutor.execute(USAGE_EVENTS_QUERY_TIMEOUT_MS) {
+                    val events = usageStatsManager.queryEvents(startTime, now) ?: return@execute null
                     val result = ArrayList<UsageEventSnapshot>()
                     val event = UsageEvents.Event()
                     while (events.hasNextEvent()) {
@@ -556,45 +550,48 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                     (event.eventType == UsageEvents.Event.DEVICE_SHUTDOWN ||
                                         event.eventType == UsageEvents.Event.DEVICE_STARTUP))
                         if (!relevantLifecycleEvent) continue
-                        result += UsageEventSnapshot(
-                            timestamp = event.timeStamp,
-                            eventType = event.eventType,
-                            packageName = event.packageName,
-                            className = event.className
-                        )
+                        result += UsageEventSnapshot(event.timeStamp, event.eventType, event.packageName, event.className)
                     }
                     result
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // A newer recovery/selection/screen transition may have invalidated
-                // this read while UsageStatsManager was suspended on the IO dispatcher.
-                // A stale failure must not clear the state established by that newer request.
-                if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
+            }
+            when (outcome) {
+                is UsageEventsQueryExecutor.Outcome.Success -> {
+                    val snapshots = outcome.value
+                    if (snapshots == null) {
+                        if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) return null
+                        SleepMateLog.add(this, "UsageStats前台事件查询返回null；本轮状态转为未知并稍后重试")
+                        markForegroundStateUnknown("UsageEvents查询返回null")
+                    }
+                    return snapshots
+                }
+                UsageEventsQueryExecutor.Outcome.TimedOut -> {
+                    if (screenInteractive && refreshGeneration == foregroundRefreshGeneration.get()) {
+                        SleepMateLog.add(this, "UsageEvents查询超过" + USAGE_EVENTS_QUERY_TIMEOUT_MS + "毫秒；前台状态转为未知，暂停检测；等待当前系统查询实际结束后再重试")
+                        markForegroundStateUnknown("UsageEvents查询超时")
+                    }
                     return null
                 }
-                SleepMateLog.add(
-                    this,
-                    "UsageStats前台事件查询/读取失败：${e.javaClass.simpleName}: ${e.message}；状态转为未知，暂停检测并稍后重试"
-                )
-                Log.e(TAG, "前台应用事件查询/读取失败", e)
-                markForegroundStateUnknown("UsageEvents查询或读取异常")
-                return null
-            }
-            if (snapshots == null) {
-                // Treat a null result like an exception: only the current refresh
-                // generation is allowed to publish an unknown foreground state.
-                if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
+                UsageEventsQueryExecutor.Outcome.Busy -> {
+                    if (screenInteractive && refreshGeneration == foregroundRefreshGeneration.get()) {
+                        SleepMateLog.add(this, "上一条UsageEvents查询仍未实际结束；本轮不启动并行查询，前台状态保持未知")
+                        markForegroundStateUnknown("UsageEvents查询仍在执行")
+                    }
                     return null
                 }
-                SleepMateLog.add(
-                    this,
-                    "UsageStats前台事件查询返回null；本轮状态转为未知并稍后重试"
-                )
-                markForegroundStateUnknown("UsageEvents查询返回null")
+                is UsageEventsQueryExecutor.Outcome.Failed -> {
+                    if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) return null
+                    val error = outcome.error
+                    SleepMateLog.add(this, "UsageStats前台事件查询/读取失败：" + error.javaClass.simpleName + ": " + error.message + "；状态转为未知，暂停检测并稍后重试")
+                    Log.e(TAG, "前台应用事件查询/读取失败", error)
+                    markForegroundStateUnknown("UsageEvents查询或读取异常")
+                    return null
+                }
+                UsageEventsQueryExecutor.Outcome.Closed -> {
+                    if (screenInteractive && refreshGeneration == foregroundRefreshGeneration.get()) markForegroundStateUnknown("UsageEvents查询执行器已关闭")
+                    return null
+                }
             }
-            return snapshots
         }
 
         val isInitialRecovery = lastUsageEventQueryAt == 0L
@@ -1810,6 +1807,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         protectionJob?.cancel()
         foregroundMonitorJob?.cancel()
         scope.cancel()
+        usageEventsQueryExecutor.close()
         unregisterMotionSensor("保护服务销毁", "服务停止")
         if (screenReceiverRegistered) {
             try { unregisterReceiver(screenReceiver) } catch (_: Exception) { }
@@ -1986,6 +1984,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val TAG = "SleepMate"
         // Keep the existing channel ID so Android retains user-controlled notification settings.
         const val PROTECTION_NOTIFICATION_CHANNEL_ID = "sleepguard_protection"
+        private const val USAGE_EVENTS_QUERY_TIMEOUT_MS = 8_000L
         private const val NOTIFICATION_ID = 1001
 
         private fun requestServiceStart(
