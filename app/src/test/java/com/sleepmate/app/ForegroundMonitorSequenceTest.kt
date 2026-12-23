@@ -57,7 +57,7 @@ class ForegroundMonitorSequenceTest {
     }
 
     @Test
-    fun repeatedSplitScreenSwitchesDoNotLetPausedVisibleResidueKeepSelectedAppActive() {
+    fun repeatedSplitScreenSwitchesKeepPausedVisibleSelectedAppActiveUntilStopped() {
         val activities = UsageActivityState()
         val published = PublishedState()
 
@@ -65,7 +65,7 @@ class ForegroundMonitorSequenceTest {
         applyDecision(
             published,
             resolveForegroundMonitorDecision(
-                resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+                resolveSelectedForegroundState(activities.visibleActivityKeys, setOf("selected"))
             )
         )
         assertEquals(
@@ -74,40 +74,34 @@ class ForegroundMonitorSequenceTest {
         )
 
         repeat(8) {
-            // The selected window loses RESUMED but remains visible. Deliberately
-            // omit STOPPED to reproduce the stale visibility evidence from #81.
+            // Losing RESUMED does not mean the selected split-screen window is hidden.
             applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
             applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
-            val otherDecision = resolveForegroundMonitorDecision(
-                resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+            val selectedStillVisible = resolveForegroundMonitorDecision(
+                resolveSelectedForegroundState(activities.visibleActivityKeys, setOf("selected"))
             )
-            assertEquals(ForegroundMonitorDecision.OTHER_APP, otherDecision)
-            applyDecision(published, otherDecision)
-            assertEquals(
-                "已离开所选应用，睡眠检测已暂停",
-                ProtectionNoticeText.render(published.notice)
-            )
-            assertTrue(activities.visibleActivityKeys.contains("selected\u0000Reader"))
-
-            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
-            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
-            val selectedDecision = resolveForegroundMonitorDecision(
-                resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
-            )
-            assertEquals(ForegroundMonitorDecision.SELECTED_APP, selectedDecision)
-            applyDecision(published, selectedDecision)
+            assertEquals(ForegroundMonitorDecision.SELECTED_APP, selectedStillVisible)
+            applyDecision(published, selectedStillVisible)
+            assertTrue(published.known)
+            assertTrue(published.selectedActive)
             assertEquals(
                 "已进入所选应用；5分钟后启动静止检测",
                 ProtectionNoticeText.render(published.notice)
             )
+
+            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
+            val stillSelected = resolveForegroundMonitorDecision(
+                resolveSelectedForegroundState(activities.visibleActivityKeys, setOf("selected"))
+            )
+            assertEquals(ForegroundMonitorDecision.SELECTED_APP, stillSelected)
         }
 
-        // The reducer may still contain many paused-visible records, but those
-        // records cannot override the RESUMED foreground decision.
-        assertTrue(activities.pausedVisibleCounts["selected\u0000Reader"]!! > 0)
+        // A STOPPED event removes the selected window's visible evidence.
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader")
+        assertFalse(activities.visibleActivityKeys.contains("selected\u0000Reader"))
         assertEquals(
-            SelectedForegroundState.SELECTED_APP,
-            resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+            SelectedForegroundState.NO_VISIBLE_ACTIVITY,
+            resolveSelectedForegroundState(activities.visibleActivityKeys, setOf("selected"))
         )
     }
 
@@ -120,7 +114,7 @@ class ForegroundMonitorSequenceTest {
         applyDecision(
             published,
             resolveForegroundMonitorDecision(
-                resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+                resolveSelectedForegroundState(activities.visibleActivityKeys, setOf("selected"))
             )
         )
         assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
@@ -129,7 +123,7 @@ class ForegroundMonitorSequenceTest {
         // activities RESUMED. The selected app remains eligible for monitoring.
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
         val selectedStillActive = resolveForegroundMonitorDecision(
-            resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+            resolveSelectedForegroundState(activities.visibleActivityKeys, setOf("selected"))
         )
         assertEquals(ForegroundMonitorDecision.SELECTED_APP, selectedStillActive)
         applyDecision(published, selectedStillActive)
@@ -142,7 +136,7 @@ class ForegroundMonitorSequenceTest {
 
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
         val afterOtherPauses = resolveForegroundMonitorDecision(
-            resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+            resolveSelectedForegroundState(activities.visibleActivityKeys, setOf("selected"))
         )
         assertEquals(ForegroundMonitorDecision.SELECTED_APP, afterOtherPauses)
         applyDecision(published, afterOtherPauses)
@@ -150,7 +144,7 @@ class ForegroundMonitorSequenceTest {
     }
 
     @Test
-    fun noResumedActivityIsUnknownRatherThanAnAppLeftTransition() {
+    fun noVisibleActivityIsUnknownRatherThanAnAppLeftTransition() {
         val decision = resolveForegroundMonitorDecision(SelectedForegroundState.NO_RESUMED_ACTIVITY)
         assertEquals(ForegroundMonitorDecision.UNKNOWN, decision)
 
@@ -167,7 +161,7 @@ class ForegroundMonitorSequenceTest {
     }
 
     @Test
-    fun pausedSelectedPageWithNoOtherResumedPageStaysUnknownUntilAnotherAppResumes() {
+    fun pausedSelectedPageRemainsActiveUntilItsStoppedEvent() {
         val activities = UsageActivityState()
         val published = PublishedState()
 
@@ -175,7 +169,7 @@ class ForegroundMonitorSequenceTest {
         applyDecision(
             published,
             resolveForegroundMonitorDecision(
-                resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+                resolveSelectedForegroundState(activities.visibleActivityKeys, setOf("selected"))
             )
         )
         assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
@@ -183,23 +177,24 @@ class ForegroundMonitorSequenceTest {
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
         assertTrue(activities.visibleActivityKeys.contains("selected\u0000Reader"))
         assertEquals(
-            SelectedForegroundState.NO_RESUMED_ACTIVITY,
-            resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+            SelectedForegroundState.SELECTED_APP,
+            resolveSelectedForegroundState(activities.visibleActivityKeys, setOf("selected"))
         )
         applyDecision(
             published,
             resolveForegroundMonitorDecision(
-                resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+                resolveSelectedForegroundState(activities.visibleActivityKeys, setOf("selected"))
             )
         )
         assertEquals(
-            "睡眠保护已启动，正在等待监测条件",
+            "已进入所选应用；5分钟后启动静止检测",
             ProtectionNoticeText.render(published.notice)
         )
 
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader")
         val confirmedOther = resolveForegroundMonitorDecision(
-            resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+            resolveSelectedForegroundState(activities.visibleActivityKeys, setOf("selected"))
         )
         assertEquals(ForegroundMonitorDecision.OTHER_APP, confirmedOther)
         applyDecision(published, confirmedOther)
