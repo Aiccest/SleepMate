@@ -1401,18 +1401,6 @@ private fun AboutScreen(activity: MainActivity, onBack: () -> Unit) {
                 AboutLine("版本", versionName)
                 AboutLine("项目状态", "当前代码已通过自动化单元测试、Android Lint 与 ARM64 Release 构建；尚未完成全面真机验证。")
                 AboutLine("隐私原则", "以本机处理为设计目标，不上传摄像头画面或人脸数据。")
-                TextButton(
-                    onClick = {
-                        activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://aiccest.github.io/SleepMate/")))
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        "访问 SleepMate 项目介绍页面 ›",
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                    )
-                }
             }
         }
     }
