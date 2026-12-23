@@ -914,15 +914,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             )
             return false
         }
-        val foreground = if (selectedAppActive) {
-            usageActivityState.visibleActivityKeys
-                .lastOrNull { it.substringBefore('\u0000') in selected }
+        val foreground = usageActivityState.latestActivityKey
+            ?.takeIf { (it.substringBefore('\u0000') in selected) == selectedAppActive }
+            ?.substringBefore('\u0000')
+            ?: usageActivityState.visibleActivityKeys
+                .lastOrNull { (it.substringBefore('\u0000') in selected) == selectedAppActive }
                 ?.substringBefore('\u0000')
-        } else {
-            usageActivityState.visibleActivityKeys
-                .lastOrNull { it.substringBefore('\u0000') !in selected }
-                ?.substringBefore('\u0000')
-        }
         lastForegroundPackage = foreground
 
         if (lastLoggedForegroundPackage != foreground) {
