@@ -348,4 +348,57 @@ class UsageEventDeduplicationTest {
         assertEquals(2, state.resumedCounts["pkg.a\u0000A"])
         assertEquals(1, state.resumedCounts["pkg.b\u0000B"])
     }
+    @Test
+    fun selectedAppCoveredByAnotherResumedSplitScreenAppIsInactive() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q)
+
+        assertTrue(state.visibleActivityKeys.contains("selected\\u0000Reader"))
+        assertFalse(
+            isSelectedAppActiveForSdk(
+                Build.VERSION_CODES.Q,
+                state.latestActivityKey?.substringBefore('\\u0000'),
+                setOf("selected"),
+                state.resumedCounts.keys
+            )
+        )
+    }
+
+    @Test
+    fun selectedAppResumingAgainInSplitScreenRestoresActiveState() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
+
+        assertTrue(
+            isSelectedAppActiveForSdk(
+                Build.VERSION_CODES.Q,
+                state.latestActivityKey?.substringBefore('\\u0000'),
+                setOf("selected"),
+                state.resumedCounts.keys
+            )
+        )
+    }
+
+    @Test
+    fun multipleResumedSplitScreenActivitiesKeepSelectedAppActive() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q)
+
+        assertTrue(
+            isSelectedAppActiveForSdk(
+                Build.VERSION_CODES.Q,
+                state.latestActivityKey?.substringBefore('\\u0000'),
+                setOf("selected"),
+                state.resumedCounts.keys
+            )
+        )
+    }
+
 }
