@@ -2,6 +2,7 @@ package com.sleepmate.app
 
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Future
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
@@ -15,7 +16,7 @@ import java.util.concurrent.TimeoutException
  * stuck query cannot cause an unbounded queue of replacement queries.
  */
 internal class UsageEventsQueryExecutor<T>(
-    private val executor = Executors.newSingleThreadExecutor { runnable ->
+    private val executor: ExecutorService = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "SleepMate-UsageEvents").apply { isDaemon = true }
     }
 ) : AutoCloseable {
