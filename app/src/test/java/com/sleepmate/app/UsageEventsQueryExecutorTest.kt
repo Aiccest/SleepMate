@@ -56,6 +56,48 @@ class UsageEventsQueryExecutorTest {
         }
     }
 
+    @Test fun stuckQueryCanBeReplacedButOnlyOneAbandonedQueryIsAllowed() {
+        val executor = UsageEventsQueryExecutor<Int>()
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        try {
+            assertEquals(
+                UsageEventsQueryExecutor.Outcome.TimedOut,
+                executor.execute(20) {
+                    started.countDown()
+                    release.await()
+                    7
+                }
+            )
+            assertTrue(started.await(1, TimeUnit.SECONDS))
+            assertTrue(executor.recoverIfStuck(1))
+            assertFalse(executor.isBusyForTest())
+            assertEquals(
+                UsageEventsQueryExecutor.Outcome.Success(9),
+                executor.execute(1_000) { 9 }
+            )
+
+            val secondStarted = CountDownLatch(1)
+            val secondRelease = CountDownLatch(1)
+            assertEquals(
+                UsageEventsQueryExecutor.Outcome.TimedOut,
+                executor.execute(20) {
+                    secondStarted.countDown()
+                    secondRelease.await()
+                    11
+                }
+            )
+            assertTrue(secondStarted.await(1, TimeUnit.SECONDS))
+            // The first abandoned query is still blocked, so another worker
+            // must not be abandoned and replaced.
+            assertFalse(executor.recoverIfStuck(1))
+            secondRelease.countDown()
+        } finally {
+            release.countDown()
+            executor.close()
+        }
+    }
+
     @Test fun closeRejectsNewQueries() {
         val executor = UsageEventsQueryExecutor<Int>()
         executor.close()
