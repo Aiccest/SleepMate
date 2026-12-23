@@ -112,6 +112,38 @@ class ForegroundMonitorSequenceTest {
     }
 
     @Test
+    fun stoppedWithoutPausedClearsSelectedResidueBeforeOtherAppResumes() {
+        val activities = UsageActivityState()
+        val published = PublishedState()
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
+        applyDecision(
+            published,
+            resolveForegroundMonitorDecision(
+                resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+            )
+        )
+        assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
+
+        // Some window transitions deliver STOPPED without a matching PAUSED.
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
+
+        val otherDecision = resolveForegroundMonitorDecision(
+            resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+        )
+        assertEquals(ForegroundMonitorDecision.OTHER_APP, otherDecision)
+        applyDecision(published, otherDecision)
+        assertEquals(ProtectionNotice.TargetAppLeft, published.notice)
+
+        // When the other app pauses, the old selected page must not reappear.
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
+        val recoveredState = resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+        assertEquals(SelectedForegroundState.NO_RESUMED_ACTIVITY, recoveredState)
+        assertEquals(ForegroundMonitorDecision.UNKNOWN, resolveForegroundMonitorDecision(recoveredState))
+    }
+
+    @Test
     fun simultaneousSelectedAndOtherResumesPublishUnknownAndRecoverOnNextUnambiguousEvent() {
         val activities = UsageActivityState()
         val published = PublishedState()
