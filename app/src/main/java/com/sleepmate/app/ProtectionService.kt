@@ -581,7 +581,17 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 UsageEventsQueryExecutor.Outcome.Busy -> {
                     if (screenInteractive && refreshGeneration == foregroundRefreshGeneration.get()) {
-                        SleepMateLog.add(this, "上一条UsageEvents查询仍未实际结束；本轮不启动并行查询，前台状态保持未知")
+                        val recovered = usageEventsQueryExecutor.recoverIfStuck(
+                            USAGE_EVENTS_STUCK_RECOVERY_MS
+                        )
+                        if (recovered) {
+                            SleepMateLog.addCritical(
+                                this,
+                                "UsageEvents查询持续占用超过${USAGE_EVENTS_STUCK_RECOVERY_MS}毫秒；已隔离旧查询并启用替代查询线程"
+                            )
+                        } else {
+                            SleepMateLog.add(this, "上一条UsageEvents查询仍未实际结束；本轮不启动并行查询，前台状态保持未知")
+                        }
                         markForegroundStateUnknown("UsageEvents查询仍在执行")
                     }
                     return null
@@ -1994,6 +2004,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // Keep the existing channel ID so Android retains user-controlled notification settings.
         const val PROTECTION_NOTIFICATION_CHANNEL_ID = "sleepguard_protection"
         private const val USAGE_EVENTS_QUERY_TIMEOUT_MS = 8_000L
+        private const val USAGE_EVENTS_STUCK_RECOVERY_MS = 30_000L
         private const val NOTIFICATION_ID = 1001
 
         private fun requestServiceStart(
