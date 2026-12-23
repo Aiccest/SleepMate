@@ -148,9 +148,9 @@ internal fun reduceUsageActivityState(
 }
 
 /**
- * UsageEvents does not expose top-resumed focus. When different packages remain
- * RESUMED simultaneously, their event order cannot establish which window owns
- * focus, so the foreground result must remain unknown.
+ * UsageEvents does not expose top-resumed focus. If selected and non-selected
+ * packages both remain RESUMED, event order cannot establish which group owns
+ * focus. Multiple packages within only one group are still unambiguous.
  */
 internal enum class SelectedForegroundState {
     SELECTED_APP,
