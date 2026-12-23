@@ -167,11 +167,6 @@ internal fun isSelectedAppVisible(
     return visibleActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
 }
 
-/** Avoids repeating a foreground transition when the published state is already current. */
-internal fun shouldApplyTargetForegroundTransition(
-    currentTargetAppForeground: Boolean?,
-    nextTargetAppForeground: Boolean
-): Boolean = currentTargetAppForeground != nextTargetAppForeground
 
 /** Query failures never prove that the selected app was left. */
 internal fun foregroundQueryFailureNotice(
