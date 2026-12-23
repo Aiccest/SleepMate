@@ -227,7 +227,7 @@ class UsageEventDeduplicationTest {
                 Build.VERSION_CODES.Q,
                 state.latestActivityKey?.substringBefore('\u0000'),
                 setOf("selected"),
-                state.visibleActivityKeys
+                state.resumedCounts.keys
             )
         )
     }
