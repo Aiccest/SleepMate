@@ -155,45 +155,16 @@ internal fun reduceUsageActivityState(
 }
 
 /**
- * UsageEvents does not expose top-resumed focus. In Android multi-window and
- * floating-window modes, an Activity can be PAUSED while it remains visible.
- * A selected package with any visible Activity remains an active target.
+ * UsageEvents does not expose top-resumed focus. A visible selected Activity
+ * counts as active even when PAUSED in multi-window mode. Null means no
+ * visible Activity was reconstructed, so the foreground state is unknown.
  */
-internal enum class SelectedForegroundState {
-    SELECTED_APP,
-    OTHER_APP,
-    NO_VISIBLE_ACTIVITY
-}
-
-/** A selected package remains active while any of its Activity records are visible. */
-internal fun resolveSelectedForegroundState(
+internal fun isSelectedAppVisible(
     visibleActivityKeys: Set<String>,
     selectedPackages: Set<String>
-): SelectedForegroundState {
-    val visiblePackages = visibleActivityKeys
-        .map { it.substringBefore('\u0000') }
-        .toSet()
-    if (visiblePackages.isEmpty()) return SelectedForegroundState.NO_VISIBLE_ACTIVITY
-    return if (visiblePackages.any { it in selectedPackages }) {
-        SelectedForegroundState.SELECTED_APP
-    } else {
-        SelectedForegroundState.OTHER_APP
-    }
-}
-
-/** A foreground decision that is safe to use for protection and notification transitions. */
-internal enum class ForegroundMonitorDecision {
-    SELECTED_APP,
-    OTHER_APP,
-    UNKNOWN
-}
-
-internal fun resolveForegroundMonitorDecision(
-    state: SelectedForegroundState
-): ForegroundMonitorDecision = when (state) {
-    SelectedForegroundState.SELECTED_APP -> ForegroundMonitorDecision.SELECTED_APP
-    SelectedForegroundState.OTHER_APP -> ForegroundMonitorDecision.OTHER_APP
-    SelectedForegroundState.NO_VISIBLE_ACTIVITY -> ForegroundMonitorDecision.UNKNOWN
+): Boolean? {
+    if (visibleActivityKeys.isEmpty()) return null
+    return visibleActivityKeys.any { it.substringBefore('\\u0000') in selectedPackages }
 }
 
 /** Avoids repeating a foreground transition when the published state is already current. */
