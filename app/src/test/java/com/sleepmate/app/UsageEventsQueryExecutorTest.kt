@@ -60,12 +60,19 @@ class UsageEventsQueryExecutorTest {
         val executor = UsageEventsQueryExecutor<Int>()
         val started = CountDownLatch(1)
         val release = CountDownLatch(1)
+        val secondRelease = CountDownLatch(1)
         try {
             assertEquals(
                 UsageEventsQueryExecutor.Outcome.TimedOut,
                 executor.execute(20) {
                     started.countDown()
-                    release.await()
+                    while (release.count > 0L) {
+                        try {
+                            release.await()
+                        } catch (_: InterruptedException) {
+                            // Simulate a Binder call that ignores worker interruption.
+                        }
+                    }
                     7
                 }
             )
@@ -78,12 +85,17 @@ class UsageEventsQueryExecutorTest {
             )
 
             val secondStarted = CountDownLatch(1)
-            val secondRelease = CountDownLatch(1)
             assertEquals(
                 UsageEventsQueryExecutor.Outcome.TimedOut,
                 executor.execute(20) {
                     secondStarted.countDown()
-                    secondRelease.await()
+                    while (secondRelease.count > 0L) {
+                        try {
+                            secondRelease.await()
+                        } catch (_: InterruptedException) {
+                            // Keep the second worker blocked as well.
+                        }
+                    }
                     11
                 }
             )
@@ -94,6 +106,7 @@ class UsageEventsQueryExecutorTest {
             secondRelease.countDown()
         } finally {
             release.countDown()
+            secondRelease.countDown()
             executor.close()
         }
     }
