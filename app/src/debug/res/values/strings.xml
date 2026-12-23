@@ -1,0 +1,3 @@
+<resources>
+    <string name="window_focus_probe_description">仅记录分屏窗口所属应用及系统报告的焦点/活动标记；不读取窗口文字或内容。仅用于独立验证，不参与正式睡眠保护。</string>
+</resources>
