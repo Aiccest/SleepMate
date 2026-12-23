@@ -363,6 +363,69 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
+    fun selectedAppLatestResumedIsOne() {
+        val selected = "selected\u0000Browser"
+        val state = resolveSelectedAppForegroundState(
+            setOf(selected, "other\u0000Home"),
+            selected,
+            setOf("selected")
+        )
+        assertEquals(SelectedAppForegroundState.FOREGROUND, state)
+        assertEquals(true, state.isSelectedAppActive())
+    }
+
+    @Test
+    fun selectedAppVisibleWhileAnotherAppResumedIsFakeOne() {
+        val selected = "selected\u0000Browser"
+        val latest = "launcher\u0000Home"
+        val state = resolveSelectedAppForegroundState(
+            setOf(selected, latest),
+            latest,
+            setOf("selected")
+        )
+        assertEquals(SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND, state)
+        assertEquals(true, state.isSelectedAppActive())
+    }
+
+    @Test
+    fun selectedAppNotVisibleIsZeroWhenAnotherAppIsVisible() {
+        val other = "launcher\u0000Home"
+        val state = resolveSelectedAppForegroundState(
+            setOf(other),
+            other,
+            setOf("selected")
+        )
+        assertEquals(SelectedAppForegroundState.NOT_VISIBLE, state)
+        assertEquals(false, state.isSelectedAppActive())
+    }
+
+    @Test
+    fun emptyVisibleSnapshotRemainsUnknownRatherThanZero() {
+        val state = resolveSelectedAppForegroundState(
+            emptySet(),
+            null,
+            setOf("selected")
+        )
+        assertEquals(SelectedAppForegroundState.UNKNOWN, state)
+        assertEquals(null, state.isSelectedAppActive())
+    }
+
+    @Test
+    fun selectedAppWithStaleResumedCountButOtherLatestResumeMapsToFakeOne() {
+        // Mirrors the reported snapshot: the browser still has a visible
+        // lifecycle record, but the launcher is the most recently resumed app.
+        val browser = "net.quetta.browser\u0000org.chromium.chrome.browser.ChromeTabbedActivity"
+        val launcher = "com.miui.home\u0000Launcher"
+        val state = resolveSelectedAppForegroundState(
+            setOf(browser, launcher),
+            launcher,
+            setOf("net.quetta.browser")
+        )
+        assertEquals(SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND, state)
+        assertEquals(true, state.isSelectedAppActive())
+    }
+
+    @Test
     fun stoppedEventIsIgnoredBeforeAndroid10() {
         assertFalse(isUsageActivityStoppedEvent(UsageEvents.Event.ACTIVITY_STOPPED, Build.VERSION_CODES.P))
         assertTrue(isUsageActivityStoppedEvent(UsageEvents.Event.ACTIVITY_STOPPED, Build.VERSION_CODES.Q))
