@@ -152,16 +152,16 @@ internal fun reduceUsageActivityState(
 
 /**
  * Android 10+ can keep a selected app visible while another app is resumed
- * (split-screen). PAUSED is therefore not equivalent to hidden; STOPPED closes
- * visibility. Older releases retain the latest-RESUMED rule.
+ * (split-screen). Visibility alone does not mean the selected app is active;
+ * use the Activity's RESUMED state to decide whether monitoring should run.
  */
 internal fun isSelectedAppActiveForSdk(
     sdkInt: Int,
     latestResumedPackage: String?,
     selectedPackages: Set<String>,
-    visibleActivityKeys: Set<String>
+    resumedActivityKeys: Set<String>
 ): Boolean = if (sdkInt >= Build.VERSION_CODES.Q) {
-    visibleActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
+    resumedActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
 } else {
     latestResumedPackage != null && latestResumedPackage in selectedPackages
 }
