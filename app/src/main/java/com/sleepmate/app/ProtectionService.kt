@@ -1836,9 +1836,19 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val message = ProtectionNoticeText.render(notice)
         if (!forceRefresh && lastProtectionNoticeText == message) return
         val instance = System.identityHashCode(this)
+        val updateStartedAt = SystemClock.elapsedRealtime()
+        Log.i(TAG, "通知更新阶段=入口；instance=$instance；pid=${Process.myPid()}；内容=$message")
         SleepMateLog.add(this, "通知刷新请求；instance=$instance；pid=${Process.myPid()}；内容=$message")
+        Log.i(
+            TAG,
+            "通知更新阶段=日志入队完成；instance=$instance；耗时=${SystemClock.elapsedRealtime() - updateStartedAt}ms"
+        )
         try {
             publishProtectionNotification(this, message)
+            Log.i(
+                TAG,
+                "通知更新阶段=发布函数返回；instance=$instance；总耗时=${SystemClock.elapsedRealtime() - updateStartedAt}ms"
+            )
             lastProtectionNoticeText = message
             SleepMateLog.add(this, "通知更新请求已提交；instance=$instance；内容=$message")
         } catch (e: SecurityException) {
@@ -1885,17 +1895,34 @@ class ProtectionService : LifecycleService(), SensorEventListener {
          * protection notification, shared by the Service and recovery callbacks.
          */
         private fun publishProtectionNotification(context: Context, message: String) {
+            val publishStartedAt = SystemClock.elapsedRealtime()
+            val manager = context.getSystemService(NotificationManager::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channelStartedAt = SystemClock.elapsedRealtime()
                 val channel = NotificationChannel(
                     PROTECTION_NOTIFICATION_CHANNEL_ID,
                     "SleepMate 保护状态",
                     NotificationManager.IMPORTANCE_LOW
                 )
-                context.getSystemService(NotificationManager::class.java)
-                    .createNotificationChannel(channel)
+                manager.createNotificationChannel(channel)
+                Log.i(
+                    TAG,
+                    "通知发布阶段=渠道创建完成；耗时=${SystemClock.elapsedRealtime() - channelStartedAt}ms"
+                )
             }
-            context.getSystemService(NotificationManager::class.java)
-                .notify(NOTIFICATION_ID, buildProtectionNotification(context, message))
+            val buildStartedAt = SystemClock.elapsedRealtime()
+            val notification = buildProtectionNotification(context, message)
+            Log.i(
+                TAG,
+                "通知发布阶段=对象构建完成；耗时=${SystemClock.elapsedRealtime() - buildStartedAt}ms"
+            )
+            val notifyStartedAt = SystemClock.elapsedRealtime()
+            Log.i(TAG, "通知发布阶段=进入NotificationManager.notify")
+            manager.notify(NOTIFICATION_ID, notification)
+            Log.i(
+                TAG,
+                "通知发布阶段=NotificationManager.notify返回；调用耗时=${SystemClock.elapsedRealtime() - notifyStartedAt}ms；总耗时=${SystemClock.elapsedRealtime() - publishStartedAt}ms"
+            )
         }
 
         private fun buildProtectionNotification(context: Context, message: String): Notification {
