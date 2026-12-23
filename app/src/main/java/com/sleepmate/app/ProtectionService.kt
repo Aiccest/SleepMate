@@ -47,9 +47,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var screenReceiverRegistered = false
     private var runtimeInitialized = false
 
-    @Volatile private var targetAppForeground = false
-    // False means foreground state is unknown, not that the selected app is backgrounded.
-    @Volatile private var foregroundStateKnown = false
+    @Volatile private var targetAppForeground: Boolean? = null
     private var lastForegroundPackage: String? = null
     private var lastForegroundEventTimestamp = 0L
     private var lastUsageEventQueryAt = 0L
@@ -107,8 +105,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     // off: UsageEvents are not polled during this period. Invalidate
                     // the cached boolean so a failed screen-on query cannot restart
                     // detection using a package that was foreground before screen-off.
-                    targetAppForeground = false
-                    foregroundStateKnown = false
+                    targetAppForeground = null
                     // Events are not polled while the screen is off. Force a fresh
                     // bounded history reconstruction when monitoring resumes.
                     lastUsageEventQueryAt = 0L
@@ -246,8 +243,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         if (isServiceRecreation || intent?.action == ACTION_START) {
             // A new formal start must rebuild foreground state instead of reusing
             // an Activity cursor left by an earlier protection session.
-            foregroundStateKnown = false
-            targetAppForeground = false
+            targetAppForeground = null
             lastUsageEventQueryAt = 0L
             lastInitialUsageRecoveryAttemptElapsedMs = 0L
             lastForegroundEventTimestamp = 0L
@@ -424,9 +420,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 val now = SystemClock.elapsedRealtime()
                 if (now - lastMonitorHeartbeatAt >= MONITOR_HEARTBEAT_LOG_INTERVAL_MS) {
                     lastMonitorHeartbeatAt = now
-                    SleepMateLog.add(this@ProtectionService, "前台监测循环心跳（仅表示协程仍在运行）；instance=${System.identityHashCode(this@ProtectionService)}；pid=${Process.myPid()}；循环活动=${foregroundMonitorJob?.isActive == true}；屏幕亮起=$screenInteractive；前台状态已确认=$foregroundStateKnown；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage")
+                    SleepMateLog.add(this@ProtectionService, "前台监测循环心跳（仅表示协程仍在运行）；instance=${System.identityHashCode(this@ProtectionService)}；pid=${Process.myPid()}；循环活动=${foregroundMonitorJob?.isActive == true}；屏幕亮起=$screenInteractive；前台状态已确认=${targetAppForeground != null}；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage")
                 }
-                delay(if (targetAppForeground) ACTIVE_FOREGROUND_POLL_MS else IDLE_FOREGROUND_POLL_MS)
+                delay(if (targetAppForeground == true) ACTIVE_FOREGROUND_POLL_MS else IDLE_FOREGROUND_POLL_MS)
             }
         }
         // Start the first foreground query before doing synchronous diagnostics.
@@ -1006,10 +1002,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         notificationReason: ProtectionNotice.ForegroundUnknownReason = ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS,
         preserveUsageEventState: Boolean = false
     ) {
-        val wasKnown = foregroundStateKnown
+        val wasKnown = targetAppForeground != null
         val wasAwaitingFreshForegroundResume = awaitingForegroundResumeAfterRecovery
-        foregroundStateKnown = false
-        targetAppForeground = false
+        targetAppForeground = null
         if (!preserveUsageEventState) {
             awaitingForegroundResumeAfterRecovery = wasAwaitingFreshForegroundResume
             awaitingForegroundResumeAfterTimestamp =
@@ -1045,8 +1040,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private fun setTargetAppForeground(active: Boolean) {
-        if (!shouldApplyTargetForegroundTransition(foregroundStateKnown, targetAppForeground, active)) return
-        foregroundStateKnown = true
+        if (!shouldApplyTargetForegroundTransition(targetAppForeground, active)) return
         targetAppForeground = active
         SleepMateLog.add(this, if (active) "所选监测应用进入前台；恢复睡眠检测" else "已离开全部所选监测应用；暂停睡眠检测")
         if (active) {
@@ -1175,7 +1169,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     override fun onSensorChanged(event: SensorEvent?) {
         // Ignore late callbacks after the accelerometer has been unregistered.
-        if (!sensorRegistered || !screenInteractive || !targetAppForeground || triggered.get() ||
+        if (!sensorRegistered || !screenInteractive || targetAppForeground != true || triggered.get() ||
             event?.sensor?.type != Sensor.TYPE_ACCELEROMETER || !motionSensorAccuracyReliable
         ) return
         // SensorEvent.timestamp uses the elapsed-realtime time base. Ignore samples
@@ -1328,10 +1322,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 "foreground=$targetAppForeground screenOn=$screenInteractive"
         )
         detectionJob?.cancel()
-        if (!screenInteractive || !targetAppForeground || triggered.get()) return
+        if (!screenInteractive || targetAppForeground != true || triggered.get()) return
         detectionJob = scope.launch {
             delay(delayMs.coerceAtLeast(0L))
-            if (!screenInteractive || !targetAppForeground || triggered.get()) return@launch
+            if (!screenInteractive || targetAppForeground != true || triggered.get()) return@launch
             val now = SystemClock.elapsedRealtime()
             if (requireIdle) {
                 val idleFor = now - lastActivityAt
@@ -1430,7 +1424,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     /** Shows a non-camera confirmation overlay after the normal idle + stillness gates. */
     private fun showSleepPrompt() {
-        if (!screenInteractive || !foregroundStateKnown || !targetAppForeground || triggered.get() ||
+        if (!screenInteractive || targetAppForeground != true || triggered.get() ||
             isKeyguardLockedSafely() || awakeCheckOverlayController?.isShowing == true
         ) return
         if (!Settings.canDrawOverlays(this)) {
@@ -1546,7 +1540,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
         awake.setOnClickListener {
             awakeCheckOverlayController?.dismiss()
-            if (!isProtectionDesired(this) || !screenInteractive || !targetAppForeground || isKeyguardLockedSafely()) return@setOnClickListener
+            if (!isProtectionDesired(this) || !screenInteractive || targetAppForeground != true || isKeyguardLockedSafely()) return@setOnClickListener
             triggered.set(false); lastActivityAt = SystemClock.elapsedRealtime(); stillSince = 0L
             unregisterMotionSensor("用户确认仍然清醒", "按设定间隔重新等待")
             val interval = DetectionIntervalPreferences.getIntervalMs(this)
@@ -1642,7 +1636,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // cancellation, and failures that never reach the lock attempt.
 
             scope.launch(Dispatchers.Main.immediate) {
-                if (!triggered.get() && screenInteractive && targetAppForeground &&
+                if (!triggered.get() && screenInteractive && targetAppForeground == true &&
                     isProtectionDesired(this@ProtectionService)
                 ) {
                     val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
