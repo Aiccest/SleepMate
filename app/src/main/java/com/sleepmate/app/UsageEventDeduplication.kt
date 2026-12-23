@@ -131,17 +131,23 @@ internal fun reduceUsageActivityState(
                     it.startsWith(packagePrefix) && it !in resumed.keys
                 }
             } else {
-                // STOPPED must never consume a RESUMED count: without an
-                // Activity instance ID it may belong to an older same-class instance.
-                // If no instance remains resumed, clear repeated PAUSED records for
-                // this class so an OEM duplicate cannot leave a phantom visible page.
+                val pausedCount = pausedVisible[activityKey] ?: 0
                 val resumedCount = resumed[activityKey] ?: 0
-                if (resumedCount == 0) {
+                if (pausedCount > 0 && resumedCount > 0) {
+                    // Close the paused instance first, preserving a newer
+                    // same-class RESUMED instance.
+                    if (pausedCount > 1) pausedVisible[activityKey] = pausedCount - 1
+                    else pausedVisible.remove(activityKey)
+                } else if (pausedCount > 0) {
+                    // With no remaining RESUMED instance, STOPPED closes the
+                    // stale paused evidence for this Activity class.
                     pausedVisible.remove(activityKey)
                 } else {
-                    val pausedRemaining = (pausedVisible[activityKey] ?: 0) - 1
-                    if (pausedRemaining > 0) pausedVisible[activityKey] = pausedRemaining
-                    else pausedVisible.remove(activityKey)
+                    // Some device/window transitions deliver STOPPED without
+                    // PAUSED. Close one unmatched RESUMED instance rather than
+                    // retaining a permanently visible phantom Activity.
+                    if (resumedCount > 1) resumed[activityKey] = resumedCount - 1
+                    else resumed.remove(activityKey)
                 }
 
                 if ((pausedVisible[activityKey] ?: 0) + (resumed[activityKey] ?: 0) > 0) {
