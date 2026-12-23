@@ -167,6 +167,49 @@ class ForegroundMonitorSequenceTest {
     }
 
     @Test
+    fun pausedSelectedPageWithNoOtherResumedPageStaysUnknownUntilAnotherAppResumes() {
+        val activities = UsageActivityState()
+        val published = PublishedState()
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
+        applyDecision(
+            published,
+            resolveForegroundMonitorDecision(
+                resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+            )
+        )
+        assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
+        assertTrue(activities.visibleActivityKeys.contains("selected\u0000Reader"))
+        assertEquals(
+            SelectedForegroundState.NO_RESUMED_ACTIVITY,
+            resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+        )
+        applyDecision(
+            published,
+            resolveForegroundMonitorDecision(
+                resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+            )
+        )
+        assertEquals(
+            "睡眠保护已启动，正在等待监测条件",
+            ProtectionNoticeText.render(published.notice)
+        )
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
+        val confirmedOther = resolveForegroundMonitorDecision(
+            resolveSelectedForegroundState(activities.resumedCounts, setOf("selected"))
+        )
+        assertEquals(ForegroundMonitorDecision.OTHER_APP, confirmedOther)
+        applyDecision(published, confirmedOther)
+        assertEquals(
+            "已离开所选应用，睡眠检测已暂停",
+            ProtectionNoticeText.render(published.notice)
+        )
+    }
+
+    @Test
     fun repeatedSameForegroundStateDoesNotRepublishTransition() {
         assertTrue(shouldApplyTargetForegroundTransition(false, false, false))
         assertTrue(shouldApplyTargetForegroundTransition(true, false, true))
