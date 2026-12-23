@@ -148,11 +148,31 @@ internal fun reduceUsageActivityState(
 }
 
 /**
- * UsageEvents cannot expose another app's top-resumed callback. The latest
- * currently-resumed package is the best available foreground signal; a merely
- * visible PAUSED split-screen Activity must not keep protection active.
+ * UsageEvents does not expose top-resumed focus. When different packages remain
+ * RESUMED simultaneously, their event order cannot establish which window owns
+ * focus, so the foreground result must remain unknown.
  */
-internal fun isSelectedAppActive(
-    latestResumedPackage: String?,
+internal enum class SelectedForegroundState {
+    SELECTED_APP,
+    OTHER_APP,
+    NO_RESUMED_ACTIVITY,
+    AMBIGUOUS
+}
+
+internal fun resolveSelectedForegroundState(
+    resumedCounts: Map<String, Int>,
     selectedPackages: Set<String>
-): Boolean = latestResumedPackage != null && latestResumedPackage in selectedPackages
+): SelectedForegroundState {
+    val resumedPackages = resumedCounts.entries
+        .filter { it.value > 0 }
+        .map { it.key.substringBefore('\u0000') }
+        .toSet()
+    if (resumedPackages.size > 1) return SelectedForegroundState.AMBIGUOUS
+    val packageName = resumedPackages.singleOrNull()
+        ?: return SelectedForegroundState.NO_RESUMED_ACTIVITY
+    return if (packageName in selectedPackages) {
+        SelectedForegroundState.SELECTED_APP
+    } else {
+        SelectedForegroundState.OTHER_APP
+    }
+}
