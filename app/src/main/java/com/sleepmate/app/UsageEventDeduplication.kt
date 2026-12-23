@@ -152,18 +152,16 @@ internal fun reduceUsageActivityState(
 
 /**
  * Android 10+ can keep a selected app visible while another app is resumed
- * (split-screen). Older releases retain the latest-RESUMED rule so a missing
- * MOVE_TO_BACKGROUND event cannot leave a stale selected-app foreground state.
+ * (split-screen). PAUSED is therefore not equivalent to hidden; STOPPED closes
+ * visibility. Older releases retain the latest-RESUMED rule.
  */
 internal fun isSelectedAppActiveForSdk(
     sdkInt: Int,
     latestResumedPackage: String?,
     selectedPackages: Set<String>,
-    resumedActivityKeys: Set<String>
+    visibleActivityKeys: Set<String>
 ): Boolean = if (sdkInt >= Build.VERSION_CODES.Q) {
-    // PAUSED activities may remain visible behind another split-screen app.
-    // Visibility alone does not mean the selected app is still active.
-    resumedActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
+    visibleActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
 } else {
     latestResumedPackage != null && latestResumedPackage in selectedPackages
 }
