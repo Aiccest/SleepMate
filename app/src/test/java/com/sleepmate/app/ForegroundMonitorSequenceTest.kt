@@ -145,7 +145,7 @@ class ForegroundMonitorSequenceTest {
 
     @Test
     fun noVisibleActivityIsUnknownRatherThanAnAppLeftTransition() {
-        val decision = resolveForegroundMonitorDecision(SelectedForegroundState.NO_RESUMED_ACTIVITY)
+        val decision = resolveForegroundMonitorDecision(SelectedForegroundState.NO_VISIBLE_ACTIVITY)
         assertEquals(ForegroundMonitorDecision.UNKNOWN, decision)
 
         val published = PublishedState(known = true, selectedActive = true)
