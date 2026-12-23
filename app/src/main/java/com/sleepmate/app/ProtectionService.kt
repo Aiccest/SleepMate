@@ -645,17 +645,19 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     return false
                 }
                 val recovered = withContext(Dispatchers.Default) {
+                    val replayContext = currentCoroutineContext()
                     val state = UsageActivityState()
                     val recentEvents = ArrayList<UsageEventSnapshot>()
                     var latestResumedTimestamp = 0L
                     val overlapStart = (now - USAGE_EVENT_OVERLAP_MS).coerceAtLeast(0L)
                     for ((index, item) in candidate.withIndex()) {
-                        // A large replay is CPU work too. Stop it promptly when the
-                        // target selection or screen state invalidates this snapshot.
-                        if ((index and 0x3F) == 0 &&
-                            (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get())
-                        ) {
-                            return@withContext null
+                        // A cancelled monitor must release the refresh mutex instead
+                        // of finishing an obsolete history replay after reconciliation.
+                        if ((index and 0x3F) == 0) {
+                            replayContext.ensureActive()
+                            if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
+                                return@withContext null
+                            }
                         }
                         reduceUsageActivityState(
                             state, item.eventType, item.packageName,
