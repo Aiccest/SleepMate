@@ -257,11 +257,9 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.MOVE_TO_FOREGROUND, "selected", "Reader", Build.VERSION_CODES.P)
         reduceUsageActivityState(state, UsageEvents.Event.MOVE_TO_FOREGROUND, "launcher", "Home", Build.VERSION_CODES.P)
 
-        assertFalse(
-            isSelectedAppActive(
-                state.latestActivityKey?.substringBefore('\u0000'),
-                setOf("selected")
-            )
+        assertEquals(
+            SelectedForegroundState.OTHER_APP,
+            resolveSelectedForegroundState(state.resumedCounts, setOf("selected"))
         )
     }
 
