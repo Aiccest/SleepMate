@@ -335,11 +335,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // Invalidate any poll already suspended in UsageEvents before starting
             // this refresh, so an older result cannot publish after the recovery.
             foregroundRefreshGeneration.incrementAndGet()
-            if (intent == null || intent.action == ACTION_START ||
-                intent.action == ACTION_RECOVER || intent.action == ACTION_SELECTION_CHANGED
-            ) {
-                lastInitialUsageRecoveryAttemptElapsedMs = 0L
-            }
         }
         if (requiresImmediateForegroundRefresh && foregroundMonitorJob?.isActive == true) {
             // Capture before launch so a later recovery can invalidate even a
