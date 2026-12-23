@@ -152,8 +152,7 @@ internal fun reduceUsageActivityState(
  * currently-resumed package is the best available foreground signal; a merely
  * visible PAUSED split-screen Activity must not keep protection active.
  */
-internal fun isSelectedAppActiveForSdk(
-    sdkInt: Int,
+internal fun isSelectedAppActive(
     latestResumedPackage: String?,
     selectedPackages: Set<String>
 ): Boolean = latestResumedPackage != null && latestResumedPackage in selectedPackages
