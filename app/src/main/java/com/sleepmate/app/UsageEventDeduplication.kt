@@ -114,18 +114,7 @@ internal fun reduceUsageActivityState(
         (eventType == UsageEvents.Event.DEVICE_SHUTDOWN ||
             eventType == UsageEvents.Event.DEVICE_STARTUP)
     ) {
-        if (eventTimestampMs == null) {
-            current.clear()
-        } else {
-            val affectedKeys = current.lastLifecycleTimestampByActivity
-                .filter { (_, lastTimestamp) -> lastTimestamp <= eventTimestampMs }
-                .keys
-            affectedKeys.forEach { key ->
-                resumed.remove(key)
-                pausedVisible.remove(key)
-                current.lastLifecycleTimestampByActivity[key] = eventTimestampMs
-            }
-        }
+        current.clear()
         return
     }
 
