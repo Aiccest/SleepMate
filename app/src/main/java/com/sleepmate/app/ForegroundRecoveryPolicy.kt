@@ -1,36 +1,15 @@
 package com.sleepmate.app
 
-/**
- * A pre-recreation non-target RESUMED record is not proof that the user left
- * the selected app when it is materially older than this service instance.
- *
- * A very recent transition immediately before onCreate is still useful
- * evidence: the service can be created just after Android records the
- * foreground transition. Keep this grace period narrow so older history
- * remains unresolved until a post-recovery RESUMED event arrives.
- */
-internal const val RECOVERED_FOREGROUND_PRE_CREATION_GRACE_MS = 1_000L
-
-internal fun shouldDeferRecoveredNonTargetForeground(
-    isServiceRecovery: Boolean,
-    selectedAppResumed: Boolean,
-    latestResumedEventTimestamp: Long,
-    serviceCreatedAtWallTimeMs: Long
-): Boolean =
-    isServiceRecovery &&
-        !selectedAppResumed &&
-        latestResumedEventTimestamp < serviceCreatedAtWallTimeMs -
-            RECOVERED_FOREGROUND_PRE_CREATION_GRACE_MS
-
-
-/** A RESUMED record is fresh only when it occurred after the current unresolved wait began. */
-internal fun isForegroundResumeEventFresh(
+/** A lifecycle event is fresh only when it occurred after recovery began. */
+internal fun isForegroundLifecycleEventFresh(
     eventTimestamp: Long,
     waitingStartedAtWallTimeMs: Long
 ): Boolean = waitingStartedAtWallTimeMs > 0L && eventTimestamp >= waitingStartedAtWallTimeMs
 
-/** A fresh RESUMED event resolves recovery only if an Activity remains resumed. */
+/** A visible selected app is immediately usable; otherwise wait for a fresh lifecycle event. */
 internal fun shouldResolveForegroundRecoveryWait(
-    observedFreshResume: Boolean,
-    hasActiveResumedActivity: Boolean
-): Boolean = observedFreshResume && hasActiveResumedActivity
+    selectedAppVisible: Boolean?,
+    observedFreshLifecycleEvent: Boolean,
+    hasVisibleActivity: Boolean
+): Boolean = selectedAppVisible == true ||
+    (observedFreshLifecycleEvent && hasVisibleActivity)
