@@ -136,7 +136,7 @@ jobs:
 
   instrumentation-tests:
     name: Verify real keyguard unlock recovery on emulator
-    runs-on: ubuntu-latest
+    runs-on: macos-15-intel
     permissions:
       contents: read
     steps:
@@ -166,8 +166,6 @@ jobs:
 
       - name: Run instrumentation tests on Android 15 emulator
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 35
           target: google_apis
