@@ -663,7 +663,7 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "video", "Player", Build.VERSION_CODES.Q, 100L)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
 
-        assertEquals("reader\\u0000Main", state.latestActivityKey)
+        assertEquals("reader\u0000Main", state.latestActivityKey)
     }
 
     @Test
@@ -676,8 +676,8 @@ class UsageEventDeduplicationTest {
         // A delayed older foreground event must still be rejected after the equal-time resume.
         reduceUsageActivityState(state, UsageEvents.Event.MOVE_TO_FOREGROUND, "reader", "Main", Build.VERSION_CODES.P, 200L)
 
-        assertEquals(300L, state.lastLifecycleTimestampByActivity["reader\\u0000Main"])
-        assertTrue(state.resumedActivityKeys.contains("reader\\u0000Main"))
+        assertEquals(300L, state.lastLifecycleTimestampByActivity["reader\u0000Main"])
+        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
     }
 
     @Test
