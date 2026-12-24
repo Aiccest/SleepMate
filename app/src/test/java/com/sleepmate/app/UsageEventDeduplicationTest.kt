@@ -754,12 +754,15 @@ class UsageEventDeduplicationTest {
 
         val overlapStart = 995L
         val processedKeys = LinkedHashSet<String>()
-        val historyOverlapBaseKeys = history
-            .filter { it.first >= overlapStart }
-            .map { (timestamp, eventType, className) ->
-                usageEventDeduplicationBaseKey(timestamp, eventType, "reader", className)
-            }
-        processedKeys.addAll(buildUsageEventDeduplicationKeys(historyOverlapBaseKeys))
+        val historyOccurrences = HashMap<String, Int>()
+        history.filter { it.first >= overlapStart }.forEach { (timestamp, eventType, className) ->
+            val baseKey = usageEventDeduplicationBaseKey(
+                timestamp, eventType, "reader", className
+            )
+            val occurrence = historyOccurrences[baseKey] ?: 0
+            historyOccurrences[baseKey] = occurrence + 1
+            processedKeys.add("$baseKey:$occurrence")
+        }
         pruneUsageEventDeduplicationKeys(processedKeys, overlapStart)
 
         // The next query returns the 1,000ms RESUMED again, followed by a new PAUSED.
