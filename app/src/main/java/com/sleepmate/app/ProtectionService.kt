@@ -689,7 +689,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val candidateState = recovered.state
             val candidateLatest = candidateState.latestActivityKey
             val activePageSummary = candidateState.resumedActivityKeys.joinToString(",") { key ->
-                "\${key.substringBefore('\u0000')}/\${key.substringAfter('\u0000')}"
+                "${key.substringBefore('\u0000')}/${key.substringAfter('\u0000')}"
             }
             val replayEventTail = candidate.takeLast(10).joinToString(" || ") { item ->
                 val typeName = when {
@@ -699,7 +699,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     item.eventType == UsageEvents.Event.DEVICE_STARTUP -> "DEVICE_STARTUP"
                     else -> item.eventType.toString()
                 }
-                "\${item.timestamp}:$typeName:\${item.packageName}/\${item.className ?: "<null>"}"
+                "${item.timestamp}:$typeName:${item.packageName}/${item.className ?: "<null>"}"
             }
             val candidateForegroundState = resolveSelectedAppForegroundState(
                 candidateState.visibleActivityKeys,
@@ -736,11 +736,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
             val recoveredVisiblePages = candidateState.visibleActivityKeys
                 .joinToString(",") { key ->
-                    "\${key.substringBefore('\u0000')}/\${key.substringAfter('\u0000')}"
+                    "${key.substringBefore('\u0000')}/${key.substringAfter('\u0000')}"
                 }
             SleepMateLog.add(
                 this,
-                "前台历史恢复已明确；回放窗口=\${windowMs / 60_000L}分钟；事件数=\${candidate.size}；最新页面=\${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新活动页面=\${candidateLatest?.replace('\u0000', '/') ?: "无"}；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=\${recovered.outOfOrderAdjacentPairs}；最近10条事件=[$replayEventTail]"
+                "前台历史恢复已明确；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新活动页面=${candidateLatest?.replace('\u0000', '/') ?: "无"}；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=${recovered.outOfOrderAdjacentPairs}；最近10条事件=[$replayEventTail]"
             )
 
             snapshots = recovered.recentEvents
@@ -748,7 +748,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             lastForegroundEventTimestamp = recovered.latestResumedTimestamp
             processedUsageEvents.clear()
             logSelectedForegroundSnapshot(selected, "replay_done")
-        }else {
+        } else {
             snapshots = readEvents(
                 (lastUsageEventQueryAt - USAGE_EVENT_OVERLAP_MS).coerceAtLeast(0L)
             ) ?: return false
