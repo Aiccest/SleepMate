@@ -51,8 +51,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var lastForegroundEventTimestamp = 0L
     private var lastUsageEventQueryAt = 0L
     private var lastInitialUsageRecoveryAttemptElapsedMs = 0L
-    // One timestamp covers service recreation and unresolved history replay.
-    private var awaitingForegroundEventSinceWallTimeMs = 0L
     // Shared lifecycle state for startup replay and incremental UsageEvents.
     private var usageActivityState = UsageActivityState()
     // Without PAUSED/STOPPED, UsageEvents cannot distinguish a stale RESUMED record from a still-visible multi-window Activity.
@@ -104,7 +102,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     // bounded history reconstruction when monitoring resumes.
                     lastUsageEventQueryAt = 0L
                     lastInitialUsageRecoveryAttemptElapsedMs = 0L
-                    awaitingForegroundEventSinceWallTimeMs = 0L
                     lastForegroundEventTimestamp = 0L
                     usageActivityState = UsageActivityState()
                     processedUsageEvents.clear()
@@ -232,11 +229,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             "保护服务 onStartCommand 入口；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；startId=$startId；action=$lastStartAction；flags=$flags；实例创建至命令入口耗时=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；thread=${Thread.currentThread().name}"
         )
         val isServiceRecreation = intent == null || intent.action == ACTION_RECOVER
-        awaitingForegroundEventSinceWallTimeMs = if (isServiceRecreation) {
-            (serviceCreatedAtWallTimeMs - 1_000L).coerceAtLeast(1L)
-        } else {
-            0L
-        }
         if (isServiceRecreation || intent?.action == ACTION_START) {
             // A new formal start must rebuild foreground state instead of reusing
             // an Activity cursor left by an earlier protection session.
@@ -475,7 +467,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             lastForegroundEventTimestamp = 0L
             usageActivityState = UsageActivityState()
             processedUsageEvents.clear()
-            awaitingForegroundEventSinceWallTimeMs = 0L
             lastForegroundPackage = null
             lastLoggedForegroundSnapshot = null
             setTargetAppForeground(false)
@@ -783,7 +774,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             usageEventDeduplicationBaseKey(item.timestamp, item.eventType, item.packageName, item.className)
                         }
                     processedUsageEvents.addAll(buildUsageEventDeduplicationKeys(overlapKeys))
-                    awaitingForegroundEventSinceWallTimeMs = now
                     SleepMateLog.add(
                         this,
                         "前台历史回放已建立增量续接点；后续仅查询新事件及5秒重叠区，不重复回放完整历史"
@@ -830,11 +820,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // occurrence keys for that small tail instead of allocating a second
         // full-history list of base keys, keys, and zipped pairs.
         val recentEventOccurrences = HashMap<String, Int>()
-        var observedFreshLifecycleEvent = isInitialRecovery &&
-            isForegroundLifecycleEventFresh(
-                lastForegroundEventTimestamp,
-                awaitingForegroundEventSinceWallTimeMs
-            )
         for (item in snapshots) {
             val className = item.className
             if (item.timestamp >= deduplicationWindowStart) {
@@ -859,14 +844,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
             }
 
-            if (awaitingForegroundEventSinceWallTimeMs > 0L &&
-                (isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) ||
-                    isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT) ||
-                    isUsageActivityStoppedEvent(item.eventType, Build.VERSION.SDK_INT)) &&
-                isForegroundLifecycleEventFresh(item.timestamp, awaitingForegroundEventSinceWallTimeMs)
-            ) {
-                observedFreshLifecycleEvent = true
-            }
             val eventTypeName = if (isInitialRecovery) null else when {
                 isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) -> "RESUMED"
                 isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT) -> "PAUSED"
@@ -929,17 +906,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             selected
         )
         val selectedAppVisible = selectedForegroundState.isSelectedAppActive()
-        if (awaitingForegroundEventSinceWallTimeMs > 0L &&
-            !shouldResolveForegroundRecoveryWait(
-                selectedAppVisible = selectedAppVisible,
-                observedFreshLifecycleEvent = observedFreshLifecycleEvent,
-                hasVisibleActivity = usageActivityState.visibleActivityKeys.isNotEmpty()
-            )
-        ) {
-            updateNotification(ProtectionNotice.WaitingForMonitoringConditions)
-            return false
-        }
-        awaitingForegroundEventSinceWallTimeMs = 0L
         val selectedAppActive = selectedAppVisible ?: run {
             lastForegroundPackage = null
             val resumedPackages = usageActivityState.resumedActivityKeys
@@ -1017,11 +983,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         preserveUsageEventState: Boolean = false
     ) {
         val wasKnown = targetAppForeground != null
-        val wasAwaitingFreshForegroundEvent = awaitingForegroundEventSinceWallTimeMs > 0L
         targetAppForeground = null
         if (!preserveUsageEventState) {
-            awaitingForegroundEventSinceWallTimeMs =
-                if (wasAwaitingFreshForegroundEvent) System.currentTimeMillis() else 0L
             // Query failures break the event timeline and require a bounded replay.
             // A valid event stream with no decisive foreground page (multi-resume or
             // no RESUMED Activity) is not a query failure; retain its reducer state
