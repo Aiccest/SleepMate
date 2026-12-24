@@ -167,7 +167,7 @@ internal fun reduceUsageActivityState(
             resumed.remove(key)
             pausedVisible.remove(key)
             if (eventTimestampMs != null) {
-                // Keep the package STOPPED time to reject older events for this Activity.
+                // Keep the package STOPPED time to reject older events for any class in this package.
                 current.lastLifecycleTimestampByActivity[key] = eventTimestampMs
             }
         }
