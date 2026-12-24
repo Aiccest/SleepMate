@@ -249,4 +249,34 @@ class ForegroundMonitorSequenceTest {
 
         assertNull(foregroundQueryFailureNotice(UsageEventsQueryExecutor.Outcome.Success<List<UsageEventSnapshot>>(emptyList())))
     }
+
+    @Test
+    fun pausedSelectedActivityRemainsVisibleWhenItsStoppedEventIsMissing() {
+        val activities = UsageActivityState()
+        val published = PublishedState()
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
+        applyDecision(published, selectedAppActive(activities, setOf("selected")))
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
+
+        // Simulate the selected Activity's STOPPED event being absent. Other
+        // packages continue producing lifecycle events during later polling.
+        repeat(20) { index ->
+            val activity = "Other$index"
+            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", activity)
+            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", activity)
+            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_STOPPED, "other", activity)
+
+            assertTrue(
+                "selected Activity disappeared at iteration $index",
+                "selected\u0000Reader" in activities.pausedVisibleActivityKeys
+            )
+            assertEquals(true, selectedAppActive(activities, setOf("selected")))
+            applyDecision(published, selectedAppActive(activities, setOf("selected")))
+            assertEquals(true, published.selectedActive)
+            assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
+        }
+    }
+
 }
