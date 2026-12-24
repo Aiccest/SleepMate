@@ -70,19 +70,24 @@ class KeyguardUnlockRecoveryTest {
             assertEquals("Initial monitor start was not recorded exactly once", 1, initialMonitorStartCount)
 
             val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+            val keyguardManager = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
             if (powerManager.isInteractive) {
                 device.pressKeyCode(KeyEvent.KEYCODE_POWER)
+                assertTrue(
+                    "Emulator screen did not turn off",
+                    waitUntil(5_000) { !powerManager.isInteractive }
+                )
             }
-            val keyguardManager = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
-            assertTrue(
-                "Emulator did not enter the keyguard state",
-                waitUntil(5_000) { keyguardManager.isKeyguardLocked }
-            )
 
+            // The keyguard is observable after the display wakes and the lock screen is shown.
             device.pressKeyCode(KeyEvent.KEYCODE_POWER)
             assertTrue(
                 "Emulator screen did not wake",
                 waitUntil(5_000) { powerManager.isInteractive }
+            )
+            assertTrue(
+                "Emulator did not show the keyguard after waking",
+                waitUntil(5_000) { keyguardManager.isKeyguardLocked }
             )
             val display = device.displayWidth to device.displayHeight
             device.swipe(
