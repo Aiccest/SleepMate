@@ -125,7 +125,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     dismissSleepPrompt()
                     stillSince = 0L
                     unregisterMotionSensor("屏幕关闭", "暂停全部检测")
-                    SleepMateLog.add(this, "屏幕已关闭；睡眠检测已暂停")
+                    SleepMateLog.add(this@ProtectionService, "屏幕已关闭；睡眠检测已暂停")
                 }
                 Intent.ACTION_SCREEN_ON -> {
                     screenInteractive = true
