@@ -18,6 +18,7 @@ android {
         }
         versionCode = 7
         versionName = "1.3.1-nocamera"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
         create("release") {
@@ -37,9 +38,6 @@ android {
         }
     }
     buildFeatures { compose = true }
-    defaultConfig {
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
