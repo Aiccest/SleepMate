@@ -658,6 +658,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 val state = UsageActivityState()
                 val recentEvents = ArrayList<UsageEventSnapshot>()
                 var latestResumedTimestamp = 0L
+                var previousEventTimestamp: Long? = null
+                var outOfOrderPairs = 0
                 val overlapStart = (now - USAGE_EVENT_OVERLAP_MS).coerceAtLeast(0L)
                 for ((index, item) in candidate.withIndex()) {
                     if ((index and 0x3F) == 0) {
@@ -666,6 +668,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             return@withContext null
                         }
                     }
+                    if (previousEventTimestamp != null && item.timestamp < previousEventTimestamp) {
+                        outOfOrderPairs++
+                    }
+                    previousEventTimestamp = item.timestamp
                     reduceUsageActivityState(
                         state, item.eventType, item.packageName,
                         item.className, Build.VERSION.SDK_INT, item.timestamp
@@ -676,9 +682,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     ) {
                         latestResumedTimestamp = item.timestamp
                     }
-                }
-                val outOfOrderPairs = candidate.zipWithNext().count { (before, after) ->
-                    after.timestamp < before.timestamp
                 }
                 RecoveredHistory(state, recentEvents, latestResumedTimestamp, outOfOrderPairs)
             } ?: return false
