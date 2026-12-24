@@ -34,6 +34,7 @@ on:
       - refactor/notification-state
       - fix/split-screen-foreground-selection
       - fix/keyguard-detection-resume
+      - test/keyguard-unlock-recovery
 
 # Builds and artifact uploads need no repository write access.
 permissions:

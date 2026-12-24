@@ -279,4 +279,51 @@ class ForegroundMonitorSequenceTest {
         }
     }
 
+    @Test
+    fun unlockRefreshPreservesVisibleSelectedActivityUntilItsStoppedEvent() {
+        val activities = UsageActivityState()
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
+
+        // Unlock marks the foreground result unknown while retaining the
+        // UsageEvents timeline for the fresh incremental query.
+        assertEquals(true, selectedAppActive(activities, setOf("selected")))
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
+        assertEquals(true, selectedAppActive(activities, setOf("selected")))
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader")
+        assertEquals(false, selectedAppActive(activities, setOf("selected")))
+    }
+
+
+    @Test
+    fun unlockRecoveryInvalidatesThenMarksUnknownThenReconciles() {
+        val calls = mutableListOf<String>()
+
+        reconcileForegroundAfterUnlock(
+            eligible = true,
+            invalidateInFlightRefresh = { calls += "invalidate" },
+            markForegroundUnknown = { calls += "unknown" },
+            refreshForeground = { calls += "reconcile" }
+        )
+
+        assertEquals(listOf("invalidate", "unknown", "reconcile"), calls)
+    }
+
+    @Test
+    fun unlockRecoveryDoesNothingWhenSessionIsNotEligible() {
+        val calls = mutableListOf<String>()
+
+        reconcileForegroundAfterUnlock(
+            eligible = false,
+            invalidateInFlightRefresh = { calls += "invalidate" },
+            markForegroundUnknown = { calls += "unknown" },
+            refreshForeground = { calls += "reconcile" }
+        )
+
+        assertTrue(calls.isEmpty())
+    }
+
+
 }
