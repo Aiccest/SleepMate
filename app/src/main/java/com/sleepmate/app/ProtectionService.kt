@@ -802,58 +802,17 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
             }
 
-            val eventTypeName = if (isInitialRecovery) null else when {
-                isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) -> "RESUMED"
-                isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT) -> "PAUSED"
-                isUsageActivityStoppedEvent(item.eventType, Build.VERSION.SDK_INT) -> "STOPPED"
-                else -> null
-            }
-            val activityKey = item.packageName + "\u0000" + (className ?: "<unknown-activity>")
-            val pausedVisibleAtStopped = if (!isInitialRecovery && eventTypeName == "STOPPED") {
-                usageActivityState.pausedVisibleActivityKeys
-                    .filter { it.substringBefore('\u0000') in selected }
-                    .map { it.replace('\u0000', '/') }
-            } else {
-                emptyList()
-            }
-            val selectedVisibleBefore = usageActivityState.visibleActivityKeys.any {
-                it.substringBefore('\u0000') in selected
-            }
             if (!isInitialRecovery) {
                 reduceUsageActivityState(
                     usageActivityState, item.eventType, item.packageName,
                     className, Build.VERSION.SDK_INT, item.timestamp
                 )
             }
-            val selectedVisibleAfter = usageActivityState.visibleActivityKeys.any {
-                it.substringBefore('\u0000') in selected
-            }
             if (!isInitialRecovery &&
                 isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) &&
                 item.timestamp > lastForegroundEventTimestamp
             ) {
                 lastForegroundEventTimestamp = item.timestamp
-            }
-            if (!isInitialRecovery && eventTypeName != null) {
-                val eventPackage = item.packageName
-                val relevant = eventPackage in selected ||
-                    selectedVisibleBefore || selectedVisibleAfter
-                if (relevant) {
-                    val resumedSelectedKeys = usageActivityState.resumedActivityKeys
-                        .filter { it.substringBefore('\u0000') in selected }
-                    val pausedVisibleSelectedKeys = usageActivityState.pausedVisibleActivityKeys
-                        .filter { it.substringBefore('\u0000') in selected }
-                    val latestResumedPackage = latestResumedActivityKey?.substringBefore('\u0000')
-                    val stoppedDiagnostic = if (eventTypeName == "STOPPED") {
-                        "；stoppedActivityKey=${activityKey.replace('\u0000', '/')}；stopEventTime=${item.timestamp}；pausedVisibleSelectedSnapshot=$pausedVisibleAtStopped"
-                    } else {
-                        ""
-                    }
-                    SleepMateLog.add(
-                        this,
-                        "所选应用可见性取证：t=${item.timestamp}；type=$eventTypeName；event=${eventPackage}/${className ?: "<null>"}；resumedSelectedKeys=$resumedSelectedKeys；pausedVisibleSelectedKeys=$pausedVisibleSelectedKeys；visibleHasSelected=$selectedVisibleAfter；latestResumed=${latestResumedPackage ?: "无"}$stoppedDiagnostic"
-                    )
-                }
             }
         }
 
