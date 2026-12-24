@@ -708,21 +708,21 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
 
             var recoveryWindowMs = INITIAL_USAGE_EVENT_HISTORY_WINDOW_MS
-            val candidate = readEvents((now - recoveryWindowMs).coerceAtLeast(0L)) ?: return false
+            var historyEvents = readEvents((now - recoveryWindowMs).coerceAtLeast(0L)) ?: return false
             if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
                 return false
             }
-            var recovered = replayHistory(candidate) ?: return false
+            var recovered = replayHistory(historyEvents) ?: return false
             if (recovered.state.visibleActivityKeys.isEmpty()) {
                 // Extend history only when the successful one-hour replay has no visible Activity.
                 // Query failures return above and never trigger this fallback.
                 recoveryWindowMs = INITIAL_USAGE_EVENT_FALLBACK_WINDOW_MS
-                val fallbackCandidate =
+                historyEvents =
                     readEvents((now - recoveryWindowMs).coerceAtLeast(0L)) ?: return false
                 if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
                     return false
                 }
-                recovered = replayHistory(fallbackCandidate) ?: return false
+                recovered = replayHistory(historyEvents) ?: return false
             }
             if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
                 return false
@@ -733,7 +733,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val activePageSummary = candidateState.resumedActivityKeys.joinToString(",") { key ->
                 "${key.substringBefore('\u0000')}/${key.substringAfter('\u0000')}"
             }
-            val replayEventTail = candidate.takeLast(10).joinToString(" || ") { item ->
+            val replayEventTail = historyEvents.takeLast(10).joinToString(" || ") { item ->
                 val typeName = when {
                     isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) -> "RESUMED"
                     isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT) -> "PAUSED"
@@ -783,7 +783,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
             SleepMateLog.add(
                 this,
-                "前台历史恢复已明确；回放窗口=${recoveryWindowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新活动页面=${candidateLatest?.replace('\u0000', '/') ?: "无"}；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=${recovered.outOfOrderAdjacentPairs}；最近10条事件=[$replayEventTail]"
+                "前台历史恢复已明确；回放窗口=${recoveryWindowMs / 60_000L}分钟；事件数=${historyEvents.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新活动页面=${candidateLatest?.replace('\u0000', '/') ?: "无"}；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=${recovered.outOfOrderAdjacentPairs}；最近10条事件=[$replayEventTail]"
             )
 
             snapshots = recovered.recentEvents
