@@ -77,17 +77,35 @@ internal class UsageActivityState {
     val resumedActivityKeys = LinkedHashSet<String>()
     val pausedVisibleActivityKeys = LinkedHashSet<String>()
     val latestLifecycleEventAtMsByActivityKey = HashMap<String, Long>()
+    var latestDeviceResetTimestampMs: Long? = null
+    var latestAppliedEventTimestampMs: Long? = null
     val visibleActivityKeys: Set<String>
         get() = LinkedHashSet<String>().apply {
             addAll(resumedActivityKeys)
             addAll(pausedVisibleActivityKeys)
         }
-    val latestActivityKey: String? get() = resumedActivityKeys.lastOrNull()
+    // Preserve insertion order for equal/unknown timestamps, but use event time
+    // when batches contain records delivered out of chronological order.
+    val latestActivityKey: String?
+        get() {
+            var latestKey: String? = null
+            var latestTimestamp = Long.MIN_VALUE
+            resumedActivityKeys.forEach { key ->
+                val timestamp = latestLifecycleEventAtMsByActivityKey[key] ?: Long.MIN_VALUE
+                if (latestKey == null || timestamp >= latestTimestamp) {
+                    latestKey = key
+                    latestTimestamp = timestamp
+                }
+            }
+            return latestKey
+        }
 
     fun clear() {
         resumedActivityKeys.clear()
         pausedVisibleActivityKeys.clear()
         latestLifecycleEventAtMsByActivityKey.clear()
+        latestDeviceResetTimestampMs = null
+        latestAppliedEventTimestampMs = null
     }
 }
 
@@ -107,9 +125,22 @@ internal fun reduceUsageActivityState(
         (eventType == UsageEvents.Event.DEVICE_SHUTDOWN ||
             eventType == UsageEvents.Event.DEVICE_STARTUP)
     ) {
+        // A delayed device boundary must not clear Activity events already
+        // observed at a later timestamp.
+        val latestAppliedTimestamp = current.latestAppliedEventTimestampMs
+        if (eventTimestampMs != null && latestAppliedTimestamp != null &&
+            eventTimestampMs < latestAppliedTimestamp
+        ) return
         current.clear()
+        current.latestDeviceResetTimestampMs = eventTimestampMs
+        current.latestAppliedEventTimestampMs = eventTimestampMs
         return
     }
+    // Events from before the latest device restart cannot resurrect old pages.
+    val deviceResetTimestamp = current.latestDeviceResetTimestampMs
+    if (eventTimestampMs != null && deviceResetTimestamp != null &&
+        eventTimestampMs < deviceResetTimestamp
+    ) return
 
     when {
         isUsageActivityResumedEvent(eventType, sdkInt) -> {
@@ -184,6 +215,12 @@ internal fun reduceUsageActivityState(
                     }
                 }
             }
+        }
+    }
+    if (eventTimestampMs != null) {
+        val previousTimestamp = current.latestAppliedEventTimestampMs
+        if (previousTimestamp == null || eventTimestampMs > previousTimestamp) {
+            current.latestAppliedEventTimestampMs = eventTimestampMs
         }
     }
 }
