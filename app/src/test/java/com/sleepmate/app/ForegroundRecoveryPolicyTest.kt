@@ -13,7 +13,7 @@ class ForegroundRecoveryPolicyTest {
     }
 
     @Test
-    fun serviceCreationGraceAcceptsJustPrecedingResume() {
+    fun serviceCreationGraceAcceptsJustPrecedingLifecycleEvent() {
         val serviceCreatedAt = 10_000L
         val waitingStartedAt = serviceCreatedAt - 1_000L
         assertTrue(isForegroundLifecycleEventFresh(9_000L, waitingStartedAt))
