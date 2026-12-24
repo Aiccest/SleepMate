@@ -130,6 +130,29 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         startForegroundMonitor()
                     }
                 }
+                Intent.ACTION_USER_PRESENT -> {
+                    if (
+                        running.value &&
+                        isProtectionDesired(this@ProtectionService) &&
+                        screenInteractive &&
+                        protectionJob?.isActive != true &&
+                        !triggered.get()
+                    ) {
+                        // Invalidate any UsageEvents read that began before the unlock.
+                        foregroundRefreshGeneration.incrementAndGet()
+                        // The selected app may still be visible underneath the keyguard.
+                        // Re-read UsageEvents before restarting its idle interval; never
+                        // resume detection from the pre-lock foreground snapshot.
+                        markForegroundStateUnknown(
+                            reason = "用户解锁后重新确认所选应用状态",
+                            preserveUsageEventState = true
+                        )
+                        reconcileForegroundMonitor(
+                            reason = "用户解锁后重新确认所选应用",
+                            restartIfActive = true
+                        )
+                    }
+                }
             }
         }
     }
@@ -1065,7 +1088,20 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
     }
 
+    private fun stopDetectionWhileKeyguardLocked() {
+        detectionJob?.cancel()
+        detectionJob = null
+        stillSince = 0L
+        unregisterMotionSensor("锁屏状态", "等待用户解锁")
+        SleepMateLog.add(this, "锁屏仍处于显示状态；检测已停止，等待用户解锁")
+    }
+
     override fun onSensorChanged(event: SensorEvent?) {
+        // A lock can appear between scheduled checks; stop the active listener immediately.
+        if (sensorRegistered && screenInteractive && isKeyguardLockedSafely()) {
+            stopDetectionWhileKeyguardLocked()
+            return
+        }
         // Ignore late callbacks after the accelerometer has been unregistered.
         if (!sensorRegistered || !screenInteractive || targetAppForeground != true || triggered.get() ||
             event?.sensor?.type != Sensor.TYPE_ACCELEROMETER || !motionSensorAccuracyReliable
@@ -1221,9 +1257,17 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         )
         detectionJob?.cancel()
         if (!screenInteractive || targetAppForeground != true || triggered.get()) return
+        if (isKeyguardLockedSafely()) {
+            stopDetectionWhileKeyguardLocked()
+            return
+        }
         detectionJob = scope.launch {
             delay(delayMs.coerceAtLeast(0L))
             if (!screenInteractive || targetAppForeground != true || triggered.get()) return@launch
+            if (isKeyguardLockedSafely()) {
+                stopDetectionWhileKeyguardLocked()
+                return@launch
+            }
             val now = SystemClock.elapsedRealtime()
             if (requireIdle) {
                 val idleFor = now - lastActivityAt
@@ -1323,8 +1367,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     /** Shows a non-camera confirmation overlay after the normal idle + stillness gates. */
     private fun showSleepPrompt() {
         if (!screenInteractive || targetAppForeground != true || triggered.get() ||
-            isKeyguardLockedSafely() || awakeCheckOverlayController?.isShowing == true
+            awakeCheckOverlayController?.isShowing == true
         ) return
+        if (isKeyguardLockedSafely()) {
+            stopDetectionWhileKeyguardLocked()
+            return
+        }
         if (!Settings.canDrawOverlays(this)) {
             updateNotification(ProtectionNotice.OverlayPermissionRequired)
             SleepMateLog.add(this, "睡眠确认提示未显示：悬浮窗权限未授予")
