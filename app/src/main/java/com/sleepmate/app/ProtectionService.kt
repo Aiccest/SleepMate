@@ -131,28 +131,30 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     }
                 }
                 Intent.ACTION_USER_PRESENT -> {
-                    if (shouldReconcileForegroundAfterUnlock(
+                    reconcileForegroundAfterUnlock(
+                        eligible = shouldReconcileForegroundAfterUnlock(
                             serviceRunning = running.value,
                             protectionDesired = isProtectionDesired(this@ProtectionService),
                             screenInteractive = screenInteractive,
                             protectionJobActive = protectionJob?.isActive == true,
                             triggered = triggered.get()
-                        )
-                    ) {
-                        // Invalidate any UsageEvents read that began before the unlock.
-                        foregroundRefreshGeneration.incrementAndGet()
-                        // The selected app may still be visible underneath the keyguard.
-                        // Re-read UsageEvents before restarting its idle interval; never
-                        // resume detection from the pre-lock foreground snapshot.
-                        markForegroundStateUnknown(
-                            reason = "用户解锁后重新确认所选应用状态",
-                            preserveUsageEventState = true
-                        )
-                        reconcileForegroundMonitor(
-                            reason = "用户解锁后重新确认所选应用",
-                            restartIfActive = true
-                        )
-                    }
+                        ),
+                        invalidateInFlightRefresh = {
+                            foregroundRefreshGeneration.incrementAndGet()
+                        },
+                        markForegroundUnknown = {
+                            markForegroundStateUnknown(
+                                reason = "用户解锁后重新确认所选应用状态",
+                                preserveUsageEventState = true
+                            )
+                        },
+                        refreshForeground = {
+                            reconcileForegroundMonitor(
+                                reason = "用户解锁后重新确认所选应用",
+                                restartIfActive = true
+                            )
+                        }
+                    )
                 }
             }
         }
@@ -2147,6 +2149,18 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
         }
     }
+}
+
+internal fun reconcileForegroundAfterUnlock(
+    eligible: Boolean,
+    invalidateInFlightRefresh: () -> Unit,
+    markForegroundUnknown: () -> Unit,
+    refreshForeground: () -> Unit
+) {
+    if (!eligible) return
+    invalidateInFlightRefresh()
+    markForegroundUnknown()
+    refreshForeground()
 }
 
 internal fun shouldReconcileForegroundAfterUnlock(
