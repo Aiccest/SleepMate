@@ -789,7 +789,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 UsageEventsQueryExecutor.Outcome.TimedOut -> {
                     if (screenInteractive && refreshGeneration == foregroundRefreshGeneration.get()) {
-                        SleepMateLog.add(this@ProtectionService, "UsageEvents查询超过\${USAGE_EVENTS_QUERY_TIMEOUT_MS}毫秒；本轮保持未知，等待底层查询结束")
+                        SleepMateLog.add(this@ProtectionService, "UsageEvents查询超过${USAGE_EVENTS_QUERY_TIMEOUT_MS}毫秒；本轮保持未知，等待底层查询结束")
                         markForegroundStateUnknown("UsageEvents查询超时")
                     }
                     return null
@@ -800,7 +800,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         SleepMateLog.add(
                             this@ProtectionService,
                             if (recovered) {
-                                "UsageEvents查询持续占用超过\${USAGE_EVENTS_STUCK_RECOVERY_MS}毫秒；已隔离旧查询并启用替代线程"
+                                "UsageEvents查询持续占用超过${USAGE_EVENTS_STUCK_RECOVERY_MS}毫秒；已隔离旧查询并启用替代线程"
                             } else {
                                 "上一条UsageEvents查询仍未结束；本轮不启动并行查询"
                             }
@@ -815,7 +815,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     if (error is CancellationException) throw error
                     SleepMateLog.add(
                         this@ProtectionService,
-                        "UsageStats前台事件查询/读取失败：\${error.javaClass.simpleName}: \${error.message}；状态转为未知，稍后重试"
+                        "UsageStats前台事件查询/读取失败：${error.javaClass.simpleName}: ${error.message}；状态转为未知，稍后重试"
                     )
                     Log.e(TAG, "前台应用事件查询/读取失败", error)
                     markForegroundStateUnknown("UsageEvents查询或读取异常")
