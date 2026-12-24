@@ -657,6 +657,30 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
+    fun equalTimestampResumeUsesActualEventOrderForLatestActivity() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "video", "Player", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+
+        assertEquals("reader\\u0000Main", state.latestActivityKey)
+    }
+
+    @Test
+    fun legacyEqualTimestampResumeDoesNotEraseActivityTimestampHistory() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.MOVE_TO_FOREGROUND, "reader", "Main", Build.VERSION_CODES.P, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.MOVE_TO_BACKGROUND, "reader", "Main", Build.VERSION_CODES.P, 300L)
+        reduceUsageActivityState(state, UsageEvents.Event.MOVE_TO_FOREGROUND, "reader", "Main", Build.VERSION_CODES.P, 300L)
+
+        // A delayed older foreground event must still be rejected after the equal-time resume.
+        reduceUsageActivityState(state, UsageEvents.Event.MOVE_TO_FOREGROUND, "reader", "Main", Build.VERSION_CODES.P, 200L)
+
+        assertEquals(300L, state.lastLifecycleTimestampByActivity["reader\\u0000Main"])
+        assertTrue(state.resumedActivityKeys.contains("reader\\u0000Main"))
+    }
+
+    @Test
     fun staleActivityEventCannotResurrectPageAfterNewerStopped() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
