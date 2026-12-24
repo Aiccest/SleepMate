@@ -757,7 +757,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // occurrence keys for that small tail instead of allocating a second
         // full-history list of base keys, keys, and zipped pairs.
         val recentEventOccurrences = HashMap<String, Int>()
-        var observedFreshLifecycleEvent = false
+        var observedFreshLifecycleEvent = isInitialRecovery &&
+            isForegroundLifecycleEventFresh(lastForegroundEventTimestamp, awaitingForegroundResumeAfterTimestamp)
         for (item in snapshots) {
             val className = item.className
             if (item.timestamp >= deduplicationWindowStart) {
