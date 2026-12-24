@@ -93,6 +93,10 @@ class KeyguardUnlockRecoveryTest {
             )
 
             assertTrue(
+                "Emulator remained on the keyguard after the swipe",
+                waitUntil(5_000) { !keyguardManager.isKeyguardLocked }
+            )
+            assertTrue(
                 "The real unlock did not trigger the service's unlock recovery path",
                 waitUntil(10_000) {
                     readDiagnosticLogs(context).contains(
@@ -100,13 +104,17 @@ class KeyguardUnlockRecoveryTest {
                     )
                 }
             )
+            val monitorStartCountAtUnlockRecovery = countOccurrences(
+                readDiagnosticLogs(context),
+                "前台应用监测循环已启动"
+            )
             assertTrue(
                 "The foreground monitor did not restart after the unlock recovery request",
                 waitUntil(10_000) {
                     countOccurrences(
                         readDiagnosticLogs(context),
                         "前台应用监测循环已启动"
-                    ) > initialMonitorStartCount
+                    ) > monitorStartCountAtUnlockRecovery
                 }
             )
         } finally {
