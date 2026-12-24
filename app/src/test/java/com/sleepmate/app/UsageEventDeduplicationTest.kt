@@ -422,9 +422,9 @@ class UsageEventDeduplicationTest {
             Build.VERSION_CODES.Q, 200L
         )
 
-        assertFalse(state.visibleActivityKeys.contains("reader\\u0000Main"))
-        assertTrue(state.resumedActivityKeys.contains("reader\\u0000Detail"))
-        assertTrue(state.visibleActivityKeys.contains("reader\\u0000Detail"))
+        assertFalse(state.visibleActivityKeys.contains("reader\u0000Main"))
+        assertTrue(state.resumedActivityKeys.contains("reader\u0000Detail"))
+        assertTrue(state.visibleActivityKeys.contains("reader\u0000Detail"))
     }
 
     @Test
@@ -440,7 +440,7 @@ class UsageEventDeduplicationTest {
             Build.VERSION_CODES.Q, 90L
         )
 
-        assertTrue(state.resumedActivityKeys.contains("reader\\u0000Main"))
+        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
     }
 
     @Test
