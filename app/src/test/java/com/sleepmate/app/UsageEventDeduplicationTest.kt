@@ -33,6 +33,32 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
+    fun timestampAndCompleteEventKeyMustMatchForDeduplication() {
+        val first = usageEventDeduplicationBaseKey(
+            12345L, UsageEvents.Event.ACTIVITY_RESUMED, "com.example", "MainActivity"
+        )
+        val differentTimestamp = usageEventDeduplicationBaseKey(
+            12346L, UsageEvents.Event.ACTIVITY_RESUMED, "com.example", "MainActivity"
+        )
+        val differentType = usageEventDeduplicationBaseKey(
+            12345L, UsageEvents.Event.ACTIVITY_PAUSED, "com.example", "MainActivity"
+        )
+        val differentPackage = usageEventDeduplicationBaseKey(
+            12345L, UsageEvents.Event.ACTIVITY_RESUMED, "com.other", "MainActivity"
+        )
+        val differentClass = usageEventDeduplicationBaseKey(
+            12345L, UsageEvents.Event.ACTIVITY_RESUMED, "com.example", "OtherActivity"
+        )
+
+        assertEquals(
+            listOf("$first:0", "$differentTimestamp:0", "$differentType:0", "$differentPackage:0", "$differentClass:0"),
+            buildUsageEventDeduplicationKeys(
+                listOf(first, differentTimestamp, differentType, differentPackage, differentClass)
+            )
+        )
+    }
+
+    @Test
     fun distinctEventMetadataRemainsDistinct() {
         val first = "12345:RESUMED:com.example:MainActivity"
         val second = "12345:RESUMED:com.example:DetailActivity"
@@ -364,13 +390,32 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun stoppedWithoutClassNameDoesNotClearResumedActivitiesInPackage() {
+    fun stoppedWithoutClassNameClearsAllActivityStatesInMatchingPackageOnly() {
         val state = UsageActivityState()
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null, Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Detail", Build.VERSION_CODES.Q, 150L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q, 200L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null, Build.VERSION_CODES.Q, 250L)
 
-        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
-        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
+        assertFalse(state.resumedActivityKeys.any { it.startsWith("reader\\u0000") })
+        assertFalse(state.pausedVisibleActivityKeys.any { it.startsWith("reader\\u0000") })
+        assertTrue(state.resumedActivityKeys.contains("other\\u0000Video"))
+        assertTrue(state.visibleActivityKeys.contains("other\\u0000Video"))
+    }
+
+    @Test
+    fun olderPausedDoesNotRemoveActivityResumedAgainAfterPause() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 150L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 300L)
+
+        // An older PAUSED delivered after the newer RESUMED must not replace it.
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
+
+        assertTrue(state.resumedActivityKeys.contains("reader\\u0000Main"))
+        assertTrue(state.visibleActivityKeys.contains("reader\\u0000Main"))
+        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
     }
 
     @Test
