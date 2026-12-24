@@ -14,6 +14,15 @@ class ForegroundMonitorSequenceTest {
         var notice: ProtectionNotice = ProtectionNotice.ForegroundStateRecovering
     )
 
+    private fun selectedAppActive(
+        activityState: UsageActivityState,
+        selectedPackages: Set<String>
+    ): Boolean? = resolveSelectedAppForegroundState(
+        activityState.visibleActivityKeys,
+        activityState.latestActivityKey,
+        selectedPackages
+    ).isSelectedAppActive()
+
     private fun applyDecision(state: PublishedState, selectedActive: Boolean?) {
         if (selectedActive == null) {
             state.selectedActive = null
@@ -51,7 +60,7 @@ class ForegroundMonitorSequenceTest {
         val published = PublishedState()
 
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
-        applyDecision(published, isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected")))
+        applyDecision(published, selectedAppActive(activities, setOf("selected")))
         assertEquals(
             "已进入所选应用；5分钟后启动静止检测",
             ProtectionNoticeText.render(published.notice)
@@ -62,7 +71,7 @@ class ForegroundMonitorSequenceTest {
             val otherActivity = "Video$switch"
             applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", otherActivity)
             val selectedStillVisible =
-                isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
+                selectedAppActive(activities, setOf("selected"))
             assertEquals(true, selectedStillVisible)
             applyDecision(published, selectedStillVisible)
             assertEquals(true, published.selectedActive)
@@ -74,7 +83,7 @@ class ForegroundMonitorSequenceTest {
             applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", otherActivity)
             assertEquals(
                 true,
-                isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
+                selectedAppActive(activities, setOf("selected"))
             )
         }
 
@@ -82,7 +91,7 @@ class ForegroundMonitorSequenceTest {
         assertFalse(activities.visibleActivityKeys.contains("selected\u0000Reader"))
         assertEquals(
             false,
-            isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
+            selectedAppActive(activities, setOf("selected"))
         )
     }
 
@@ -92,12 +101,12 @@ class ForegroundMonitorSequenceTest {
         val published = PublishedState()
 
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
-        applyDecision(published, isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected")))
+        applyDecision(published, selectedAppActive(activities, setOf("selected")))
         assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
 
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
         val selectedStillActive =
-            isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
+            selectedAppActive(activities, setOf("selected"))
         assertEquals(true, selectedStillActive)
         applyDecision(published, selectedStillActive)
         assertEquals(true, published.selectedActive)
@@ -108,7 +117,7 @@ class ForegroundMonitorSequenceTest {
 
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
         val afterOtherPauses =
-            isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
+            selectedAppActive(activities, setOf("selected"))
         assertEquals(true, afterOtherPauses)
         applyDecision(published, afterOtherPauses)
         assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
@@ -116,7 +125,7 @@ class ForegroundMonitorSequenceTest {
 
     @Test
     fun noVisibleActivityIsUnknownRatherThanAnAppLeftTransition() {
-        val decision = isSelectedAppVisible(emptySet(), setOf("selected"))
+        val decision = selectedAppActive(UsageActivityState(), setOf("selected"))
         assertNull(decision)
 
         val published = PublishedState(selectedActive = true)
@@ -136,16 +145,16 @@ class ForegroundMonitorSequenceTest {
         val published = PublishedState()
 
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
-        applyDecision(published, isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected")))
+        applyDecision(published, selectedAppActive(activities, setOf("selected")))
         assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
 
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
         assertTrue(activities.visibleActivityKeys.contains("selected\u0000Reader"))
         assertEquals(
             true,
-            isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
+            selectedAppActive(activities, setOf("selected"))
         )
-        applyDecision(published, isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected")))
+        applyDecision(published, selectedAppActive(activities, setOf("selected")))
         assertEquals(
             "已进入所选应用；5分钟后启动静止检测",
             ProtectionNoticeText.render(published.notice)
@@ -153,7 +162,7 @@ class ForegroundMonitorSequenceTest {
 
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader")
-        val confirmedOther = isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
+        val confirmedOther = selectedAppActive(activities, setOf("selected"))
         assertEquals(false, confirmedOther)
         applyDecision(published, confirmedOther)
         assertEquals(
@@ -168,7 +177,7 @@ class ForegroundMonitorSequenceTest {
         val published = PublishedState()
 
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
-        applyDecision(published, isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected")))
+        applyDecision(published, selectedAppActive(activities, setOf("selected")))
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
@@ -182,7 +191,7 @@ class ForegroundMonitorSequenceTest {
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader")
 
-        val selectedVisible = isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
+        val selectedVisible = selectedAppActive(activities, setOf("selected"))
         assertEquals(false, selectedVisible)
         applyDecision(published, selectedVisible)
         assertEquals(
