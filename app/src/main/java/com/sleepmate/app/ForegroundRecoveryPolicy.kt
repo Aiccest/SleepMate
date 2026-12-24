@@ -15,5 +15,5 @@ internal fun shouldResolveForegroundRecoveryWait(
     selectedAppVisible: Boolean?,
     observedFreshLifecycleEvent: Boolean,
     hasVisibleActivity: Boolean
-): Boolean = selectedAppVisible == true ||
+): Boolean = selectedAppVisible != null ||
     (observedFreshLifecycleEvent && hasVisibleActivity)
