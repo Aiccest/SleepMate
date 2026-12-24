@@ -68,6 +68,7 @@ internal class UsageActivityState {
     // never accumulate occurrence counts.
     val resumedActivityKeys = LinkedHashSet<String>()
     val pausedVisibleActivityKeys = LinkedHashSet<String>()
+    val latestResumedAtMsByActivityKey = HashMap<String, Long>()
     val visibleActivityKeys: Set<String>
         get() = LinkedHashSet<String>().apply {
             addAll(resumedActivityKeys)
@@ -78,6 +79,7 @@ internal class UsageActivityState {
     fun clear() {
         resumedActivityKeys.clear()
         pausedVisibleActivityKeys.clear()
+        latestResumedAtMsByActivityKey.clear()
     }
 }
 
@@ -87,7 +89,8 @@ internal fun reduceUsageActivityState(
     eventType: Int,
     packageName: String,
     className: String?,
-    sdkInt: Int
+    sdkInt: Int,
+    eventTimestampMs: Long? = null
 ) {
     val resumed = current.resumedActivityKeys
     val pausedVisible = current.pausedVisibleActivityKeys
@@ -112,6 +115,11 @@ internal fun reduceUsageActivityState(
             // Set membership makes repeated RESUMED events idempotent.
             resumed.remove(activityKey)
             resumed.add(activityKey)
+            if (eventTimestampMs != null) {
+                current.latestResumedAtMsByActivityKey[activityKey] = eventTimestampMs
+            } else {
+                current.latestResumedAtMsByActivityKey.remove(activityKey)
+            }
         }
         isUsageActivityPausedEvent(eventType, sdkInt) -> {
             resumed.remove(activityKey)
@@ -125,8 +133,12 @@ internal fun reduceUsageActivityState(
                 val packagePrefix = "$packageName\u0000"
                 pausedVisible.removeAll { it.startsWith(packagePrefix) }
             } else {
-                // A late STOPPED must not erase a newer RESUMED state for this class.
-                pausedVisible.remove(activityKey)
+                // STOPPED closes the Activity only when it is newer than its latest RESUMED.
+                val latestResumedAt = current.latestResumedAtMsByActivityKey[activityKey]
+                if (latestResumedAt == null || eventTimestampMs == null || eventTimestampMs > latestResumedAt) {
+                    pausedVisible.remove(activityKey)
+                    resumed.remove(activityKey)
+                }
             }
         }
     }
