@@ -528,21 +528,21 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     while (events.hasNextEvent()) {
                         events.getNextEvent(event)
                         rawEventCount++
-                        val relevantLifecycleEvent =
-                            isUsageActivityResumedEvent(event.eventType, Build.VERSION.SDK_INT) ||
-                                isUsageActivityPausedEvent(event.eventType, Build.VERSION.SDK_INT) ||
-                                isUsageActivityStoppedEvent(event.eventType, Build.VERSION.SDK_INT) ||
-                                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-                                    (event.eventType == UsageEvents.Event.DEVICE_SHUTDOWN ||
-                                        event.eventType == UsageEvents.Event.DEVICE_STARTUP))
-                        if (!relevantLifecycleEvent) continue
+                        val lifecycleEventName = when {
+                            isUsageActivityResumedEvent(event.eventType, Build.VERSION.SDK_INT) -> "RESUMED"
+                            isUsageActivityPausedEvent(event.eventType, Build.VERSION.SDK_INT) -> "PAUSED"
+                            isUsageActivityStoppedEvent(event.eventType, Build.VERSION.SDK_INT) -> "STOPPED"
+                            event.eventType == UsageEvents.Event.DEVICE_SHUTDOWN -> "DEVICE_SHUTDOWN"
+                            event.eventType == UsageEvents.Event.DEVICE_STARTUP -> "DEVICE_STARTUP"
+                            else -> null
+                        } ?: continue
                         lifecycleEventCount++
                         result += UsageEventSnapshot(event.timeStamp, event.eventType, event.packageName, event.className)
                         if (lifecycleEventSamples.size == USAGE_EVENT_LOG_SAMPLE_LIMIT) {
                             lifecycleEventSamples.removeFirst()
                         }
                         lifecycleEventSamples.addLast(
-                            "t=${event.timeStamp},type=${event.eventType},package=${event.packageName ?: "null"},class=${event.className ?: "null"}"
+                            "t=${event.timeStamp},type=$lifecycleEventName,package=${event.packageName ?: "null"},class=${event.className ?: "null"}"
                         )
                     }
                     val eventReadElapsedMs = SystemClock.elapsedRealtime() - eventReadStartedAt
