@@ -410,12 +410,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
      * Reconcile the foreground monitor independently from the Service's foreground
      * status. A promoted Service can outlive a cancelled monitor coroutine.
      */
-    private fun reconcileForegroundMonitor(reason: String) {
+    private fun reconcileForegroundMonitor(reason: String, restartIfActive: Boolean = true) {
         if (!running.value || !isProtectionDesired(this) || !screenInteractive) return
         if (foregroundMonitorJob?.isActive == true) {
-            // An active Job only proves that its coroutine has not completed.
-            // On explicit lifecycle reconciliation, request a new immediate poll
-            // instead of trusting the current poll or its previous cached result.
+            // A routine Activity resume only needs to ensure the monitor exists.
+            // Explicit service recovery/selection changes may still request an
+            // immediate fresh poll by cancelling the active loop.
+            if (!restartIfActive) return
             foregroundMonitorJob?.cancel()
             foregroundMonitorJob = null
             SleepMateLog.add(
@@ -2193,7 +2194,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // is still active. Reconcile the monitor without promoting the Service
                 // again; otherwise request a normal Service recovery.
                 if (running.value) {
-                    activeInstance?.reconcileForegroundMonitor("重新打开应用")
+                    activeInstance?.reconcileForegroundMonitor(
+                        reason = "重新打开应用",
+                        restartIfActive = false
+                    )
                 } else {
                     requestServiceStart(context, ACTION_RECOVER)
                 }
