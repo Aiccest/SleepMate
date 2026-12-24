@@ -109,6 +109,7 @@ internal fun reduceUsageActivityState(
                 // Before Android 10, foreground events supersede older state.
                 resumed.clear()
                 pausedVisible.clear()
+                current.latestResumedAtMsByActivityKey.clear()
             } else {
                 pausedVisible.remove(activityKey)
             }
