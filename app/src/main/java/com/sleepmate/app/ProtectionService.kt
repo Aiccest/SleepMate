@@ -1085,7 +1085,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             awaitingForegroundResumeAfterTimestamp = 0L
         }
         if (usageActivityState.visibleActivityKeys.isEmpty()) {
-            markForegroundStateUnknown("当前没有可确认的可见Activity")
+            markForegroundStateUnknown("当前没有可确认的可见Activity", preserveUsageEventState = true)
             return false
         }
         val foreground = latestResumedActivityKey?.substringBefore('\u0000')
@@ -1144,6 +1144,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private fun markForegroundStateUnknown(
         reason: String,
         resetRecoveryThrottle: Boolean = false,
+        preserveUsageEventState: Boolean = false
     ) {
         val wasKnown = foregroundStateKnown
         val wasAwaitingFreshForegroundResume = awaitingForegroundResumeAfterRecovery
@@ -1158,14 +1159,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (wasAwaitingFreshForegroundResume) System.currentTimeMillis() else 0L
         // The event stream can no longer be trusted as a continuous timeline.
         // Force a fresh bounded reconstruction on the next successful query.
-        lastUsageEventQueryAt = 0L
-        lastForegroundEventTimestamp = 0L
+        if (!preserveUsageEventState) {
+            lastUsageEventQueryAt = 0L
+            lastForegroundEventTimestamp = 0L
+            usageActivityState = UsageActivityState()
+            processedUsageEvents.clear()
+        }
         // Permission restoration should recover immediately. Query failures,
         // however, must retain the 15-second retry throttle instead of polling
         // the same failing UsageEvents range on every foreground-monitor tick.
         if (resetRecoveryThrottle) lastInitialUsageRecoveryAttemptElapsedMs = 0L
-        usageActivityState = UsageActivityState()
-        processedUsageEvents.clear()
         val hasActiveDetectionResources =
             wasKnown ||
                 detectionJob?.isActive == true ||
