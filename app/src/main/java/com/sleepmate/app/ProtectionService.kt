@@ -1079,8 +1079,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private fun setTargetAppForeground(active: Boolean) {
-        if (targetAppForeground == active) return
+        val previous = targetAppForeground
+        if (previous == active) return
         targetAppForeground = active
+        // Unknown -> inactive is the first confirmed snapshot, not a leave
+        // transition. Keep the startup/recovery notice until the app is entered.
+        if (previous == null && !active) return
         SleepMateLog.add(this, if (active) "所选监测应用进入前台；恢复睡眠检测" else "已离开全部所选监测应用；暂停睡眠检测")
         if (active) {
             // A foreground transition after sleep has been confirmed must
