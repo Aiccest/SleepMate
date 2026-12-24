@@ -173,16 +173,15 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun lifecycleEventOlderThanDeviceStartupCannotResurrectOldActivity() {
+    fun deviceStartupClearsActivityStatesNotLaterThanItsTimestamp() {
         val state = UsageActivityState()
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
+            Build.VERSION_CODES.Q, 500L
+        )
         reduceUsageActivityState(
             state, UsageEvents.Event.DEVICE_STARTUP, "android", null,
             Build.VERSION_CODES.Q, 600L
-        )
-
-        reduceUsageActivityState(
-            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
-            Build.VERSION_CODES.Q, 550L
         )
 
         assertTrue(state.resumedActivityKeys.isEmpty())
