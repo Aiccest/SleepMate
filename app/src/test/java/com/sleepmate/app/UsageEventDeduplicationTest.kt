@@ -9,6 +9,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UsageEventDeduplicationTest {
+    private fun selectedAppActive(
+        activityState: UsageActivityState,
+        selectedPackages: Set<String>
+    ): Boolean? = resolveSelectedAppForegroundState(
+        activityState.visibleActivityKeys,
+        activityState.latestActivityKey,
+        selectedPackages
+    ).isSelectedAppActive()
+
     @Test
     fun identicalTimestampEventsKeepTheirMultiplicity() {
         val base = "12345:RESUMED:com.example:MainActivity"
@@ -280,7 +289,7 @@ class UsageEventDeduplicationTest {
         assertTrue(state.visibleActivityKeys.contains("selected\u0000Reader"))
         assertEquals(
             true,
-            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected"))
+            selectedAppActive(state, setOf("selected"))
         )
     }
 
@@ -295,7 +304,7 @@ class UsageEventDeduplicationTest {
 
         assertEquals(
             true,
-            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected"))
+            selectedAppActive(state, setOf("selected"))
         )
     }
 
@@ -307,7 +316,7 @@ class UsageEventDeduplicationTest {
 
         assertEquals(
             true,
-            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected"))
+            selectedAppActive(state, setOf("selected"))
         )
     }
 
@@ -319,7 +328,7 @@ class UsageEventDeduplicationTest {
 
         assertEquals(
             true,
-            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected"))
+            selectedAppActive(state, setOf("selected"))
         )
     }
 
@@ -331,7 +340,7 @@ class UsageEventDeduplicationTest {
 
         assertEquals(
             true,
-            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected.reader", "selected.video"))
+            selectedAppActive(state, setOf("selected.reader", "selected.video"))
         )
     }
 
@@ -343,7 +352,7 @@ class UsageEventDeduplicationTest {
 
         assertEquals(
             false,
-            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected"))
+            selectedAppActive(state, setOf("selected"))
         )
     }
 
@@ -351,7 +360,7 @@ class UsageEventDeduplicationTest {
     fun noResumedActivityIsNotMistakenForAnotherApp() {
         assertEquals(
             null,
-            isSelectedAppVisible(emptySet(), setOf("selected"))
+            selectedAppActive(UsageActivityState(), setOf("selected"))
         )
     }
 
@@ -362,7 +371,7 @@ class UsageEventDeduplicationTest {
 
         assertEquals(
             false,
-            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected"))
+            selectedAppActive(state, setOf("selected"))
         )
     }
 
@@ -374,7 +383,7 @@ class UsageEventDeduplicationTest {
 
         assertEquals(
             false,
-            isSelectedAppVisible(state.visibleActivityKeys, setOf("selected"))
+            selectedAppActive(state, setOf("selected"))
         )
     }
 
