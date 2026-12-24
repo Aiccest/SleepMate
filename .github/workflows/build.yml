@@ -133,6 +133,46 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  instrumentation-tests:
+    name: Verify real keyguard unlock recovery on emulator
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install compile SDK packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;36.0.0"
+          test -d "$ANDROID_SDK_ROOT/platforms/android-37.0"
+          ln -sfn android-37.0 "$ANDROID_SDK_ROOT/platforms/android-37"
+          test -f "$ANDROID_SDK_ROOT/platforms/android-37/android.jar"
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Run instrumentation tests on Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: gradle --no-daemon connectedDebugAndroidTest -PtargetAbi=x86_64
+
   publish:
     name: Publish signed APK to GitHub Pre-release
     needs: build
