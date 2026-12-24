@@ -26,8 +26,8 @@ class ForegroundRecoveryPolicyTest {
     }
 
     @Test
-    fun oldNonTargetHistoryWaitsForFreshLifecycleEvent() {
-        assertFalse(shouldResolveForegroundRecoveryWait(false, false, true))
+    fun visibleNonTargetHistoryResolvesImmediatelyAsNotVisible() {
+        assertTrue(shouldResolveForegroundRecoveryWait(false, false, true))
     }
 
     @Test
