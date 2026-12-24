@@ -307,4 +307,33 @@ class ForegroundMonitorSequenceTest {
     }
 
 
+    @Test
+    fun unlockRecoveryInvalidatesThenMarksUnknownThenReconciles() {
+        val calls = mutableListOf<String>()
+
+        reconcileForegroundAfterUnlock(
+            eligible = true,
+            invalidateInFlightRefresh = { calls += "invalidate" },
+            markForegroundUnknown = { calls += "unknown" },
+            refreshForeground = { calls += "reconcile" }
+        )
+
+        assertEquals(listOf("invalidate", "unknown", "reconcile"), calls)
+    }
+
+    @Test
+    fun unlockRecoveryDoesNothingWhenSessionIsNotEligible() {
+        val calls = mutableListOf<String>()
+
+        reconcileForegroundAfterUnlock(
+            eligible = false,
+            invalidateInFlightRefresh = { calls += "invalidate" },
+            markForegroundUnknown = { calls += "unknown" },
+            refreshForeground = { calls += "reconcile" }
+        )
+
+        assertTrue(calls.isEmpty())
+    }
+
+
 }
