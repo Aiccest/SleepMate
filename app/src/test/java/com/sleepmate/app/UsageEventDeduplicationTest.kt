@@ -526,7 +526,7 @@ class UsageEventDeduplicationTest {
             Build.VERSION_CODES.Q, 800L
         )
 
-        assertTrue(state.resumedActivityKeys.contains("modern\\u0000Page"))
+        assertTrue(state.resumedActivityKeys.contains("modern\u0000Page"))
         assertEquals(900L, state.lastLegacyLifecycleTimestamp)
     }
 
