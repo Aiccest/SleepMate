@@ -131,12 +131,15 @@ internal fun reduceUsageActivityState(
 
     if (isUsageActivityStoppedEvent(eventType, sdkInt) && className == null) {
         val packagePrefix = "$packageName\u0000"
-        val affectedKeys = current.lastLifecycleTimestampByActivity
-            .filter { (key, lastTimestamp) ->
-                key.startsWith(packagePrefix) &&
-                    (eventTimestampMs == null || lastTimestamp <= eventTimestampMs)
-            }
-            .keys
+        val affectedKeys = if (eventTimestampMs == null) {
+            (resumed + pausedVisible).filter { it.startsWith(packagePrefix) }.toSet()
+        } else {
+            current.lastLifecycleTimestampByActivity
+                .filter { (key, lastTimestamp) ->
+                    key.startsWith(packagePrefix) && lastTimestamp <= eventTimestampMs
+                }
+                .keys
+        }
         affectedKeys.forEach { key ->
             resumed.remove(key)
             pausedVisible.remove(key)
