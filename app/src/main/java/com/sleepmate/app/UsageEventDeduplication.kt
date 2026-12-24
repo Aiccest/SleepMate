@@ -3,6 +3,14 @@ package com.sleepmate.app
 import android.app.usage.UsageEvents
 import android.os.Build
 
+/** Builds the exact public UsageEvents identity: timestamp plus event/package/activity key. */
+internal fun usageEventDeduplicationBaseKey(
+    timestamp: Long,
+    eventType: Int,
+    packageName: String,
+    className: String?
+): String = "$timestamp:$eventType:$packageName:${className ?: "<null>"}"
+
 /**
  * Assigns stable per-batch occurrence ordinals to UsageEvents identities.
  *
@@ -123,24 +131,32 @@ internal fun reduceUsageActivityState(
             }
         }
         isUsageActivityPausedEvent(eventType, sdkInt) -> {
-            resumed.remove(activityKey)
-            if (sdkInt >= Build.VERSION_CODES.Q) {
-                // PAUSED remains visible until STOPPED; repeated PAUSED is idempotent.
-                pausedVisible.add(activityKey)
+            val latestResumedAt = current.latestResumedAtMsByActivityKey[activityKey]
+            if (latestResumedAt == null || eventTimestampMs == null || eventTimestampMs >= latestResumedAt) {
+                resumed.remove(activityKey)
+                if (sdkInt >= Build.VERSION_CODES.Q) {
+                    // PAUSED remains visible until STOPPED; repeated PAUSED is idempotent.
+                    pausedVisible.add(activityKey)
+                }
             }
+        }
+        isUsageActivityStoppedEvent
         }
         isUsageActivityStoppedEvent(eventType, sdkInt) -> {
             if (className == null) {
                 val packagePrefix = "$packageName\u0000"
+                resumed.removeAll { it.startsWith(packagePrefix) }
                 pausedVisible.removeAll { it.startsWith(packagePrefix) }
+                current.latestResumedAtMsByActivityKey.keys.removeAll { it.startsWith(packagePrefix) }
             } else {
-                // STOPPED closes the Activity only when it is newer than its latest RESUMED.
+                // Ignore an older STOPPED that arrives after a newer RESUMED for this class.
                 val latestResumedAt = current.latestResumedAtMsByActivityKey[activityKey]
                 if (latestResumedAt == null || eventTimestampMs == null || eventTimestampMs > latestResumedAt) {
                     pausedVisible.remove(activityKey)
                     resumed.remove(activityKey)
                 }
             }
+        }
         }
     }
 }
