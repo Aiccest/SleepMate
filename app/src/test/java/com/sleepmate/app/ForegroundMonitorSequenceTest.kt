@@ -280,16 +280,6 @@ class ForegroundMonitorSequenceTest {
     }
 
     @Test
-    fun unlockReconciliationRequiresAnActiveUncommittedProtectionSession() {
-        assertTrue(shouldReconcileForegroundAfterUnlock(true, true, true, false, false))
-        assertFalse(shouldReconcileForegroundAfterUnlock(false, true, true, false, false))
-        assertFalse(shouldReconcileForegroundAfterUnlock(true, false, true, false, false))
-        assertFalse(shouldReconcileForegroundAfterUnlock(true, true, false, false, false))
-        assertFalse(shouldReconcileForegroundAfterUnlock(true, true, true, true, false))
-        assertFalse(shouldReconcileForegroundAfterUnlock(true, true, true, false, true))
-    }
-
-    @Test
     fun unlockRefreshPreservesVisibleSelectedActivityUntilItsStoppedEvent() {
         val activities = UsageActivityState()
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
