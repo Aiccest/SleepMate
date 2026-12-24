@@ -78,7 +78,8 @@ class ForegroundMonitorSequenceTest {
             assertEquals(true, isSelectedAppVisible(state.visibleActivityKeys, setOf("selected")))
             applyLifecycle(state, UsageEvents.Event.ACTIVITY_PAUSED, "other", other, 301L + index * 2)
         }
-        applyLifecycle(state, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader", 400L)
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "CurrentVideo", 500L)
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader", 600L)
 
         assertEquals(false, isSelectedAppVisible(state.visibleActivityKeys, setOf("selected")))
     }
