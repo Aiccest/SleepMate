@@ -76,7 +76,7 @@ internal class UsageActivityState {
     // never accumulate occurrence counts.
     val resumedActivityKeys = LinkedHashSet<String>()
     val pausedVisibleActivityKeys = LinkedHashSet<String>()
-    val latestResumedAtMsByActivityKey = HashMap<String, Long>()
+    val latestLifecycleEventAtMsByActivityKey = HashMap<String, Long>()
     val visibleActivityKeys: Set<String>
         get() = LinkedHashSet<String>().apply {
             addAll(resumedActivityKeys)
@@ -87,7 +87,7 @@ internal class UsageActivityState {
     fun clear() {
         resumedActivityKeys.clear()
         pausedVisibleActivityKeys.clear()
-        latestResumedAtMsByActivityKey.clear()
+        latestLifecycleEventAtMsByActivityKey.clear()
     }
 }
 
@@ -113,30 +113,38 @@ internal fun reduceUsageActivityState(
 
     when {
         isUsageActivityResumedEvent(eventType, sdkInt) -> {
-            if (sdkInt < Build.VERSION_CODES.Q) {
-                // Before Android 10, foreground events supersede older state.
-                resumed.clear()
-                pausedVisible.clear()
-                current.latestResumedAtMsByActivityKey.clear()
-            } else {
-                pausedVisible.remove(activityKey)
-            }
-            // Set membership makes repeated RESUMED events idempotent.
-            resumed.remove(activityKey)
-            resumed.add(activityKey)
-            if (eventTimestampMs != null) {
-                current.latestResumedAtMsByActivityKey[activityKey] = eventTimestampMs
-            } else {
-                current.latestResumedAtMsByActivityKey.remove(activityKey)
+            val latestEventAt = current.latestLifecycleEventAtMsByActivityKey[activityKey]
+            if (latestEventAt == null || eventTimestampMs == null || eventTimestampMs >= latestEventAt) {
+                if (sdkInt < Build.VERSION_CODES.Q) {
+                    // Before Android 10, foreground events supersede older state.
+                    resumed.clear()
+                    pausedVisible.clear()
+                    current.latestLifecycleEventAtMsByActivityKey.clear()
+                } else {
+                    pausedVisible.remove(activityKey)
+                }
+                // Set membership makes repeated RESUMED events idempotent.
+                resumed.remove(activityKey)
+                resumed.add(activityKey)
+                if (eventTimestampMs != null) {
+                    current.latestLifecycleEventAtMsByActivityKey[activityKey] = eventTimestampMs
+                } else {
+                    current.latestLifecycleEventAtMsByActivityKey.remove(activityKey)
+                }
             }
         }
         isUsageActivityPausedEvent(eventType, sdkInt) -> {
-            val latestResumedAt = current.latestResumedAtMsByActivityKey[activityKey]
-            if (latestResumedAt == null || eventTimestampMs == null || eventTimestampMs >= latestResumedAt) {
+            val latestEventAt = current.latestLifecycleEventAtMsByActivityKey[activityKey]
+            if (latestEventAt == null || eventTimestampMs == null || eventTimestampMs >= latestEventAt) {
                 resumed.remove(activityKey)
                 if (sdkInt >= Build.VERSION_CODES.Q) {
                     // PAUSED remains visible until STOPPED; repeated PAUSED is idempotent.
                     pausedVisible.add(activityKey)
+                }
+                if (eventTimestampMs != null) {
+                    current.latestLifecycleEventAtMsByActivityKey[activityKey] = eventTimestampMs
+                } else {
+                    current.latestLifecycleEventAtMsByActivityKey.remove(activityKey)
                 }
             }
         }
@@ -145,13 +153,26 @@ internal fun reduceUsageActivityState(
                 val packagePrefix = "$packageName\u0000"
                 resumed.removeAll { it.startsWith(packagePrefix) }
                 pausedVisible.removeAll { it.startsWith(packagePrefix) }
-                current.latestResumedAtMsByActivityKey.keys.removeAll { it.startsWith(packagePrefix) }
+                current.latestLifecycleEventAtMsByActivityKey.keys
+                    .filter { it.startsWith(packagePrefix) }
+                    .forEach { key ->
+                        if (eventTimestampMs != null) {
+                            current.latestLifecycleEventAtMsByActivityKey[key] = eventTimestampMs
+                        } else {
+                            current.latestLifecycleEventAtMsByActivityKey.remove(key)
+                        }
+                    }
             } else {
-                // Ignore an older STOPPED that arrives after a newer RESUMED for this class.
-                val latestResumedAt = current.latestResumedAtMsByActivityKey[activityKey]
-                if (latestResumedAt == null || eventTimestampMs == null || eventTimestampMs > latestResumedAt) {
+                // Older lifecycle events must never replace a newer event for this Activity class.
+                val latestEventAt = current.latestLifecycleEventAtMsByActivityKey[activityKey]
+                if (latestEventAt == null || eventTimestampMs == null || eventTimestampMs >= latestEventAt) {
                     pausedVisible.remove(activityKey)
                     resumed.remove(activityKey)
+                    if (eventTimestampMs != null) {
+                        current.latestLifecycleEventAtMsByActivityKey[activityKey] = eventTimestampMs
+                    } else {
+                        current.latestLifecycleEventAtMsByActivityKey.remove(activityKey)
+                    }
                 }
             }
         }
