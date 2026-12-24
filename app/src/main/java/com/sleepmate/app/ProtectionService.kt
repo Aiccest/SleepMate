@@ -538,16 +538,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     if (events == null) return@execute null
                     val eventReadStartedAt = SystemClock.elapsedRealtime()
                     val result = ArrayList<UsageEventSnapshot>()
-                    val rawEventLog = StringBuilder()
+                    val lifecycleEventSamples = ArrayDeque<String>(USAGE_EVENT_LOG_SAMPLE_LIMIT)
                     var rawEventCount = 0
+                    var lifecycleEventCount = 0
                     val event = UsageEvents.Event()
                     while (events.hasNextEvent()) {
                         events.getNextEvent(event)
-                        if (rawEventCount > 0) rawEventLog.append(" | ")
-                        rawEventLog.append("t=").append(event.timeStamp)
-                            .append(",type=").append(event.eventType)
-                            .append(",package=").append(event.packageName ?: "null")
-                            .append(",class=").append(event.className ?: "null")
                         rawEventCount++
                         val relevantLifecycleEvent =
                             isUsageActivityResumedEvent(event.eventType, Build.VERSION.SDK_INT) ||
@@ -557,12 +553,19 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                     (event.eventType == UsageEvents.Event.DEVICE_SHUTDOWN ||
                                         event.eventType == UsageEvents.Event.DEVICE_STARTUP))
                         if (!relevantLifecycleEvent) continue
+                        lifecycleEventCount++
                         result += UsageEventSnapshot(event.timeStamp, event.eventType, event.packageName, event.className)
+                        if (lifecycleEventSamples.size == USAGE_EVENT_LOG_SAMPLE_LIMIT) {
+                            lifecycleEventSamples.removeFirst()
+                        }
+                        lifecycleEventSamples.addLast(
+                            "t=${event.timeStamp},type=${event.eventType},package=${event.packageName ?: "null"},class=${event.className ?: "null"}"
+                        )
                     }
                     val eventReadElapsedMs = SystemClock.elapsedRealtime() - eventReadStartedAt
                     SleepMateLog.add(
                         this@ProtectionService,
-                        "UsageEvents原始查询结果：queryStart=$startTime；queryEnd=$now；queryCallMs=$queryCallElapsedMs；eventReadMs=$eventReadElapsedMs；eventCount=$rawEventCount；events=[$rawEventLog]"
+                        "UsageEvents查询摘要：queryStart=$startTime；queryEnd=$now；queryCallMs=$queryCallElapsedMs；eventReadMs=$eventReadElapsedMs；eventCount=$rawEventCount；lifecycleEventCount=$lifecycleEventCount；recentLifecycleEvents=[${lifecycleEventSamples.joinToString(" | ")}]"
                     )
                     result
                 }
@@ -2140,6 +2143,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         const val PROTECTION_NOTIFICATION_CHANNEL_ID = "sleepguard_protection"
         private const val USAGE_EVENTS_QUERY_TIMEOUT_MS = 8_000L
         private const val USAGE_EVENTS_QUERY_RETURN_MARGIN_MS = 100L
+        private const val USAGE_EVENT_LOG_SAMPLE_LIMIT = 10
         private const val HOME_CONFIRMATION_TIMEOUT_MS = 1_500L
         private const val USAGE_EVENTS_STUCK_RECOVERY_MS = 30_000L
         private const val NOTIFICATION_ID = 1001
