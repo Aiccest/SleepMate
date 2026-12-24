@@ -55,12 +55,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var awaitingForegroundEventSinceWallTimeMs = 0L
     // Shared lifecycle state for startup replay and incremental UsageEvents.
     private var usageActivityState = UsageActivityState()
-    // Read-only correlation window for STOPPED diagnostics; never consulted by the reducer or protection decisions.
-    private data class StoppedEventDiagnosticWindow(
-        val eventTimeMs: Long,
-        val deadlineMs: Long
-    )
-    private val stoppedEventDiagnosticWindows = LinkedHashMap<String, StoppedEventDiagnosticWindow>()
     // Older resumed records can become stale when an OEM/force-stop path omits PAUSED.
     private val latestResumedActivityKey get() = usageActivityState.latestActivityKey
     private val processedUsageEvents = LinkedHashSet<String>()
@@ -875,35 +869,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 else -> null
             }
             val activityKey = item.packageName + "\u0000" + (className ?: "<unknown-activity>")
-            // Expire diagnostic-only windows on each event. This map is never read by business state logic.
-            stoppedEventDiagnosticWindows.entries.removeAll { item.timestamp > it.value.deadlineMs }
-            val isResumedLifecycleEvent = isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT)
-            val isPausedLifecycleEvent = isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT)
-            val diagnosticMatches = if (!isInitialRecovery && (isResumedLifecycleEvent || isPausedLifecycleEvent)) {
-                stoppedEventDiagnosticWindows.entries.filter { (stopKey, window) ->
-                    item.timestamp >= window.eventTimeMs &&
-                        item.timestamp <= window.deadlineMs &&
-                        (stopKey == activityKey || (isResumedLifecycleEvent && stopKey != activityKey))
-                }
-            } else {
-                emptyList()
-            }
             val pausedVisibleAtStopped = if (!isInitialRecovery && eventTypeName == "STOPPED") {
-                usageActivityState.pausedVisibleActivityKeys.map { it.replace('\u0000', '/') }
+                usageActivityState.pausedVisibleActivityKeys
+                    .filter { it.substringBefore('\u0000') in selected }
+                    .map { it.replace('\u0000', '/') }
             } else {
                 emptyList()
-            }
-            val replacedStopWindow = !isInitialRecovery && eventTypeName == "STOPPED" &&
-                stoppedEventDiagnosticWindows.containsKey(activityKey)
-            if (!isInitialRecovery && eventTypeName == "STOPPED") {
-                // One active window per Activity-class key; a newer STOPPED refreshes that key's 3-second window.
-                stoppedEventDiagnosticWindows[activityKey] = StoppedEventDiagnosticWindow(
-                    eventTimeMs = item.timestamp,
-                    deadlineMs = item.timestamp + 3_000L
-                )
-            }
-            val diagnosticCorrelation = diagnosticMatches.joinToString(" | ") { (stopKey, window) ->
-                "stopKey=${stopKey.replace('\u0000', '/')},stopT=${window.eventTimeMs},deltaMs=${item.timestamp - window.eventTimeMs}"
             }
             val selectedVisibleBefore = usageActivityState.visibleActivityKeys.any {
                 it.substringBefore('\u0000') in selected
@@ -925,10 +896,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             if (!isInitialRecovery && eventTypeName != null) {
                 val eventPackage = item.packageName
-                val relevant = eventTypeName == "STOPPED" ||
-                    eventPackage in selected ||
-                    selectedVisibleBefore != selectedVisibleAfter ||
-                    diagnosticMatches.isNotEmpty()
+                val relevant = eventPackage in selected ||
+                    selectedVisibleBefore || selectedVisibleAfter
                 if (relevant) {
                     val resumedSelectedKeys = usageActivityState.resumedActivityKeys
                         .filter { it.substringBefore('\u0000') in selected }
@@ -936,18 +905,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         .filter { it.substringBefore('\u0000') in selected }
                     val latestResumedPackage = latestResumedActivityKey?.substringBefore('\u0000')
                     val stoppedDiagnostic = if (eventTypeName == "STOPPED") {
-                        "；stoppedActivityKey=${activityKey.replace('\u0000', '/')}；stopEventTime=${item.timestamp}；pausedVisibleSnapshot=$pausedVisibleAtStopped；replacedActiveWindow=$replacedStopWindow"
-                    } else {
-                        ""
-                    }
-                    val correlationDiagnostic = if (diagnosticCorrelation.isNotEmpty()) {
-                        "；stoppedWindowMatches=[$diagnosticCorrelation]；correlatedEvent=${item.packageName}/${className ?: "<null>"}；correlatedType=$eventTypeName"
+                        "；stoppedActivityKey=${activityKey.replace('\u0000', '/')}；stopEventTime=${item.timestamp}；pausedVisibleSelectedSnapshot=$pausedVisibleAtStopped"
                     } else {
                         ""
                     }
                     SleepMateLog.add(
                         this,
-                        "所选应用可见性取证：t=${item.timestamp}；type=$eventTypeName；event=${eventPackage}/${className ?: "<null>"}；resumedSelectedKeys=$resumedSelectedKeys；pausedVisibleSelectedKeys=$pausedVisibleSelectedKeys；visibleHasSelected=$selectedVisibleAfter；latestResumed=${latestResumedPackage ?: "无"}$stoppedDiagnostic$correlationDiagnostic"
+                        "所选应用可见性取证：t=${item.timestamp}；type=$eventTypeName；event=${eventPackage}/${className ?: "<null>"}；resumedSelectedKeys=$resumedSelectedKeys；pausedVisibleSelectedKeys=$pausedVisibleSelectedKeys；visibleHasSelected=$selectedVisibleAfter；latestResumed=${latestResumedPackage ?: "无"}$stoppedDiagnostic"
                     )
                 }
             }
@@ -1027,9 +991,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             usageActivityState.latestActivityKey,
             selected
         )
-        val stoppedDiagnosticSnapshot = stoppedEventDiagnosticWindows.entries.joinToString(",") { (key, window) ->
-            "${key.replace('\u0000', '/')}@${window.eventTimeMs}->${window.deadlineMs}"
-        }
         SleepMateLog.add(
             this,
             "fgSnapshot phase=$phase; selectedVisibleKeys=$selectedVisibleKeys; " +
@@ -1040,7 +1001,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> "假1"
                     SelectedAppForegroundState.NOT_VISIBLE -> "0"
                     SelectedAppForegroundState.UNKNOWN -> "未知"
-                }}; targetAppForeground=$targetAppForeground; stoppedDiagnostics=[$stoppedDiagnosticSnapshot]"
+                }}; targetAppForeground=$targetAppForeground"
         )
     }
 
