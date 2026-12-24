@@ -78,6 +78,10 @@ internal class UsageActivityState {
     // Retain the last lifecycle time per Activity, even after it becomes invisible.
     internal val lastLifecycleTimestampByActivity = HashMap<String, Long>()
 
+    // Legacy MOVE_TO_FOREGROUND/BACKGROUND describes one foreground timeline,
+    // unlike Android 10+ Activity-scoped lifecycle events.
+    internal var lastLegacyLifecycleTimestamp: Long? = null
+
     val visibleActivityKeys: Set<String>
         get() = LinkedHashSet<String>().apply {
             addAll(resumedActivityKeys)
@@ -96,6 +100,7 @@ internal class UsageActivityState {
         resumedActivityKeys.clear()
         pausedVisibleActivityKeys.clear()
         lastLifecycleTimestampByActivity.clear()
+        lastLegacyLifecycleTimestamp = null
     }
 }
 
@@ -111,18 +116,21 @@ internal fun reduceUsageActivityState(
     val resumed = current.resumedActivityKeys
     val pausedVisible = current.pausedVisibleActivityKeys
 
-    // Before Android 10, MOVE_TO_FOREGROUND identifies the single foreground
-    // Activity, so reject it if it predates the currently resumed Activity.
+    // Legacy events describe one foreground timeline. Keep their ordering
+    // separate from the per-Activity timestamps used by Android 10+.
     if (sdkInt < Build.VERSION_CODES.Q &&
-        isUsageActivityResumedEvent(eventType, sdkInt) &&
+        (isUsageActivityResumedEvent(eventType, sdkInt) ||
+            isUsageActivityPausedEvent(eventType, sdkInt)) &&
         eventTimestampMs != null
     ) {
-        val latestResumedTimestamp = current.latestActivityKey?.let {
-            current.lastLifecycleTimestampByActivity[it]
-        }
-        if (latestResumedTimestamp != null && eventTimestampMs < latestResumedTimestamp) {
+        val previousLegacyTimestamp = current.lastLegacyLifecycleTimestamp
+        if (previousLegacyTimestamp != null && eventTimestampMs < previousLegacyTimestamp) {
             return
         }
+        current.lastLegacyLifecycleTimestamp = maxOf(
+            previousLegacyTimestamp ?: Long.MIN_VALUE,
+            eventTimestampMs
+        )
     }
 
     if (sdkInt >= Build.VERSION_CODES.Q &&
