@@ -454,7 +454,7 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun olderPackageLevelStoppedDoesNotClearNewerActivityState() {
+    fun stalePackageLevelStoppedDoesNotChangeNewerTimelineState() {
         val state = UsageActivityState()
         reduceUsageActivityState(
             state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
@@ -465,16 +465,33 @@ class UsageEventDeduplicationTest {
             Build.VERSION_CODES.Q, 300L
         )
 
-        // A delayed package-level STOPPED at 200 may clear Main, but must
-        // not erase the newer Detail RESUMED at 300.
+        // Once the 300ms event has been applied, no older event may alter
+        // any part of the reconstructed timeline.
         reduceUsageActivityState(
             state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null,
             Build.VERSION_CODES.Q, 200L
         )
 
-        assertFalse(state.visibleActivityKeys.contains("reader\u0000Main"))
+        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
         assertTrue(state.resumedActivityKeys.contains("reader\u0000Detail"))
         assertTrue(state.visibleActivityKeys.contains("reader\u0000Detail"))
+    }
+
+    @Test
+    fun staleLegacyForegroundEventCannotReplaceNewerForegroundApp() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(
+            state, UsageEvents.Event.MOVE_TO_FOREGROUND, "reader", "Main",
+            Build.VERSION_CODES.P, 300L
+        )
+
+        reduceUsageActivityState(
+            state, UsageEvents.Event.MOVE_TO_FOREGROUND, "launcher", "Home",
+            Build.VERSION_CODES.P, 200L
+        )
+
+        assertEquals(setOf("reader\u0000Main"), state.resumedActivityKeys)
+        assertEquals("reader\u0000Main", state.latestActivityKey)
     }
 
     @Test
