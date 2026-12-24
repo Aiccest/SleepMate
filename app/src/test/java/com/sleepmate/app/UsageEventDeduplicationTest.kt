@@ -485,6 +485,52 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
+    fun staleLegacyForegroundAfterBackgroundIsRejectedWhenNoActivityIsResumed() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(
+            state, UsageEvents.Event.MOVE_TO_FOREGROUND, "reader", "Main",
+            Build.VERSION_CODES.P, 500L
+        )
+        reduceUsageActivityState(
+            state, UsageEvents.Event.MOVE_TO_FOREGROUND, "video", "Player",
+            Build.VERSION_CODES.P, 600L
+        )
+        reduceUsageActivityState(
+            state, UsageEvents.Event.MOVE_TO_BACKGROUND, "video", "Player",
+            Build.VERSION_CODES.P, 700L
+        )
+
+        // No Activity is resumed now, but the Legacy timeline still knows 700ms
+        // is newer than this delayed foreground event.
+        reduceUsageActivityState(
+            state, UsageEvents.Event.MOVE_TO_FOREGROUND, "reader", "Main",
+            Build.VERSION_CODES.P, 550L
+        )
+
+        assertTrue(state.resumedActivityKeys.isEmpty())
+        assertEquals(700L, state.lastLegacyLifecycleTimestamp)
+    }
+
+    @Test
+    fun legacyOrderingDoesNotBecomeAnAndroid10ActivityTimestampWatermark() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(
+            state, UsageEvents.Event.MOVE_TO_BACKGROUND, "legacy", "Page",
+            Build.VERSION_CODES.P, 900L
+        )
+
+        // Android 10+ still judges this event against its own Activity history,
+        // not the Legacy-only ordering marker.
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "modern", "Page",
+            Build.VERSION_CODES.Q, 800L
+        )
+
+        assertTrue(state.resumedActivityKeys.contains("modern\\u0000Page"))
+        assertEquals(900L, state.lastLegacyLifecycleTimestamp)
+    }
+
+    @Test
     fun staleLegacyForegroundEventCannotReplaceNewerForegroundApp() {
         val state = UsageActivityState()
         reduceUsageActivityState(
