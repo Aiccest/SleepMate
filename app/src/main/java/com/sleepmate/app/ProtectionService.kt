@@ -773,7 +773,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     val overlapKeys = continuationRecentSnapshots
                         .filter { it.timestamp >= (now - USAGE_EVENT_OVERLAP_MS).coerceAtLeast(0L) }
                         .map { item ->
-                            "${item.timestamp}:${item.eventType}:${item.packageName}:${item.className.orEmpty()}"
+                            usageEventDeduplicationBaseKey(item.timestamp, item.eventType, item.packageName, item.className)
                         }
                     processedUsageEvents.addAll(buildUsageEventDeduplicationKeys(overlapKeys))
                     awaitingForegroundEventSinceWallTimeMs = now
@@ -832,7 +832,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val className = item.className
             if (item.timestamp >= deduplicationWindowStart) {
                 val baseKey =
-                    "${item.timestamp}:${item.eventType}:${item.packageName}:${item.className.orEmpty()}"
+                    usageEventDeduplicationBaseKey(item.timestamp, item.eventType, item.packageName, item.className)
                 val occurrence = recentEventOccurrences[baseKey] ?: 0
                 recentEventOccurrences[baseKey] = occurrence + 1
                 if (!processedUsageEvents.add("$baseKey:$occurrence")) {
