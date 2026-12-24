@@ -140,8 +140,6 @@ internal fun reduceUsageActivityState(
                 }
             }
         }
-        isUsageActivityStoppedEvent
-        }
         isUsageActivityStoppedEvent(eventType, sdkInt) -> {
             if (className == null) {
                 val packagePrefix = "$packageName\u0000"
@@ -156,7 +154,6 @@ internal fun reduceUsageActivityState(
                     resumed.remove(activityKey)
                 }
             }
-        }
         }
     }
 }
