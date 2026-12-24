@@ -151,17 +151,26 @@ internal fun reduceUsageActivityState(
         isUsageActivityStoppedEvent(eventType, sdkInt) -> {
             if (className == null) {
                 val packagePrefix = "$packageName\u0000"
-                resumed.removeAll { it.startsWith(packagePrefix) }
-                pausedVisible.removeAll { it.startsWith(packagePrefix) }
-                current.latestLifecycleEventAtMsByActivityKey.keys
+                // A package-level STOPPED record has no Activity identity. Apply it
+                // only to Activity records that are not newer than this event;
+                // otherwise a delayed old STOPPED could erase a newer RESUMED page.
+                val packageActivityKeys = (resumed + pausedVisible +
+                    current.latestLifecycleEventAtMsByActivityKey.keys)
                     .filter { it.startsWith(packagePrefix) }
-                    .forEach { key ->
+                packageActivityKeys.forEach { key ->
+                    val latestEventAt = current.latestLifecycleEventAtMsByActivityKey[key]
+                    if (latestEventAt == null || eventTimestampMs == null ||
+                        eventTimestampMs >= latestEventAt
+                    ) {
+                        resumed.remove(key)
+                        pausedVisible.remove(key)
                         if (eventTimestampMs != null) {
                             current.latestLifecycleEventAtMsByActivityKey[key] = eventTimestampMs
                         } else {
                             current.latestLifecycleEventAtMsByActivityKey.remove(key)
                         }
                     }
+                }
             } else {
                 // Older lifecycle events must never replace a newer event for this Activity class.
                 val latestEventAt = current.latestLifecycleEventAtMsByActivityKey[activityKey]
