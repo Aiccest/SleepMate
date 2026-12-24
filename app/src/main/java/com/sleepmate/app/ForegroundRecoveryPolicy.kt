@@ -7,9 +7,9 @@ internal fun isForegroundLifecycleEventFresh(
 ): Boolean = waitingStartedAtWallTimeMs > 0L && eventTimestamp >= waitingStartedAtWallTimeMs
 
 /**
- * A recovered selected app is immediately usable when it is visible.
- * Otherwise, a fresh lifecycle event plus any visible Activity establishes
- * the current foreground state.
+ * Any non-empty reconstructed visibility snapshot resolves recovery:
+ * selected visibility means active; only other apps visible means inactive.
+ * An empty snapshot stays unknown until a fresh event produces visible state.
  */
 internal fun shouldResolveForegroundRecoveryWait(
     selectedAppVisible: Boolean?,
