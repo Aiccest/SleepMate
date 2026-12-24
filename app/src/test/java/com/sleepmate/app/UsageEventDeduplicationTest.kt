@@ -168,8 +168,8 @@ class UsageEventDeduplicationTest {
             Build.VERSION_CODES.Q, 650L
         )
 
-        assertTrue(state.resumedActivityKeys.contains("reader\\u0000Main"))
-        assertEquals("reader\\u0000Main", state.latestActivityKey)
+        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
+        assertEquals("reader\u0000Main", state.latestActivityKey)
     }
 
     @Test
@@ -202,7 +202,7 @@ class UsageEventDeduplicationTest {
             Build.VERSION_CODES.Q, 100L
         )
 
-        assertEquals("reader\\u0000Main", state.latestActivityKey)
+        assertEquals("reader\u0000Main", state.latestActivityKey)
     }
 
     @Test
