@@ -249,16 +249,6 @@ internal fun SelectedAppForegroundState.isSelectedAppActive(): Boolean? = when (
     SelectedAppForegroundState.UNKNOWN -> null
 }
 
-/** Compatibility helper for callers that only need visible/not-visible. */
-internal fun isSelectedAppVisible(
-    visibleActivityKeys: Set<String>,
-    selectedPackages: Set<String>
-): Boolean? {
-    if (visibleActivityKeys.isEmpty()) return null
-    return visibleActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
-}
-
-
 /** Query failures never prove that the selected app was left. */
 internal fun foregroundQueryFailureNotice(
     outcome: UsageEventsQueryExecutor.Outcome<*>
