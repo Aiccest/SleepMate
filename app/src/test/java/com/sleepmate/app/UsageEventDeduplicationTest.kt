@@ -548,6 +548,21 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
+    fun packageStoppedRejectsDelayedResumeForPreviouslyUnknownActivityClass() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null, Build.VERSION_CODES.Q, 200L)
+
+        // The package-level STOPPED also closes an older class that was not in the snapshot.
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Detail", Build.VERSION_CODES.Q, 150L)
+        assertTrue(state.visibleActivityKeys.isEmpty())
+
+        // A genuinely newer Activity lifecycle event remains valid.
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Detail", Build.VERSION_CODES.Q, 300L)
+        assertTrue(state.visibleActivityKeys.contains("reader\u0000Detail"))
+    }
+
+    @Test
     fun stalePackageLevelStoppedDoesNotEraseAnyNewerActivity() {
         val state = UsageActivityState()
         reduceUsageActivityState(
