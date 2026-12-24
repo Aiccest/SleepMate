@@ -10,6 +10,12 @@ import org.junit.Test
 
 class UsageEventDeduplicationTest {
     @Test
+    fun usageEventIdentityDistinguishesNullAndEmptyActivityClasses() {
+        assertEquals("123:2:pkg:<null>", usageEventDeduplicationBaseKey(123L, 2, "pkg", null))
+        assertEquals("123:2:pkg:", usageEventDeduplicationBaseKey(123L, 2, "pkg", ""))
+    }
+
+    @Test
     fun identicalTimestampEventsKeepTheirMultiplicity() {
         val base = "12345:RESUMED:com.example:MainActivity"
         assertEquals(
