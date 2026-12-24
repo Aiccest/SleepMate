@@ -1088,7 +1088,20 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
     }
 
+    private fun stopDetectionWhileKeyguardLocked() {
+        detectionJob?.cancel()
+        detectionJob = null
+        stillSince = 0L
+        unregisterMotionSensor("锁屏状态", "等待用户解锁")
+        SleepMateLog.add(this, "锁屏仍处于显示状态；检测已停止，等待用户解锁")
+    }
+
     override fun onSensorChanged(event: SensorEvent?) {
+        // A lock can appear between scheduled checks; stop the active listener immediately.
+        if (sensorRegistered && screenInteractive && isKeyguardLockedSafely()) {
+            stopDetectionWhileKeyguardLocked()
+            return
+        }
         // Ignore late callbacks after the accelerometer has been unregistered.
         if (!sensorRegistered || !screenInteractive || targetAppForeground != true || triggered.get() ||
             event?.sensor?.type != Sensor.TYPE_ACCELEROMETER || !motionSensorAccuracyReliable
@@ -1244,9 +1257,17 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         )
         detectionJob?.cancel()
         if (!screenInteractive || targetAppForeground != true || triggered.get()) return
+        if (isKeyguardLockedSafely()) {
+            stopDetectionWhileKeyguardLocked()
+            return
+        }
         detectionJob = scope.launch {
             delay(delayMs.coerceAtLeast(0L))
             if (!screenInteractive || targetAppForeground != true || triggered.get()) return@launch
+            if (isKeyguardLockedSafely()) {
+                stopDetectionWhileKeyguardLocked()
+                return@launch
+            }
             val now = SystemClock.elapsedRealtime()
             if (requireIdle) {
                 val idleFor = now - lastActivityAt
@@ -1349,9 +1370,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             awakeCheckOverlayController?.isShowing == true
         ) return
         if (isKeyguardLockedSafely()) {
-            stillSince = 0L
-            unregisterMotionSensor("锁屏状态", "等待用户解锁")
-            SleepMateLog.add(this, "睡眠确认提示未显示：锁屏仍处于显示状态；传感器已停止，等待用户解锁")
+            stopDetectionWhileKeyguardLocked()
             return
         }
         if (!Settings.canDrawOverlays(this)) {
