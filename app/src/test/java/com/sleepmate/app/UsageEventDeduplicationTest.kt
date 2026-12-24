@@ -344,8 +344,8 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
 
-        assertFalse(state.resumedActivityKeys.contains("reader\\u0000Main"))
-        assertFalse(state.visibleActivityKeys.contains("reader\\u0000Main"))
+        assertFalse(state.resumedActivityKeys.contains("reader\u0000Main"))
+        assertFalse(state.visibleActivityKeys.contains("reader\u0000Main"))
     }
 
     @Test
@@ -358,8 +358,8 @@ class UsageEventDeduplicationTest {
         // The old instance's STOPPED is processed after the newer RESUMED.
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
 
-        assertTrue(state.resumedActivityKeys.contains("reader\\u0000Main"))
-        assertTrue(state.visibleActivityKeys.contains("reader\\u0000Main"))
+        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
+        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
         assertTrue(state.pausedVisibleActivityKeys.isEmpty())
     }
 
