@@ -1770,15 +1770,29 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             Log.i(TAG, "返回桌面诊断：已调用默认桌面跳转且未发生异常")
             SleepMateLog.add(this, "已向默认桌面发送明确组件跳转请求；等待确认前台切换")
 
-            var previousCheckAt = 0L
-            for (checkAtMs in listOf(500L, 1500L)) {
-                delay(checkAtMs - previousCheckAt)
-                previousCheckAt = checkAtMs
-                val usageQuerySucceeded = refreshForegroundState(queryTimeoutMs = 1_500L)
+            val homeRequestElapsedAt = SystemClock.elapsedRealtime()
+            for (checkAtMs in listOf(500L, 1_000L)) {
+                val elapsedSinceHomeRequestMs =
+                    SystemClock.elapsedRealtime() - homeRequestElapsedAt
+                if (elapsedSinceHomeRequestMs < checkAtMs) {
+                    delay(checkAtMs - elapsedSinceHomeRequestMs)
+                }
+                val remainingConfirmationMs =
+                    HOME_CONFIRMATION_TIMEOUT_MS -
+                        (SystemClock.elapsedRealtime() - homeRequestElapsedAt)
+                if (remainingConfirmationMs <= 0L) break
+
+                // The 1.5-second limit covers both mutex waiting and the UsageEvents
+                // read. A slow first check must not extend the HOME/lock sequence.
+                val usageQuerySucceeded = refreshForegroundState(
+                    queryTimeoutMs = remainingConfirmationMs
+                )
+                val elapsedAfterQueryMs =
+                    SystemClock.elapsedRealtime() - homeRequestElapsedAt
                 val freshLauncherEvent = lastForegroundEventTimestamp > homeRequestAt
                 returnedToLauncher = usageQuerySucceeded && freshLauncherEvent &&
                     lastForegroundPackage == homeHandler.packageName
-                val message = "发出HOME请求后${checkAtMs}毫秒：前台=$lastForegroundPackage；默认桌面=${homeHandler.packageName}；UsageStats查询成功=$usageQuerySucceeded；HOME请求后新前台事件=$freshLauncherEvent；已回桌面=$returnedToLauncher；屏幕亮起=$screenInteractive"
+                val message = "发出HOME请求后${elapsedAfterQueryMs}毫秒（计划检查点=${checkAtMs}毫秒）：前台=$lastForegroundPackage；默认桌面=${homeHandler.packageName}；UsageStats查询成功=$usageQuerySucceeded；HOME请求后新前台事件=$freshLauncherEvent；已回桌面=$returnedToLauncher；屏幕亮起=$screenInteractive"
                 Log.i(TAG, "返回桌面诊断：$message")
                 SleepMateLog.add(this, message)
                 if (returnedToLauncher) break
@@ -2112,6 +2126,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // Keep the existing channel ID so Android retains user-controlled notification settings.
         const val PROTECTION_NOTIFICATION_CHANNEL_ID = "sleepguard_protection"
         private const val USAGE_EVENTS_QUERY_TIMEOUT_MS = 8_000L
+        private const val HOME_CONFIRMATION_TIMEOUT_MS = 1_500L
         private const val USAGE_EVENTS_STUCK_RECOVERY_MS = 30_000L
         private const val NOTIFICATION_ID = 1001
 
