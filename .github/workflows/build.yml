@@ -8,6 +8,7 @@ on:
       - main
       - fix/split-screen-foreground-selection
       - fix/split-screen-foreground-ambiguity
+      - fix/selected-app-visible-state
   push:
     branches:
       - main
