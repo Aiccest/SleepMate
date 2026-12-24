@@ -506,6 +506,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
 
         suspend fun readEvents(startTime: Long): List<UsageEventSnapshot>? {
+            // The process-wide worker can outlive this Service if Binder ignores interruption.
+            val queryManager = usageStatsManager
+            val logContext = applicationContext
             val (outcome, queryTimeoutMs) = withContext(Dispatchers.IO) {
                 // The outer deadline covers mutex waiting, all history windows and
                 // state replay. Give the blocking query only the remaining budget,
@@ -516,7 +519,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     ).coerceAtLeast(1L)
                 val queryOutcome = usageEventsQueryExecutor.execute(remainingQueryTimeoutMs) {
                     val queryCallStartedAt = SystemClock.elapsedRealtime()
-                    val events = usageStatsManager.queryEvents(startTime, now)
+                    val events = queryManager.queryEvents(startTime, now)
                     val queryCallElapsedMs = SystemClock.elapsedRealtime() - queryCallStartedAt
                     if (events == null) return@execute null
                     val eventReadStartedAt = SystemClock.elapsedRealtime()
@@ -551,7 +554,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         eventReadElapsedMs >= 250L
                     ) {
                         SleepMateLog.add(
-                            this@ProtectionService,
+                            logContext,
                             "UsageEvents查询摘要：queryStart=$startTime；queryEnd=$now；queryCallMs=$queryCallElapsedMs；eventReadMs=$eventReadElapsedMs；eventCount=$rawEventCount；lifecycleEventCount=$lifecycleEventCount；recentLifecycleEvents=[${lifecycleEventSamples.joinToString(" | ")}]"
                         )
                     }
