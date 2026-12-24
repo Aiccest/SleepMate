@@ -82,6 +82,7 @@ internal class UsageActivityState {
     // Legacy MOVE_TO_FOREGROUND/BACKGROUND describes one foreground timeline,
     // unlike Android 10+ Activity-scoped lifecycle events.
     internal var lastLegacyLifecycleTimestamp: Long? = null
+    internal val lastPackageStoppedTimestamp = HashMap<String, Long>()
 
     val visibleActivityKeys: Set<String>
         get() = LinkedHashSet<String>().apply {
@@ -102,6 +103,7 @@ internal class UsageActivityState {
         pausedVisibleActivityKeys.clear()
         lastLifecycleTimestampByActivity.clear()
         lastLegacyLifecycleTimestamp = null
+        lastPackageStoppedTimestamp.clear()
     }
 }
 
@@ -143,6 +145,14 @@ internal fun reduceUsageActivityState(
     }
 
     if (isUsageActivityStoppedEvent(eventType, sdkInt) && className == null) {
+        if (eventTimestampMs != null) {
+            val previousPackageStop = current.lastPackageStoppedTimestamp[packageName]
+            if (previousPackageStop != null && eventTimestampMs < previousPackageStop) return
+            current.lastPackageStoppedTimestamp[packageName] = maxOf(
+                previousPackageStop ?: Long.MIN_VALUE,
+                eventTimestampMs
+            )
+        }
         val packagePrefix = "$packageName\u0000"
         val affectedKeys = if (eventTimestampMs == null) {
             (resumed + pausedVisible).filter { it.startsWith(packagePrefix) }.toSet()
@@ -163,6 +173,11 @@ internal fun reduceUsageActivityState(
         }
         return
     }
+
+    val packageStoppedAt = current.lastPackageStoppedTimestamp[packageName]
+    if (eventTimestampMs != null && packageStoppedAt != null &&
+        eventTimestampMs < packageStoppedAt
+    ) return
 
     val activityKey = packageName + "\u0000" + (className ?: "<unknown-activity>")
     val previousTimestamp = current.lastLifecycleTimestampByActivity[activityKey]
