@@ -156,11 +156,15 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun staleDeviceShutdownDoesNotClearNewerResumedActivity() {
+    fun deviceShutdownClearsAllActivityStatesRegardlessOfActivityTimestamp() {
         val state = UsageActivityState()
         reduceUsageActivityState(
             state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
             Build.VERSION_CODES.Q, 700L
+        )
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_PAUSED, "video", "Player",
+            Build.VERSION_CODES.Q, 800L
         )
 
         reduceUsageActivityState(
@@ -168,16 +172,23 @@ class UsageEventDeduplicationTest {
             Build.VERSION_CODES.Q, 650L
         )
 
-        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
-        assertEquals("reader\u0000Main", state.latestActivityKey)
+        assertTrue(state.resumedActivityKeys.isEmpty())
+        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
+        assertTrue(state.visibleActivityKeys.isEmpty())
+        assertTrue(state.lastLifecycleTimestampByActivity.isEmpty())
+        assertEquals(null, state.latestActivityKey)
     }
 
     @Test
-    fun deviceStartupClearsActivityStatesNotLaterThanItsTimestamp() {
+    fun deviceStartupClearsAllActivityStatesRegardlessOfActivityTimestamp() {
         val state = UsageActivityState()
         reduceUsageActivityState(
             state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
             Build.VERSION_CODES.Q, 500L
+        )
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_PAUSED, "video", "Player",
+            Build.VERSION_CODES.Q, 900L
         )
         reduceUsageActivityState(
             state, UsageEvents.Event.DEVICE_STARTUP, "android", null,
@@ -185,7 +196,10 @@ class UsageEventDeduplicationTest {
         )
 
         assertTrue(state.resumedActivityKeys.isEmpty())
+        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
         assertTrue(state.visibleActivityKeys.isEmpty())
+        assertTrue(state.lastLifecycleTimestampByActivity.isEmpty())
+        assertEquals(null, state.latestActivityKey)
     }
 
     @Test
