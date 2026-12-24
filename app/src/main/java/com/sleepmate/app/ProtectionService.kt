@@ -1008,8 +1008,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         for (item in snapshots) {
             val className = item.className
             if (item.timestamp >= deduplicationWindowStart) {
-                val baseKey =
-                    "${item.timestamp}:${item.eventType}:${item.packageName}:${item.className.orEmpty()}"
+                val baseKey = usageEventDeduplicationBaseKey(
+                    item.timestamp, item.eventType, item.packageName, item.className
+                )
                 val occurrence = recentEventOccurrences[baseKey] ?: 0
                 recentEventOccurrences[baseKey] = occurrence + 1
                 if (!processedUsageEvents.add("$baseKey:$occurrence")) continue
