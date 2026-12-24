@@ -3,6 +3,14 @@ package com.sleepmate.app
 import android.app.usage.UsageEvents
 import android.os.Build
 
+/** Builds the public UsageEvents identity without conflating null and empty class names. */
+internal fun usageEventDeduplicationBaseKey(
+    timestamp: Long,
+    eventType: Int,
+    packageName: String,
+    className: String?
+): String = "$timestamp:$eventType:$packageName:\${className ?: "<null>"}"
+
 /**
  * Assigns stable per-batch occurrence ordinals to UsageEvents identities.
  *
