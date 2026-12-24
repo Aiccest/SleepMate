@@ -387,6 +387,7 @@ object SleepMateLog {
         Thread(runnable, "SleepMateLogWriter").apply { isDaemon = true }
     }
     private val stateLock = Any()
+    private val diagnosticSettingsLock = Any()
     private val pendingEntries = mutableListOf<QueuedEntry>()
     private val pendingCameraEntries = mutableListOf<QueuedEntry>()
     private val writeOperations = ArrayDeque<WriteOperation>()
@@ -752,7 +753,7 @@ object SleepMateLog {
         enabled: Boolean,
         defaultValue: Boolean,
         flushCameraBatch: Boolean
-    ): Boolean = synchronized(stateLock) {
+    ): Boolean = synchronized(diagnosticSettingsLock) {
         try {
             if (flushCameraBatch) {
                 flushCameraBatchLocked(context)
