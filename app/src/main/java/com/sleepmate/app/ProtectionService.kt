@@ -55,7 +55,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var awaitingForegroundEventSinceWallTimeMs = 0L
     // Shared lifecycle state for startup replay and incremental UsageEvents.
     private var usageActivityState = UsageActivityState()
-    // Older resumed records can become stale when an OEM/force-stop path omits PAUSED.
+    // Without PAUSED/STOPPED, UsageEvents cannot distinguish a stale RESUMED record from a still-visible multi-window Activity.
     private val latestResumedActivityKey get() = usageActivityState.latestActivityKey
     private val processedUsageEvents = LinkedHashSet<String>()
     private var foregroundMonitorJob: Job? = null
