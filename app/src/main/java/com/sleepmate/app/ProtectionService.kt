@@ -698,6 +698,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 val typeName = when {
                     isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) -> "RESUMED"
                     isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT) -> "PAUSED"
+                    isUsageActivityStoppedEvent(item.eventType, Build.VERSION.SDK_INT) -> "STOPPED"
                     item.eventType == UsageEvents.Event.DEVICE_SHUTDOWN -> "DEVICE_SHUTDOWN"
                     item.eventType == UsageEvents.Event.DEVICE_STARTUP -> "DEVICE_STARTUP"
                     else -> item.eventType.toString()
