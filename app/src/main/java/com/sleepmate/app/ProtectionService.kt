@@ -929,7 +929,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private fun markForegroundStateUnknown(
         reason: String,
         resetRecoveryThrottle: Boolean = false,
-        notificationMessage: String = "无法确认所选应用是否在前台；请检查使用情况访问权限"
+        notificationMessage: String = "无法确认所选应用是否在前台；请检查使用情况访问权限",
+        preserveUsageEventState: Boolean = false
     ) {
         val wasKnown = foregroundStateKnown
         val wasAwaitingFreshForegroundResume = awaitingForegroundResumeAfterRecovery
