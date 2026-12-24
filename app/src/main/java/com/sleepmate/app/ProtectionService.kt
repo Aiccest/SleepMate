@@ -1762,6 +1762,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // an authorized device-admin lock after sleep has been confirmed.
             homeIntent.component = homeHandler
             val homeRequestAt = System.currentTimeMillis()
+            var homeRequestElapsedAt = 0L
             val homeRequestAllowed = lifecycleRequests.withLock {
                 shouldContinueProtectionExecution(
                     protectionJobActive = currentJob?.isActive == true,
@@ -1769,6 +1770,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 ).also { allowed ->
                     if (allowed) {
                         startActivity(homeIntent)
+                        homeRequestElapsedAt = SystemClock.elapsedRealtime()
                     }
                 }
             }
@@ -1779,7 +1781,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             Log.i(TAG, "返回桌面诊断：已调用默认桌面跳转且未发生异常")
             SleepMateLog.add(this, "已向默认桌面发送明确组件跳转请求；等待确认前台切换")
 
-            val homeRequestElapsedAt = SystemClock.elapsedRealtime()
             var attemptedConfirmationQuery = false
             for (checkAtMs in listOf(500L, 1_000L)) {
                 val elapsedSinceHomeRequestMs =
