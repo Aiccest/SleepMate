@@ -156,6 +156,56 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
+    fun staleDeviceShutdownDoesNotClearNewerResumedActivity() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
+            Build.VERSION_CODES.Q, 700L
+        )
+
+        reduceUsageActivityState(
+            state, UsageEvents.Event.DEVICE_SHUTDOWN, "android", null,
+            Build.VERSION_CODES.Q, 650L
+        )
+
+        assertTrue(state.resumedActivityKeys.contains("reader\\u0000Main"))
+        assertEquals("reader\\u0000Main", state.latestActivityKey)
+    }
+
+    @Test
+    fun lifecycleEventOlderThanDeviceStartupCannotResurrectOldActivity() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(
+            state, UsageEvents.Event.DEVICE_STARTUP, "android", null,
+            Build.VERSION_CODES.Q, 600L
+        )
+
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
+            Build.VERSION_CODES.Q, 550L
+        )
+
+        assertTrue(state.resumedActivityKeys.isEmpty())
+        assertTrue(state.visibleActivityKeys.isEmpty())
+    }
+
+    @Test
+    fun latestResumedActivityUsesEventTimeAcrossDifferentClasses() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
+            Build.VERSION_CODES.Q, 300L
+        )
+        // A delayed event from another Activity class is processed afterwards.
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "launcher", "Home",
+            Build.VERSION_CODES.Q, 100L
+        )
+
+        assertEquals("reader\\u0000Main", state.latestActivityKey)
+    }
+
+    @Test
     fun deviceRestartClearsReconstructedActivities() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "pkg", "Main", Build.VERSION_CODES.Q)
