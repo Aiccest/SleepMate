@@ -62,34 +62,40 @@ internal fun advanceUsageEventQueryAnchor(lastQueryAt: Long, now: Long): Long =
     maxOf(lastQueryAt, now)
 
 
-/** Mutable Activity state rebuilt from ordered UsageEvents lifecycle records. */
+/** Activity visibility reconstructed from ordered UsageEvents lifecycle records. */
 internal class UsageActivityState {
-    val resumedCounts = LinkedHashMap<String, Int>()
-    val pausedVisibleCounts = HashMap<String, Int>()
-    val visibleActivityKeys = LinkedHashSet<String>()
-    // UsageEvents exposes no Activity instance ID; timestamps reject older records per class key.
-    val latestLifecycleEventTimestamps = HashMap<String, Long>()
-    val latestActivityKey: String? get() = resumedCounts.keys.lastOrNull()
+    // One entry per Activity class. Repeated lifecycle events update state, never accumulate counts.
+    val resumedActivityKeys = LinkedHashSet<String>()
+    val pausedVisibleActivityKeys = LinkedHashSet<String>()
+    val latestLifecycleEventAtMsByActivityKey = HashMap<String, Long>()
+    val visibleActivityKeys: Set<String>
+        get() = LinkedHashSet<String>().apply {
+            addAll(resumedActivityKeys)
+            addAll(pausedVisibleActivityKeys)
+        }
+    // Read-only compatibility views for existing diagnostics and recovery summaries.
+    val resumedCounts: Map<String, Int> get() = resumedActivityKeys.associateWith { 1 }
+    val pausedVisibleCounts: Map<String, Int> get() = pausedVisibleActivityKeys.associateWith { 1 }
+    val latestActivityKey: String? get() = resumedActivityKeys.lastOrNull()
 
     fun clear() {
-        resumedCounts.clear()
-        pausedVisibleCounts.clear()
-        visibleActivityKeys.clear()
-        latestLifecycleEventTimestamps.clear()
+        resumedActivityKeys.clear()
+        pausedVisibleActivityKeys.clear()
+        latestLifecycleEventAtMsByActivityKey.clear()
     }
 }
 
-/** Applies one lifecycle event; an older record cannot overwrite newer state for the same class. */
+/** Applies one lifecycle event in place for startup replay and incremental polling. */
 internal fun reduceUsageActivityState(
     current: UsageActivityState,
     eventType: Int,
     packageName: String,
     className: String?,
     sdkInt: Int,
-    timestamp: Long = 0L
+    eventTimestampMs: Long? = null
 ) {
-    val resumed = current.resumedCounts
-    val pausedVisible = current.pausedVisibleCounts
+    val resumed = current.resumedActivityKeys
+    val pausedVisible = current.pausedVisibleActivityKeys
     val activityKey = packageName + "\u0000" + (className ?: "<unknown-activity>")
     if (sdkInt >= Build.VERSION_CODES.Q &&
         (eventType == UsageEvents.Event.DEVICE_SHUTDOWN ||
@@ -99,59 +105,63 @@ internal fun reduceUsageActivityState(
         return
     }
 
-    if (timestamp > 0L) {
-        if (className == null && isUsageActivityStoppedEvent(eventType, sdkInt)) {
-            val prefix = "$packageName\u0000"
-            current.latestLifecycleEventTimestamps.keys.filter { it.startsWith(prefix) }.forEach { key ->
-                if (timestamp < (current.latestLifecycleEventTimestamps[key] ?: 0L)) return@forEach
-                current.latestLifecycleEventTimestamps[key] = timestamp
-                current.visibleActivityKeys.remove(key)
-                resumed.remove(key)
-                pausedVisible.remove(key)
-            }
-            return
-        }
-        if (timestamp < (current.latestLifecycleEventTimestamps[activityKey] ?: 0L)) return
-        current.latestLifecycleEventTimestamps[activityKey] = timestamp
-    }
-
     when {
         isUsageActivityResumedEvent(eventType, sdkInt) -> {
-            val count = (resumed.remove(activityKey) ?: 0) + 1
-            resumed[activityKey] = count
-            current.visibleActivityKeys.add(activityKey)
+            val latestEventAt = current.latestLifecycleEventAtMsByActivityKey[activityKey]
+            if (latestEventAt == null || eventTimestampMs == null || eventTimestampMs >= latestEventAt) {
+                if (sdkInt < Build.VERSION_CODES.Q) {
+                    resumed.clear()
+                    pausedVisible.clear()
+                    current.latestLifecycleEventAtMsByActivityKey.clear()
+                } else {
+                    pausedVisible.remove(activityKey)
+                }
+                resumed.remove(activityKey)
+                resumed.add(activityKey)
+                if (eventTimestampMs != null) {
+                    current.latestLifecycleEventAtMsByActivityKey[activityKey] = eventTimestampMs
+                } else {
+                    current.latestLifecycleEventAtMsByActivityKey.remove(activityKey)
+                }
+            }
         }
         isUsageActivityPausedEvent(eventType, sdkInt) -> {
-            val remaining = (resumed[activityKey] ?: 0) - 1
-            if (remaining > 0) resumed[activityKey] = remaining else resumed.remove(activityKey)
-            if (sdkInt >= Build.VERSION_CODES.Q) {
-                pausedVisible[activityKey] = (pausedVisible[activityKey] ?: 0) + 1
-                current.visibleActivityKeys.add(activityKey)
-            } else {
-                current.visibleActivityKeys.remove(activityKey)
+            val latestEventAt = current.latestLifecycleEventAtMsByActivityKey[activityKey]
+            if (latestEventAt == null || eventTimestampMs == null || eventTimestampMs >= latestEventAt) {
+                resumed.remove(activityKey)
+                if (sdkInt >= Build.VERSION_CODES.Q) pausedVisible.add(activityKey)
+                if (eventTimestampMs != null) {
+                    current.latestLifecycleEventAtMsByActivityKey[activityKey] = eventTimestampMs
+                } else {
+                    current.latestLifecycleEventAtMsByActivityKey.remove(activityKey)
+                }
             }
         }
         isUsageActivityStoppedEvent(eventType, sdkInt) -> {
             if (className == null) {
                 val prefix = "$packageName\u0000"
-                current.visibleActivityKeys.removeAll { it.startsWith(prefix) }
-                resumed.keys.removeAll { it.startsWith(prefix) }
-                pausedVisible.keys.removeAll { it.startsWith(prefix) }
+                resumed.removeAll { it.startsWith(prefix) }
+                pausedVisible.removeAll { it.startsWith(prefix) }
+                current.latestLifecycleEventAtMsByActivityKey.keys
+                    .filter { it.startsWith(prefix) }
+                    .forEach { key ->
+                        if (eventTimestampMs != null) {
+                            current.latestLifecycleEventAtMsByActivityKey[key] = eventTimestampMs
+                        } else {
+                            current.latestLifecycleEventAtMsByActivityKey.remove(key)
+                        }
+                    }
             } else {
-                val resumedCount = resumed[activityKey] ?: 0
-                if (resumedCount == 0) {
+                val latestEventAt = current.latestLifecycleEventAtMsByActivityKey[activityKey]
+                if (latestEventAt == null || eventTimestampMs == null || eventTimestampMs >= latestEventAt) {
                     pausedVisible.remove(activityKey)
-                } else {
-                    val pausedRemaining = (pausedVisible[activityKey] ?: 0) - 1
-                    if (pausedRemaining > 0) pausedVisible[activityKey] = pausedRemaining
-                    else if (pausedRemaining == 0) pausedVisible.remove(activityKey)
-                    else {
-                        val resumedRemaining = resumedCount - 1
-                        if (resumedRemaining > 0) resumed[activityKey] = resumedRemaining else resumed.remove(activityKey)
+                    resumed.remove(activityKey)
+                    if (eventTimestampMs != null) {
+                        current.latestLifecycleEventAtMsByActivityKey[activityKey] = eventTimestampMs
+                    } else {
+                        current.latestLifecycleEventAtMsByActivityKey.remove(activityKey)
                     }
                 }
-                if ((pausedVisible[activityKey] ?: 0) + (resumed[activityKey] ?: 0) > 0) current.visibleActivityKeys.add(activityKey)
-                else current.visibleActivityKeys.remove(activityKey)
             }
         }
     }
