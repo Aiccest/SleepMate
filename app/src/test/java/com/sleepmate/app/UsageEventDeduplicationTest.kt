@@ -738,4 +738,120 @@ class UsageEventDeduplicationTest {
         assertEquals(null, state.latestActivityKey)
     }
 
+
+    @Test
+    fun historyReplayOverlapIsSkippedAndOnlyNewIncrementalEventIsReduced() {
+        val state = UsageActivityState()
+        val history = listOf(
+            Triple(990L, UsageEvents.Event.ACTIVITY_RESUMED, "Reader"),
+            Triple(1_000L, UsageEvents.Event.ACTIVITY_RESUMED, "Reader")
+        )
+        history.forEach { (timestamp, eventType, className) ->
+            reduceUsageActivityState(
+                state, eventType, "reader", className, Build.VERSION_CODES.Q, timestamp
+            )
+        }
+
+        val overlapStart = 995L
+        val processedKeys = LinkedHashSet<String>()
+        val historyOverlapBaseKeys = history
+            .filter { it.first >= overlapStart }
+            .map { (timestamp, eventType, className) ->
+                usageEventDeduplicationBaseKey(timestamp, eventType, "reader", className)
+            }
+        processedKeys.addAll(buildUsageEventDeduplicationKeys(historyOverlapBaseKeys))
+        pruneUsageEventDeduplicationKeys(processedKeys, overlapStart)
+
+        // The next query returns the 1,000ms RESUMED again, followed by a new PAUSED.
+        val incremental = listOf(
+            Triple(1_000L, UsageEvents.Event.ACTIVITY_RESUMED, "Reader"),
+            Triple(1_010L, UsageEvents.Event.ACTIVITY_PAUSED, "Reader")
+        )
+        val occurrences = HashMap<String, Int>()
+        var duplicateCount = 0
+        incremental.forEach { (timestamp, eventType, className) ->
+            if (timestamp >= overlapStart) {
+                val baseKey = usageEventDeduplicationBaseKey(
+                    timestamp, eventType, "reader", className
+                )
+                val occurrence = occurrences[baseKey] ?: 0
+                occurrences[baseKey] = occurrence + 1
+                if (!processedKeys.add("$baseKey:$occurrence")) {
+                    duplicateCount++
+                    return@forEach
+                }
+            }
+            reduceUsageActivityState(
+                state, eventType, "reader", className, Build.VERSION_CODES.Q, timestamp
+            )
+        }
+
+        assertEquals(1, duplicateCount)
+        assertTrue(state.resumedActivityKeys.isEmpty())
+        assertTrue(state.pausedVisibleActivityKeys.contains("reader\\u0000Reader"))
+        assertEquals(2, processedKeys.size)
+    }
+
+    @Test
+    fun delayedLifecycleEventsOutsideOverlapAreRejectedBySdkSpecificOrdering() {
+        val modernState = UsageActivityState()
+        reduceUsageActivityState(
+            modernState, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
+            Build.VERSION_CODES.Q, 100L
+        )
+        reduceUsageActivityState(
+            modernState, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main",
+            Build.VERSION_CODES.Q, 150L
+        )
+        reduceUsageActivityState(
+            modernState, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
+            Build.VERSION_CODES.Q, 300L
+        )
+
+        // This delayed PAUSED is older than the overlap window and therefore
+        // reaches the reducer; the per-Activity timestamp must reject it.
+        val modernOverlapStart = 295L
+        val delayedModernEvent = Triple(
+            200L, UsageEvents.Event.ACTIVITY_PAUSED, "Main"
+        )
+        if (delayedModernEvent.first < modernOverlapStart) {
+            reduceUsageActivityState(
+                modernState, delayedModernEvent.second, "reader", delayedModernEvent.third,
+                Build.VERSION_CODES.Q, delayedModernEvent.first
+            )
+        }
+        assertTrue(modernState.resumedActivityKeys.contains("reader\\u0000Main"))
+        assertTrue(modernState.pausedVisibleActivityKeys.isEmpty())
+
+        val legacyState = UsageActivityState()
+        reduceUsageActivityState(
+            legacyState, UsageEvents.Event.MOVE_TO_FOREGROUND, "reader", "Main",
+            Build.VERSION_CODES.P, 500L
+        )
+        reduceUsageActivityState(
+            legacyState, UsageEvents.Event.MOVE_TO_FOREGROUND, "video", "Player",
+            Build.VERSION_CODES.P, 600L
+        )
+        reduceUsageActivityState(
+            legacyState, UsageEvents.Event.MOVE_TO_BACKGROUND, "video", "Player",
+            Build.VERSION_CODES.P, 700L
+        )
+
+        // The delayed 550ms foreground event is outside the 5-second overlap;
+        // the Legacy-wide lifecycle timestamp must prevent it reviving Reader.
+        val legacyOverlapStart = 695L
+        val delayedLegacyEvent = Triple(
+            550L, UsageEvents.Event.MOVE_TO_FOREGROUND, "reader" to "Main"
+        )
+        if (delayedLegacyEvent.first < legacyOverlapStart) {
+            reduceUsageActivityState(
+                legacyState, delayedLegacyEvent.second,
+                delayedLegacyEvent.third.first, delayedLegacyEvent.third.second,
+                Build.VERSION_CODES.P, delayedLegacyEvent.first
+            )
+        }
+        assertTrue(legacyState.resumedActivityKeys.isEmpty())
+        assertEquals(700L, legacyState.lastLegacyLifecycleTimestamp)
+    }
+
 }
