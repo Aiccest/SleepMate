@@ -71,7 +71,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var lastActivityAt = 0L
     private var stillSince = 0L
     private var serviceCreatedAtElapsed = 0L
-    private var serviceCreatedAtWallTimeMs = 0L
     private val triggered = AtomicBoolean(false)
 
     @Volatile private var screenInteractive = true
@@ -140,7 +139,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         super.onCreate()
         activeInstance = this
         serviceCreatedAtElapsed = SystemClock.elapsedRealtime()
-        serviceCreatedAtWallTimeMs = System.currentTimeMillis()
         SleepMateLog.addCritical(
             this,
             "保护服务 onCreate；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；elapsedRealtime=$serviceCreatedAtElapsed；thread=${Thread.currentThread().name}；说明=单独记录创建时刻，用于区分绑定创建与启动命令交付延迟"
