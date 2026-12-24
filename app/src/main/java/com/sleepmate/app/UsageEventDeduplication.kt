@@ -168,10 +168,11 @@ internal fun reduceUsageActivityState(
                 // Legacy foreground events identify the single current foreground Activity.
                 resumed.clear()
                 pausedVisible.clear()
-                current.lastLifecycleTimestampByActivity.clear()
             } else {
                 pausedVisible.remove(activityKey)
             }
+            // Reinsert so equal-timestamp RESUMED events retain their actual event order.
+            resumed.remove(activityKey)
             resumed.add(activityKey)
         }
         isUsageActivityPausedEvent(eventType, sdkInt) -> {
