@@ -523,7 +523,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         suspend fun readEvents(startTime: Long): List<UsageEventSnapshot>? {
             val outcome = withContext(Dispatchers.IO) {
                 usageEventsQueryExecutor.execute(queryTimeoutMs) {
-                    val events = usageStatsManager.queryEvents(startTime, now) ?: return@execute null
+                    val queryCallStartedAt = SystemClock.elapsedRealtime()
+                    val events = usageStatsManager.queryEvents(startTime, now)
+                    val queryCallElapsedMs = SystemClock.elapsedRealtime() - queryCallStartedAt
+                    if (events == null) return@execute null
+                    val eventReadStartedAt = SystemClock.elapsedRealtime()
                     val result = ArrayList<UsageEventSnapshot>()
                     val rawEventLog = StringBuilder()
                     var rawEventCount = 0
@@ -546,9 +550,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         if (!relevantLifecycleEvent) continue
                         result += UsageEventSnapshot(event.timeStamp, event.eventType, event.packageName, event.className)
                     }
+                    val eventReadElapsedMs = SystemClock.elapsedRealtime() - eventReadStartedAt
                     SleepMateLog.add(
                         this@ProtectionService,
-                        "UsageEvents原始查询结果：queryStart=$startTime；queryEnd=$now；eventCount=$rawEventCount；events=[$rawEventLog]"
+                        "UsageEvents原始查询结果：queryStart=$startTime；queryEnd=$now；queryCallMs=$queryCallElapsedMs；eventReadMs=$eventReadElapsedMs；eventCount=$rawEventCount；events=[$rawEventLog]"
                     )
                     result
                 }
