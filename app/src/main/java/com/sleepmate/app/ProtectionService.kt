@@ -1783,6 +1783,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             for (checkAtMs in listOf(500L, 1_000L)) {
                 val elapsedSinceHomeRequestMs =
                     SystemClock.elapsedRealtime() - homeRequestElapsedAt
+                if (elapsedSinceHomeRequestMs > checkAtMs) continue
                 if (elapsedSinceHomeRequestMs < checkAtMs) {
                     delay(checkAtMs - elapsedSinceHomeRequestMs)
                 }
