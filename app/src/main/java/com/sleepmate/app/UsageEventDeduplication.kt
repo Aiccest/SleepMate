@@ -86,9 +86,10 @@ internal class UsageActivityState {
 
     // Derive the latest key only from Activities that are still RESUMED.
     val latestActivityKey: String?
-        get() = resumedActivityKeys.maxByOrNull {
-            lastLifecycleTimestampByActivity[it] ?: Long.MIN_VALUE
-        }
+        get() = resumedActivityKeys.maxWithOrNull(
+            compareBy<String> { lastLifecycleTimestampByActivity[it] ?: Long.MIN_VALUE }
+                .thenBy { resumedActivityKeys.indexOf(it) }
+        )
 
     fun clear() {
         resumedActivityKeys.clear()
