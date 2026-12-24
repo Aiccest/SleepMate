@@ -118,16 +118,17 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun sameActivityClassPreservesOverlappingInstanceCount() {
+    fun repeatedSameClassLifecycleEventsAreIdempotent() {
         val state = UsageActivityState()
         repeat(2) { reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "pkg", "Main", Build.VERSION_CODES.Q) }
+        assertEquals(setOf("pkg\u0000Main"), state.resumedActivityKeys)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "pkg", "Main", Build.VERSION_CODES.Q)
-        assertEquals(1, state.resumedCounts["pkg\u0000Main"])
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "pkg", "Main", Build.VERSION_CODES.Q)
-        assertTrue(state.resumedCounts.isEmpty())
-        assertEquals(null, state.latestActivityKey)
+        repeat(2) { reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "pkg", "Main", Build.VERSION_CODES.Q) }
+        assertTrue(state.resumedActivityKeys.isEmpty())
+        assertEquals(setOf("pkg\u0000Main"), state.pausedVisibleActivityKeys)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "pkg", "Main", Build.VERSION_CODES.Q)
+        assertTrue(state.visibleActivityKeys.isEmpty())
     }
-
     @Test
     fun deviceRestartClearsReconstructedActivities() {
         val state = UsageActivityState()
@@ -198,50 +199,33 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun stoppedClosesPausedInstanceWithoutRemovingNewerSameClassInstance() {
+    fun stoppedRemovesActivityClassStateWithoutInstanceTracking() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-
-        assertEquals(1, state.resumedCounts["browser\u0000BrowserActivity"])
-        assertTrue(state.visibleActivityKeys.contains("browser\u0000BrowserActivity"))
-        assertTrue(state.pausedVisibleCounts.isEmpty())
-    }
-
-    @Test
-    fun stoppedWithoutPauseDecrementsOnlyOneSameClassInstance() {
-        val state = UsageActivityState()
-        repeat(2) {
-            reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-        }
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-
-        assertEquals(1, state.resumedCounts["browser\u0000BrowserActivity"])
-        assertTrue(state.visibleActivityKeys.contains("browser\u0000BrowserActivity"))
-    }
-
-    @Test
-    fun multipleSameClassPausedInstancesAreCountedWithoutPauseStopPairingQueue() {
-        val state = UsageActivityState()
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-        assertTrue(state.visibleActivityKeys.contains("browser\u0000BrowserActivity"))
-        assertEquals(1, state.resumedCounts["browser\u0000BrowserActivity"])
-        assertFalse(state.pausedVisibleCounts.containsKey("browser\u0000BrowserActivity"))
-
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
         assertFalse(state.visibleActivityKeys.contains("browser\u0000BrowserActivity"))
-        assertFalse(state.resumedCounts.containsKey("browser\u0000BrowserActivity"))
+        assertTrue(state.resumedActivityKeys.isEmpty())
+        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
     }
-
+    @Test
+    fun stoppedWithoutPauseRemovesSameClassState() {
+        val state = UsageActivityState()
+        repeat(2) { reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "browser", "BrowserActivity", Build.VERSION_CODES.Q) }
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
+        assertFalse(state.visibleActivityKeys.contains("browser\u0000BrowserActivity"))
+    }
+    @Test
+    fun repeatedStoppedAndPausedEventsDoNotAccumulateState() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
+        repeat(2) { reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "browser", "BrowserActivity", Build.VERSION_CODES.Q) }
+        assertEquals(setOf("browser\u0000BrowserActivity"), state.pausedVisibleActivityKeys)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
+        assertTrue(state.visibleActivityKeys.isEmpty())
+    }
     @Test
     fun pausedEventAtReplayWindowStartRemainsVisibleUntilStopped() {
         val state = UsageActivityState()
@@ -273,19 +257,14 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun stoppedClearsRepeatedPausedCountsWhenNoResumedInstanceRemains() {
+    fun stoppedClearsRepeatedPausedVisibility() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-
-        assertEquals(2, state.pausedVisibleCounts["browser\u0000BrowserActivity"])
+        repeat(2) { reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "browser", "BrowserActivity", Build.VERSION_CODES.Q) }
+        assertEquals(setOf("browser\u0000BrowserActivity"), state.pausedVisibleActivityKeys)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "browser", "BrowserActivity", Build.VERSION_CODES.Q)
-
         assertFalse(state.visibleActivityKeys.contains("browser\u0000BrowserActivity"))
-        assertFalse(state.pausedVisibleCounts.containsKey("browser\u0000BrowserActivity"))
     }
-
     @Test
     fun stoppedEventIsOnlyUsedOnAndroid10AndLater() {
         assertTrue(isUsageActivityStoppedEvent(UsageEvents.Event.ACTIVITY_STOPPED, Build.VERSION_CODES.Q))
