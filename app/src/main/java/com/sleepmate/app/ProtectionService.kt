@@ -656,9 +656,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             var resolvedRecentSnapshots: List<UsageEventSnapshot>? = null
             var resolvedState: UsageActivityState? = null
             var resolvedLastForegroundEventTimestamp = 0L
-            // Retain the successfully reconstructed one-hour state even when no
-            // Activity is currently resumed. A later retry can then read only
-            // events newer than this anchor instead of replaying the history again.
+            // Retain the successfully reconstructed one-hour state even when the
+            // replay contains no visible Activity. Later polls can continue from
+            // this anchor instead of replaying the history again.
             var continuationState: UsageActivityState? = null
             var continuationRecentSnapshots: List<UsageEventSnapshot> = emptyList()
             var continuationLastForegroundEventTimestamp = 0L
@@ -986,9 +986,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         targetAppForeground = null
         if (!preserveUsageEventState) {
             // Query failures break the event timeline and require a bounded replay.
-            // A valid event stream with no decisive foreground page (multi-resume or
-            // no RESUMED Activity) is not a query failure; retain its reducer state
-            // and incremental anchor while waiting for the next lifecycle event.
+            // A valid event stream with no visible Activity is not a query failure;
+            // retain its reducer state and incremental anchor for the next poll.
             lastUsageEventQueryAt = 0L
             lastForegroundEventTimestamp = 0L
             if (resetRecoveryThrottle) lastInitialUsageRecoveryAttemptElapsedMs = 0L
