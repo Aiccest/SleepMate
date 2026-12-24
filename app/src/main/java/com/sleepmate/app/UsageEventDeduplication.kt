@@ -3,6 +3,14 @@ package com.sleepmate.app
 import android.app.usage.UsageEvents
 import android.os.Build
 
+/** Builds the public UsageEvents identity without conflating null and empty class names. */
+internal fun usageEventDeduplicationBaseKey(
+    timestamp: Long,
+    eventType: Int,
+    packageName: String,
+    className: String?
+): String = "$timestamp:$eventType:$packageName:${className ?: "<null>"}"
+
 /**
  * Assigns stable per-batch occurrence ordinals to UsageEvents identities.
  *
@@ -62,18 +70,24 @@ internal fun advanceUsageEventQueryAnchor(lastQueryAt: Long, now: Long): Long =
     maxOf(lastQueryAt, now)
 
 
-/** Mutable Activity state rebuilt from ordered UsageEvents lifecycle records. */
+/** Activity visibility reconstructed from ordered UsageEvents lifecycle records. */
 internal class UsageActivityState {
-    val resumedCounts = LinkedHashMap<String, Int>()
-    // Android 10+ PAUSED loses focus but can remain visible until STOPPED.
-    val pausedVisibleCounts = HashMap<String, Int>()
-    val visibleActivityKeys = LinkedHashSet<String>()
-    val latestActivityKey: String? get() = resumedCounts.keys.lastOrNull()
+    val resumedActivityKeys = LinkedHashSet<String>()
+    val pausedVisibleActivityKeys = LinkedHashSet<String>()
+    val latestLifecycleEventAtMsByActivityKey = HashMap<String, Long>()
+    val visibleActivityKeys: Set<String>
+        get() = LinkedHashSet<String>().apply {
+            addAll(resumedActivityKeys)
+            addAll(pausedVisibleActivityKeys)
+        }
+    val resumedCounts: Map<String, Int> get() = resumedActivityKeys.associateWith { 1 }
+    val pausedVisibleCounts: Map<String, Int> get() = pausedVisibleActivityKeys.associateWith { 1 }
+    val latestActivityKey: String? get() = resumedActivityKeys.lastOrNull()
 
     fun clear() {
-        resumedCounts.clear()
-        pausedVisibleCounts.clear()
-        visibleActivityKeys.clear()
+        resumedActivityKeys.clear()
+        pausedVisibleActivityKeys.clear()
+        latestLifecycleEventAtMsByActivityKey.clear()
     }
 }
 
@@ -83,10 +97,11 @@ internal fun reduceUsageActivityState(
     eventType: Int,
     packageName: String,
     className: String?,
-    sdkInt: Int
+    sdkInt: Int,
+    eventTimestampMs: Long? = null
 ) {
-    val resumed = current.resumedCounts
-    val pausedVisible = current.pausedVisibleCounts
+    val resumed = current.resumedActivityKeys
+    val pausedVisible = current.pausedVisibleActivityKeys
     val activityKey = packageName + "\u0000" + (className ?: "<unknown-activity>")
     if (sdkInt >= Build.VERSION_CODES.Q &&
         (eventType == UsageEvents.Event.DEVICE_SHUTDOWN ||
@@ -95,55 +110,48 @@ internal fun reduceUsageActivityState(
         current.clear()
         return
     }
-
     when {
         isUsageActivityResumedEvent(eventType, sdkInt) -> {
-            // Reinsert so the latest key follows the most recent resume event.
-            val resumedCount = (resumed.remove(activityKey) ?: 0) + 1
-            resumed[activityKey] = resumedCount
-            current.visibleActivityKeys.add(activityKey)
+            val latestEventAt = current.latestLifecycleEventAtMsByActivityKey[activityKey]
+            if (latestEventAt == null || eventTimestampMs == null || eventTimestampMs >= latestEventAt) {
+                if (sdkInt < Build.VERSION_CODES.Q) {
+                    resumed.clear()
+                    pausedVisible.clear()
+                    current.latestLifecycleEventAtMsByActivityKey.clear()
+                } else {
+                    pausedVisible.remove(activityKey)
+                }
+                resumed.remove(activityKey)
+                resumed.add(activityKey)
+                if (eventTimestampMs != null) current.latestLifecycleEventAtMsByActivityKey[activityKey] = eventTimestampMs
+                else current.latestLifecycleEventAtMsByActivityKey.remove(activityKey)
+            }
         }
         isUsageActivityPausedEvent(eventType, sdkInt) -> {
-            val remaining = (resumed[activityKey] ?: 0) - 1
-            if (remaining > 0) resumed[activityKey] = remaining
-            else resumed.remove(activityKey)
-
-            if (sdkInt >= Build.VERSION_CODES.Q) {
-                // PAUSED may be the first event in the bounded replay window.
-                pausedVisible[activityKey] = (pausedVisible[activityKey] ?: 0) + 1
-                current.visibleActivityKeys.add(activityKey)
-            } else {
-                current.visibleActivityKeys.remove(activityKey)
+            val latestEventAt = current.latestLifecycleEventAtMsByActivityKey[activityKey]
+            if (latestEventAt == null || eventTimestampMs == null || eventTimestampMs >= latestEventAt) {
+                resumed.remove(activityKey)
+                if (sdkInt >= Build.VERSION_CODES.Q) pausedVisible.add(activityKey)
+                if (eventTimestampMs != null) current.latestLifecycleEventAtMsByActivityKey[activityKey] = eventTimestampMs
+                else current.latestLifecycleEventAtMsByActivityKey.remove(activityKey)
             }
         }
         isUsageActivityStoppedEvent(eventType, sdkInt) -> {
             if (className == null) {
-                val packagePrefix = "$packageName\u0000"
-                current.visibleActivityKeys.removeAll { it.startsWith(packagePrefix) }
-                resumed.keys.removeAll { it.startsWith(packagePrefix) }
-                pausedVisible.keys.removeAll { it.startsWith(packagePrefix) }
-            } else {
-                // STOPPED closes the Activity's remaining paused-visible state.
-                // With no resumed instance left, retaining extra PAUSED counts
-                // leaves a phantom visible Activity when an OEM repeats PAUSED.
-                val resumedCount = resumed[activityKey] ?: 0
-                if (resumedCount == 0) {
-                    pausedVisible.remove(activityKey)
-                } else {
-                    val pausedRemaining = (pausedVisible[activityKey] ?: 0) - 1
-                    if (pausedRemaining > 0) pausedVisible[activityKey] = pausedRemaining
-                    else if (pausedRemaining == 0) pausedVisible.remove(activityKey)
-                    else {
-                        val resumedRemaining = resumedCount - 1
-                        if (resumedRemaining > 0) resumed[activityKey] = resumedRemaining
-                        else resumed.remove(activityKey)
-                    }
+                val prefix = "$packageName\u0000"
+                resumed.removeAll { it.startsWith(prefix) }
+                pausedVisible.removeAll { it.startsWith(prefix) }
+                current.latestLifecycleEventAtMsByActivityKey.keys.filter { it.startsWith(prefix) }.forEach { key ->
+                    if (eventTimestampMs != null) current.latestLifecycleEventAtMsByActivityKey[key] = eventTimestampMs
+                    else current.latestLifecycleEventAtMsByActivityKey.remove(key)
                 }
-
-                if ((pausedVisible[activityKey] ?: 0) + (resumed[activityKey] ?: 0) > 0) {
-                    current.visibleActivityKeys.add(activityKey)
-                } else {
-                    current.visibleActivityKeys.remove(activityKey)
+            } else {
+                val latestEventAt = current.latestLifecycleEventAtMsByActivityKey[activityKey]
+                if (latestEventAt == null || eventTimestampMs == null || eventTimestampMs >= latestEventAt) {
+                    pausedVisible.remove(activityKey)
+                    resumed.remove(activityKey)
+                    if (eventTimestampMs != null) current.latestLifecycleEventAtMsByActivityKey[activityKey] = eventTimestampMs
+                    else current.latestLifecycleEventAtMsByActivityKey.remove(activityKey)
                 }
             }
         }
@@ -151,18 +159,25 @@ internal fun reduceUsageActivityState(
 }
 
 /**
- * Android 10+ can keep a selected app visible while another app is resumed
- * (split-screen). Older releases retain the latest-RESUMED rule so a missing
- * MOVE_TO_BACKGROUND event cannot leave a stale selected-app foreground state.
+ * A paused selected Activity can remain visible behind another split-screen app.
+ * Legacy releases continue using the latest-RESUMED package.
  */
 internal fun isSelectedAppActiveForSdk(
     sdkInt: Int,
     latestResumedPackage: String?,
     selectedPackages: Set<String>,
-    resumedActivityKeys: Set<String>
+    visibleActivityKeys: Set<String>
 ): Boolean = if (sdkInt >= Build.VERSION_CODES.Q) {
-    // A paused Activity may remain visible behind another split-screen app.
-    resumedActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
+    visibleActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
 } else {
     latestResumedPackage != null && latestResumedPackage in selectedPackages
+}
+
+/** A selected app remains active while any of its Activity classes are visible. */
+internal fun isSelectedAppVisible(
+    visibleActivityKeys: Set<String>,
+    selectedPackages: Set<String>
+): Boolean? {
+    if (visibleActivityKeys.isEmpty()) return null
+    return visibleActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
 }
