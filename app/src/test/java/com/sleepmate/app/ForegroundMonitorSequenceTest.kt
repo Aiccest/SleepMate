@@ -280,13 +280,13 @@ class ForegroundMonitorSequenceTest {
     }
 
     @Test
-    fun unlockRefreshPreservesVisibleSelectedActivityUntilItsStoppedEvent() {
+    fun pausedSelectedActivityRemainsVisibleAcrossOtherAppResumeUntilStopped() {
         val activities = UsageActivityState()
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
 
-        // Unlock marks the foreground result unknown while retaining the
-        // UsageEvents timeline for the fresh incremental query.
+        // This exercises only incremental reducer state; it does not invoke
+        // the service's unlock receiver or markForegroundStateUnknown().
         assertEquals(true, selectedAppActive(activities, setOf("selected")))
 
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
