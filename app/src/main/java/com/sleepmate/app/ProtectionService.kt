@@ -440,11 +440,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     private suspend fun refreshForegroundState(queryTimeoutMs: Long = USAGE_EVENTS_QUERY_TIMEOUT_MS): Boolean {
         val refreshGeneration = foregroundRefreshGeneration.get()
+        val refreshDeadlineElapsedMs = SystemClock.elapsedRealtime() + queryTimeoutMs
         var acquiredRefreshMutex = false
         val refreshed = withTimeoutOrNull(queryTimeoutMs) {
             foregroundRefreshMutex.withLock {
                 acquiredRefreshMutex = true
-                refreshForegroundStateLocked(queryTimeoutMs)
+                refreshForegroundStateLocked(refreshDeadlineElapsedMs)
             }
         }
         if (refreshed != null) return refreshed
@@ -458,7 +459,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         return false
     }
 
-    private suspend fun refreshForegroundStateLocked(queryTimeoutMs: Long): Boolean {
+    private suspend fun refreshForegroundStateLocked(refreshDeadlineElapsedMs: Long): Boolean {
         if (!screenInteractive) return false
         val refreshGeneration = foregroundRefreshGeneration.get()
         val selected = try {
@@ -522,8 +523,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
 
         suspend fun readEvents(startTime: Long): List<UsageEventSnapshot>? {
-            val outcome = withContext(Dispatchers.IO) {
-                usageEventsQueryExecutor.execute(queryTimeoutMs) {
+            val (outcome, queryTimeoutMs) = withContext(Dispatchers.IO) {
+                // The outer deadline covers mutex waiting, all history windows and
+                // state replay. Give the blocking query only the remaining budget,
+                // leaving time to handle its timeout before the outer deadline fires.
+                val remainingQueryTimeoutMs = (
+                    refreshDeadlineElapsedMs - SystemClock.elapsedRealtime() -
+                        USAGE_EVENTS_QUERY_RETURN_MARGIN_MS
+                    ).coerceAtLeast(1L)
+                val queryOutcome = usageEventsQueryExecutor.execute(remainingQueryTimeoutMs) {
                     val queryCallStartedAt = SystemClock.elapsedRealtime()
                     val events = usageStatsManager.queryEvents(startTime, now)
                     val queryCallElapsedMs = SystemClock.elapsedRealtime() - queryCallStartedAt
@@ -558,6 +566,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     )
                     result
                 }
+                queryOutcome to remainingQueryTimeoutMs
             }
             when (outcome) {
                 is UsageEventsQueryExecutor.Outcome.Success -> {
@@ -2126,6 +2135,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // Keep the existing channel ID so Android retains user-controlled notification settings.
         const val PROTECTION_NOTIFICATION_CHANNEL_ID = "sleepguard_protection"
         private const val USAGE_EVENTS_QUERY_TIMEOUT_MS = 8_000L
+        private const val USAGE_EVENTS_QUERY_RETURN_MARGIN_MS = 100L
         private const val HOME_CONFIRMATION_TIMEOUT_MS = 1_500L
         private const val USAGE_EVENTS_STUCK_RECOVERY_MS = 30_000L
         private const val NOTIFICATION_ID = 1001
