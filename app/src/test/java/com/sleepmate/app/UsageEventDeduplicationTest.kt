@@ -788,7 +788,7 @@ class UsageEventDeduplicationTest {
 
         assertEquals(1, duplicateCount)
         assertTrue(state.resumedActivityKeys.isEmpty())
-        assertTrue(state.pausedVisibleActivityKeys.contains("reader\\u0000Reader"))
+        assertTrue(state.pausedVisibleActivityKeys.contains("reader\u0000Reader"))
         assertEquals(2, processedKeys.size)
     }
 
@@ -820,7 +820,7 @@ class UsageEventDeduplicationTest {
                 Build.VERSION_CODES.Q, delayedModernEvent.first
             )
         }
-        assertTrue(modernState.resumedActivityKeys.contains("reader\\u0000Main"))
+        assertTrue(modernState.resumedActivityKeys.contains("reader\u0000Main"))
         assertTrue(modernState.pausedVisibleActivityKeys.isEmpty())
 
         val legacyState = UsageActivityState()
