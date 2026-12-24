@@ -474,6 +474,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun SleepMateApp(activity: MainActivity) {
     var screen by rememberSaveable { mutableStateOf(Screen.HOME.name) }
+    val currentScreen by rememberUpdatedState(screen)
     fun navigateBackOneLevel() {
         screen = when (Screen.valueOf(screen)) {
             Screen.SETTINGS -> Screen.HOME.name
@@ -481,7 +482,15 @@ private fun SleepMateApp(activity: MainActivity) {
         }
     }
     DisposableEffect(activity) {
-        activity.onSystemHomePressed = { screen = Screen.HOME.name }
+        activity.onSystemHomePressed = {
+            // Process the same back-stack steps before Android sends the activity to the launcher:
+            // tab pages -> Settings -> Home; Settings -> Home; Home -> launcher unchanged.
+            var destination = Screen.valueOf(currentScreen)
+            while (destination != Screen.HOME) {
+                destination = if (destination == Screen.SETTINGS) Screen.HOME else Screen.SETTINGS
+                screen = destination.name
+            }
+        }
         onDispose { activity.onSystemHomePressed = null }
     }
     BackHandler(enabled = Screen.valueOf(screen) != Screen.HOME) {
