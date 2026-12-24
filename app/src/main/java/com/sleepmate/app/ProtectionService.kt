@@ -666,15 +666,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             var resolvedRecentSnapshots: List<UsageEventSnapshot>? = null
             var resolvedState: UsageActivityState? = null
             var resolvedLastForegroundEventTimestamp = 0L
-            // Retain the widest successfully reconstructed state even when no
+            // Retain the successfully reconstructed one-hour state even when no
             // Activity is currently resumed. A later retry can then read only
-            // events newer than this anchor instead of replaying 24 hours again.
+            // events newer than this anchor instead of replaying the history again.
             var continuationState: UsageActivityState? = null
             var continuationRecentSnapshots: List<UsageEventSnapshot> = emptyList()
             var continuationLastForegroundEventTimestamp = 0L
             for (windowMs in recoveryWindows) {
                 val candidate = readEvents((now - windowMs).coerceAtLeast(0L)) ?: return false
-                // Do not widen an obsolete query after a screen or selection change.
+                // Do not commit an obsolete query after a screen or selection change.
                 if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
                     return false
                 }
@@ -755,7 +755,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
 
             snapshots = resolvedRecentSnapshots ?: run {
-                // The fallback replay can finish just as a screen or selection
+                // The history replay can finish just as a screen or selection
                 // transition invalidates it. Check before committing its reducer
                 // state or publishing an unknown notice.
                 if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
