@@ -324,8 +324,7 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "pkg.a", "A", Build.VERSION_CODES.Q)
 
         assertEquals("pkg.a\u0000A", state.latestActivityKey)
-        assertEquals(2, state.resumedCounts["pkg.a\u0000A"])
-        assertEquals(1, state.resumedCounts["pkg.b\u0000B"])
+        assertEquals(setOf("pkg.a\u0000A", "pkg.b\u0000B"), state.resumedActivityKeys)
     }
     @Test
     fun selectedAppCoveredByAnotherResumedSplitScreenAppRemainsActive() {
