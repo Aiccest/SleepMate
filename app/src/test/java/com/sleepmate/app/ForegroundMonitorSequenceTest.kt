@@ -30,7 +30,9 @@ class ForegroundMonitorSequenceTest {
                 ProtectionNotice.ForegroundUnknownReason.RECOVERING
             )
         } else if (state.selectedActive != selectedActive) {
+            val wasUnknown = state.selectedActive == null
             state.selectedActive = selectedActive
+            if (wasUnknown && !selectedActive) return
             state.notice = if (selectedActive) {
                 ProtectionNotice.TargetAppEntered(5)
             } else {
@@ -121,6 +123,19 @@ class ForegroundMonitorSequenceTest {
         assertEquals(true, afterOtherPauses)
         applyDecision(published, afterOtherPauses)
         assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
+    }
+
+    @Test
+    fun initialVisibleNonTargetDoesNotPublishAnAppLeftTransition() {
+        val published = PublishedState()
+
+        applyDecision(published, false)
+
+        assertEquals(false, published.selectedActive)
+        assertEquals(
+            "睡眠保护已启动，正在等待监测条件",
+            ProtectionNoticeText.render(published.notice)
+        )
     }
 
     @Test
