@@ -180,19 +180,19 @@ class UsageEventDeduplicationTest {
 
 
     @Test
-    fun selectedAppCoveredByAnotherResumedSplitScreenAppIsInactive() {
+    fun selectedAppCoveredByAnotherResumedSplitScreenAppRemainsActive() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q)
 
         assertTrue(state.visibleActivityKeys.contains("selected\u0000Reader"))
-        assertFalse(
+        assertTrue(
             isSelectedAppActiveForSdk(
                 Build.VERSION_CODES.Q,
                 state.latestActivityKey?.substringBefore('\u0000'),
                 setOf("selected"),
-                state.resumedCounts.keys
+                state.visibleActivityKeys
             )
         )
     }
@@ -211,7 +211,7 @@ class UsageEventDeduplicationTest {
                 Build.VERSION_CODES.Q,
                 state.latestActivityKey?.substringBefore('\u0000'),
                 setOf("selected"),
-                state.resumedCounts.keys
+                state.visibleActivityKeys
             )
         )
     }
@@ -227,7 +227,7 @@ class UsageEventDeduplicationTest {
                 Build.VERSION_CODES.Q,
                 state.latestActivityKey?.substringBefore('\u0000'),
                 setOf("selected"),
-                state.resumedCounts.keys
+                state.visibleActivityKeys
             )
         )
     }
@@ -279,6 +279,43 @@ class UsageEventDeduplicationTest {
     fun stoppedEventIsIgnoredBeforeAndroid10() {
         assertFalse(isUsageActivityStoppedEvent(UsageEvents.Event.ACTIVITY_STOPPED, Build.VERSION_CODES.P))
         assertTrue(isUsageActivityStoppedEvent(UsageEvents.Event.ACTIVITY_STOPPED, Build.VERSION_CODES.Q))
+    }
+
+
+    @Test
+    fun olderStoppedDoesNotRemoveNewerResumedActivity() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 150L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 300L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
+        assertTrue(state.resumedCounts.containsKey("reader\u0000Main"))
+        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
+    }
+
+    @Test
+    fun olderPausedDoesNotReplaceNewerResumedActivity() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 300L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 250L)
+        assertTrue(state.resumedCounts.containsKey("reader\u0000Main"))
+        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
+    }
+
+    @Test
+    fun selectedAppRemainsActiveWhilePausedActivityIsVisibleInSplitScreen() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", Build.VERSION_CODES.Q, 200L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q, 300L)
+        assertTrue(isSelectedAppActiveForSdk(
+            Build.VERSION_CODES.Q,
+            state.latestActivityKey?.substringBefore('\u0000'),
+            setOf("selected"),
+            state.visibleActivityKeys
+        ))
     }
 
 }
