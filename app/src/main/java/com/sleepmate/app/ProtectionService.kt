@@ -1780,10 +1780,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             SleepMateLog.add(this, "已向默认桌面发送明确组件跳转请求；等待确认前台切换")
 
             val homeRequestElapsedAt = SystemClock.elapsedRealtime()
+            var attemptedConfirmationQuery = false
             for (checkAtMs in listOf(500L, 1_000L)) {
                 val elapsedSinceHomeRequestMs =
                     SystemClock.elapsedRealtime() - homeRequestElapsedAt
-                if (elapsedSinceHomeRequestMs > checkAtMs) continue
+                if (attemptedConfirmationQuery && elapsedSinceHomeRequestMs > checkAtMs) continue
                 if (elapsedSinceHomeRequestMs < checkAtMs) {
                     delay(checkAtMs - elapsedSinceHomeRequestMs)
                 }
@@ -1797,6 +1798,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 val usageQuerySucceeded = refreshForegroundState(
                     queryTimeoutMs = remainingConfirmationMs
                 )
+                attemptedConfirmationQuery = true
                 val elapsedAfterQueryMs =
                     SystemClock.elapsedRealtime() - homeRequestElapsedAt
                 val freshLauncherEvent = lastForegroundEventTimestamp > homeRequestAt
