@@ -132,13 +132,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 Intent.ACTION_USER_PRESENT -> {
                     reconcileForegroundAfterUnlock(
-                        eligible = shouldReconcileForegroundAfterUnlock(
-                            serviceRunning = running.value,
-                            protectionDesired = isProtectionDesired(this@ProtectionService),
-                            screenInteractive = screenInteractive,
-                            protectionJobActive = protectionJob?.isActive == true,
-                            triggered = triggered.get()
-                        ),
+                        eligible = running.value &&
+                            isProtectionDesired(this@ProtectionService) &&
+                            screenInteractive &&
+                            protectionJob?.isActive != true &&
+                            !triggered.get(),
                         invalidateInFlightRefresh = {
                             foregroundRefreshGeneration.incrementAndGet()
                         },
@@ -2162,15 +2160,6 @@ internal fun reconcileForegroundAfterUnlock(
     markForegroundUnknown()
     refreshForeground()
 }
-
-internal fun shouldReconcileForegroundAfterUnlock(
-    serviceRunning: Boolean,
-    protectionDesired: Boolean,
-    screenInteractive: Boolean,
-    protectionJobActive: Boolean,
-    triggered: Boolean
-): Boolean = serviceRunning && protectionDesired && screenInteractive &&
-    !protectionJobActive && !triggered
 
 // Small predicates used only by ProtectionService stay beside their call sites.
 // They remain internal so JVM tests can verify the exact safety conditions.
