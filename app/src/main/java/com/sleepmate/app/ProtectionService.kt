@@ -673,7 +673,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 continuationRecentSnapshots = recovered.second
                 continuationLastForegroundEventTimestamp = recovered.third
 
-                if (candidateLatest != null && (candidateState.resumedCounts[candidateLatest] ?: 0) > 0) {
+                if (candidateState.visibleActivityKeys.isNotEmpty()) {
                     resolvedRecentSnapshots = recovered.second
                     resolvedState = candidateState
                     resolvedLastForegroundEventTimestamp = recovered.third
