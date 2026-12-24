@@ -648,9 +648,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val isInitialRecovery = lastUsageEventQueryAt == 0L
         val snapshots: List<UsageEventSnapshot>
         if (isInitialRecovery) {
-            // Widen the startup replay only while the current foreground Activity
-            // remains unresolved. The 24-hour value is a hard upper bound, not a
-            // mandatory scan duration.
+            // Reconstruct the current visible-Activity state from at most one
+            // hour of lifecycle history. Older events are not used for recovery.
             if (lastInitialUsageRecoveryAttemptElapsedMs > 0L &&
                 nowElapsedMs - lastInitialUsageRecoveryAttemptElapsedMs < INITIAL_USAGE_RECOVERY_RETRY_MS
             ) {
@@ -662,12 +661,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             lastInitialUsageRecoveryAttemptElapsedMs = nowElapsedMs.coerceAtLeast(1L)
 
-            // Escalate only when the shorter history cannot reconstruct an active
-            // Activity. The 24-hour window remains a hard recovery bound.
-            val recoveryWindows = longArrayOf(
-                INITIAL_USAGE_EVENT_PRIMARY_WINDOW_MS,  // 1-hour normal fast path
-                INITIAL_USAGE_EVENT_FALLBACK_WINDOW_MS // 24-hour fallback maximum
-            )
+            // One bounded replay is sufficient for normal service recovery.
+            val recoveryWindows = longArrayOf(INITIAL_USAGE_EVENT_PRIMARY_WINDOW_MS)
             var resolvedRecentSnapshots: List<UsageEventSnapshot>? = null
             var resolvedState: UsageActivityState? = null
             var resolvedLastForegroundEventTimestamp = 0L
@@ -768,7 +763,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 SleepMateLog.add(
                     this,
-                    "前台历史恢复仍无法明确；已达到24小时最大回放范围；保持待确认并稍后重试，不将未知状态判定为离开目标应用"
+                    "最近1小时历史回放仍无法明确前台状态；保持待确认并稍后重试，不将未知状态判定为离开目标应用"
                 )
                 markForegroundStateUnknown(
                     reason = "前台历史回放后仍没有可确认的活动页面",
@@ -2127,7 +2122,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val MOTION_SENSOR_MAX_REPORT_LATENCY_US = 0
         private const val PHONE_STILL_REQUIRED_MS = 8000L
         private const val INITIAL_USAGE_EVENT_PRIMARY_WINDOW_MS = 60 * 60 * 1000L
-        private const val INITIAL_USAGE_EVENT_FALLBACK_WINDOW_MS = 24 * 60 * 60 * 1000L
         private const val INITIAL_USAGE_RECOVERY_RETRY_MS = 15_000L
         private const val USAGE_EVENT_OVERLAP_MS = 5_000L
         const val MONITOR_HEARTBEAT_LOG_INTERVAL_MS = 5 * 60_000L
