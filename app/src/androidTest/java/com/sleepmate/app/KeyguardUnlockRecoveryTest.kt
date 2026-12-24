@@ -4,6 +4,7 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.os.PowerManager
+import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
@@ -70,7 +71,7 @@ class KeyguardUnlockRecoveryTest {
 
             val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
             if (powerManager.isInteractive) {
-                device.pressPower()
+                device.pressKeyCode(KeyEvent.KEYCODE_POWER)
             }
             val keyguardManager = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
             assertTrue(
@@ -78,7 +79,7 @@ class KeyguardUnlockRecoveryTest {
                 waitUntil(5_000) { keyguardManager.isKeyguardLocked }
             )
 
-            device.pressPower()
+            device.pressKeyCode(KeyEvent.KEYCODE_POWER)
             assertTrue(
                 "Emulator screen did not wake",
                 waitUntil(5_000) { powerManager.isInteractive }
