@@ -397,10 +397,10 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", Build.VERSION_CODES.Q, 200L)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null, Build.VERSION_CODES.Q, 250L)
 
-        assertFalse(state.resumedActivityKeys.any { it.startsWith("reader\\u0000") })
-        assertFalse(state.pausedVisibleActivityKeys.any { it.startsWith("reader\\u0000") })
-        assertTrue(state.resumedActivityKeys.contains("other\\u0000Video"))
-        assertTrue(state.visibleActivityKeys.contains("other\\u0000Video"))
+        assertFalse(state.resumedActivityKeys.any { it.startsWith("reader\u0000") })
+        assertFalse(state.pausedVisibleActivityKeys.any { it.startsWith("reader\u0000") })
+        assertTrue(state.resumedActivityKeys.contains("other\u0000Video"))
+        assertTrue(state.visibleActivityKeys.contains("other\u0000Video"))
     }
 
     @Test
@@ -413,8 +413,8 @@ class UsageEventDeduplicationTest {
         // An older PAUSED delivered after the newer RESUMED must not replace it.
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
 
-        assertTrue(state.resumedActivityKeys.contains("reader\\u0000Main"))
-        assertTrue(state.visibleActivityKeys.contains("reader\\u0000Main"))
+        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
+        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
         assertTrue(state.pausedVisibleActivityKeys.isEmpty())
     }
 
