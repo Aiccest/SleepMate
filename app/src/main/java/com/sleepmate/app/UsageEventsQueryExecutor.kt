@@ -1,8 +1,5 @@
 package com.sleepmate.app
 
-internal const val USAGE_EVENTS_QUERY_TIMEOUT_MS = 8_000L
-internal const val USAGE_EVENTS_STUCK_RECOVERY_MS = 30_000L
-
 import java.util.concurrent.CancellationException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -11,6 +8,9 @@ import java.util.concurrent.Future
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+
+internal const val USAGE_EVENTS_QUERY_TIMEOUT_MS = 8_000L
+internal const val USAGE_EVENTS_STUCK_RECOVERY_MS = 30_000L
 
 /**
  * Runs blocking UsageStats reads on one dedicated worker.
