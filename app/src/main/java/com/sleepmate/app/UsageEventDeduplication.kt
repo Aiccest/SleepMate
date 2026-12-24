@@ -86,10 +86,11 @@ internal class UsageActivityState {
 
     // Derive the latest key only from Activities that are still RESUMED.
     val latestActivityKey: String?
-        get() = resumedActivityKeys.maxWithOrNull(
-            compareBy<String> { lastLifecycleTimestampByActivity[it] ?: Long.MIN_VALUE }
-                .thenBy { resumedActivityKeys.indexOf(it) }
-        )
+        get() = resumedActivityKeys.withIndex().maxWithOrNull(
+            compareBy<IndexedValue<String>> {
+                lastLifecycleTimestampByActivity[it.value] ?: Long.MIN_VALUE
+            }.thenBy { it.index }
+        )?.value
 
     fun clear() {
         resumedActivityKeys.clear()
@@ -109,6 +110,20 @@ internal fun reduceUsageActivityState(
 ) {
     val resumed = current.resumedActivityKeys
     val pausedVisible = current.pausedVisibleActivityKeys
+
+    // Before Android 10, MOVE_TO_FOREGROUND identifies the single foreground
+    // Activity, so reject it if it predates the currently resumed Activity.
+    if (sdkInt < Build.VERSION_CODES.Q &&
+        isUsageActivityResumedEvent(eventType, sdkInt) &&
+        eventTimestampMs != null
+    ) {
+        val latestResumedTimestamp = current.latestActivityKey?.let {
+            current.lastLifecycleTimestampByActivity[it]
+        }
+        if (latestResumedTimestamp != null && eventTimestampMs < latestResumedTimestamp) {
+            return
+        }
+    }
 
     if (sdkInt >= Build.VERSION_CODES.Q &&
         (eventType == UsageEvents.Event.DEVICE_SHUTDOWN ||
