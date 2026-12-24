@@ -138,6 +138,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         protectionJob?.isActive != true &&
                         !triggered.get()
                     ) {
+                        // Invalidate any UsageEvents read that began before the unlock.
+                        foregroundRefreshGeneration.incrementAndGet()
                         // The selected app may still be visible underneath the keyguard.
                         // Re-read UsageEvents before restarting its idle interval; never
                         // resume detection from the pre-lock foreground snapshot.
