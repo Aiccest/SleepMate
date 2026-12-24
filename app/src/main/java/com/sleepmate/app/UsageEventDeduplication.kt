@@ -16,8 +16,8 @@ internal fun usageEventDeduplicationBaseKey(
  *
  * UsageEvents does not expose a unique event ID. Multiple Activity instances can
  * therefore produce events with identical timestamps and metadata. The ordinal
- * preserves their multiplicity while making an overlapping query reproduce the
- * same keys when the provider returns the same ordered event batch.
+ * preserves event multiplicity for overlap deduplication. Visibility state itself
+ * is aggregated by package/class because instance-level identity is unavailable.
  */
 internal fun buildUsageEventDeduplicationKeys(eventBaseKeys: List<String>): List<String> {
     val occurrences = HashMap<String, Int>()
@@ -75,7 +75,8 @@ internal class UsageActivityState {
     val resumedActivityKeys = LinkedHashSet<String>()
     val pausedVisibleActivityKeys = LinkedHashSet<String>()
 
-    // Retain the last lifecycle time per Activity, even after it becomes invisible.
+    // Retain the last lifecycle time per package/class key, even after it becomes invisible.
+    // UsageEvents has no public Activity-instance ID, so same-class instances share this key.
     internal val lastLifecycleTimestampByActivity = HashMap<String, Long>()
 
     // Legacy MOVE_TO_FOREGROUND/BACKGROUND describes one foreground timeline,
