@@ -404,6 +404,46 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
+    fun olderPackageLevelStoppedDoesNotClearNewerActivityState() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
+            Build.VERSION_CODES.Q, 100L
+        )
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Detail",
+            Build.VERSION_CODES.Q, 300L
+        )
+
+        // A delayed package-level STOPPED at 200 may clear Main, but must
+        // not erase the newer Detail RESUMED at 300.
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null,
+            Build.VERSION_CODES.Q, 200L
+        )
+
+        assertFalse(state.visibleActivityKeys.contains("reader\\u0000Main"))
+        assertTrue(state.resumedActivityKeys.contains("reader\\u0000Detail"))
+        assertTrue(state.visibleActivityKeys.contains("reader\\u0000Detail"))
+    }
+
+    @Test
+    fun stalePackageLevelStoppedDoesNotEraseAnyNewerActivity() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
+            Build.VERSION_CODES.Q, 100L
+        )
+
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null,
+            Build.VERSION_CODES.Q, 90L
+        )
+
+        assertTrue(state.resumedActivityKeys.contains("reader\\u0000Main"))
+    }
+
+    @Test
     fun olderResumedDoesNotReplaceNewerPausedState() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
