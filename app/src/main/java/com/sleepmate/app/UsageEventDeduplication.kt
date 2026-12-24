@@ -9,7 +9,7 @@ internal fun usageEventDeduplicationBaseKey(
     eventType: Int,
     packageName: String,
     className: String?
-): String = "$timestamp:$eventType:$packageName:\${className ?: "<null>"}"
+): String = "$timestamp:$eventType:$packageName:${className ?: "<null>"}"
 
 /**
  * Assigns stable per-batch occurrence ordinals to UsageEvents identities.
