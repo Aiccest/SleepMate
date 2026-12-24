@@ -130,6 +130,27 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         startForegroundMonitor()
                     }
                 }
+                Intent.ACTION_USER_PRESENT -> {
+                    if (
+                        running.value &&
+                        isProtectionDesired(this@ProtectionService) &&
+                        screenInteractive &&
+                        protectionJob?.isActive != true &&
+                        !triggered.get()
+                    ) {
+                        // The selected app may still be visible underneath the keyguard.
+                        // Re-read UsageEvents before restarting its idle interval; never
+                        // resume detection from the pre-lock foreground snapshot.
+                        markForegroundStateUnknown(
+                            reason = "用户解锁后重新确认所选应用状态",
+                            preserveUsageEventState = true
+                        )
+                        reconcileForegroundMonitor(
+                            reason = "用户解锁后重新确认所选应用",
+                            restartIfActive = true
+                        )
+                    }
+                }
             }
         }
     }
@@ -1323,8 +1344,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     /** Shows a non-camera confirmation overlay after the normal idle + stillness gates. */
     private fun showSleepPrompt() {
         if (!screenInteractive || targetAppForeground != true || triggered.get() ||
-            isKeyguardLockedSafely() || awakeCheckOverlayController?.isShowing == true
+            awakeCheckOverlayController?.isShowing == true
         ) return
+        if (isKeyguardLockedSafely()) {
+            stillSince = 0L
+            unregisterMotionSensor("锁屏状态", "等待用户解锁")
+            SleepMateLog.add(this, "睡眠确认提示未显示：锁屏仍处于显示状态；传感器已停止，等待用户解锁")
+            return
+        }
         if (!Settings.canDrawOverlays(this)) {
             updateNotification(ProtectionNotice.OverlayPermissionRequired)
             SleepMateLog.add(this, "睡眠确认提示未显示：悬浮窗权限未授予")
