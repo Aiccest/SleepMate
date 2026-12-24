@@ -454,27 +454,21 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun stalePackageLevelStoppedDoesNotChangeNewerTimelineState() {
+    fun packageStoppedClearsOnlyActivitiesNotNewerThanItsTimestamp() {
         val state = UsageActivityState()
-        reduceUsageActivityState(
-            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
-            Build.VERSION_CODES.Q, 100L
-        )
-        reduceUsageActivityState(
-            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Detail",
-            Build.VERSION_CODES.Q, 300L
-        )
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Detail", Build.VERSION_CODES.Q, 300L)
 
-        // Once the 300ms event has been applied, no older event may alter
-        // any part of the reconstructed timeline.
-        reduceUsageActivityState(
-            state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null,
-            Build.VERSION_CODES.Q, 200L
-        )
+        // The package STOPPED closes Main (100), but preserves Detail (300).
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null, Build.VERSION_CODES.Q, 200L)
 
-        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
+        assertFalse(state.visibleActivityKeys.contains("reader\u0000Main"))
         assertTrue(state.resumedActivityKeys.contains("reader\u0000Detail"))
         assertTrue(state.visibleActivityKeys.contains("reader\u0000Detail"))
+
+        // A delayed old RESUMED cannot resurrect Main after package STOPPED.
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 150L)
+        assertFalse(state.visibleActivityKeys.contains("reader\u0000Main"))
     }
 
     @Test
@@ -633,6 +627,32 @@ class UsageEventDeduplicationTest {
     fun stoppedEventIsIgnoredBeforeAndroid10() {
         assertFalse(isUsageActivityStoppedEvent(UsageEvents.Event.ACTIVITY_STOPPED, Build.VERSION_CODES.P))
         assertTrue(isUsageActivityStoppedEvent(UsageEvents.Event.ACTIVITY_STOPPED, Build.VERSION_CODES.Q))
+    }
+
+    @Test
+    fun activityTimestampForOnePackageDoesNotBlockAnotherPackagesCleanup() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "video", "Player", Build.VERSION_CODES.Q, 300L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "video", "Player", Build.VERSION_CODES.Q, 400L)
+
+        // The package STOPPED is checked against reader's timestamp, not a global watermark.
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null, Build.VERSION_CODES.Q, 200L)
+
+        assertFalse(state.visibleActivityKeys.contains("reader\u0000Main"))
+        assertTrue(state.visibleActivityKeys.contains("video\u0000Player"))
+    }
+
+    @Test
+    fun staleActivityEventCannotResurrectPageAfterNewerStopped() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q, 300L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
+
+        assertFalse(state.resumedActivityKeys.contains("reader\u0000Main"))
+        assertFalse(state.visibleActivityKeys.contains("reader\u0000Main"))
+        assertEquals(null, state.latestActivityKey)
     }
 
 }
