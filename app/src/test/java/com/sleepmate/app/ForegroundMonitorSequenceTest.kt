@@ -289,6 +289,7 @@ class ForegroundMonitorSequenceTest {
         // the service's unlock receiver or markForegroundStateUnknown().
         assertEquals(true, selectedAppActive(activities, setOf("selected")))
 
+        // Another app gaining focus must not clear the selected app's PAUSED visibility.
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
         assertEquals(true, selectedAppActive(activities, setOf("selected")))
 
