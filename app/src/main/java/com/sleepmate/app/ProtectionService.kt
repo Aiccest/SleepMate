@@ -42,7 +42,6 @@ import java.util.LinkedHashSet
 class ProtectionService : LifecycleService(), SensorEventListener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var sensorManager: SensorManager
-    private lateinit var usageStatsManager: UsageStatsManager
     private var screenReceiverRegistered = false
     private var runtimeInitialized = false
 
@@ -179,7 +178,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private fun initializeRuntimeAfterForegroundPromotion() {
         if (runtimeInitialized) return
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
-        usageStatsManager = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
@@ -507,8 +505,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
         suspend fun readEvents(startTime: Long): List<UsageEventSnapshot>? {
             // The process-wide worker can outlive this Service if Binder ignores interruption.
-            val queryManager = usageStatsManager
             val logContext = applicationContext
+            val queryManager = logContext.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
             val (outcome, queryTimeoutMs) = withContext(Dispatchers.IO) {
                 // The outer deadline covers mutex waiting, all history windows and
                 // state replay. Give the blocking query only the remaining budget,
