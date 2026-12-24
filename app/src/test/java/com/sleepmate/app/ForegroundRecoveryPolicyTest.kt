@@ -6,103 +6,37 @@ import org.junit.Test
 
 class ForegroundRecoveryPolicyTest {
     @Test
-    fun oldNonTargetHistoryWaitsForFreshForegroundEvidence() {
-        assertTrue(
-            shouldDeferRecoveredNonTargetForeground(
-                isServiceRecovery = true,
-                selectedAppResumed = false,
-                latestResumedEventTimestamp = 8_999L,
-                serviceCreatedAtWallTimeMs = 10_000L
-            )
-        )
+    fun lifecycleEventMustNotPrecedeRecoveryWait() {
+        assertFalse(isForegroundLifecycleEventFresh(9_999L, 10_000L))
+        assertTrue(isForegroundLifecycleEventFresh(10_000L, 10_000L))
+        assertTrue(isForegroundLifecycleEventFresh(10_001L, 10_000L))
     }
 
     @Test
-    fun immediatelyPrecedingNonTargetResumeIsAcceptedAsCurrentEvidence() {
-        assertFalse(
-            shouldDeferRecoveredNonTargetForeground(
-                isServiceRecovery = true,
-                selectedAppResumed = false,
-                latestResumedEventTimestamp = 9_933L,
-                serviceCreatedAtWallTimeMs = 10_000L
-            )
-        )
+    fun serviceCreationGraceAcceptsJustPrecedingResume() {
+        val serviceCreatedAt = 10_000L
+        val waitingStartedAt = serviceCreatedAt - 1_000L
+        assertTrue(isForegroundLifecycleEventFresh(9_000L, waitingStartedAt))
+        assertFalse(isForegroundLifecycleEventFresh(8_999L, waitingStartedAt))
     }
 
     @Test
-    fun preCreationResumeAtGraceBoundaryIsAccepted() {
-        assertFalse(
-            shouldDeferRecoveredNonTargetForeground(
-                isServiceRecovery = true,
-                selectedAppResumed = false,
-                latestResumedEventTimestamp =
-                    10_000L - RECOVERED_FOREGROUND_PRE_CREATION_GRACE_MS,
-                serviceCreatedAtWallTimeMs = 10_000L
-            )
-        )
+    fun selectedAppVisibleInRecoveredHistoryIsAcceptedImmediately() {
+        assertTrue(shouldResolveForegroundRecoveryWait(true, false, true))
     }
 
     @Test
-    fun preCreationResumeOlderThanGraceBoundaryIsDeferred() {
-        assertTrue(
-            shouldDeferRecoveredNonTargetForeground(
-                isServiceRecovery = true,
-                selectedAppResumed = false,
-                latestResumedEventTimestamp =
-                    10_000L - RECOVERED_FOREGROUND_PRE_CREATION_GRACE_MS - 1L,
-                serviceCreatedAtWallTimeMs = 10_000L
-            )
-        )
+    fun oldNonTargetHistoryWaitsForFreshLifecycleEvent() {
+        assertFalse(shouldResolveForegroundRecoveryWait(false, false, true))
     }
 
     @Test
-    fun selectedAppCanBeRecoveredFromHistoryWhenAlreadyResumed() {
-        assertFalse(
-            shouldDeferRecoveredNonTargetForeground(
-                isServiceRecovery = true,
-                selectedAppResumed = true,
-                latestResumedEventTimestamp = 8_000L,
-                serviceCreatedAtWallTimeMs = 10_000L
-            )
-        )
+    fun freshLifecycleEventResolvesVisibleNonTargetHistory() {
+        assertTrue(shouldResolveForegroundRecoveryWait(false, true, true))
     }
 
     @Test
-    fun nonTargetResumeAtOrAfterServiceCreationIsFreshEvidence() {
-        assertFalse(
-            shouldDeferRecoveredNonTargetForeground(
-                isServiceRecovery = true,
-                selectedAppResumed = false,
-                latestResumedEventTimestamp = 10_000L,
-                serviceCreatedAtWallTimeMs = 10_000L
-            )
-        )
+    fun noVisibleActivityRemainsUnresolvedEvenAfterLifecycleEvent() {
+        assertFalse(shouldResolveForegroundRecoveryWait(null, true, false))
     }
-
-    @Test
-    fun ordinaryServiceStartDoesNotUseRecoveryDeferral() {
-        assertFalse(
-            shouldDeferRecoveredNonTargetForeground(
-                isServiceRecovery = false,
-                selectedAppResumed = false,
-                latestResumedEventTimestamp = 8_000L,
-                serviceCreatedAtWallTimeMs = 10_000L
-            )
-        )
-    }
-
-    @Test
-    fun recoveryWaitRequiresResumeAfterWaitStarted() {
-        assertFalse(isForegroundResumeEventFresh(9_999L, 10_000L))
-        assertTrue(isForegroundResumeEventFresh(10_000L, 10_000L))
-        assertTrue(isForegroundResumeEventFresh(10_001L, 10_000L))
-    }
-
-    @Test
-    fun recoveryWaitRequiresFreshResumeAndStillActiveActivity() {
-        assertFalse(shouldResolveForegroundRecoveryWait(false, true))
-        assertFalse(shouldResolveForegroundRecoveryWait(true, false))
-        assertTrue(shouldResolveForegroundRecoveryWait(true, true))
-    }
-
 }
