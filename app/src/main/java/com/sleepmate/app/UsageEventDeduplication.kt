@@ -181,15 +181,3 @@ internal fun isSelectedAppVisible(
     if (visibleActivityKeys.isEmpty()) return null
     return visibleActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
 }
-
-/** Query failures are unknown, never evidence that the selected app was left. */
-internal fun foregroundQueryFailureNotice(
-    outcome: UsageEventsQueryExecutor.Outcome<*>
-): ProtectionNotice.ForegroundStateUnknown? = when (outcome) {
-    is UsageEventsQueryExecutor.Outcome.Success -> null
-    UsageEventsQueryExecutor.Outcome.TimedOut,
-    UsageEventsQueryExecutor.Outcome.Busy,
-    is UsageEventsQueryExecutor.Outcome.Failed,
-    UsageEventsQueryExecutor.Outcome.Closed ->
-        ProtectionNotice.ForegroundStateUnknown(ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS)
-}
