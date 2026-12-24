@@ -339,17 +339,27 @@ class UsageEventDeduplicationTest {
 
 
     @Test
-    fun stoppedAfterNewResumeKeepsClassResumed() {
+    fun stoppedWithoutPausedRemovesResumedActivityWhenStopIsNewer() {
         val state = UsageActivityState()
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
 
-        // The old instance's STOPPED arrives after the new instance resumed.
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q)
+        assertFalse(state.resumedActivityKeys.contains("reader\\u0000Main"))
+        assertFalse(state.visibleActivityKeys.contains("reader\\u0000Main"))
+    }
 
-        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
-        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
+    @Test
+    fun olderStoppedDoesNotRemoveActivityResumedAgainAfterPause() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 150L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 300L)
+
+        // The old instance's STOPPED is processed after the newer RESUMED.
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
+
+        assertTrue(state.resumedActivityKeys.contains("reader\\u0000Main"))
+        assertTrue(state.visibleActivityKeys.contains("reader\\u0000Main"))
         assertTrue(state.pausedVisibleActivityKeys.isEmpty())
     }
 
