@@ -648,7 +648,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             lastInitialUsageRecoveryAttemptElapsedMs = nowElapsedMs.coerceAtLeast(1L)
 
-            val windowMs = INITIAL_USAGE_EVENT_PRIMARY_WINDOW_MS
+            val windowMs = INITIAL_USAGE_EVENT_HISTORY_WINDOW_MS
             val candidate = readEvents((now - windowMs).coerceAtLeast(0L)) ?: return false
             if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
                 return false
@@ -2004,7 +2004,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val MOTION_SENSOR_SAMPLING_PERIOD_US = 300_000
         private const val MOTION_SENSOR_MAX_REPORT_LATENCY_US = 0
         private const val PHONE_STILL_REQUIRED_MS = 8000L
-        private const val INITIAL_USAGE_EVENT_PRIMARY_WINDOW_MS = 60 * 60 * 1000L
+        private const val INITIAL_USAGE_EVENT_HISTORY_WINDOW_MS = 60 * 60 * 1000L
         private const val INITIAL_USAGE_RECOVERY_RETRY_MS = 15_000L
         private const val USAGE_EVENT_OVERLAP_MS = 5_000L
         const val MONITOR_HEARTBEAT_LOG_INTERVAL_MS = 5 * 60_000L
