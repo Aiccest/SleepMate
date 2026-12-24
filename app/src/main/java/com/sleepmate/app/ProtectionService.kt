@@ -905,7 +905,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 continuationRecentSnapshots = recovered.second
                 continuationLastForegroundEventTimestamp = recovered.third
 
-                if (candidateLatest != null && (candidateState.resumedCounts[candidateLatest] ?: 0) > 0) {
+                if (candidateState.visibleActivityKeys.isNotEmpty()) {
                     resolvedRecentSnapshots = recovered.second
                     resolvedState = candidateState
                     resolvedLastForegroundEventTimestamp = recovered.third
@@ -988,7 +988,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // occurrence keys for that small tail instead of allocating a second
         // full-history list of base keys, keys, and zipped pairs.
         val recentEventOccurrences = HashMap<String, Int>()
-        var observedResumeAfterUnresolvedRecovery = false
+        var observedFreshLifecycleEvent = false
         for (item in snapshots) {
             val className = item.className
             if (item.timestamp >= deduplicationWindowStart) {
@@ -1000,10 +1000,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
 
             if (!isInitialRecovery && awaitingForegroundResumeAfterRecovery &&
-                isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) &&
-                isForegroundResumeEventFresh(item.timestamp, awaitingForegroundResumeAfterTimestamp)
+                (isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) ||
+                    isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT) ||
+                    isUsageActivityStoppedEvent(item.eventType, Build.VERSION.SDK_INT)) &&
+                isForegroundLifecycleEventFresh(item.timestamp, awaitingForegroundResumeAfterTimestamp)
             ) {
-                observedResumeAfterUnresolvedRecovery = true
+                observedFreshLifecycleEvent = true
             }
             val eventTypeName = if (isInitialRecovery) null else when {
                 isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) -> "RESUMED"
@@ -1047,10 +1049,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
 
         lastUsageEventQueryAt = advanceUsageEventQueryAnchor(lastUsageEventQueryAt, now)
+        val visibleActivityKeys = usageActivityState.visibleActivityKeys
+        val selectedAppVisible = visibleActivityKeys.any { it.substringBefore('\u0000') in selected }
         if (awaitingForegroundResumeAfterRecovery &&
             !shouldResolveForegroundRecoveryWait(
-                observedFreshResume = observedResumeAfterUnresolvedRecovery,
-                hasActiveResumedActivity = latestResumedActivityKey != null
+                selectedAppVisible = if (visibleActivityKeys.isEmpty()) null else selectedAppVisible,
+                observedFreshLifecycleEvent = observedFreshLifecycleEvent,
+                hasVisibleActivity = visibleActivityKeys.isNotEmpty()
             )
         ) {
             // Incremental reads are succeeding, but an empty reconstructed state
@@ -1059,7 +1064,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             updateNotificationIfChanged("睡眠保护已启动，正在等待监测条件")
             return false
         }
-        if (observedResumeAfterUnresolvedRecovery) {
+        if (awaitingForegroundResumeAfterRecovery) {
             awaitingForegroundResumeAfterRecovery = false
             awaitingForegroundResumeAfterTimestamp = 0L
         }
