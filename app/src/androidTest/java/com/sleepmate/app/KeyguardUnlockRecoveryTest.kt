@@ -7,6 +7,7 @@ import android.os.PowerManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,6 +39,13 @@ class KeyguardUnlockRecoveryTest {
                 .putBoolean("logging_enabled", true)
                 .putBoolean("key_logs_enabled", true)
                 .commit()
+            context.getSharedPreferences(
+                "sleepmate_diagnostic_logs",
+                Context.MODE_PRIVATE
+            ).edit()
+                .putString("entries", "")
+                .putString("critical_entries", "")
+                .commit()
             selectedAppPreferences.edit().remove("selected_packages").commit()
 
             val startIntent = Intent(context, ProtectionService::class.java)
@@ -54,6 +62,11 @@ class KeyguardUnlockRecoveryTest {
                     readDiagnosticLogs(context).contains("前台应用监测循环已启动")
                 }
             )
+            val initialMonitorStartCount = countOccurrences(
+                readDiagnosticLogs(context),
+                "前台应用监测循环已启动"
+            )
+            assertEquals("Initial monitor start was not recorded exactly once", 1, initialMonitorStartCount)
 
             val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
             if (powerManager.isInteractive) {
@@ -87,6 +100,15 @@ class KeyguardUnlockRecoveryTest {
                     )
                 }
             )
+            assertTrue(
+                "The foreground monitor did not restart after the unlock recovery request",
+                waitUntil(10_000) {
+                    countOccurrences(
+                        readDiagnosticLogs(context),
+                        "前台应用监测循环已启动"
+                    ) > initialMonitorStartCount
+                }
+            )
         } finally {
             protectionPreferences.edit().putBoolean("protection_enabled", false).commit()
             context.stopService(Intent(context, ProtectionService::class.java))
@@ -100,6 +122,17 @@ class KeyguardUnlockRecoveryTest {
             Thread.sleep(100)
         }
         return condition()
+    }
+
+    private fun countOccurrences(text: String, needle: String): Int {
+        var count = 0
+        var fromIndex = 0
+        while (true) {
+            val index = text.indexOf(needle, fromIndex)
+            if (index < 0) return count
+            count++
+            fromIndex = index + needle.length
+        }
     }
 
     private fun readDiagnosticLogs(context: Context): String {
