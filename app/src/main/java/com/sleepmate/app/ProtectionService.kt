@@ -673,43 +673,57 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             lastInitialUsageRecoveryAttemptElapsedMs = nowElapsedMs.coerceAtLeast(1L)
 
-            val windowMs = INITIAL_USAGE_EVENT_HISTORY_WINDOW_MS
-            val candidate = readEvents((now - windowMs).coerceAtLeast(0L)) ?: return false
+            suspend fun replayHistory(events: List<UsageEventSnapshot>): RecoveredHistory? =
+                withContext(Dispatchers.Default) {
+                    val replayContext = currentCoroutineContext()
+                    val state = UsageActivityState()
+                    val recentEvents = ArrayList<UsageEventSnapshot>()
+                    var latestResumedTimestamp = 0L
+                    var previousEventTimestamp: Long? = null
+                    var outOfOrderPairs = 0
+                    val overlapStart = (now - USAGE_EVENT_OVERLAP_MS).coerceAtLeast(0L)
+                    for ((index, item) in events.withIndex()) {
+                        if ((index and 0x3F) == 0) {
+                            replayContext.ensureActive()
+                            if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
+                                return@withContext null
+                            }
+                        }
+                        if (previousEventTimestamp != null && item.timestamp < previousEventTimestamp) {
+                            outOfOrderPairs++
+                        }
+                        previousEventTimestamp = item.timestamp
+                        reduceUsageActivityState(
+                            state, item.eventType, item.packageName,
+                            item.className, Build.VERSION.SDK_INT, item.timestamp
+                        )
+                        if (item.timestamp >= overlapStart) recentEvents += item
+                        if (isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) &&
+                            item.timestamp > latestResumedTimestamp
+                        ) {
+                            latestResumedTimestamp = item.timestamp
+                        }
+                    }
+                    RecoveredHistory(state, recentEvents, latestResumedTimestamp, outOfOrderPairs)
+                }
+
+            var recoveryWindowMs = INITIAL_USAGE_EVENT_HISTORY_WINDOW_MS
+            val candidate = readEvents((now - recoveryWindowMs).coerceAtLeast(0L)) ?: return false
             if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
                 return false
             }
-            val recovered = withContext(Dispatchers.Default) {
-                val replayContext = currentCoroutineContext()
-                val state = UsageActivityState()
-                val recentEvents = ArrayList<UsageEventSnapshot>()
-                var latestResumedTimestamp = 0L
-                var previousEventTimestamp: Long? = null
-                var outOfOrderPairs = 0
-                val overlapStart = (now - USAGE_EVENT_OVERLAP_MS).coerceAtLeast(0L)
-                for ((index, item) in candidate.withIndex()) {
-                    if ((index and 0x3F) == 0) {
-                        replayContext.ensureActive()
-                        if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
-                            return@withContext null
-                        }
-                    }
-                    if (previousEventTimestamp != null && item.timestamp < previousEventTimestamp) {
-                        outOfOrderPairs++
-                    }
-                    previousEventTimestamp = item.timestamp
-                    reduceUsageActivityState(
-                        state, item.eventType, item.packageName,
-                        item.className, Build.VERSION.SDK_INT, item.timestamp
-                    )
-                    if (item.timestamp >= overlapStart) recentEvents += item
-                    if (isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) &&
-                        item.timestamp > latestResumedTimestamp
-                    ) {
-                        latestResumedTimestamp = item.timestamp
-                    }
+            var recovered = replayHistory(candidate) ?: return false
+            if (recovered.state.visibleActivityKeys.isEmpty()) {
+                // Extend history only when the successful one-hour replay has no visible Activity.
+                // Query failures return above and never trigger this fallback.
+                recoveryWindowMs = INITIAL_USAGE_EVENT_FALLBACK_WINDOW_MS
+                val fallbackCandidate =
+                    readEvents((now - recoveryWindowMs).coerceAtLeast(0L)) ?: return false
+                if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
+                    return false
                 }
-                RecoveredHistory(state, recentEvents, latestResumedTimestamp, outOfOrderPairs)
-            } ?: return false
+                recovered = replayHistory(fallbackCandidate) ?: return false
+            }
             if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
                 return false
             }
@@ -769,7 +783,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
             SleepMateLog.add(
                 this,
-                "前台历史恢复已明确；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新活动页面=${candidateLatest?.replace('\u0000', '/') ?: "无"}；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=${recovered.outOfOrderAdjacentPairs}；最近10条事件=[$replayEventTail]"
+                "前台历史恢复已明确；回放窗口=${recoveryWindowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新活动页面=${candidateLatest?.replace('\u0000', '/') ?: "无"}；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=${recovered.outOfOrderAdjacentPairs}；最近10条事件=[$replayEventTail]"
             )
 
             snapshots = recovered.recentEvents
@@ -2002,6 +2016,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val MOTION_SENSOR_MAX_REPORT_LATENCY_US = 0
         private const val PHONE_STILL_REQUIRED_MS = 8000L
         private const val INITIAL_USAGE_EVENT_HISTORY_WINDOW_MS = 60 * 60 * 1000L
+        private const val INITIAL_USAGE_EVENT_FALLBACK_WINDOW_MS = 24 * 60 * 60 * 1000L
         private const val INITIAL_USAGE_RECOVERY_RETRY_MS = 15_000L
         private const val USAGE_EVENT_OVERLAP_MS = 5_000L
         const val MONITOR_HEARTBEAT_LOG_INTERVAL_MS = 5 * 60_000L
