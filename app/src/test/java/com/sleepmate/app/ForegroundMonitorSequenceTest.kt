@@ -279,4 +279,32 @@ class ForegroundMonitorSequenceTest {
         }
     }
 
+    @Test
+    fun unlockReconciliationRequiresAnActiveUncommittedProtectionSession() {
+        assertTrue(shouldReconcileForegroundAfterUnlock(true, true, true, false, false))
+        assertFalse(shouldReconcileForegroundAfterUnlock(false, true, true, false, false))
+        assertFalse(shouldReconcileForegroundAfterUnlock(true, false, true, false, false))
+        assertFalse(shouldReconcileForegroundAfterUnlock(true, true, false, false, false))
+        assertFalse(shouldReconcileForegroundAfterUnlock(true, true, true, true, false))
+        assertFalse(shouldReconcileForegroundAfterUnlock(true, true, true, false, true))
+    }
+
+    @Test
+    fun unlockRefreshPreservesVisibleSelectedActivityUntilItsStoppedEvent() {
+        val activities = UsageActivityState()
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
+
+        // Unlock marks the foreground result unknown while retaining the
+        // UsageEvents timeline for the fresh incremental query.
+        assertEquals(true, selectedAppActive(activities, setOf("selected")))
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
+        assertEquals(true, selectedAppActive(activities, setOf("selected")))
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader")
+        assertEquals(false, selectedAppActive(activities, setOf("selected")))
+    }
+
+
 }
