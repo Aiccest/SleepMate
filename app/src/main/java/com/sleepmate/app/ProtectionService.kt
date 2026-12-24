@@ -461,6 +461,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
             )
         }
+        awaitingForegroundResumeAfterRecovery = isServiceRecreation
+        awaitingForegroundResumeAfterTimestamp = if (isServiceRecreation) {
+            (System.currentTimeMillis() - 1_000L).coerceAtLeast(1L)
+        } else {
+            0L
+        }
         val deliveredStartRequestId = intent
             ?.getLongExtra(EXTRA_START_REQUEST_ID, -1L)
             ?.takeIf { it >= 0L }
@@ -1067,6 +1073,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         if (awaitingForegroundResumeAfterRecovery) {
             awaitingForegroundResumeAfterRecovery = false
             awaitingForegroundResumeAfterTimestamp = 0L
+        }
+        if (usageActivityState.visibleActivityKeys.isEmpty()) {
+            markForegroundStateUnknown("当前没有可确认的可见Activity")
+            return false
         }
         val foreground = latestResumedActivityKey?.substringBefore('\u0000')
         lastForegroundPackage = foreground
