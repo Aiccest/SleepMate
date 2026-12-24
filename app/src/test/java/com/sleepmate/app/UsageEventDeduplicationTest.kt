@@ -404,6 +404,19 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
+    fun olderResumedDoesNotReplaceNewerPausedState() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 300L)
+
+        // A delayed older RESUMED must not resurrect a page after a newer PAUSED.
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
+
+        assertFalse(state.resumedActivityKeys.contains("reader\u0000Main"))
+        assertTrue(state.pausedVisibleActivityKeys.contains("reader\u0000Main"))
+    }
+
+    @Test
     fun olderPausedDoesNotRemoveActivityResumedAgainAfterPause() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
