@@ -557,10 +557,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         )
                     }
                     val eventReadElapsedMs = SystemClock.elapsedRealtime() - eventReadStartedAt
-                    SleepMateLog.add(
-                        this@ProtectionService,
-                        "UsageEvents查询摘要：queryStart=$startTime；queryEnd=$now；queryCallMs=$queryCallElapsedMs；eventReadMs=$eventReadElapsedMs；eventCount=$rawEventCount；lifecycleEventCount=$lifecycleEventCount；recentLifecycleEvents=[${lifecycleEventSamples.joinToString(" | ")}]"
-                    )
+                    if (lifecycleEventCount > 0 ||
+                        queryCallElapsedMs >= 250L ||
+                        eventReadElapsedMs >= 250L
+                    ) {
+                        SleepMateLog.add(
+                            this@ProtectionService,
+                            "UsageEvents查询摘要：queryStart=$startTime；queryEnd=$now；queryCallMs=$queryCallElapsedMs；eventReadMs=$eventReadElapsedMs；eventCount=$rawEventCount；lifecycleEventCount=$lifecycleEventCount；recentLifecycleEvents=[${lifecycleEventSamples.joinToString(" | ")}]"
+                        )
+                    }
                     result
                 }
                 queryOutcome to remainingQueryTimeoutMs
