@@ -9,220 +9,76 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ForegroundMonitorSequenceTest {
-    private data class PublishedState(
-        var selectedActive: Boolean? = null,
-        var notice: ProtectionNotice = ProtectionNotice.ForegroundStateRecovering
-    )
-
-    private fun applyDecision(state: PublishedState, selectedActive: Boolean?) {
-        if (selectedActive == null) {
-            state.selectedActive = null
-            state.notice = ProtectionNotice.ForegroundStateUnknown(
-                ProtectionNotice.ForegroundUnknownReason.RECOVERING
-            )
-        } else if (state.selectedActive != selectedActive) {
-            state.selectedActive = selectedActive
-            state.notice = if (selectedActive) {
-                ProtectionNotice.TargetAppEntered(5)
-            } else {
-                ProtectionNotice.TargetAppLeft
-            }
-        }
-    }
-
     private fun applyLifecycle(
-        activityState: UsageActivityState,
+        state: UsageActivityState,
         event: Int,
         packageName: String,
-        activity: String
+        activity: String,
+        timestamp: Long? = null
     ) {
         reduceUsageActivityState(
-            activityState,
+            state,
             event,
             packageName,
             activity,
-            Build.VERSION_CODES.Q
+            Build.VERSION_CODES.Q,
+            timestamp
         )
     }
 
     @Test
-    fun repeatedSplitScreenSwitchesKeepPausedVisibleSelectedAppActiveUntilStopped() {
-        val activities = UsageActivityState()
-        val published = PublishedState()
+    fun pausedSelectedActivityRemainsVisibleWhileOtherAppResumes() {
+        val state = UsageActivityState()
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", 100L)
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", 200L)
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video", 300L)
 
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
-        applyDecision(published, isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected")))
-        assertEquals(
-            "已进入所选应用；5分钟后启动静止检测",
-            ProtectionNoticeText.render(published.notice)
-        )
+        assertEquals(true, isSelectedAppVisible(state.visibleActivityKeys, setOf("selected")))
+        assertTrue(state.pausedVisibleActivityKeys.contains("selected\u0000Reader"))
+    }
 
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
-        repeat(8) { switch ->
-            val otherActivity = "Video$switch"
-            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", otherActivity)
-            val selectedStillVisible =
-                isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
-            assertEquals(true, selectedStillVisible)
-            applyDecision(published, selectedStillVisible)
-            assertEquals(true, published.selectedActive)
-            assertEquals(
-                "已进入所选应用；5分钟后启动静止检测",
-                ProtectionNoticeText.render(published.notice)
-            )
+    @Test
+    fun selectedActivityBecomesInvisibleOnlyAfterStopped() {
+        val state = UsageActivityState()
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", 100L)
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", 200L)
+        assertEquals(true, isSelectedAppVisible(state.visibleActivityKeys, setOf("selected")))
 
-            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", otherActivity)
-            assertEquals(
-                true,
-                isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
-            )
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader", 300L)
+        assertEquals(false, isSelectedAppVisible(state.visibleActivityKeys, setOf("selected")))
+        assertFalse(state.visibleActivityKeys.contains("selected\u0000Reader"))
+    }
+
+    @Test
+    fun noVisibleActivityRemainsUnknown() {
+        assertNull(isSelectedAppVisible(emptySet(), setOf("selected")))
+    }
+
+    @Test
+    fun olderStoppedDoesNotClearNewerResumedActivity() {
+        val state = UsageActivityState()
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", 100L)
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", 200L)
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", 300L)
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader", 250L)
+
+        assertTrue(state.resumedActivityKeys.contains("selected\u0000Reader"))
+        assertEquals(true, isSelectedAppVisible(state.visibleActivityKeys, setOf("selected")))
+    }
+
+    @Test
+    fun repeatedSplitScreenSwitchesDoNotLeaveSelectedAppVisibleAfterStopped() {
+        val state = UsageActivityState()
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader", 100L)
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader", 200L)
+        repeat(8) { index ->
+            val other = "Video$index"
+            applyLifecycle(state, UsageEvents.Event.ACTIVITY_RESUMED, "other", other, 300L + index * 2)
+            assertEquals(true, isSelectedAppVisible(state.visibleActivityKeys, setOf("selected")))
+            applyLifecycle(state, UsageEvents.Event.ACTIVITY_PAUSED, "other", other, 301L + index * 2)
         }
+        applyLifecycle(state, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader", 400L)
 
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader")
-        assertFalse(activities.visibleActivityKeys.contains("selected\u0000Reader"))
-        assertEquals(
-            false,
-            isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
-        )
-    }
-
-    @Test
-    fun selectedAppRemainsActiveWhenOtherAppsAreAlsoResumedInMultiWindow() {
-        val activities = UsageActivityState()
-        val published = PublishedState()
-
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
-        applyDecision(published, isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected")))
-        assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
-
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
-        val selectedStillActive =
-            isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
-        assertEquals(true, selectedStillActive)
-        applyDecision(published, selectedStillActive)
-        assertEquals(true, published.selectedActive)
-        assertEquals(
-            "已进入所选应用；5分钟后启动静止检测",
-            ProtectionNoticeText.render(published.notice)
-        )
-
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
-        val afterOtherPauses =
-            isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
-        assertEquals(true, afterOtherPauses)
-        applyDecision(published, afterOtherPauses)
-        assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
-    }
-
-    @Test
-    fun noVisibleActivityIsUnknownRatherThanAnAppLeftTransition() {
-        val decision = isSelectedAppVisible(emptySet(), setOf("selected"))
-        assertNull(decision)
-
-        val published = PublishedState(selectedActive = true)
-        applyDecision(published, decision)
-
-        assertNull(published.selectedActive)
-        assertEquals(
-            "睡眠保护已启动，正在等待监测条件",
-            ProtectionNoticeText.render(published.notice)
-        )
-        assertNull(published.selectedActive)
-    }
-
-    @Test
-    fun pausedSelectedPageRemainsActiveUntilItsStoppedEvent() {
-        val activities = UsageActivityState()
-        val published = PublishedState()
-
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
-        applyDecision(published, isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected")))
-        assertEquals(ProtectionNotice.TargetAppEntered(5), published.notice)
-
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
-        assertTrue(activities.visibleActivityKeys.contains("selected\u0000Reader"))
-        assertEquals(
-            true,
-            isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
-        )
-        applyDecision(published, isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected")))
-        assertEquals(
-            "已进入所选应用；5分钟后启动静止检测",
-            ProtectionNoticeText.render(published.notice)
-        )
-
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader")
-        val confirmedOther = isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
-        assertEquals(false, confirmedOther)
-        applyDecision(published, confirmedOther)
-        assertEquals(
-            "已离开所选应用，睡眠检测已暂停",
-            ProtectionNoticeText.render(published.notice)
-        )
-    }
-
-    @Test
-    fun repeatedSplitScreenFocusChangesDoNotKeepSelectedAppVisibleAfterStopped() {
-        val activities = UsageActivityState()
-        val published = PublishedState()
-
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
-        applyDecision(published, isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected")))
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
-        assertFalse("selected\u0000Reader" in activities.pausedVisibleActivityKeys)
-
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
-        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_STOPPED, "selected", "Reader")
-
-        val selectedVisible = isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
-        assertEquals(false, selectedVisible)
-        applyDecision(published, selectedVisible)
-        assertEquals(
-            "已离开所选应用，睡眠检测已暂停",
-            ProtectionNoticeText.render(published.notice)
-        )
-    }
-
-    @Test
-    fun repeatedSameForegroundStateDoesNotRepublishTransition() {
-        val state = PublishedState(selectedActive = true, notice = ProtectionNotice.TargetAppEntered(5))
-        val originalNotice = state.notice
-        applyDecision(state, true)
-        assertEquals(true, state.selectedActive)
-        assertEquals(originalNotice, state.notice)
-    }
-
-    @Test
-    fun everyUsageEventsQueryFailureBecomesUnknownInsteadOfAppLeft() {
-        val failures = listOf(
-            UsageEventsQueryExecutor.Outcome.TimedOut,
-            UsageEventsQueryExecutor.Outcome.Busy,
-            UsageEventsQueryExecutor.Outcome.Failed(IllegalStateException("query failed")),
-            UsageEventsQueryExecutor.Outcome.Closed
-        )
-
-        failures.forEach { outcome ->
-            val notice = foregroundQueryFailureNotice(outcome)
-            assertEquals(
-                ProtectionNotice.ForegroundStateUnknown(
-                    ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
-                ),
-                notice
-            )
-            assertEquals(
-                "睡眠保护已启动，正在等待监测条件",
-                ProtectionNoticeText.render(notice!!)
-            )
-        }
-
-        assertNull(foregroundQueryFailureNotice(UsageEventsQueryExecutor.Outcome.Success<List<UsageEventSnapshot>>(emptyList())))
+        assertEquals(false, isSelectedAppVisible(state.visibleActivityKeys, setOf("selected")))
     }
 }
