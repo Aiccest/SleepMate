@@ -5,12 +5,63 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.AbstractExecutorService
+import java.util.concurrent.Callable
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.FutureTask
+import java.util.concurrent.RunnableFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 class UsageEventsQueryExecutorTest {
     @Test fun returnsCompletedQuery() {
         val executor = UsageEventsQueryExecutor<Int>()
+        try {
+            assertEquals(
+                UsageEventsQueryExecutor.Outcome.Success(42),
+                executor.execute(1_000) { 42 }
+            )
+            assertFalse(executor.isBusyForTest())
+        } finally {
+            executor.close()
+        }
+    }
+
+
+    @Test fun completedQueryRemainsSuccessfulWhenNextQueryStartsBeforeCallerReadsResult() {
+        lateinit var executor: UsageEventsQueryExecutor<Int>
+        val callbackUsed = AtomicBoolean(false)
+        executor = UsageEventsQueryExecutor {
+            object : AbstractExecutorService() {
+                private val delegate = Executors.newSingleThreadExecutor()
+
+                override fun execute(command: Runnable) = delegate.execute(command)
+                override fun shutdown() = delegate.shutdown()
+                override fun shutdownNow(): MutableList<Runnable> = delegate.shutdownNow()
+                override fun isShutdown(): Boolean = delegate.isShutdown
+                override fun isTerminated(): Boolean = delegate.isTerminated
+                override fun awaitTermination(timeout: Long, unit: TimeUnit): Boolean =
+                    delegate.awaitTermination(timeout, unit)
+
+                override fun <V> newTaskFor(callable: Callable<V>): RunnableFuture<V> =
+                    object : FutureTask<V>(callable) {
+                        override fun get(timeout: Long, unit: TimeUnit): V {
+                            val value = super.get(timeout, unit)
+                            if (callbackUsed.compareAndSet(false, true)) {
+                                // The first worker has cleared inFlight, but its caller
+                                // has not yet returned from Future.get().
+                                assertEquals(
+                                    UsageEventsQueryExecutor.Outcome.Success(9),
+                                    executor.execute(1_000) { 9 }
+                                )
+                            }
+                            return value
+                        }
+                    }
+            }
+        }
+
         try {
             assertEquals(
                 UsageEventsQueryExecutor.Outcome.Success(42),
