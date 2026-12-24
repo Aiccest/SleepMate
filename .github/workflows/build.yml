@@ -36,6 +36,7 @@ on:
       - fix/split-screen-foreground-selection
       - fix/keyguard-detection-resume
       - test/keyguard-unlock-recovery
+      - test/real-keyguard-unlock-instrumentation
 
 # Builds and artifact uploads need no repository write access.
 permissions:
