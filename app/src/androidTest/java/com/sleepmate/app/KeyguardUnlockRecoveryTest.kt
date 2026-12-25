@@ -49,14 +49,24 @@ class KeyguardUnlockRecoveryTest {
                 .commit()
             selectedAppPreferences.edit().remove("selected_packages").commit()
 
+            // Instrumentation runs in the test process and is not itself a visible app
+            // activity. Bring SleepMate to the foreground before requesting its FGS;
+            // Android 15 correctly rejects background FGS starts.
+            context.startActivity(
+                Intent(context, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            )
+            assertTrue("SleepMate activity did not become visible", waitUntil(10_000) {
+                device.currentPackageName == context.packageName
+            })
             val startIntent = Intent(context, ProtectionService::class.java)
                 .setAction(ProtectionService.ACTION_START)
             context.startForegroundService(startIntent)
 
             assertTrue(
                 "ProtectionService did not complete foreground promotion; diagnostics=" +
-                    readDiagnosticLogs(context),
-                waitUntil(10_000) {
+                    readDiagnosticLogs(context) + "\\nlogcat=" + device.executeShellCommand("logcat -d -t 300"),
+                waitUntil(15_000) {
                     readDiagnosticLogs(context).contains("onStartCommand已完成前台提升")
                 }
             )
@@ -103,13 +113,9 @@ class KeyguardUnlockRecoveryTest {
             )
             // The workflow configures a test-only PIN before instrumentation starts.
             // Enter it through the real keyguard UI so USER_PRESENT is generated naturally.
-            listOf(
-                KeyEvent.KEYCODE_1,
-                KeyEvent.KEYCODE_2,
-                KeyEvent.KEYCODE_3,
-                KeyEvent.KEYCODE_4,
-                KeyEvent.KEYCODE_ENTER
-            ).forEach(device::pressKeyCode)
+            // ADB input is delivered to the visible PIN entry UI and exercises the
+            // actual secure-keyguard unlock path (including USER_PRESENT).
+            device.executeShellCommand("input text 1234 && input keyevent 66")
 
             assertTrue(
                 "Emulator remained on the keyguard after entering the test PIN",
