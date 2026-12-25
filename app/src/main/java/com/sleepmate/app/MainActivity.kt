@@ -834,7 +834,7 @@ private fun HomeScreen(
                     }
                 }
                 Text(
-                    "此间隔同时用于首次等待和每次正常复查。手机连续静止约8秒后显示睡眠确认叠层；等待响应最多10秒。",
+                    "此间隔同时用于首次等待和每次正常复查。手机连续静止约8秒后启动摄像头；单次检测最多10秒。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -851,9 +851,6 @@ private fun HomeScreen(
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("权限状态", style = MaterialTheme.typography.titleMedium)
-                PermissionLine("摄像头权限", activity.cameraGranted) {
-                    activity.requestCamera()
-                }
                 PermissionLine(
                     "运行通知",
                     activity.notificationsGranted,
@@ -863,6 +860,9 @@ private fun HomeScreen(
                         { activity.requestNotificationsIfNeeded() }
                     } else null
                 )
+                PermissionLine("授权摄像头", activity.cameraGranted) {
+                    activity.requestCamera()
+                }
                 PermissionLine("开启使用情况访问", activity.usageAccessGranted) {
                     activity.openUsageAccess()
                 }
@@ -878,7 +878,7 @@ private fun HomeScreen(
                     color = if (activity.adminActive) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
                 )
                 Text(
-                    "悬浮窗权限用于显示睡眠确认提示；手机静止达到条件后，SleepMate 会显示“你还醒着吗？”，10秒内未点击仍然清醒则执行保护流程。",
+                    "悬浮窗权限用于申请 Android 后台启动桌面的例外；SleepMate 不会创建悬浮按钮或遮挡其他应用。是否生效仍取决于手机系统。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
