@@ -72,7 +72,14 @@ internal class UsageActivityState {
     val lastLifecycleTimestampByActivity = HashMap<String, Long>()
     // Legacy MOVE_TO_FOREGROUND/BACKGROUND is one package foreground timeline.
     var lastLegacyLifecycleTimestamp: Long? = null
-    val latestActivityKey: String? get() = resumedCounts.keys.lastOrNull()
+    // Select the newest still-resumed Activity by event time, not query arrival order.
+    // The insertion index keeps equal timestamps deterministic and preserves legacy behavior.
+    val latestActivityKey: String?
+        get() = resumedCounts.keys.withIndex().maxWithOrNull(
+            compareBy<IndexedValue<String>> {
+                lastLifecycleTimestampByActivity[it.value] ?: Long.MIN_VALUE
+            }.thenBy { it.index }
+        )?.value
 
     fun clear() {
         resumedCounts.clear()
