@@ -225,12 +225,12 @@ class ForegroundMonitorSequenceTest {
             val notice = foregroundQueryFailureNotice(outcome)
             assertEquals(
                 ProtectionNotice.ForegroundStateUnknown(
-                    ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
+                    ProtectionNotice.ForegroundUnknownReason.RETRYING
                 ),
                 notice
             )
             assertEquals(
-                "睡眠保护已启动，正在等待监测条件",
+                "暂时无法确认所选应用状态；正在重试",
                 ProtectionNoticeText.render(notice!!)
             )
         }
