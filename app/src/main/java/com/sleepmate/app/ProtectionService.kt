@@ -241,6 +241,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     // pauses monitoring, but must not cancel its HOME/lock sequence.
                     detectionJob?.cancel()
                     detectionJob = null
+                    cameraJob?.cancel()
+                    cancelExperimentCamera("屏幕关闭")
+                    experimentRecognition.value = null
+                    experimentCameraStatus.value = "摄像头已暂停"
+                    synchronized(cameraWindowStateLock) { cameraWindowAcceptingFrames = false; cameraWindowId++ }
                     dismissSleepPrompt()
                     stillSince = 0L
                     unregisterMotionSensor("屏幕关闭", "暂停全部检测")
@@ -1203,6 +1208,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
         } else {
             detectionJob?.cancel()
+            cameraJob?.cancel()
             dismissSleepPrompt()
             unregisterMotionSensor("离开所选应用", "暂停检测")
             // Once formal protection has been queued, leaving the selected app must not
