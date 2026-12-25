@@ -1485,7 +1485,35 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
-        val root = android.widget.FrameLayout(this).apply {
+        class OverlayRoot(context: Context) : android.widget.FrameLayout(context) {
+            var countdownView: android.view.View? = null
+            private var landscapeCountdownSizeApplied = false
+
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                if (
+                    isLandscape &&
+                    !landscapeCountdownSizeApplied &&
+                    android.view.View.MeasureSpec.getMode(heightMeasureSpec) ==
+                        android.view.View.MeasureSpec.EXACTLY
+                ) {
+                    // The MATCH_PARENT root receives the overlay window's actual
+                    // available height from WindowManager.
+                    val availableHeightDp =
+                        android.view.View.MeasureSpec.getSize(heightMeasureSpec) / density
+                    countdownView?.let { view ->
+                        val size = dp(if (availableHeightDp > 365f) 156 else 108)
+                        view.layoutParams =
+                            (view.layoutParams as android.widget.LinearLayout.LayoutParams).apply {
+                                width = size
+                                height = size
+                            }
+                        landscapeCountdownSizeApplied = true
+                    }
+                }
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            }
+        }
+        val root = OverlayRoot(this).apply {
             // Deep graphite scrim: the app remains faintly visible underneath,
             // while the confirmation becomes the only visual focus.
             setBackgroundColor(android.graphics.Color.argb(150, 9, 11, 15))
@@ -1605,6 +1633,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             bottomMargin = dp(22)
         })
         content.addView(awake, android.widget.LinearLayout.LayoutParams(-1, dp(54)))
+        root.countdownView = countdown
         root.addView(content, android.widget.FrameLayout.LayoutParams(
             dp(320), -2, android.view.Gravity.CENTER
         ).apply {
