@@ -664,7 +664,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         }
                         reduceUsageActivityState(
                             state, item.eventType, item.packageName,
-                            item.className, Build.VERSION.SDK_INT
+                            item.className, Build.VERSION.SDK_INT, item.timestamp
                         )
                         if (item.timestamp >= overlapStart) recentEvents += item
                         if (isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) &&
@@ -839,7 +839,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (!isInitialRecovery) {
                 reduceUsageActivityState(
                     usageActivityState, item.eventType, item.packageName,
-                    className, Build.VERSION.SDK_INT
+                    className, Build.VERSION.SDK_INT, item.timestamp
                 )
             }
             val selectedVisibleAfter = usageActivityState.visibleActivityKeys.any {
