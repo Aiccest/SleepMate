@@ -834,7 +834,7 @@ private fun HomeScreen(
                     }
                 }
                 Text(
-                    "此间隔同时用于首次等待和每次正常复查。手机连续静止约8秒后显示睡眠确认叠层；等待响应最多10秒。",
+                    "此间隔同时用于首次等待和每次正常复查。手机连续静止约 8 秒后启动摄像头检测，单轮最多 5 秒。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -878,7 +878,7 @@ private fun HomeScreen(
                     color = if (activity.adminActive) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
                 )
                 Text(
-                    "悬浮窗权限用于显示睡眠确认提示；手机静止达到条件后，SleepMate 会显示“你还醒着吗？”，10秒内未点击仍然清醒则执行保护流程。",
+                    "悬浮窗权限用于显示睡眠确认提示；未授予时无法显示提示，睡眠检测仍会按设定间隔继续。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
