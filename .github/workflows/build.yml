@@ -9,6 +9,7 @@ on:
       - fix/split-screen-foreground-selection
       - fix/visible-gate-plus-hardened-200
       - camera-381
+      - camera
       - fix/selected-app-visible-state
       - fix/split-screen-foreground-ambiguity
   push:
