@@ -241,7 +241,7 @@ internal fun resolveSelectedAppForegroundState(
     latestResumedActivityKey: String?,
     selectedPackages: Set<String>
 ): SelectedAppForegroundState {
-    if (visibleActivityKeys.isEmpty()) return SelectedAppForegroundState.UNKNOWN
+    if (visibleActivityKeys.isEmpty()) return SelectedAppForegroundState.NOT_VISIBLE
 
     val selectedVisible = visibleActivityKeys.any {
         it.substringBefore('\u0000') in selectedPackages
