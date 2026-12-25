@@ -17,7 +17,7 @@ android {
             abiFilters += targetAbis.split(",").map { it.trim() }
         }
         versionCode = 7
-        versionName = "1.3.1-nocamera"
+        versionName = "1.3.1-camera"
     }
     signingConfigs {
         create("release") {
