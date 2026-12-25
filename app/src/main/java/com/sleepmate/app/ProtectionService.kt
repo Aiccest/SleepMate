@@ -1593,6 +1593,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 )
                 cardHeight = measuredHeight.coerceIn(dp(360), dp(420))
                 cachedSize = cardHeight to countdownSize
+                SleepMateLog.add(
+                    context,
+                    "横屏叠层尺寸测量结果；cardHeightPx=${cardHeight}；cardHeightDp=${cardHeight / density}；countdownSizePx=${countdownSize}；countdownSizeDp=${countdownSize / density}"
+                )
                 saveSize(cardHeight, countdownSize)
                 super.onMeasure(
                     widthMeasureSpec,
