@@ -277,37 +277,7 @@ internal fun RecognitionExperimentScreen(
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodySmall
                     )
-                    if (snapshot != null) {
-                        Column(
-                            Modifier
-                                .fillMaxWidth()
-                                .height(220.dp)
-                                .verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            snapshot.diagnosticItems.forEach { (label, value) ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        label,
-                                        modifier = Modifier.width(104.dp),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                    Text(
-                                        value,
-                                        modifier = Modifier.weight(1f),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
-                            }
-                        }
-                    }
+
 
                 }
             }
