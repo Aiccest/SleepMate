@@ -327,7 +327,7 @@ class UsageEventDeduplicationTest {
         )
 
         // Detail arrived last, but Main has the newer lifecycle timestamp.
-        assertEquals("reader\\u0000Main", state.latestActivityKey)
+        assertEquals("reader\u0000Main", state.latestActivityKey)
     }
 
     @Test
