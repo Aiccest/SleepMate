@@ -1088,7 +1088,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         )
         val wasAwaitingPostSleepReentry = postSleepReentryGate.isArmed
         val suppressForPostSleepReentry = postSleepReentryGate.shouldSuppress(
-            selectedPackages = selected,
+            selected = selected,
             isActuallyForeground = selectedForegroundState == SelectedAppForegroundState.FOREGROUND
         )
         val selectedAppVisible = selectedForegroundState.isSelectedAppActive()
