@@ -895,4 +895,49 @@ class UsageEventDeduplicationTest {
         assertFalse(state.pausedVisibleActivityKeys.contains("reader\u0000Main"))
     }
 
+
+    @Test
+    fun missingStoppedLeavesPausedActivityVisibleAndDoesNotSelfHeal() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
+            Build.VERSION_CODES.Q, 100L
+        )
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main",
+            Build.VERSION_CODES.Q, 200L
+        )
+
+        // UsageEvents does not provide an instance ID or a reliable synthetic STOPPED.
+        // This is a characterization of the public API boundary, not a self-healing test:
+        // without STOPPED, the reducer must retain PAUSED visibility rather than guess.
+        assertFalse(state.resumedActivityKeys.contains("reader\u0000Main"))
+        assertTrue(state.pausedVisibleActivityKeys.contains("reader\u0000Main"))
+        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
+        assertEquals(
+            SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND,
+            resolveSelectedAppForegroundState(
+                state.visibleActivityKeys,
+                state.latestActivityKey,
+                setOf("reader")
+            )
+        )
+    }
+
+    @Test
+    fun latestActivityKeyUsesLifecycleTimestampRatherThanEventArrivalOrder() {
+        val state = UsageActivityState()
+        // The newer lifecycle event arrives first, then an older event from another
+        // Activity is delivered later. The older event must not become latest.
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "video", "Player",
+            Build.VERSION_CODES.Q, 300L
+        )
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
+            Build.VERSION_CODES.Q, 200L
+        )
+
+        assertEquals("video\u0000Player", state.latestActivityKey)
+    }
 }
