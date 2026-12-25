@@ -173,7 +173,7 @@ class ForegroundMonitorSequenceTest {
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", "Video")
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
-        assertFalse("selected\u0000Reader" in activities.pausedVisibleActivityKeys)
+        assertTrue("selected\u0000Reader" in activities.pausedVisibleActivityKeys)
 
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
@@ -225,4 +225,27 @@ class ForegroundMonitorSequenceTest {
 
         assertNull(foregroundQueryFailureNotice(UsageEventsQueryExecutor.Outcome.Success<List<UsageEventSnapshot>>(emptyList())))
     }
+
+    @Test
+    fun pausedSelectedActivityRemainsVisibleWhenItsStoppedEventIsMissing() {
+        val activities = UsageActivityState()
+
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "selected", "Reader")
+        applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", "Video")
+
+        repeat(20) { index ->
+            val activity = "Other$index"
+            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "other", activity)
+            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_PAUSED, "other", activity)
+            applyLifecycle(activities, UsageEvents.Event.ACTIVITY_STOPPED, "other", activity)
+
+            assertTrue("selected\u0000Reader" in activities.visibleActivityKeys)
+            assertEquals(
+                true,
+                isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected"))
+            )
+        }
+    }
+
 }

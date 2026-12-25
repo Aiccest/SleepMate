@@ -398,12 +398,12 @@ class UsageEventDeduplicationTest {
         assertTrue(state.pausedVisibleActivityKeys.contains("reader\u0000Main"))
 
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
-        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
+        assertTrue(state.pausedVisibleActivityKeys.contains("reader\u0000Main"))
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q)
         assertTrue(state.pausedVisibleActivityKeys.contains("reader\u0000Main"))
 
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q)
-        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
+        assertTrue(state.pausedVisibleActivityKeys.contains("reader\u0000Main"))
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q)
 
@@ -428,13 +428,14 @@ class UsageEventDeduplicationTest {
 
 
     @Test
-    fun stoppedWithoutPausedRemovesResumedActivityWhenStopIsNewer() {
+    fun stoppedWithoutPausedDoesNotConsumeResumedCountWithoutInstanceId() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
 
-        assertFalse(state.resumedActivityKeys.contains("reader\u0000Main"))
-        assertFalse(state.visibleActivityKeys.contains("reader\u0000Main"))
+        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
+        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
+        assertEquals(1, state.resumedCounts["reader\u0000Main"])
     }
 
     @Test
@@ -449,7 +450,7 @@ class UsageEventDeduplicationTest {
 
         assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
         assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
-        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
+        assertTrue(state.pausedVisibleActivityKeys.contains("reader\u0000Main"))
     }
 
     @Test
@@ -588,7 +589,7 @@ class UsageEventDeduplicationTest {
 
         assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
         assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
-        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
+        assertTrue(state.pausedVisibleActivityKeys.contains("reader\u0000Main"))
     }
 
     @Test
@@ -733,9 +734,9 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q, 300L)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
 
-        assertFalse(state.resumedActivityKeys.contains("reader\u0000Main"))
-        assertFalse(state.visibleActivityKeys.contains("reader\u0000Main"))
-        assertEquals(null, state.latestActivityKey)
+        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
+        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
+        assertEquals("reader\u0000Main", state.latestActivityKey)
     }
 
 
@@ -790,7 +791,7 @@ class UsageEventDeduplicationTest {
         }
 
         assertEquals(1, duplicateCount)
-        assertTrue(state.resumedActivityKeys.isEmpty())
+        assertEquals(1, state.resumedCounts["reader\u0000Reader"])
         assertTrue(state.pausedVisibleActivityKeys.contains("reader\u0000Reader"))
         assertEquals(2, processedKeys.size)
     }
@@ -824,7 +825,7 @@ class UsageEventDeduplicationTest {
             )
         }
         assertTrue(modernState.resumedActivityKeys.contains("reader\u0000Main"))
-        assertTrue(modernState.pausedVisibleActivityKeys.isEmpty())
+        assertTrue(modernState.pausedVisibleActivityKeys.contains("reader\u0000Main"))
 
         val legacyState = UsageActivityState()
         reduceUsageActivityState(
@@ -855,6 +856,43 @@ class UsageEventDeduplicationTest {
         }
         assertTrue(legacyState.resumedActivityKeys.isEmpty())
         assertEquals(700L, legacyState.lastLegacyLifecycleTimestamp)
+    }
+
+
+    @Test
+    fun packageStoppedTimestampRejectsOlderEventForPreviouslyUnseenActivityClass() {
+        val state = UsageActivityState()
+
+        assertTrue(reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null,
+            Build.VERSION_CODES.Q, 200L
+        ))
+        assertFalse(reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "NewPage",
+            Build.VERSION_CODES.Q, 150L
+        ))
+        assertFalse(state.visibleActivityKeys.contains("reader\u0000NewPage"))
+
+        assertTrue(reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "NewPage",
+            Build.VERSION_CODES.Q, 250L
+        ))
+        assertTrue(state.visibleActivityKeys.contains("reader\u0000NewPage"))
+    }
+
+    @Test
+    fun staleActivityLifecycleEventReturnsRejectedWithoutChangingState() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
+            Build.VERSION_CODES.Q, 300L
+        )
+        assertFalse(reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main",
+            Build.VERSION_CODES.Q, 200L
+        ))
+        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
+        assertFalse(state.pausedVisibleActivityKeys.contains("reader\u0000Main"))
     }
 
 }

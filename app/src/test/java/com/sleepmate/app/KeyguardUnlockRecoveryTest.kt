@@ -1,6 +1,8 @@
 package com.sleepmate.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class KeyguardUnlockRecoveryTest {
@@ -31,4 +33,63 @@ class KeyguardUnlockRecoveryTest {
 
         assertEquals(emptyList<String>(), calls)
     }
+
+    @Test
+    fun unlockRecoveryRequiresEveryProtectionEligibilityCondition() {
+        assertTrue(
+            shouldRunKeyguardUnlockRecovery(
+                protectionRunning = true,
+                protectionDesired = true,
+                screenInteractive = true,
+                protectionExecutionActive = false,
+                sleepAlreadyTriggered = false
+            )
+        )
+        assertFalse(
+            shouldRunKeyguardUnlockRecovery(
+                protectionRunning = false,
+                protectionDesired = true,
+                screenInteractive = true,
+                protectionExecutionActive = false,
+                sleepAlreadyTriggered = false
+            )
+        )
+        assertFalse(
+            shouldRunKeyguardUnlockRecovery(
+                protectionRunning = true,
+                protectionDesired = false,
+                screenInteractive = true,
+                protectionExecutionActive = false,
+                sleepAlreadyTriggered = false
+            )
+        )
+        assertFalse(
+            shouldRunKeyguardUnlockRecovery(
+                protectionRunning = true,
+                protectionDesired = true,
+                screenInteractive = false,
+                protectionExecutionActive = false,
+                sleepAlreadyTriggered = false
+            )
+        )
+        assertFalse(
+            shouldRunKeyguardUnlockRecovery(
+                protectionRunning = true,
+                protectionDesired = true,
+                screenInteractive = true,
+                protectionExecutionActive = true,
+                sleepAlreadyTriggered = false
+            )
+        )
+        assertFalse(
+            shouldRunKeyguardUnlockRecovery(
+                protectionRunning = true,
+                protectionDesired = true,
+                screenInteractive = true,
+                protectionExecutionActive = false,
+                sleepAlreadyTriggered = true
+            )
+        )
+    }
+
 }

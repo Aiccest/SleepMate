@@ -72,34 +72,34 @@ internal fun advanceUsageEventQueryAnchor(lastQueryAt: Long, now: Long): Long =
 
 /** Activity visibility reconstructed from ordered UsageEvents lifecycle records. */
 internal class UsageActivityState {
-    val resumedActivityKeys = LinkedHashSet<String>()
-    val pausedVisibleActivityKeys = LinkedHashSet<String>()
-
-    // Retain the last lifecycle time per Activity, even after it becomes invisible.
-    internal val lastLifecycleTimestampByActivity = HashMap<String, Long>()
-
-    // Legacy MOVE_TO_FOREGROUND/BACKGROUND describes one foreground timeline,
-    // unlike Android 10+ Activity-scoped lifecycle events.
-    internal var lastLegacyLifecycleTimestamp: Long? = null
-
-    val visibleActivityKeys: Set<String>
-        get() = LinkedHashSet<String>().apply {
-            addAll(resumedActivityKeys)
-            addAll(pausedVisibleActivityKeys)
-        }
-
-    // Derive the latest key only from Activities that are still RESUMED.
+    val resumedCounts = LinkedHashMap<String, Int>()
+    // PAUSED Activities remain visible until STOPPED; counts model same-class instances.
+    val pausedVisibleCounts = HashMap<String, Int>()
+    val visibleActivityKeys = LinkedHashSet<String>()
+    // Compatibility views for callers/tests that only need key membership.
+    val resumedActivityKeys: Set<String> get() = resumedCounts.keys
+    val pausedVisibleActivityKeys: Set<String>
+        get() = pausedVisibleCounts.filterValues { it > 0 }.keys
+    // UsageEvents has no Activity-instance ID; order lifecycle events by package/class.
+    val lastLifecycleTimestampByActivity = HashMap<String, Long>()
+    // Package-level STOPPED can precede a delayed event for a class not yet seen.
+    val lastStoppedTimestampByPackage = HashMap<String, Long>()
+    // Legacy MOVE_TO_FOREGROUND/BACKGROUND is one package foreground timeline.
+    var lastLegacyLifecycleTimestamp: Long? = null
+    // Select the newest still-resumed Activity by event time, not query arrival order.
     val latestActivityKey: String?
-        get() = resumedActivityKeys.withIndex().maxWithOrNull(
+        get() = resumedCounts.keys.withIndex().maxWithOrNull(
             compareBy<IndexedValue<String>> {
                 lastLifecycleTimestampByActivity[it.value] ?: Long.MIN_VALUE
             }.thenBy { it.index }
         )?.value
 
     fun clear() {
-        resumedActivityKeys.clear()
-        pausedVisibleActivityKeys.clear()
+        resumedCounts.clear()
+        pausedVisibleCounts.clear()
+        visibleActivityKeys.clear()
         lastLifecycleTimestampByActivity.clear()
+        lastStoppedTimestampByPackage.clear()
         lastLegacyLifecycleTimestamp = null
     }
 }
@@ -112,25 +112,20 @@ internal fun reduceUsageActivityState(
     className: String?,
     sdkInt: Int,
     eventTimestampMs: Long? = null
-) {
-    val resumed = current.resumedActivityKeys
-    val pausedVisible = current.pausedVisibleActivityKeys
+): Boolean {
+    val resumed = current.resumedCounts
+    val pausedVisible = current.pausedVisibleCounts
+    val activityKey = packageName + "\u0000" + (className ?: "<unknown-activity>")
 
-    // Legacy events describe one foreground timeline. Keep their ordering
-    // separate from the per-Activity timestamps used by Android 10+.
-    if (sdkInt < Build.VERSION_CODES.Q &&
+    // Legacy events describe one foreground timeline, not independent Activity instances.
+    if (eventTimestampMs != null &&
+        sdkInt < Build.VERSION_CODES.Q &&
         (isUsageActivityResumedEvent(eventType, sdkInt) ||
-            isUsageActivityPausedEvent(eventType, sdkInt)) &&
-        eventTimestampMs != null
+            isUsageActivityPausedEvent(eventType, sdkInt))
     ) {
-        val previousLegacyTimestamp = current.lastLegacyLifecycleTimestamp
-        if (previousLegacyTimestamp != null && eventTimestampMs < previousLegacyTimestamp) {
-            return
-        }
-        current.lastLegacyLifecycleTimestamp = maxOf(
-            previousLegacyTimestamp ?: Long.MIN_VALUE,
-            eventTimestampMs
-        )
+        val previous = current.lastLegacyLifecycleTimestamp
+        if (previous != null && eventTimestampMs < previous) return false
+        current.lastLegacyLifecycleTimestamp = maxOf(previous ?: Long.MIN_VALUE, eventTimestampMs)
     }
 
     if (sdkInt >= Build.VERSION_CODES.Q &&
@@ -138,70 +133,105 @@ internal fun reduceUsageActivityState(
             eventType == UsageEvents.Event.DEVICE_STARTUP)
     ) {
         current.clear()
-        return
+        return true
     }
 
     if (isUsageActivityStoppedEvent(eventType, sdkInt) && className == null) {
+        if (eventTimestampMs != null) {
+            val previousPackageStop = current.lastStoppedTimestampByPackage[packageName]
+            if (previousPackageStop != null && eventTimestampMs < previousPackageStop) return false
+            current.lastStoppedTimestampByPackage[packageName] =
+                maxOf(previousPackageStop ?: Long.MIN_VALUE, eventTimestampMs)
+        }
         val packagePrefix = "$packageName\u0000"
-        val affectedKeys = if (eventTimestampMs == null) {
-            (resumed + pausedVisible).filter { it.startsWith(packagePrefix) }.toSet()
-        } else {
-            current.lastLifecycleTimestampByActivity
-                .filter { (key, lastTimestamp) ->
-                    key.startsWith(packagePrefix) && lastTimestamp <= eventTimestampMs
-                }
-                .keys
+        val affectedKeys = (resumed.keys + pausedVisible.keys).filter { key ->
+            key.startsWith(packagePrefix) &&
+                (eventTimestampMs == null ||
+                    (current.lastLifecycleTimestampByActivity[key] ?: Long.MIN_VALUE) <= eventTimestampMs)
         }
         affectedKeys.forEach { key ->
             resumed.remove(key)
             pausedVisible.remove(key)
+            current.visibleActivityKeys.remove(key)
             if (eventTimestampMs != null) {
-                // Keep the package STOPPED time to reject older events for this Activity.
-                current.lastLifecycleTimestampByActivity[key] = eventTimestampMs
+                val previous = current.lastLifecycleTimestampByActivity[key]
+                current.lastLifecycleTimestampByActivity[key] =
+                    maxOf(previous ?: Long.MIN_VALUE, eventTimestampMs)
             }
         }
-        return
+        return true
     }
 
-    val activityKey = packageName + "\u0000" + (className ?: "<unknown-activity>")
-    val previousTimestamp = current.lastLifecycleTimestampByActivity[activityKey]
-    if (eventTimestampMs != null &&
-        previousTimestamp != null &&
-        eventTimestampMs < previousTimestamp
-    ) return
+    if (eventTimestampMs != null && sdkInt >= Build.VERSION_CODES.Q && className != null) {
+        val packageStoppedAt = current.lastStoppedTimestampByPackage[packageName]
+        if (packageStoppedAt != null && eventTimestampMs < packageStoppedAt) return false
+        val previous = current.lastLifecycleTimestampByActivity[activityKey]
+        if (previous != null && eventTimestampMs < previous) return false
+    }
 
     when {
         isUsageActivityResumedEvent(eventType, sdkInt) -> {
             if (sdkInt < Build.VERSION_CODES.Q) {
-                // Legacy foreground events identify the single current foreground Activity.
+                // Legacy MOVE_TO_FOREGROUND is one package foreground timeline.
                 resumed.clear()
                 pausedVisible.clear()
+                current.visibleActivityKeys.clear()
+                resumed[activityKey] = 1
             } else {
-                pausedVisible.remove(activityKey)
+                // Reinsert on every RESUMED so equal-timestamp events retain arrival order.
+                resumed[activityKey] = (resumed.remove(activityKey) ?: 0) + 1
             }
-            // Reinsert so equal-timestamp RESUMED events retain their actual event order.
-            resumed.remove(activityKey)
-            resumed.add(activityKey)
+            current.visibleActivityKeys.add(activityKey)
         }
         isUsageActivityPausedEvent(eventType, sdkInt) -> {
-            resumed.remove(activityKey)
-            if (sdkInt >= Build.VERSION_CODES.Q) {
-                pausedVisible.add(activityKey)
-            } else {
+            if (sdkInt < Build.VERSION_CODES.Q) {
+                // Close only the package that moved to background; a delayed
+                // background event must not erase a newer package's foreground.
+                val remaining = (resumed[activityKey] ?: 0) - 1
+                if (remaining > 0) resumed[activityKey] = remaining
+                else resumed.remove(activityKey)
                 pausedVisible.remove(activityKey)
+                current.visibleActivityKeys.remove(activityKey)
+            } else {
+                val remaining = (resumed[activityKey] ?: 0) - 1
+                if (remaining > 0) resumed[activityKey] = remaining
+                else resumed.remove(activityKey)
+
+                pausedVisible[activityKey] = (pausedVisible[activityKey] ?: 0) + 1
+                current.visibleActivityKeys.add(activityKey)
             }
         }
         isUsageActivityStoppedEvent(eventType, sdkInt) -> {
-            pausedVisible.remove(activityKey)
-            resumed.remove(activityKey)
+            // Without an instance ID, STOPPED may belong to an older same-class instance.
+            // Never consume RESUMED; clear PAUSED residue only when none remains resumed.
+            val resumedCount = resumed[activityKey] ?: 0
+            if (resumedCount == 0) {
+                pausedVisible.remove(activityKey)
+            } else {
+                val pausedRemaining = (pausedVisible[activityKey] ?: 0) - 1
+                if (pausedRemaining > 0) pausedVisible[activityKey] = pausedRemaining
+                else pausedVisible.remove(activityKey)
+            }
+
+            if ((pausedVisible[activityKey] ?: 0) + (resumed[activityKey] ?: 0) > 0) {
+                current.visibleActivityKeys.add(activityKey)
+            } else {
+                current.visibleActivityKeys.remove(activityKey)
+            }
         }
     }
 
-    if (eventTimestampMs != null &&
-        (previousTimestamp == null || eventTimestampMs > previousTimestamp)
+    if (eventTimestampMs != null && className != null &&
+        (isUsageActivityResumedEvent(eventType, sdkInt) ||
+            isUsageActivityPausedEvent(eventType, sdkInt) ||
+            isUsageActivityStoppedEvent(eventType, sdkInt))
     ) {
-        current.lastLifecycleTimestampByActivity[activityKey] = eventTimestampMs
+        val previous = current.lastLifecycleTimestampByActivity[activityKey]
+        if (previous == null || eventTimestampMs > previous) {
+            current.lastLifecycleTimestampByActivity[activityKey] = eventTimestampMs
+        }
     }
+    return true
 }
 
 /**

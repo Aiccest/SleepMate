@@ -50,8 +50,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var lastForegroundEventTimestamp = 0L
     private var lastUsageEventQueryAt = 0L
     private var lastInitialUsageRecoveryAttemptElapsedMs = 0L
-    // One timestamp covers service recreation and unresolved history replay.
-    private var awaitingForegroundEventSinceWallTimeMs = 0L
     // Shared lifecycle state for startup replay and incremental UsageEvents.
     private var usageActivityState = UsageActivityState()
     // Read-only correlation window for STOPPED diagnostics; never consulted by the reducer or protection decisions.
@@ -78,7 +76,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var lastActivityAt = 0L
     private var stillSince = 0L
     private var serviceCreatedAtElapsed = 0L
-    private var serviceCreatedAtWallTimeMs = 0L
     private val triggered = AtomicBoolean(false)
 
     @Volatile private var screenInteractive = true
@@ -109,7 +106,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     // bounded history reconstruction when monitoring resumes.
                     lastUsageEventQueryAt = 0L
                     lastInitialUsageRecoveryAttemptElapsedMs = 0L
-                    awaitingForegroundEventSinceWallTimeMs = 0L
                     lastForegroundEventTimestamp = 0L
                     usageActivityState = UsageActivityState()
                     processedUsageEvents.clear()
@@ -142,11 +138,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 Intent.ACTION_USER_PRESENT -> {
                     runKeyguardUnlockRecovery(
-                        eligible = running.value &&
-                            isProtectionDesired(this@ProtectionService) &&
-                            screenInteractive &&
-                            protectionJob?.isActive != true &&
-                            !triggered.get(),
+                        eligible = shouldRunKeyguardUnlockRecovery(
+                            protectionRunning = running.value,
+                            protectionDesired = isProtectionDesired(this@ProtectionService),
+                            screenInteractive = screenInteractive,
+                            protectionExecutionActive = protectionJob?.isActive == true,
+                            sleepAlreadyTriggered = triggered.get()
+                        ),
                         invalidateForeground = {
                             foregroundRefreshGeneration.incrementAndGet()
                         },
@@ -172,7 +170,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         super.onCreate()
         activeInstance = this
         serviceCreatedAtElapsed = SystemClock.elapsedRealtime()
-        serviceCreatedAtWallTimeMs = System.currentTimeMillis()
         SleepMateLog.addCritical(
             this,
             "保护服务 onCreate；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；elapsedRealtime=$serviceCreatedAtElapsed；thread=${Thread.currentThread().name}；说明=单独记录创建时刻，用于区分绑定创建与启动命令交付延迟"
@@ -260,11 +257,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             "保护服务 onStartCommand 入口；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；startId=$startId；action=$lastStartAction；flags=$flags；实例创建至命令入口耗时=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；thread=${Thread.currentThread().name}"
         )
         val isServiceRecreation = intent == null || intent.action == ACTION_RECOVER
-        awaitingForegroundEventSinceWallTimeMs = if (isServiceRecreation) {
-            (serviceCreatedAtWallTimeMs - 1_000L).coerceAtLeast(1L)
-        } else {
-            0L
-        }
         if (isServiceRecreation || intent?.action == ACTION_START) {
             // A new formal start must rebuild foreground state instead of reusing
             // an Activity cursor left by an earlier protection session.
@@ -515,7 +507,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             lastForegroundEventTimestamp = 0L
             usageActivityState = UsageActivityState()
             processedUsageEvents.clear()
-            awaitingForegroundEventSinceWallTimeMs = 0L
             lastForegroundPackage = null
             lastLoggedForegroundSnapshot = null
             setTargetAppForeground(false)
@@ -690,9 +681,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val isInitialRecovery = lastUsageEventQueryAt == 0L
         val snapshots: List<UsageEventSnapshot>
         if (isInitialRecovery) {
-            // Widen the startup replay only while the current foreground Activity
-            // remains unresolved. The 24-hour value is a hard upper bound, not a
-            // mandatory scan duration.
+            // Reconstruct current visibility from at most one hour of lifecycle history.
             if (lastInitialUsageRecoveryAttemptElapsedMs > 0L &&
                 nowElapsedMs - lastInitialUsageRecoveryAttemptElapsedMs < INITIAL_USAGE_RECOVERY_RETRY_MS
             ) {
@@ -704,151 +693,105 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             lastInitialUsageRecoveryAttemptElapsedMs = nowElapsedMs.coerceAtLeast(1L)
 
-            // Escalate only when the shorter history cannot reconstruct an active
-            // Activity. The 24-hour window remains a hard recovery bound.
-            val recoveryWindows = longArrayOf(
-                INITIAL_USAGE_EVENT_PRIMARY_WINDOW_MS,  // 1-hour normal fast path
-                INITIAL_USAGE_EVENT_FALLBACK_WINDOW_MS // 24-hour fallback maximum
-            )
-            var resolvedRecentSnapshots: List<UsageEventSnapshot>? = null
-            var resolvedState: UsageActivityState? = null
-            var resolvedLastForegroundEventTimestamp = 0L
-            // Retain the widest successfully reconstructed state even when no
-            // Activity is currently resumed. A later retry can then read only
-            // events newer than this anchor instead of replaying 24 hours again.
-            var continuationState: UsageActivityState? = null
-            var continuationRecentSnapshots: List<UsageEventSnapshot> = emptyList()
-            var continuationLastForegroundEventTimestamp = 0L
-            for (windowMs in recoveryWindows) {
-                val candidate = readEvents((now - windowMs).coerceAtLeast(0L)) ?: return false
-                // Do not widen an obsolete query after a screen or selection change.
-                if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
-                    return false
-                }
-                val recovered = withContext(Dispatchers.Default) {
-                    val replayContext = currentCoroutineContext()
-                    val state = UsageActivityState()
-                    val recentEvents = ArrayList<UsageEventSnapshot>()
-                    var latestResumedTimestamp = 0L
-                    val overlapStart = (now - USAGE_EVENT_OVERLAP_MS).coerceAtLeast(0L)
-                    for ((index, item) in candidate.withIndex()) {
-                        // A cancelled monitor must release the refresh mutex instead
-                        // of finishing an obsolete history replay after reconciliation.
-                        if ((index and 0x3F) == 0) {
-                            replayContext.ensureActive()
-                            if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
-                                return@withContext null
-                            }
-                        }
-                        reduceUsageActivityState(
-                            state, item.eventType, item.packageName,
-                            item.className, Build.VERSION.SDK_INT, item.timestamp
-                        )
-                        if (item.timestamp >= overlapStart) recentEvents += item
-                        if (isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) &&
-                            item.timestamp > latestResumedTimestamp
-                        ) {
-                            latestResumedTimestamp = item.timestamp
+            val windowMs = INITIAL_USAGE_EVENT_HISTORY_WINDOW_MS
+            val candidate = readEvents((now - windowMs).coerceAtLeast(0L)) ?: return false
+            if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
+                return false
+            }
+            val recovered = withContext(Dispatchers.Default) {
+                val replayContext = currentCoroutineContext()
+                val state = UsageActivityState()
+                val recentEvents = ArrayList<UsageEventSnapshot>()
+                var latestResumedTimestamp = 0L
+                val overlapStart = (now - USAGE_EVENT_OVERLAP_MS).coerceAtLeast(0L)
+                for ((index, item) in candidate.withIndex()) {
+                    if ((index and 0x3F) == 0) {
+                        replayContext.ensureActive()
+                        if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
+                            return@withContext null
                         }
                     }
-                    val outOfOrderPairs = candidate.zipWithNext().count { (before, after) ->
-                        after.timestamp < before.timestamp
-                    }
-                    RecoveredHistory(state, recentEvents, latestResumedTimestamp, outOfOrderPairs)
-                } ?: return false
-                if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
-                    return false
-                }
-                val candidateState = recovered.state
-                val candidateLatest = candidateState.latestActivityKey
-                val activePageSummary = candidateState.resumedActivityKeys.joinToString(",") { key ->
-                    "${key.substringBefore('\u0000')}/${key.substringAfter('\u0000')}"
-                }
-                val replayEventTail = candidate.takeLast(10).joinToString(" || ") { item ->
-                    val typeName = when {
-                        isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) -> "RESUMED"
-                        isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT) -> "PAUSED"
-                        item.eventType == UsageEvents.Event.DEVICE_SHUTDOWN -> "DEVICE_SHUTDOWN"
-                        item.eventType == UsageEvents.Event.DEVICE_STARTUP -> "DEVICE_STARTUP"
-                        else -> item.eventType.toString()
-                    }
-                    "${item.timestamp}:$typeName:${item.packageName}/${item.className ?: "<null>"}"
-                }
-                continuationState = candidateState
-                continuationRecentSnapshots = recovered.recentEvents
-                continuationLastForegroundEventTimestamp = recovered.latestResumedTimestamp
-
-                val candidateForegroundState = resolveSelectedAppForegroundState(
-                    candidateState.visibleActivityKeys,
-                    candidateState.latestActivityKey,
-                    selected
-                )
-                val candidateSelectedAppVisible = candidateForegroundState.isSelectedAppActive()
-                if (candidateSelectedAppVisible != null) {
-                    resolvedRecentSnapshots = recovered.recentEvents
-                    resolvedState = candidateState
-                    resolvedLastForegroundEventTimestamp = recovered.latestResumedTimestamp
-                    val recoveredVisiblePages = candidateState.visibleActivityKeys
-                        .joinToString(",") { key ->
-                            "${key.substringBefore('\u0000')}/${key.substringAfter('\u0000')}"
-                        }
-                    val resolution = "前台历史恢复已明确"
-                    SleepMateLog.add(
-                        this,
-                        "$resolution；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新活动页面=${candidateLatest?.replace('\u0000', '/') ?: "无"}；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=${recovered.outOfOrderAdjacentPairs}；最近10条事件=[$replayEventTail]；无需继续向更早历史追溯"
+                    val lifecycleEventAccepted = reduceUsageActivityState(
+                        state, item.eventType, item.packageName,
+                        item.className, Build.VERSION.SDK_INT, item.timestamp
                     )
-                    break
+                    if (item.timestamp >= overlapStart) recentEvents += item
+                    if (lifecycleEventAccepted &&
+                        isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) &&
+                        item.timestamp > latestResumedTimestamp
+                    ) {
+                        latestResumedTimestamp = item.timestamp
+                    }
                 }
+                val outOfOrderPairs = candidate.zipWithNext().count { (before, after) ->
+                    after.timestamp < before.timestamp
+                }
+                RecoveredHistory(state, recentEvents, latestResumedTimestamp, outOfOrderPairs)
+            } ?: return false
+            if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
+                return false
             }
 
-            snapshots = resolvedRecentSnapshots ?: run {
-                // The fallback replay can finish just as a screen or selection
-                // transition invalidates it. Check before committing its reducer
-                // state or publishing an unknown notice.
-                if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
-                    return false
+            val candidateState = recovered.state
+            val candidateLatest = candidateState.latestActivityKey
+            val activePageSummary = candidateState.resumedActivityKeys.joinToString(",") { key ->
+                "${key.substringBefore('\u0000')}/${key.substringAfter('\u0000')}"
+            }
+            val replayEventTail = candidate.takeLast(10).joinToString(" || ") { item ->
+                val typeName = when {
+                    isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) -> "RESUMED"
+                    isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT) -> "PAUSED"
+                    item.eventType == UsageEvents.Event.DEVICE_SHUTDOWN -> "DEVICE_SHUTDOWN"
+                    item.eventType == UsageEvents.Event.DEVICE_STARTUP -> "DEVICE_STARTUP"
+                    else -> item.eventType.toString()
                 }
+                "${item.timestamp}:$typeName:${item.packageName}/${item.className ?: "<null>"}"
+            }
+            val candidateForegroundState = resolveSelectedAppForegroundState(
+                candidateState.visibleActivityKeys,
+                candidateState.latestActivityKey,
+                selected
+            )
+            val candidateSelectedAppVisible = candidateForegroundState.isSelectedAppActive()
+
+            if (candidateSelectedAppVisible == null) {
                 SleepMateLog.add(
                     this,
-                    "前台历史恢复仍无法明确；已达到24小时最大回放范围；保持待确认并稍后重试，不将未知状态判定为离开目标应用"
+                    "最近1小时历史回放仍无法明确前台状态；保持未知，不将未知状态判定为离开目标应用"
                 )
                 markForegroundStateUnknown(
                     reason = "前台历史回放后仍没有可确认的活动页面",
                     notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING
                 )
-                // The history query itself succeeded, so its reducer state is a
-                // valid continuation point even though it did not identify an
-                // active page. Preserve only the overlap identities needed to
-                // make the next incremental query idempotent.
-                continuationState?.let { state ->
-                    usageActivityState = state
-                    lastForegroundEventTimestamp = continuationLastForegroundEventTimestamp
-                    lastUsageEventQueryAt = now
-                    processedUsageEvents.clear()
-                    val overlapKeys = continuationRecentSnapshots
-                        .filter { it.timestamp >= (now - USAGE_EVENT_OVERLAP_MS).coerceAtLeast(0L) }
-                        .map { item ->
-                            usageEventDeduplicationBaseKey(item.timestamp, item.eventType, item.packageName, item.className)
-                        }
-                    processedUsageEvents.addAll(buildUsageEventDeduplicationKeys(overlapKeys))
-                    awaitingForegroundEventSinceWallTimeMs = now
-                    SleepMateLog.add(
-                        this,
-                        "前台历史回放已建立增量续接点；后续仅查询新事件及5秒重叠区，不重复回放完整历史"
-                    )
+                // The successful replay is a valid continuation point even when it
+                // contains no visible Activity. Continue with incremental events.
+                usageActivityState = candidateState
+                lastForegroundEventTimestamp = recovered.latestResumedTimestamp
+                lastUsageEventQueryAt = now
+                processedUsageEvents.clear()
+                val overlapKeys = recovered.recentEvents.map { item ->
+                    usageEventDeduplicationBaseKey(item.timestamp, item.eventType, item.packageName, item.className)
                 }
+                processedUsageEvents.addAll(buildUsageEventDeduplicationKeys(overlapKeys))
+                SleepMateLog.add(
+                    this,
+                    "前台历史回放已建立增量续接点；后续仅查询新事件及5秒重叠区，不重复回放完整历史"
+                )
                 return false
             }
 
-            // Keep the reconstructed state; replaying the same history again below
-            // would repeat the expensive reducer pass without changing its result.
-            // No suspension occurs between this generation check and the commit:
-            // the service reducer and screen receiver both run on the main thread.
-            if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
-                return false
-            }
-            usageActivityState = checkNotNull(resolvedState)
-            lastForegroundEventTimestamp = resolvedLastForegroundEventTimestamp
+            val recoveredVisiblePages = candidateState.visibleActivityKeys
+                .joinToString(",") { key ->
+                    "${key.substringBefore('\u0000')}/${key.substringAfter('\u0000')}"
+                }
+            SleepMateLog.add(
+                this,
+                "前台历史恢复已明确；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新活动页面=${candidateLatest?.replace('\u0000', '/') ?: "无"}；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=${recovered.outOfOrderAdjacentPairs}；最近10条事件=[$replayEventTail]"
+            )
+
+            snapshots = recovered.recentEvents
+            usageActivityState = candidateState
+            lastForegroundEventTimestamp = recovered.latestResumedTimestamp
             processedUsageEvents.clear()
             logSelectedForegroundSnapshot(selected, "replay_done")
         } else {
@@ -878,11 +821,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // occurrence keys for that small tail instead of allocating a second
         // full-history list of base keys, keys, and zipped pairs.
         val recentEventOccurrences = HashMap<String, Int>()
-        var observedFreshLifecycleEvent = isInitialRecovery &&
-            isForegroundLifecycleEventFresh(
-                lastForegroundEventTimestamp,
-                awaitingForegroundEventSinceWallTimeMs
-            )
         for (item in snapshots) {
             val className = item.className
             if (item.timestamp >= deduplicationWindowStart) {
@@ -907,14 +845,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
             }
 
-            if (awaitingForegroundEventSinceWallTimeMs > 0L &&
-                (isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) ||
-                    isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT) ||
-                    isUsageActivityStoppedEvent(item.eventType, Build.VERSION.SDK_INT)) &&
-                isForegroundLifecycleEventFresh(item.timestamp, awaitingForegroundEventSinceWallTimeMs)
-            ) {
-                observedFreshLifecycleEvent = true
-            }
             val eventTypeName = if (isInitialRecovery) null else when {
                 isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) -> "RESUMED"
                 isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT) -> "PAUSED"
@@ -955,16 +885,18 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val selectedVisibleBefore = usageActivityState.visibleActivityKeys.any {
                 it.substringBefore('\u0000') in selected
             }
-            if (!isInitialRecovery) {
+            val lifecycleEventAccepted = if (!isInitialRecovery) {
                 reduceUsageActivityState(
                     usageActivityState, item.eventType, item.packageName,
                     className, Build.VERSION.SDK_INT, item.timestamp
                 )
+            } else {
+                false
             }
             val selectedVisibleAfter = usageActivityState.visibleActivityKeys.any {
                 it.substringBefore('\u0000') in selected
             }
-            if (!isInitialRecovery &&
+            if (!isInitialRecovery && lifecycleEventAccepted &&
                 isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) &&
                 item.timestamp > lastForegroundEventTimestamp
             ) {
@@ -1007,17 +939,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             selected
         )
         val selectedAppVisible = selectedForegroundState.isSelectedAppActive()
-        if (awaitingForegroundEventSinceWallTimeMs > 0L &&
-            !shouldResolveForegroundRecoveryWait(
-                selectedAppVisible = selectedAppVisible,
-                observedFreshLifecycleEvent = observedFreshLifecycleEvent,
-                hasVisibleActivity = usageActivityState.visibleActivityKeys.isNotEmpty()
-            )
-        ) {
-            updateNotification(ProtectionNotice.WaitingForMonitoringConditions)
-            return false
-        }
-        awaitingForegroundEventSinceWallTimeMs = 0L
         val selectedAppActive = selectedAppVisible ?: run {
             lastForegroundPackage = null
             val resumedPackages = usageActivityState.resumedActivityKeys
@@ -1098,11 +1019,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         preserveUsageEventState: Boolean = false
     ) {
         val wasKnown = targetAppForeground != null
-        val wasAwaitingFreshForegroundEvent = awaitingForegroundEventSinceWallTimeMs > 0L
         targetAppForeground = null
         if (!preserveUsageEventState) {
-            awaitingForegroundEventSinceWallTimeMs =
-                if (wasAwaitingFreshForegroundEvent) System.currentTimeMillis() else 0L
             // Query failures break the event timeline and require a bounded replay.
             // A valid event stream with no decisive foreground page (multi-resume or
             // no RESUMED Activity) is not a query failure; retain its reducer state
@@ -2200,8 +2118,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val MOTION_SENSOR_SAMPLING_PERIOD_US = 300_000
         private const val MOTION_SENSOR_MAX_REPORT_LATENCY_US = 0
         private const val PHONE_STILL_REQUIRED_MS = 8000L
-        private const val INITIAL_USAGE_EVENT_PRIMARY_WINDOW_MS = 60 * 60 * 1000L
-        private const val INITIAL_USAGE_EVENT_FALLBACK_WINDOW_MS = 24 * 60 * 60 * 1000L
+        private const val INITIAL_USAGE_EVENT_HISTORY_WINDOW_MS = 60 * 60 * 1000L
         private const val INITIAL_USAGE_RECOVERY_RETRY_MS = 15_000L
         private const val USAGE_EVENT_OVERLAP_MS = 5_000L
         const val MONITOR_HEARTBEAT_LOG_INTERVAL_MS = 5 * 60_000L
