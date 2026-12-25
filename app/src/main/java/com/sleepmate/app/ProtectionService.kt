@@ -1625,7 +1625,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         this@ProtectionService,
                         "camera decision: both eyes simultaneously open; next recheck in " + minutes + " minutes"
                     )
-                    updateNotification("已确认仍然清醒；" + minutes + "分钟后重新检测")
+                    updateNotification(ProtectionNotice.AwakeConfirmed(minutes))
                     scheduleDetection(retryIntervalMs)
                 }
 
