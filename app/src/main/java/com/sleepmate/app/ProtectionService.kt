@@ -206,6 +206,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var stillSince = 0L
     private var serviceCreatedAtElapsed = 0L
     private val triggered = AtomicBoolean(false)
+    @Volatile private var awaitingSelectedAppForegroundAfterSleep = false
 
     @Volatile private var screenInteractive = true
     @Volatile private var lastProtectionNoticeText: String? = null
@@ -405,6 +406,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             lastForegroundEventTimestamp = 0L
             usageActivityState = UsageActivityState()
             processedUsageEvents.clear()
+            awaitingSelectedAppForegroundAfterSleep = false
             lastForegroundPackage = null
             lastLoggedForegroundSnapshot = null
         }
@@ -654,7 +656,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             processedUsageEvents.clear()
             lastForegroundPackage = null
             lastLoggedForegroundSnapshot = null
-            setTargetAppForeground(false)
+            setTargetAppForeground(active = false, actualForeground = false)
             return true
         }
         if (isKeyguardLockedSafely()) {
@@ -1121,7 +1123,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             )
             lastLoggedForegroundSnapshot = foregroundSnapshot
         }
-        setTargetAppForeground(selectedAppActive)
+        setTargetAppForeground(
+            active = selectedAppActive,
+            actualForeground = selectedForegroundState == SelectedAppForegroundState.FOREGROUND
+        )
         return true
     }
 
@@ -1197,10 +1202,30 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         updateNotification(ProtectionNotice.ForegroundStateUnknown(notificationReason))
     }
 
-    private fun setTargetAppForeground(active: Boolean) {
+    private fun setTargetAppForeground(active: Boolean, actualForeground: Boolean) {
         val previous = targetAppForeground
-        if (previous == active) return
         targetAppForeground = active
+        if (awaitingSelectedAppForegroundAfterSleep) {
+            if (!shouldReleaseSleepCompletionHold(
+                    awaitingForegroundReentry = true,
+                    selectedForegroundState = if (actualForeground) {
+                        SelectedAppForegroundState.FOREGROUND
+                    } else {
+                        SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND
+                    }
+                )
+            ) {
+                // A leftover PiP/floating window is visible, but it is not a
+                // deliberate return to the selected app after sleep handling.
+                return
+            }
+            awaitingSelectedAppForegroundAfterSleep = false
+            SleepMateLog.add(this, "睡眠处理后确认用户重新进入选中应用；解除恢复等待")
+            // Do not return when previous == active: a floating window may have
+            // kept the visibility boolean true throughout the HOME transition.
+        } else if (previous == active) {
+            return
+        }
         // Unknown -> inactive is the first confirmed snapshot, not a leave
         // transition. Keep the startup/recovery notice until the app is entered.
         if (previous == null && !active) return
@@ -3916,7 +3941,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // cancellation, and failures that never reach the lock attempt.
 
             scope.launch(Dispatchers.Main.immediate) {
-                if (!triggered.get() && screenInteractive && targetAppForeground == true &&
+                if (!triggered.get() && !awaitingSelectedAppForegroundAfterSleep &&
+                    screenInteractive && targetAppForeground == true &&
                     isProtectionDesired(this@ProtectionService)
                 ) {
                     val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
@@ -4071,17 +4097,29 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     SleepMateLog.add(this, "最终锁屏前检测到用户停止保护或执行任务已取消；结束本轮流程")
                     return
                 }
-                triggered.set(false)
-                SleepMateLog.add(this, "设备管理员未启用或已撤销；本次仅完成返回桌面，等待恢复")
+                holdDetectionUntilSelectedAppReentry("设备管理员未启用或已撤销；本次仅完成返回桌面")
                 return
             }
             SleepMateLog.add(this, "设备管理员锁屏请求已调用")
             triggered.set(false)
         } catch (e: Exception) {
             Log.e(TAG, "返回桌面诊断：设备管理员锁屏失败", e)
-            SleepMateLog.add(this, "设备管理员锁屏调用失败：${e.javaClass.simpleName}: ${e.message}；结束本轮省电执行，等待前台状态恢复后重试")
-            triggered.set(false)
+            holdDetectionUntilSelectedAppReentry(
+                "设备管理员锁屏调用失败：${e.javaClass.simpleName}: ${e.message}；本次仅完成返回桌面"
+            )
         }
+    }
+
+    private fun holdDetectionUntilSelectedAppReentry(reason: String) {
+        awaitingSelectedAppForegroundAfterSleep = true
+        triggered.set(false)
+        detectionJob?.cancel()
+        detectionJob = null
+        cameraJob?.cancel()
+        dismissSleepPrompt()
+        unregisterMotionSensor("睡眠处理已完成", "等待用户重新进入选中应用")
+        updateNotification(ProtectionNotice.TargetAppLeft, forceRefresh = true)
+        SleepMateLog.add(this, "$reason；保留保护服务，但小窗/悬浮窗可见不恢复检测，等待选中应用重新成为实际前台")
     }
 
     private fun pauseForegroundMediaBestEffort() {
@@ -4674,6 +4712,12 @@ internal fun shouldContinueProtectionExecution(
     protectionJobActive: Boolean,
     stopPending: Boolean
 ): Boolean = protectionJobActive && !stopPending
+
+internal fun shouldReleaseSleepCompletionHold(
+    awaitingForegroundReentry: Boolean,
+    selectedForegroundState: SelectedAppForegroundState
+): Boolean = awaitingForegroundReentry &&
+    selectedForegroundState == SelectedAppForegroundState.FOREGROUND
 
 internal fun shouldExecuteDeviceAdminLock(
     protectionJobActive: Boolean,
