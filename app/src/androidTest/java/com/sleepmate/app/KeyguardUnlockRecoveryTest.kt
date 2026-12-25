@@ -54,8 +54,11 @@ class KeyguardUnlockRecoveryTest {
             context.startForegroundService(startIntent)
 
             assertTrue(
-                "ProtectionService did not enter its foreground running state",
-                waitUntil(10_000) { ProtectionService.running.value }
+                "ProtectionService did not complete foreground promotion; diagnostics=" +
+                    readDiagnosticLogs(context),
+                waitUntil(10_000) {
+                    readDiagnosticLogs(context).contains("onStartCommand已完成前台提升")
+                }
             )
             assertTrue(
                 "Initial foreground monitor did not start",
