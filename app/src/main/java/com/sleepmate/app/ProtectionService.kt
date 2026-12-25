@@ -1087,10 +1087,22 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             selected
         )
         val wasAwaitingPostSleepReentry = postSleepReentryGate.isArmed
+        val postSleepVisibility = when (selectedForegroundState) {
+            SelectedAppForegroundState.FOREGROUND,
+            SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> true
+            SelectedAppForegroundState.NOT_VISIBLE -> false
+            SelectedAppForegroundState.UNKNOWN -> null
+        }
+        val postSleepActuallyForeground = when (selectedForegroundState) {
+            SelectedAppForegroundState.FOREGROUND -> true
+            SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND,
+            SelectedAppForegroundState.NOT_VISIBLE -> false
+            SelectedAppForegroundState.UNKNOWN -> null
+        }
         val suppressForPostSleepReentry = postSleepReentryGate.shouldSuppress(
             selected = selected,
-            isVisible = selectedForegroundState.isSelectedAppActive() == true,
-            isActuallyForeground = selectedForegroundState == SelectedAppForegroundState.FOREGROUND
+            isVisible = postSleepVisibility,
+            isActuallyForeground = postSleepActuallyForeground
         )
         val selectedAppVisible = selectedForegroundState.isSelectedAppActive()
         val selectedAppActive = selectedAppVisible ?: run {
@@ -1138,11 +1150,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         ) {
             // A 0→1 transition is scheduled by setTargetAppForeground().
             // A fake-1→1 transition keeps the Boolean visibility true, so schedule here.
-            val intervalMinutes = DetectionIntervalPreferences.getMinutes(this)
-            lastActivityAt = SystemClock.elapsedRealtime()
-            stillSince = 0L
-            updateNotification(ProtectionNotice.TargetAppEntered(intervalMinutes), forceRefresh = true)
-            scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this), requireIdle = true)
+            scheduleDetectionAfterSelectedAppEntry()
             SleepMateLog.add(this, "睡眠处理后的前台等待条件已解除；按设定间隔恢复检测")
         }
         return true
@@ -1240,14 +1248,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 SleepMateLog.add(this, "所选应用重新进入前台；省电执行流程仍在运行，不重置本轮状态")
                 return
             }
-            lastActivityAt = SystemClock.elapsedRealtime()
-            stillSince = 0L
-            triggered.set(false)
-            if (screenInteractive) {
-                val minutes = DetectionIntervalPreferences.getMinutes(this)
-                updateNotification(ProtectionNotice.TargetAppEntered(minutes))
-                scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this), requireIdle = true)
-            }
+            scheduleDetectionAfterSelectedAppEntry()
         } else {
             detectionJob?.cancel()
             cameraJob?.cancel()
@@ -1266,6 +1267,21 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
             )
         }
+    }
+
+    /**
+     * Shared scheduling path for a normal 0→1 entry and a post-sleep fake-1→1
+     * re-entry. The caller has already established that the selected app is
+     * visible and the sleep execution is no longer active.
+     */
+    private fun scheduleDetectionAfterSelectedAppEntry() {
+        if (!screenInteractive || targetAppForeground != true || protectionJob?.isActive == true) return
+        lastActivityAt = SystemClock.elapsedRealtime()
+        stillSince = 0L
+        triggered.set(false)
+        val minutes = DetectionIntervalPreferences.getMinutes(this)
+        updateNotification(ProtectionNotice.TargetAppEntered(minutes), forceRefresh = true)
+        scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this), requireIdle = true)
     }
 
     private fun registerMotionSensor() {
