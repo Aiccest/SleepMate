@@ -32,8 +32,8 @@ internal class PostSleepForegroundReentryGate {
      */
     fun shouldSuppress(
         selected: Set<String>,
-        isVisible: Boolean,
-        isActuallyForeground: Boolean
+        isVisible: Boolean?,
+        isActuallyForeground: Boolean?
     ): Boolean {
         val armedPackages = selectedPackages ?: return false
         if (selected != armedPackages) {
@@ -41,10 +41,12 @@ internal class PostSleepForegroundReentryGate {
             return false
         }
 
+        if (isVisible == null) return true
         if (!isVisible) {
             clear()
             return false
         }
+        if (isActuallyForeground == null) return true
 
         val currentState = if (isActuallyForeground) {
             ObservedState.FOREGROUND
