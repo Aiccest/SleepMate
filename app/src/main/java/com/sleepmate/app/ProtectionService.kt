@@ -821,12 +821,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
             }
 
-            if (!isInitialRecovery && awaitingForegroundResumeAfterRecovery &&
-                isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) &&
-                isForegroundResumeEventFresh(item.timestamp, awaitingForegroundResumeAfterTimestamp)
-            ) {
-                observedResumeAfterUnresolvedRecovery = true
-            }
             val eventTypeName = if (isInitialRecovery) null else when {
                 isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) -> "RESUMED"
                 isUsageActivityPausedEvent(item.eventType, Build.VERSION.SDK_INT) -> "PAUSED"
@@ -836,16 +830,25 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val selectedVisibleBefore = usageActivityState.visibleActivityKeys.any {
                 it.substringBefore('\u0000') in selected
             }
-            if (!isInitialRecovery) {
+            val lifecycleEventAccepted = if (!isInitialRecovery) {
                 reduceUsageActivityState(
                     usageActivityState, item.eventType, item.packageName,
                     className, Build.VERSION.SDK_INT, item.timestamp
                 )
+            } else {
+                false
+            }
+            if (!isInitialRecovery && lifecycleEventAccepted &&
+                awaitingForegroundResumeAfterRecovery &&
+                isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) &&
+                isForegroundResumeEventFresh(item.timestamp, awaitingForegroundResumeAfterTimestamp)
+            ) {
+                observedResumeAfterUnresolvedRecovery = true
             }
             val selectedVisibleAfter = usageActivityState.visibleActivityKeys.any {
                 it.substringBefore('\u0000') in selected
             }
-            if (!isInitialRecovery &&
+            if (!isInitialRecovery && lifecycleEventAccepted &&
                 isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) &&
                 item.timestamp > lastForegroundEventTimestamp
             ) {
