@@ -286,5 +286,5 @@ internal fun foregroundQueryFailureNotice(
     UsageEventsQueryExecutor.Outcome.Busy,
     is UsageEventsQueryExecutor.Outcome.Failed,
     UsageEventsQueryExecutor.Outcome.Closed ->
-        ProtectionNotice.ForegroundStateUnknown(ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS)
+        ProtectionNotice.ForegroundStateUnknown(ProtectionNotice.ForegroundUnknownReason.RETRYING)
 }
