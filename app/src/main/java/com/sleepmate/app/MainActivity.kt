@@ -1004,7 +1004,7 @@ private fun MonitorAppsScreen(
             }
         }
 
-        Card(Modifier.fillMaxWidth().weight(1f)) {
+        Card(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp)) {
             when {
                 activity.appsLoading -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1059,7 +1059,7 @@ private fun MonitorAppsScreen(
         if (selectedPackages.isEmpty()) {
             Text(
                 "当前没有选择任何应用，不会启动睡眠监测。",
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall
             )
