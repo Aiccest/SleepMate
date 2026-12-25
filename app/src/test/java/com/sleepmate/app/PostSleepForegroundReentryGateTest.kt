@@ -6,24 +6,45 @@ import org.junit.Test
 
 class PostSleepForegroundReentryGateTest {
     @Test
-    fun visibleButNotForegroundRemainsSuppressedAcrossRepeatedSnapshots() {
+    fun visibleNotForegroundToForegroundReleasesGate() {
+        val gate = PostSleepForegroundReentryGate()
+        gate.arm(setOf("reader"))
+
+        assertTrue(gate.shouldSuppress(setOf("reader"), isVisible = true, isActuallyForeground = false))
+        assertFalse(gate.shouldSuppress(setOf("reader"), isVisible = true, isActuallyForeground = true))
+        assertFalse(gate.isArmed)
+    }
+
+    @Test
+    fun notVisibleToForegroundReleasesGate() {
+        val gate = PostSleepForegroundReentryGate()
+        gate.arm(setOf("reader"))
+
+        assertTrue(gate.shouldSuppress(setOf("reader"), isVisible = false, isActuallyForeground = false))
+        assertFalse(gate.shouldSuppress(setOf("reader"), isVisible = true, isActuallyForeground = true))
+        assertFalse(gate.isArmed)
+    }
+
+    @Test
+    fun repeatedVisibleNotForegroundSnapshotsRemainSuppressed() {
         val gate = PostSleepForegroundReentryGate()
         gate.arm(setOf("reader"))
 
         repeat(3) {
-            assertTrue(gate.shouldSuppress(setOf("reader"), isActuallyForeground = false))
+            assertTrue(gate.shouldSuppress(setOf("reader"), isVisible = true, isActuallyForeground = false))
             assertTrue(gate.isArmed)
         }
     }
 
     @Test
-    fun actualForegroundReentryReleasesGate() {
+    fun firstForegroundSnapshotOnlyEstablishesBaseline() {
         val gate = PostSleepForegroundReentryGate()
         gate.arm(setOf("reader"))
 
-        assertFalse(gate.shouldSuppress(setOf("reader"), isActuallyForeground = true))
-        assertFalse(gate.isArmed)
-        assertFalse(gate.shouldSuppress(setOf("reader"), isActuallyForeground = false))
+        assertTrue(gate.shouldSuppress(setOf("reader"), isVisible = true, isActuallyForeground = true))
+        assertTrue(gate.isArmed)
+        assertTrue(gate.shouldSuppress(setOf("reader"), isVisible = false, isActuallyForeground = false))
+        assertFalse(gate.shouldSuppress(setOf("reader"), isVisible = true, isActuallyForeground = true))
     }
 
     @Test
@@ -31,7 +52,7 @@ class PostSleepForegroundReentryGateTest {
         val gate = PostSleepForegroundReentryGate()
         gate.arm(setOf("reader"))
 
-        assertFalse(gate.shouldSuppress(setOf("video"), isActuallyForeground = false))
+        assertFalse(gate.shouldSuppress(setOf("video"), isVisible = false, isActuallyForeground = false))
         assertFalse(gate.isArmed)
     }
 
@@ -41,6 +62,6 @@ class PostSleepForegroundReentryGateTest {
         gate.arm(emptySet())
 
         assertFalse(gate.isArmed)
-        assertFalse(gate.shouldSuppress(emptySet(), isActuallyForeground = false))
+        assertFalse(gate.shouldSuppress(emptySet(), isVisible = false, isActuallyForeground = false))
     }
 }
