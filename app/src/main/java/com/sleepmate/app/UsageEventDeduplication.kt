@@ -91,7 +91,7 @@ internal fun reduceUsageActivityState(
     className: String?,
     sdkInt: Int,
     eventTimestampMs: Long? = null
-) {
+): Boolean {
     val resumed = current.resumedCounts
     val pausedVisible = current.pausedVisibleCounts
     val activityKey = packageName + "\u0000" + (className ?: "<unknown-activity>")
@@ -104,13 +104,13 @@ internal fun reduceUsageActivityState(
             isUsageActivityPausedEvent(eventType, sdkInt))
     ) {
         val previous = current.lastLegacyLifecycleTimestamp
-        if (previous != null && eventTimestampMs < previous) return
+        if (previous != null && eventTimestampMs < previous) return false
         current.lastLegacyLifecycleTimestamp = maxOf(previous ?: Long.MIN_VALUE, eventTimestampMs)
     }
 
     if (eventTimestampMs != null && className != null) {
         val previous = current.lastLifecycleTimestampByActivity[activityKey]
-        if (previous != null && eventTimestampMs < previous) return
+        if (previous != null && eventTimestampMs < previous) return false
     }
 
     if (sdkInt >= Build.VERSION_CODES.Q &&
@@ -118,7 +118,7 @@ internal fun reduceUsageActivityState(
             eventType == UsageEvents.Event.DEVICE_STARTUP)
     ) {
         current.clear()
-        return
+        return true
     }
 
     when {
@@ -181,6 +181,7 @@ internal fun reduceUsageActivityState(
             current.lastLifecycleTimestampByActivity[activityKey] = eventTimestampMs
         }
     }
+    return true
 }
 
 /**
