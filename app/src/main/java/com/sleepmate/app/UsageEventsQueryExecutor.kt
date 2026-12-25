@@ -43,6 +43,7 @@ internal class UsageEventsQueryExecutor<T>(
     fun execute(timeoutMs: Long, query: () -> T): Outcome<T> {
         require(timeoutMs > 0L)
         val queryId: Long
+        var queryCompleted = false
         val future: Future<T> = synchronized(lock) {
             if (closed) return Outcome.Closed
             if (inFlight) return Outcome.Busy
@@ -68,6 +69,9 @@ internal class UsageEventsQueryExecutor<T>(
                     } finally {
                         synchronized(lock) {
                             if (activeQueryId == queryId) {
+                                // Record completion before releasing the slot. A new query may
+                                // start before this FutureTask publishes its result to get().
+                                queryCompleted = true
                                 inFlight = false
                                 inFlightStartedAtNanos = 0L
                                 activeQueryStarted = false
@@ -95,7 +99,7 @@ internal class UsageEventsQueryExecutor<T>(
             synchronized(lock) {
                 when {
                     closed -> Outcome.Closed
-                    activeQueryId != queryId -> Outcome.TimedOut
+                    !queryCompleted -> Outcome.TimedOut
                     else -> Outcome.Success(value)
                 }
             }
