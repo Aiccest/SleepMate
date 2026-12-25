@@ -74,6 +74,7 @@ class KeyguardUnlockRecoveryTest {
 
             val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
             val keyguardManager = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+            assertTrue("Emulator test PIN was not configured", keyguardManager.isDeviceSecure)
             if (powerManager.isInteractive) {
                 device.pressKeyCode(KeyEvent.KEYCODE_POWER)
                 assertTrue(
@@ -100,9 +101,18 @@ class KeyguardUnlockRecoveryTest {
                 display.second / 5,
                 24
             )
+            // The workflow configures a test-only PIN before instrumentation starts.
+            // Enter it through the real keyguard UI so USER_PRESENT is generated naturally.
+            listOf(
+                KeyEvent.KEYCODE_1,
+                KeyEvent.KEYCODE_2,
+                KeyEvent.KEYCODE_3,
+                KeyEvent.KEYCODE_4,
+                KeyEvent.KEYCODE_ENTER
+            ).forEach(device::pressKeyCode)
 
             assertTrue(
-                "Emulator remained on the keyguard after the swipe",
+                "Emulator remained on the keyguard after entering the test PIN",
                 waitUntil(5_000) { !keyguardManager.isKeyguardLocked }
             )
             assertTrue(
