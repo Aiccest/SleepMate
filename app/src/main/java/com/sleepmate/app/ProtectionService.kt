@@ -268,9 +268,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         // the recovery result with a stale "left selected app" notice.
                         updateNotification(ProtectionNotice.ForegroundStateRecovering)
                         startForegroundMonitor()
+                    } else if (experimentLifecycleOwner != null) {
+                        startExperimentCamera()
                     }
                 }
                 Intent.ACTION_USER_PRESENT -> {
+                    if (!running.value && experimentLifecycleOwner != null) {
+                        startExperimentCamera()
+                    }
                     runKeyguardUnlockRecovery(
                         eligible = shouldRunKeyguardUnlockRecovery(
                             protectionRunning = running.value,
@@ -438,6 +443,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // Publish running only after Android has accepted the foreground-service
                 // transition. If startForeground throws, callers must not see a live service.
                 running.value = true
+                if (experimentLifecycleOwner != null) {
+                    cancelExperimentCamera("正式保护接管摄像头")
+                    experimentCameraJob = null
+                    experimentRecognition.value = null
+                    experimentCameraStatus.value = "正式保护已启动"
+                }
             }
         } catch (error: Exception) {
             recordServiceCreationDiagnostics()
