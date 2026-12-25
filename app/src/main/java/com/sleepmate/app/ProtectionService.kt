@@ -206,6 +206,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var stillSince = 0L
     private var serviceCreatedAtElapsed = 0L
     private val triggered = AtomicBoolean(false)
+    private val postSleepReentryGate = PostSleepForegroundReentryGate()
 
     @Volatile private var screenInteractive = true
     @Volatile private var lastProtectionNoticeText: String? = null
@@ -397,6 +398,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         )
         val isServiceRecreation = intent == null || intent.action == ACTION_RECOVER
         if (isServiceRecreation || intent?.action == ACTION_START) {
+            if (intent?.action == ACTION_START) postSleepReentryGate.clear()
             // A new formal start must rebuild foreground state instead of reusing
             // an Activity cursor left by an earlier protection session.
             targetAppForeground = null
@@ -1083,6 +1085,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             usageActivityState.latestActivityKey,
             selected
         )
+        val wasAwaitingPostSleepReentry = postSleepReentryGate.isArmed
+        val suppressForPostSleepReentry = postSleepReentryGate.shouldSuppress(
+            selectedPackages = selected,
+            isActuallyForeground = selectedForegroundState == SelectedAppForegroundState.FOREGROUND
+        )
         val selectedAppVisible = selectedForegroundState.isSelectedAppActive()
         val selectedAppActive = selectedAppVisible ?: run {
             lastForegroundPackage = null
@@ -1122,6 +1129,20 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             lastLoggedForegroundSnapshot = foregroundSnapshot
         }
         setTargetAppForeground(selectedAppActive)
+        if (wasAwaitingPostSleepReentry && !suppressForPostSleepReentry &&
+            selectedForegroundState == SelectedAppForegroundState.FOREGROUND &&
+            targetAppForeground == true
+        ) {
+            // The target may already have been considered visible as a split-screen
+            // window, so its Boolean visibility did not change on real foreground re-entry.
+            // Resume the normal interval explicitly when the gate is released.
+            val intervalMinutes = DetectionIntervalPreferences.getMinutes(this)
+            lastActivityAt = SystemClock.elapsedRealtime()
+            stillSince = 0L
+            updateNotification(ProtectionNotice.TargetAppEntered(intervalMinutes), forceRefresh = true)
+            scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this), requireIdle = true)
+            SleepMateLog.add(this, "睡眠处理后检测到所选应用重新成为实际前台；解除等待并按设定间隔恢复检测")
+        }
         return true
     }
 
@@ -1206,6 +1227,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         if (previous == null && !active) return
         SleepMateLog.add(this, if (active) "所选监测应用进入前台；恢复睡眠检测" else "已离开全部所选监测应用；暂停睡眠检测")
         if (active) {
+            if (postSleepReentryGate.isArmed) {
+                updateNotification(ProtectionNotice.AwaitingForegroundReentry)
+                SleepMateLog.add(this, "睡眠处理已完成；所选应用仍只是可见小窗/分屏，等待实际重新进入前台")
+                return
+            }
             // A foreground transition after sleep has been confirmed must
             // not erase that commitment or restart detection during HOME/lock.
             if (protectionJob?.isActive == true) {
@@ -3916,7 +3942,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // cancellation, and failures that never reach the lock attempt.
 
             scope.launch(Dispatchers.Main.immediate) {
-                if (!triggered.get() && screenInteractive && targetAppForeground == true &&
+                if (!postSleepReentryGate.isArmed &&
+                    !triggered.get() && screenInteractive && targetAppForeground == true &&
                     isProtectionDesired(this@ProtectionService)
                 ) {
                     val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
@@ -4072,15 +4099,19 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     return
                 }
                 triggered.set(false)
-                SleepMateLog.add(this, "设备管理员未启用或已撤销；本次仅完成返回桌面，等待恢复")
+                postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this))
+                updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
+                SleepMateLog.add(this, "设备管理员未启用或已撤销；本次仅完成返回桌面；保持检测暂停，等待所选应用实际重新进入前台")
                 return
             }
             SleepMateLog.add(this, "设备管理员锁屏请求已调用")
             triggered.set(false)
         } catch (e: Exception) {
             Log.e(TAG, "返回桌面诊断：设备管理员锁屏失败", e)
-            SleepMateLog.add(this, "设备管理员锁屏调用失败：${e.javaClass.simpleName}: ${e.message}；结束本轮省电执行，等待前台状态恢复后重试")
+            SleepMateLog.add(this, "设备管理员锁屏调用失败：${e.javaClass.simpleName}: ${e.message}；本次已返回桌面，保持检测暂停，等待所选应用实际重新进入前台")
             triggered.set(false)
+            postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this))
+            updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
         }
     }
 
