@@ -4722,3 +4722,9 @@ internal fun shouldShutdownCameraExecutor(
     inFlightDetectorTasks: Int,
     cameraAnalysisDetached: Boolean
 ): Boolean = inFlightDetectorTasks == 0 && cameraAnalysisDetached
+
+internal fun isCameraAnalysisDetached(
+    unbindSucceeded: Boolean,
+    providerReportsDetached: Boolean,
+    analyzerCleared: Boolean = false
+): Boolean = unbindSucceeded || providerReportsDetached || analyzerCleared
