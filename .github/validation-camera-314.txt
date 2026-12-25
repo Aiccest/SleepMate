@@ -1,0 +1,1 @@
+Temporary workflow trigger for camera-version integration validation. This file will be removed after the validation run is queued.
