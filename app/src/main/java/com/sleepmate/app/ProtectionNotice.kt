@@ -29,7 +29,7 @@ internal sealed class ProtectionNotice {
 internal object ProtectionNoticeText {
     fun render(notice: ProtectionNotice): String = when (notice) {
         ProtectionNotice.WaitingForMonitoringConditions -> "睡眠保护已启动，正在等待监测条件"
-        ProtectionNotice.ForegroundStateRecovering -> "睡眠保护已启动，正在等待监测条件"
+        ProtectionNotice.ForegroundStateRecovering -> "正在恢复所选应用状态；确认前暂不启动检测"
         is ProtectionNotice.ForegroundStateUnknown -> when (notice.reason) {
             ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS ->
                 "无法确认所选应用状态；请检查使用情况访问权限"
