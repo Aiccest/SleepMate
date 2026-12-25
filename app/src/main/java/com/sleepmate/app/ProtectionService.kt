@@ -1131,7 +1131,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         setTargetAppForeground(selectedAppActive)
         if (wasAwaitingPostSleepReentry && !suppressForPostSleepReentry &&
-            targetAppForeground == true
+            targetAppForeground == true && protectionJob?.isActive != true
         ) {
             // The target may already have been considered visible as a split-screen
             // window, so its Boolean visibility may not change when the gate is released.
@@ -1142,7 +1142,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             stillSince = 0L
             updateNotification(ProtectionNotice.TargetAppEntered(intervalMinutes), forceRefresh = true)
             scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this), requireIdle = true)
-            SleepMateLog.add(this, "睡眠处理后检测到所选应用重新成为实际前台；解除等待并按设定间隔恢复检测")
+            SleepMateLog.add(this, "睡眠处理后的前台等待条件已解除；按设定间隔恢复检测")
         }
         return true
     }
