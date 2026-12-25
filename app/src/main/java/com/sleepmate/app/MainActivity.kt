@@ -1013,7 +1013,7 @@ private fun MonitorAppsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "前台使用所选应用时启动监测",
+                    "所选应用在前台或分屏/小窗中仍可见时启动监测",
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1101,14 +1101,14 @@ private fun StrategyScreen(onBack: () -> Unit) {
                 Text("权限用途说明", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("摄像头识别：设定间隔到期且手机连续静止约8秒后，短时启用前置摄像头识别人脸和双眼状态；无法可靠判断时显示“你还醒着吗？”确认叠层。")
                 Text("摄像头权限：用于上述短时前置摄像头识别；图像只在本机处理，不上传摄像头画面或人脸数据。")
-                Text("使用情况访问：用于识别当前处于前台的应用，以便只在你选择的应用中启动监测。")
+                Text("使用情况访问：用于识别所选应用是否仍处于前台或在分屏/小窗中可见，以便只在所选应用可见时启动监测。")
                 Text("运行通知：用于显示前台服务运行通知。Android 13及以上可能询问通知权限，但它不是启动监测的前置条件；未开启时不主动弹出授权请求。")
                 Text("悬浮窗：用于摄像头结果无法可靠判断时显示“你还醒着吗？”确认叠层；必须由用户在系统界面授予。")
                 Text("设备管理员：用于在确认符合保护条件后锁定屏幕；属于可选的系统授权，必须由用户在系统界面确认。")
             }
             PageContentCard {
                 Text("工作流程", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("1. 只在你选择的应用处于前台时进行睡眠监测；离开所选应用或屏幕熄灭时，暂停睡眠检测。")
+                Text("1. 只在你选择的应用处于前台或分屏/小窗中仍可见时进行睡眠监测；所选应用全部不可见或屏幕熄灭时，暂停睡眠检测。")
                 Text("2. 应用进入前台后，先按设定间隔等待，再通过运动传感器判断手机是否连续静止约8秒。")
                 Text("3. 满足静止条件后，前置摄像头最多识别5秒：确认双眼睁开则按设定间隔复查；可靠闭眼证据直接进入保护流程；结果不可靠时才显示“你还醒着吗？”确认叠层。")
                 Text("4. 确认叠层显示后，点击“我还醒着”会结束本轮并按设定间隔重新检测；10秒内没有响应则进入省电流程。")
@@ -1116,7 +1116,7 @@ private fun StrategyScreen(onBack: () -> Unit) {
             }
             PageContentCard {
                 Text("隐私与系统限制", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("摄像头只在所选应用处于前台、等待间隔结束且手机连续静止约8秒后短时启用；识别在本机处理，不上传摄像头画面或人脸数据。")
+                Text("摄像头只在所选应用处于前台或分屏/小窗中仍可见、等待间隔结束且手机连续静止约8秒后短时启用；识别在本机处理，不上传摄像头画面或人脸数据。")
                 Text("普通应用无法可靠读取其他应用内的全部触摸或按键操作；因此首页选择的首次等待间隔只是等待时长，不代表系统精确识别了这段时间内完全没有触摸。此流程不增加无障碍权限。")
                 Text("摄像头识别依赖摄像头权限；前台应用识别依赖 Android 使用情况访问权限；结果不可靠时的叠层提示依赖悬浮窗权限。系统多窗口和厂商后台策略可能影响识别与叠层显示。")
                 Text("以上为当前实现策略，不代表睡眠识别准确率、后台准点运行或省电效果已经通过真机验证。")
