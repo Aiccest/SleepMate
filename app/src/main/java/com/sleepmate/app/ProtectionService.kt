@@ -342,11 +342,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     /**
-     * Runtime dependencies are initialized only after Android has accepted the
-     * foreground notification. None of these are needed to construct that first
-     * notification; keep screen registration before the interactive snapshot.
+     * Initialize service runtime dependencies once. Formal protection calls this
+     * after foreground promotion; the visible experiment Activity may also bind
+     * the service without starting a foreground service.
      */
-    private fun initializeRuntimeAfterForegroundPromotion() {
+    private fun initializeRuntimeIfNeeded() {
         if (runtimeInitialized) return
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val filter = IntentFilter().apply {
@@ -479,7 +479,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             stopSelf(startId)
             return START_NOT_STICKY
         }
-        initializeRuntimeAfterForegroundPromotion()
+        initializeRuntimeIfNeeded()
         // A recovery or target-selection change needs a fresh query now, not
         // after the current monitor's polling delay. Reconcile by restarting
         // the single monitor loop; it owns the immediate query and retry path.
@@ -4346,7 +4346,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     override fun onBind(intent: Intent): IBinder? {
         super.onBind(intent)
-        if (!runtimeInitialized) initializeRuntimeAfterForegroundPromotion()
+        if (!runtimeInitialized) initializeRuntimeIfNeeded()
         SleepMateLog.addCritical(
             this,
             "保护服务 onBind；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；action=${intent.action}；实例创建后=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；已有启动命令=$lastStartId"
