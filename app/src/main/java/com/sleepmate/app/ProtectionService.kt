@@ -1485,6 +1485,57 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
+        val displaySize = android.graphics.Point()
+        @Suppress("DEPRECATION")
+        (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealSize(displaySize)
+        val isLandscape = displaySize.x > displaySize.y
+
+        class LandscapeCardLayout(
+            context: Context,
+            private val dp: (Int) -> Int,
+            private val density: Float
+        ) : android.widget.LinearLayout(context) {
+            var countdownView: android.view.View? = null
+
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                val countdown = countdownView
+                val countdownParams = countdown?.layoutParams as? android.widget.LinearLayout.LayoutParams
+                if (countdown != null && countdownParams != null) {
+                    countdownParams.width = dp(156)
+                    countdownParams.height = dp(156)
+                    countdown.layoutParams = countdownParams
+                }
+
+                super.onMeasure(
+                    widthMeasureSpec,
+                    android.view.View.MeasureSpec.makeMeasureSpec(
+                        0,
+                        android.view.View.MeasureSpec.UNSPECIFIED
+                    )
+                )
+                val cardHeight = measuredHeight.coerceIn(dp(360), dp(420))
+                val cardHeightDp = cardHeight / density
+                val fraction = ((cardHeightDp - 360f) / 60f).coerceIn(0f, 1f)
+                val countdownSize = dp((120f + 36f * fraction).toInt())
+
+                if (countdown != null && countdownParams != null &&
+                    (countdownParams.width != countdownSize || countdownParams.height != countdownSize)
+                ) {
+                    countdownParams.width = countdownSize
+                    countdownParams.height = countdownSize
+                    countdown.layoutParams = countdownParams
+                }
+
+                super.onMeasure(
+                    widthMeasureSpec,
+                    android.view.View.MeasureSpec.makeMeasureSpec(
+                        cardHeight,
+                        android.view.View.MeasureSpec.EXACTLY
+                    )
+                )
+            }
+        }
+
         val root = android.widget.FrameLayout(this).apply {
             // Deep graphite scrim: the app remains faintly visible underneath,
             // while the confirmation becomes the only visual focus.
@@ -1497,7 +1548,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                 )
         }
-        val content = android.widget.LinearLayout(this).apply {
+        val content: android.widget.LinearLayout = if (isLandscape) {
+            LandscapeCardLayout(this, ::dp, density)
+        } else {
+            android.widget.LinearLayout(this)
+        }.apply {
             orientation = android.widget.LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER_HORIZONTAL
             setPadding(dp(30), dp(18), dp(30), dp(18))
@@ -1573,6 +1628,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 canvas.drawText("秒", centerX, numberBaseline + dp(25), unitPaint)
             }
         }
+        if (content is LandscapeCardLayout) {
+            content.countdownView = countdown
+        }
+
         val awake = android.widget.Button(this).apply {
             text = "我还醒着"
             textSize = 16f
