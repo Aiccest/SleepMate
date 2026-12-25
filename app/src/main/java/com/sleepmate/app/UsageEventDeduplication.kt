@@ -72,8 +72,6 @@ internal class UsageActivityState {
     val lastLifecycleTimestampByActivity = HashMap<String, Long>()
     // Legacy MOVE_TO_FOREGROUND/BACKGROUND is one package foreground timeline.
     var lastLegacyLifecycleTimestamp: Long? = null
-    // Also rejects delayed RESUMED events for classes not seen before package STOPPED.
-    val lastPackageStoppedTimestamp = HashMap<String, Long>()
     val latestActivityKey: String? get() = resumedCounts.keys.lastOrNull()
 
     fun clear() {
@@ -82,7 +80,6 @@ internal class UsageActivityState {
         visibleActivityKeys.clear()
         lastLifecycleTimestampByActivity.clear()
         lastLegacyLifecycleTimestamp = null
-        lastPackageStoppedTimestamp.clear()
     }
 }
 
@@ -111,26 +108,7 @@ internal fun reduceUsageActivityState(
         current.lastLegacyLifecycleTimestamp = maxOf(previous ?: Long.MIN_VALUE, eventTimestampMs)
     }
 
-    if (eventTimestampMs != null && isUsageActivityStoppedEvent(eventType, sdkInt) && className == null) {
-        val previousStop = current.lastPackageStoppedTimestamp[packageName]
-        if (previousStop != null && eventTimestampMs < previousStop) return
-        current.lastPackageStoppedTimestamp[packageName] = maxOf(previousStop ?: Long.MIN_VALUE, eventTimestampMs)
-        val packagePrefix = "$packageName\u0000"
-        val affectedKeys = current.lastLifecycleTimestampByActivity
-            .filter { (key, timestamp) -> key.startsWith(packagePrefix) && timestamp <= eventTimestampMs }
-            .keys.toList()
-        affectedKeys.forEach { key ->
-            resumed.remove(key)
-            pausedVisible.remove(key)
-            current.visibleActivityKeys.remove(key)
-            current.lastLifecycleTimestampByActivity[key] = eventTimestampMs
-        }
-        return
-    }
-
-    if (eventTimestampMs != null) {
-        val packageStoppedAt = current.lastPackageStoppedTimestamp[packageName]
-        if (packageStoppedAt != null && eventTimestampMs < packageStoppedAt) return
+    if (eventTimestampMs != null && className != null) {
         val previous = current.lastLifecycleTimestampByActivity[activityKey]
         if (previous != null && eventTimestampMs < previous) return
     }
@@ -193,7 +171,7 @@ internal fun reduceUsageActivityState(
         }
     }
 
-    if (eventTimestampMs != null &&
+    if (eventTimestampMs != null && className != null &&
         (isUsageActivityResumedEvent(eventType, sdkInt) ||
             isUsageActivityPausedEvent(eventType, sdkInt) ||
             isUsageActivityStoppedEvent(eventType, sdkInt))
