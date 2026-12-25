@@ -662,12 +662,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         ) {
                             return@withContext null
                         }
-                        reduceUsageActivityState(
+                        val lifecycleEventAccepted = reduceUsageActivityState(
                             state, item.eventType, item.packageName,
                             item.className, Build.VERSION.SDK_INT, item.timestamp
                         )
                         if (item.timestamp >= overlapStart) recentEvents += item
-                        if (isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) &&
+                        if (lifecycleEventAccepted &&
+                            isUsageActivityResumedEvent(item.eventType, Build.VERSION.SDK_INT) &&
                             item.timestamp > latestResumedTimestamp
                         ) {
                             latestResumedTimestamp = item.timestamp
