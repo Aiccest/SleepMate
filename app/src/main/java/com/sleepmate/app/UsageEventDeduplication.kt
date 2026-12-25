@@ -68,12 +68,21 @@ internal class UsageActivityState {
     // Android 10+ PAUSED loses focus but can remain visible until STOPPED.
     val pausedVisibleCounts = HashMap<String, Int>()
     val visibleActivityKeys = LinkedHashSet<String>()
+    // UsageEvents has no Activity-instance ID; order lifecycle events by package/class.
+    val lastLifecycleTimestampByActivity = HashMap<String, Long>()
+    // Legacy MOVE_TO_FOREGROUND/BACKGROUND is one package foreground timeline.
+    var lastLegacyLifecycleTimestamp: Long? = null
+    // Also rejects delayed RESUMED events for classes not seen before package STOPPED.
+    val lastPackageStoppedTimestamp = HashMap<String, Long>()
     val latestActivityKey: String? get() = resumedCounts.keys.lastOrNull()
 
     fun clear() {
         resumedCounts.clear()
         pausedVisibleCounts.clear()
         visibleActivityKeys.clear()
+        lastLifecycleTimestampByActivity.clear()
+        lastLegacyLifecycleTimestamp = null
+        lastPackageStoppedTimestamp.clear()
     }
 }
 
@@ -83,11 +92,49 @@ internal fun reduceUsageActivityState(
     eventType: Int,
     packageName: String,
     className: String?,
-    sdkInt: Int
+    sdkInt: Int,
+    eventTimestampMs: Long? = null
 ) {
     val resumed = current.resumedCounts
     val pausedVisible = current.pausedVisibleCounts
     val activityKey = packageName + "\u0000" + (className ?: "<unknown-activity>")
+
+    // Android 10+ lifecycle records are ordered independently per Activity key.
+    // Pre-Android 10 foreground/background records retain their own global timeline.
+    if (eventTimestampMs != null &&
+        sdkInt < Build.VERSION_CODES.Q &&
+        (isUsageActivityResumedEvent(eventType, sdkInt) ||
+            isUsageActivityPausedEvent(eventType, sdkInt))
+    ) {
+        val previous = current.lastLegacyLifecycleTimestamp
+        if (previous != null && eventTimestampMs < previous) return
+        current.lastLegacyLifecycleTimestamp = maxOf(previous ?: Long.MIN_VALUE, eventTimestampMs)
+    }
+
+    if (eventTimestampMs != null && isUsageActivityStoppedEvent(eventType, sdkInt) && className == null) {
+        val previousStop = current.lastPackageStoppedTimestamp[packageName]
+        if (previousStop != null && eventTimestampMs < previousStop) return
+        current.lastPackageStoppedTimestamp[packageName] = maxOf(previousStop ?: Long.MIN_VALUE, eventTimestampMs)
+        val packagePrefix = "$packageName\\u0000"
+        val affectedKeys = current.lastLifecycleTimestampByActivity
+            .filter { (key, timestamp) -> key.startsWith(packagePrefix) && timestamp <= eventTimestampMs }
+            .keys.toList()
+        affectedKeys.forEach { key ->
+            resumed.remove(key)
+            pausedVisible.remove(key)
+            current.visibleActivityKeys.remove(key)
+            current.lastLifecycleTimestampByActivity[key] = eventTimestampMs
+        }
+        return
+    }
+
+    if (eventTimestampMs != null) {
+        val packageStoppedAt = current.lastPackageStoppedTimestamp[packageName]
+        if (packageStoppedAt != null && eventTimestampMs < packageStoppedAt) return
+        val previous = current.lastLifecycleTimestampByActivity[activityKey]
+        if (previous != null && eventTimestampMs < previous) return
+    }
+
     if (sdkInt >= Build.VERSION_CODES.Q &&
         (eventType == UsageEvents.Event.DEVICE_SHUTDOWN ||
             eventType == UsageEvents.Event.DEVICE_STARTUP)
@@ -143,6 +190,17 @@ internal fun reduceUsageActivityState(
                     current.visibleActivityKeys.remove(activityKey)
                 }
             }
+        }
+    }
+
+    if (eventTimestampMs != null &&
+        (isUsageActivityResumedEvent(eventType, sdkInt) ||
+            isUsageActivityPausedEvent(eventType, sdkInt) ||
+            isUsageActivityStoppedEvent(eventType, sdkInt))
+    ) {
+        val previous = current.lastLifecycleTimestampByActivity[activityKey]
+        if (previous == null || eventTimestampMs > previous) {
+            current.lastLifecycleTimestampByActivity[activityKey] = eventTimestampMs
         }
     }
 }
