@@ -27,15 +27,27 @@ class ProtectionNoticeTextTest {
     }
 
     @Test
-    fun unknownAndRecoveringForegroundStatesUseTheAgreedWaitingNotice() {
-        val expected = "睡眠保护已启动，正在等待监测条件"
-        assertEquals(expected, ProtectionNoticeText.render(ProtectionNotice.ForegroundStateRecovering))
-        ProtectionNotice.ForegroundUnknownReason.values().forEach { reason ->
-            assertEquals(
-                expected,
-                ProtectionNoticeText.render(ProtectionNotice.ForegroundStateUnknown(reason))
-            )
-        }
+    fun foregroundUnknownReasonsHaveDistinctActionableNotices() {
+        assertEquals(
+            "正在恢复所选应用状态；确认前暂不启动检测",
+            ProtectionNoticeText.render(ProtectionNotice.ForegroundStateRecovering)
+        )
+        assertEquals(
+            "无法确认所选应用状态；请检查使用情况访问权限",
+            ProtectionNoticeText.render(ProtectionNotice.ForegroundStateUnknown(ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS))
+        )
+        assertEquals(
+            "暂时无法确认所选应用状态；正在重试",
+            ProtectionNoticeText.render(ProtectionNotice.ForegroundStateUnknown(ProtectionNotice.ForegroundUnknownReason.RETRYING))
+        )
+        assertEquals(
+            "屏幕已锁定；解锁后重新确认所选应用状态",
+            ProtectionNoticeText.render(ProtectionNotice.ForegroundStateUnknown(ProtectionNotice.ForegroundUnknownReason.WAITING_FOR_UNLOCK))
+        )
+        assertEquals(
+            "正在恢复所选应用状态；确认前暂不启动检测",
+            ProtectionNoticeText.render(ProtectionNotice.ForegroundStateUnknown(ProtectionNotice.ForegroundUnknownReason.RECOVERING))
+        )
     }
 
 }
