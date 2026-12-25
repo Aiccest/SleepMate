@@ -348,9 +348,9 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun noResumedActivityIsNotMistakenForAnotherApp() {
+    fun completedEmptyVisibleSnapshotMeansSelectedAppIsNotVisible() {
         assertEquals(
-            null,
+            false,
             isSelectedAppVisible(emptySet(), setOf("selected"))
         )
     }
