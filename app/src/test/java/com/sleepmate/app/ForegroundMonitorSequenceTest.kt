@@ -115,19 +115,31 @@ class ForegroundMonitorSequenceTest {
     }
 
     @Test
-    fun noVisibleActivityIsUnknownRatherThanAnAppLeftTransition() {
+    fun completedEmptyVisibleSnapshotConfirmsTheSelectedAppWasLeft() {
         val decision = isSelectedAppVisible(emptySet(), setOf("selected"))
-        assertNull(decision)
+        assertFalse(decision)
 
         val published = PublishedState(selectedActive = true)
         applyDecision(published, decision)
 
-        assertNull(published.selectedActive)
+        assertEquals(false, published.selectedActive)
         assertEquals(
-            "睡眠保护已启动，正在等待监测条件",
+            "已离开所选应用，睡眠检测已暂停",
             ProtectionNoticeText.render(published.notice)
         )
-        assertNull(published.selectedActive)
+    }
+
+    @Test
+    fun usageQueryFailureKeepsUnknownSeparateFromConfirmedAppLeft() {
+        val notice = foregroundQueryFailureNotice(UsageEventsQueryExecutor.Outcome.TimedOut)
+        assertEquals(
+            ProtectionNotice.ForegroundStateUnknown(ProtectionNotice.ForegroundUnknownReason.RETRYING),
+            notice
+        )
+        assertEquals(
+            "暂时无法确认所选应用状态；正在重试",
+            ProtectionNoticeText.render(notice!!)
+        )
     }
 
     @Test
