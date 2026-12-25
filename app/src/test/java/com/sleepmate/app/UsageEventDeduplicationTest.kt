@@ -643,14 +643,14 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun emptyVisibleSnapshotRemainsUnknownRatherThanZero() {
+    fun completedEmptyVisibleSnapshotMeansSelectedAppIsNotVisible() {
         val state = resolveSelectedAppForegroundState(
             emptySet(),
             null,
             setOf("selected")
         )
-        assertEquals(SelectedAppForegroundState.UNKNOWN, state)
-        assertEquals(null, state.isSelectedAppActive())
+        assertEquals(SelectedAppForegroundState.NOT_VISIBLE, state)
+        assertEquals(false, state.isSelectedAppActive())
     }
 
     @Test
