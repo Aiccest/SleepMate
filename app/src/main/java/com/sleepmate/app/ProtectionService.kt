@@ -67,6 +67,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var sensorManager: SensorManager
     private val cameraExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+    private fun shouldCollectVerboseCameraDiagnostics(): Boolean =
+        SleepMateLog.isLoggingEnabled(this) && SleepMateLog.isVerboseRuntimeDiagnosticsEnabled(this)
     private val detectorLock = Any()
     private val detectorSessions = DetectorSessionPool<SharedMlKitDetectionCore>(maxSessions = 2)
     private var detectorClosing = false
@@ -4353,7 +4355,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 .build()
         }
 
-        private fun isProtectionDesired(context: Context): Boolean {
+        internal fun isProtectionDesired(context: Context): Boolean {
             return try {
                 context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
                     .getBoolean(KEY_PROTECTION_DESIRED, false)
@@ -4365,10 +4367,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
         internal fun canRunExperimentCamera(context: Context): Boolean =
             !running.value && !isProtectionDesired(context)
-
-        internal fun isProtectionDesired(context: Context): Boolean =
-            try { context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE).getBoolean(KEY_PROTECTION_DESIRED, false) }
-            catch (error: Exception) { Log.e(TAG, "Unable to read protection state", error); false }
 
         private fun setProtectionDesired(context: Context, enabled: Boolean) {
             protectionDesired.value = enabled
@@ -4621,3 +4619,14 @@ internal fun shouldExecuteDeviceAdminLock(
     protectionJobActive = protectionJobActive,
     stopPending = stopPending
 ) && adminActive
+internal fun shouldAdmitForegroundCameraFrame(
+    screenInteractive: Boolean,
+    deviceInteractive: Boolean,
+    targetAppForeground: Boolean,
+    keyguardLocked: Boolean
+): Boolean = screenInteractive && deviceInteractive && targetAppForeground && !keyguardLocked
+
+internal fun shouldShutdownCameraExecutor(
+    inFlightDetectorTasks: Int,
+    cameraAnalysisDetached: Boolean
+): Boolean = inFlightDetectorTasks == 0 && cameraAnalysisDetached
