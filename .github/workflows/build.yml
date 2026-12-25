@@ -127,6 +127,18 @@ jobs:
           fi
           echo "Verified: no camera permission, CameraX, or ML Kit runtime dependency."
 
+      - name: Verify camera APK includes required permissions and runtime dependencies
+        if: github.ref == 'refs/heads/feature/camera-version-from-314' || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'feature/camera-version-from-314' || startsWith(github.event.pull_request.head.ref, 'validation/camera-314')))
+        run: |
+          aapt="$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt"
+          "$aapt" dump permissions SleepMate-arm64-v8a.apk | tee /tmp/sleepmate-camera-permissions.txt
+          grep -q 'android.permission.CAMERA' /tmp/sleepmate-camera-permissions.txt
+          grep -q 'android.permission.FOREGROUND_SERVICE_CAMERA' /tmp/sleepmate-camera-permissions.txt
+          gradle --no-daemon :app:dependencies --configuration releaseRuntimeClasspath > /tmp/sleepmate-camera-runtime-dependencies.txt
+          grep -q 'androidx.camera' /tmp/sleepmate-camera-runtime-dependencies.txt
+          grep -q 'com.google.mlkit:face-detection' /tmp/sleepmate-camera-runtime-dependencies.txt
+          echo "Verified: camera permissions, CameraX, and ML Kit are present in the camera APK."
+
       - name: Upload signed APK as a downloadable Actions artifact
         uses: actions/upload-artifact@v4
         with:
