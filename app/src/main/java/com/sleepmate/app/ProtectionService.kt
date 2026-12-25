@@ -4104,6 +4104,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             SleepMateLog.add(this, "设备管理员锁屏请求已调用")
             triggered.set(false)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "返回桌面诊断：设备管理员锁屏失败", e)
             holdDetectionUntilSelectedAppReentry(
