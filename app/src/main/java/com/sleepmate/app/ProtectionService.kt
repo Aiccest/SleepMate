@@ -1500,9 +1500,42 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
                 val countdown = countdownView
                 val countdownParams = countdown?.layoutParams as? android.widget.LinearLayout.LayoutParams
-                if (countdown != null && countdownParams != null) {
-                    countdownParams.width = dp(156)
-                    countdownParams.height = dp(156)
+                var countdownSize = dp(156)
+                var cardHeight = dp(360)
+
+                // Measure the content at its current circle size, then derive the
+                // next circle size from the resulting bounded card height.
+                // Repeating until stable keeps the card genuinely wrap-content
+                // while preserving the fixed margins around the countdown.
+                for (iteration in 0 until 5) {
+                    if (countdown != null && countdownParams != null &&
+                        (countdownParams.width != countdownSize || countdownParams.height != countdownSize)
+                    ) {
+                        countdownParams.width = countdownSize
+                        countdownParams.height = countdownSize
+                        countdown.layoutParams = countdownParams
+                    }
+
+                    super.onMeasure(
+                        widthMeasureSpec,
+                        android.view.View.MeasureSpec.makeMeasureSpec(
+                            0,
+                            android.view.View.MeasureSpec.UNSPECIFIED
+                        )
+                    )
+                    cardHeight = measuredHeight.coerceIn(dp(360), dp(420))
+                    val cardHeightDp = cardHeight / density
+                    val fraction = ((cardHeightDp - 360f) / 60f).coerceIn(0f, 1f)
+                    val nextCountdownSize = dp((120f + 36f * fraction).toInt())
+                    if (nextCountdownSize == countdownSize) break
+                    countdownSize = nextCountdownSize
+                }
+
+                if (countdown != null && countdownParams != null &&
+                    (countdownParams.width != countdownSize || countdownParams.height != countdownSize)
+                ) {
+                    countdownParams.width = countdownSize
+                    countdownParams.height = countdownSize
                     countdown.layoutParams = countdownParams
                 }
 
@@ -1513,19 +1546,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         android.view.View.MeasureSpec.UNSPECIFIED
                     )
                 )
-                val cardHeight = measuredHeight.coerceIn(dp(360), dp(420))
-                val cardHeightDp = cardHeight / density
-                val fraction = ((cardHeightDp - 360f) / 60f).coerceIn(0f, 1f)
-                val countdownSize = dp((120f + 36f * fraction).toInt())
-
-                if (countdown != null && countdownParams != null &&
-                    (countdownParams.width != countdownSize || countdownParams.height != countdownSize)
-                ) {
-                    countdownParams.width = countdownSize
-                    countdownParams.height = countdownSize
-                    countdown.layoutParams = countdownParams
-                }
-
+                cardHeight = measuredHeight.coerceIn(dp(360), dp(420))
                 super.onMeasure(
                     widthMeasureSpec,
                     android.view.View.MeasureSpec.makeMeasureSpec(
