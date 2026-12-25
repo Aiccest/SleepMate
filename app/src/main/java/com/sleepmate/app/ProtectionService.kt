@@ -1485,7 +1485,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
-        class OverlayRoot(context: Context) : android.widget.FrameLayout(context) {
+        class OverlayRoot(context: Context, private val isLandscape: Boolean) : android.widget.FrameLayout(context) {
             var countdownView: android.view.View? = null
             private var landscapeCountdownSizeApplied = false
 
@@ -1513,7 +1513,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             }
         }
-        val root = OverlayRoot(this).apply {
+        val root = OverlayRoot(
+            this,
+            resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        ).apply {
             // Deep graphite scrim: the app remains faintly visible underneath,
             // while the confirmation becomes the only visual focus.
             setBackgroundColor(android.graphics.Color.argb(150, 9, 11, 15))
