@@ -570,7 +570,8 @@ private fun SleepMateApp(activity: MainActivity) {
                                 "请先选择需要监测的应用。",
                                 android.widget.Toast.LENGTH_LONG
                             ).show()
-                        } else if (!activity.usageAccessGranted) activity.openUsageAccess()
+                        } else if (!activity.cameraGranted) activity.requestCamera()
+                        else if (!activity.usageAccessGranted) activity.openUsageAccess()
                         else if (!activity.overlayPermissionGranted) activity.openOverlayPermission()
                         else {
                             if (!activity.adminActive) {
