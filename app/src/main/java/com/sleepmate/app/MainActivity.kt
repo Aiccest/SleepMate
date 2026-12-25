@@ -631,8 +631,6 @@ private fun SleepMateApp(activity: MainActivity) {
                     onAbout = { screen = Screen.ABOUT.name },
                     onLogs = { screen = Screen.LOGS.name },
                     onTheme = { screen = Screen.THEME.name },
-                    cameraGranted = activity.cameraGranted,
-                    onRequestCamera = { activity.requestCamera() },
                     onRecognitionExperiment = { screen = Screen.RECOGNITION_EXPERIMENT.name },
                     onTestLock = {
                         try {
@@ -853,8 +851,8 @@ private fun HomeScreen(
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("权限状态", style = MaterialTheme.typography.titleMedium)
-                PermissionLine("摄像头权限", cameraGranted) {
-                    onRequestCamera()
+                PermissionLine("摄像头权限", activity.cameraGranted) {
+                    activity.requestCamera()
                 }
                 PermissionLine(
                     "运行通知",
@@ -934,8 +932,6 @@ private fun SettingsScreen(
     onAbout: () -> Unit,
     onLogs: () -> Unit,
     onTheme: () -> Unit,
-    cameraGranted: Boolean,
-    onRequestCamera: () -> Unit,
     onRecognitionExperiment: () -> Unit,
     onTestLock: () -> Unit
 ) {
