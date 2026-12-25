@@ -10,6 +10,7 @@ internal sealed class ProtectionNotice {
     enum class ForegroundUnknownReason { CHECK_USAGE_ACCESS, RETRYING, WAITING_FOR_UNLOCK, RECOVERING }
     data class ForegroundStateUnknown(val reason: ForegroundUnknownReason) : ProtectionNotice()
     data object TargetAppLeft : ProtectionNotice()
+    data object AwaitingForegroundReentry : ProtectionNotice()
     data class TargetAppEntered(val intervalMinutes: Int) : ProtectionNotice()
     data object PhoneStill : ProtectionNotice()
     data class PhoneActive(val intervalMinutes: Int) : ProtectionNotice()
@@ -31,6 +32,7 @@ internal object ProtectionNoticeText {
         ProtectionNotice.ForegroundStateRecovering -> "睡眠保护已启动，正在等待监测条件"
         is ProtectionNotice.ForegroundStateUnknown -> "睡眠保护已启动，正在等待监测条件"
         ProtectionNotice.TargetAppLeft -> "已离开所选应用，睡眠检测已暂停"
+        ProtectionNotice.AwaitingForegroundReentry -> "睡眠处理已完成；重新进入所选应用后恢复检测"
         is ProtectionNotice.TargetAppEntered -> "已进入所选应用；${notice.intervalMinutes}分钟后启动静止检测"
         ProtectionNotice.PhoneStill -> "手机已静止，等待连续静止约8秒"
         is ProtectionNotice.PhoneActive -> "检测到手机活动；传感器已停止，${notice.intervalMinutes}分钟后重新检测"
