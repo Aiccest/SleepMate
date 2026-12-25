@@ -115,7 +115,7 @@ internal fun reduceUsageActivityState(
         val previousStop = current.lastPackageStoppedTimestamp[packageName]
         if (previousStop != null && eventTimestampMs < previousStop) return
         current.lastPackageStoppedTimestamp[packageName] = maxOf(previousStop ?: Long.MIN_VALUE, eventTimestampMs)
-        val packagePrefix = "$packageName\\u0000"
+        val packagePrefix = "$packageName\u0000"
         val affectedKeys = current.lastLifecycleTimestampByActivity
             .filter { (key, timestamp) -> key.startsWith(packagePrefix) && timestamp <= eventTimestampMs }
             .keys.toList()
