@@ -202,22 +202,11 @@ internal fun reduceUsageActivityState(
             }
         }
         isUsageActivityStoppedEvent(eventType, sdkInt) -> {
-            // Without an instance ID, STOPPED may belong to an older same-class instance.
-            // Never consume RESUMED; clear PAUSED residue only when none remains resumed.
-            val resumedCount = resumed[activityKey] ?: 0
-            if (resumedCount == 0) {
-                pausedVisible.remove(activityKey)
-            } else {
-                val pausedRemaining = (pausedVisible[activityKey] ?: 0) - 1
-                if (pausedRemaining > 0) pausedVisible[activityKey] = pausedRemaining
-                else pausedVisible.remove(activityKey)
-            }
-
-            if ((pausedVisible[activityKey] ?: 0) + (resumed[activityKey] ?: 0) > 0) {
-                current.visibleActivityKeys.add(activityKey)
-            } else {
-                current.visibleActivityKeys.remove(activityKey)
-            }
+            // The timestamp guard above rejects an older STOPPED delivered after a newer
+            // lifecycle event. A valid STOPPED closes this Activity's reconstructed state.
+            resumed.remove(activityKey)
+            pausedVisible.remove(activityKey)
+            current.visibleActivityKeys.remove(activityKey)
         }
     }
 
