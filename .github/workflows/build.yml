@@ -40,6 +40,7 @@ on:
       - fix/visible-gate-plus-hardened-200
       - feature/camera-version-from-314
       - camera-381
+      - camera
 
 # Builds and artifact uploads need no repository write access.
 permissions:
