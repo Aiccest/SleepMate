@@ -309,7 +309,7 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
 
         assertEquals(1, state.resumedCounts["reader\u0000Main"])
-        assertTrue(state.pausedVisibleCounts.isEmpty())
+        assertEquals(1, state.pausedVisibleCounts["reader\u0000Main"])
         assertEquals(300L, state.lastLifecycleTimestampByActivity["reader\u0000Main"])
     }
 
@@ -326,15 +326,36 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun packageStoppedRejectsOlderResumeForPreviouslyUnseenActivity() {
+    fun classlessStoppedDoesNotClearKnownResumedActivity() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", null, Build.VERSION_CODES.Q, 200L)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Detail", Build.VERSION_CODES.Q, 150L)
 
-        assertTrue(state.visibleActivityKeys.isEmpty())
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Detail", Build.VERSION_CODES.Q, 300L)
-        assertTrue(state.visibleActivityKeys.contains("reader\u0000Detail"))
+        assertEquals(1, state.resumedCounts["reader\u0000Main"])
+        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
+    }
+
+    @Test
+    fun equalTimestampLifecycleEventsPreserveSameClassMultiplicity() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+
+        assertEquals(1, state.resumedCounts["reader\u0000Main"])
+        assertEquals(1, state.pausedVisibleCounts["reader\u0000Main"])
+    }
+
+    @Test
+    fun olderStoppedCannotConsumeNewerSameClassResumedInstance() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 150L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 300L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
+
+        assertEquals(1, state.resumedCounts["reader\u0000Main"])
+        assertEquals(1, state.pausedVisibleCounts["reader\u0000Main"])
     }
 
     @Test
