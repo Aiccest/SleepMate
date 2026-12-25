@@ -1487,12 +1487,30 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         fun dp(value: Int) = (value * density).toInt()
         val isLandscape = resources.configuration.orientation ==
             android.content.res.Configuration.ORIENTATION_LANDSCAPE
-        val landscapeCardHeightDp = if (isLandscape) {
-            (resources.displayMetrics.heightPixels / density).toInt().coerceIn(340, 420)
-        } else {
-            0
+        class OverlayRoot(context: Context) : android.widget.FrameLayout(context) {
+            var countdownView: View? = null
+            private var landscapeCountdownSizeApplied = false
+
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                if (
+                    isLandscape &&
+                    !landscapeCountdownSizeApplied &&
+                    MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY
+                ) {
+                    val availableHeightDp = MeasureSpec.getSize(heightMeasureSpec) / density
+                    val countdownSize = dp(if (availableHeightDp > 365f) 156 else 108)
+                    countdownView?.let { view ->
+                        view.layoutParams = (view.layoutParams as android.widget.LinearLayout.LayoutParams).apply {
+                            width = countdownSize
+                            height = countdownSize
+                        }
+                        landscapeCountdownSizeApplied = true
+                    }
+                }
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            }
         }
-        val root = android.widget.FrameLayout(this).apply {
+        val root = OverlayRoot(this).apply {
             // Deep graphite scrim: the app remains faintly visible underneath,
             // while the confirmation becomes the only visual focus.
             setBackgroundColor(android.graphics.Color.argb(150, 9, 11, 15))
@@ -1537,9 +1555,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             gravity = android.view.Gravity.CENTER
             setPadding(0, 0, 0, dp(22))
         }
-        val countdownSize = dp(
-            if (!isLandscape || landscapeCardHeightDp > 365) 156 else 108
-        )
+        val countdownSize = dp(156)
         val countdown = object : android.view.View(this) {
             private val trackPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                 color = android.graphics.Color.argb(75, 210, 218, 230)
@@ -1614,9 +1630,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             bottomMargin = dp(22)
         })
         content.addView(awake, android.widget.LinearLayout.LayoutParams(-1, dp(54)))
+        root.countdownView = countdown
         root.addView(content, android.widget.FrameLayout.LayoutParams(
             dp(320),
-            if (isLandscape) dp(landscapeCardHeightDp) else -2,
+            -2,
             android.view.Gravity.CENTER
         ).apply {
             leftMargin = dp(24)
