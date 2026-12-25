@@ -1530,14 +1530,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             gravity = android.view.Gravity.CENTER
             setPadding(0, 0, 0, dp(22))
         }
-        // Base the landscape decision on the actual full-screen overlay bounds,
-        // not the configuration flag (which can lag during rotation).
+        // Shrink only when the full-screen landscape height is within 360–420dp.
         val displaySize = android.graphics.Point()
         @Suppress("DEPRECATION")
         (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealSize(displaySize)
-        val isWideLandscape = displaySize.x > displaySize.y &&
-            displaySize.x / density > 360f
-        val countdownSize = dp(if (isWideLandscape) 120 else 156)
+        val landscapeHeightDp = displaySize.y / density
+        val shouldShrinkCountdown = displaySize.x > displaySize.y &&
+            landscapeHeightDp in 360f..420f
+        val countdownSize = dp(if (shouldShrinkCountdown) 120 else 156)
         val countdown = object : android.view.View(this) {
             private val trackPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                 color = android.graphics.Color.argb(75, 210, 218, 230)
