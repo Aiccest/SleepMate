@@ -36,6 +36,7 @@ on:
       - refactor/notification-state
       - fix/split-screen-foreground-selection
       - fix/visible-gate-plus-hardened-200
+      - feature/camera-version-from-314
 
 # Builds and artifact uploads need no repository write access.
 permissions:
@@ -111,6 +112,7 @@ jobs:
           test -s SleepMate-arm64-v8a.apk
 
       - name: Verify APK and runtime graph contain no camera components
+        if: github.ref != 'refs/heads/feature/camera-version-from-314'
         run: |
           aapt="$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt"
           "$aapt" dump permissions SleepMate-arm64-v8a.apk | tee /tmp/sleepmate-apk-permissions.txt
