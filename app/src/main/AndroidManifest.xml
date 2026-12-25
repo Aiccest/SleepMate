@@ -41,7 +41,7 @@
             android:foregroundServiceType="camera|specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="User-enabled continuous sleep protection monitors the selected foreground app and device motion; no standard foreground-service category covers this app-usage monitoring. It keeps a visible notification, can be stopped by the user at any time, shows a brief awake-confirmation prompt after inactivity, and pauses media and locks the device if unanswered." />
+                android:value="User-enabled sleep protection monitors the selected foreground app and device motion; after sustained stillness it briefly analyzes the front camera on-device, showing an awake-confirmation prompt only when eye state is inconclusive. It keeps a visible notification, can be stopped by the user at any time, and pauses media and locks the device when sleep is confirmed." />
         </service>
         <receiver
             android:name=".ProtectionBootReceiver"
