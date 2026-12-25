@@ -7,6 +7,7 @@ on:
     branches:
       - main
       - fix/split-screen-foreground-selection
+      - fix/visible-gate-plus-hardened-200
       - fix/selected-app-visible-state
       - fix/split-screen-foreground-ambiguity
   push:
