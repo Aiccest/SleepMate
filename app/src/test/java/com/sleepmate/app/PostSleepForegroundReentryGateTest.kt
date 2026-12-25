@@ -16,12 +16,23 @@ class PostSleepForegroundReentryGateTest {
     }
 
     @Test
-    fun notVisibleToForegroundReleasesGate() {
+    fun leavingSelectedAppVisibilityReleasesGateForNormalFlow() {
         val gate = PostSleepForegroundReentryGate()
         gate.arm(setOf("reader"))
 
-        assertTrue(gate.shouldSuppress(setOf("reader"), isVisible = false, isActuallyForeground = false))
+        assertTrue(gate.shouldSuppress(setOf("reader"), isVisible = true, isActuallyForeground = true))
+        assertFalse(gate.shouldSuppress(setOf("reader"), isVisible = false, isActuallyForeground = false))
+        assertFalse(gate.isArmed)
+        // Re-entry is no longer special-cased; the normal foreground flow owns it.
         assertFalse(gate.shouldSuppress(setOf("reader"), isVisible = true, isActuallyForeground = true))
+    }
+
+    @Test
+    fun firstSnapshotOutsideSelectedAppImmediatelyReturnsToNormalFlow() {
+        val gate = PostSleepForegroundReentryGate()
+        gate.arm(setOf("reader"))
+
+        assertFalse(gate.shouldSuppress(setOf("reader"), isVisible = false, isActuallyForeground = false))
         assertFalse(gate.isArmed)
     }
 
@@ -43,8 +54,8 @@ class PostSleepForegroundReentryGateTest {
 
         assertTrue(gate.shouldSuppress(setOf("reader"), isVisible = true, isActuallyForeground = true))
         assertTrue(gate.isArmed)
-        assertTrue(gate.shouldSuppress(setOf("reader"), isVisible = false, isActuallyForeground = false))
-        assertFalse(gate.shouldSuppress(setOf("reader"), isVisible = true, isActuallyForeground = true))
+        assertFalse(gate.shouldSuppress(setOf("reader"), isVisible = false, isActuallyForeground = false))
+        assertFalse(gate.isArmed)
     }
 
     @Test
