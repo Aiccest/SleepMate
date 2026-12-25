@@ -250,7 +250,7 @@ class UsageEventDeduplicationTest {
 
         assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
         assertEquals(1, state.resumedCounts["reader\u0000Main"])
-        assertTrue(state.pausedVisibleCounts.isEmpty())
+        assertEquals(1, state.pausedVisibleCounts["reader\u0000Main"])
     }
 
     @Test
