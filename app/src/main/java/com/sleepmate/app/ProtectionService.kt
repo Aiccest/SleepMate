@@ -649,6 +649,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // With no selected targets there is nothing to monitor. Avoid checking
         // Usage Access/keyguard state or replaying UsageEvents until a target exists.
         if (selected.isEmpty()) {
+            postSleepReentryGate.clear()
             lastUsageEventQueryAt = 0L
             lastInitialUsageRecoveryAttemptElapsedMs = 0L
             lastForegroundEventTimestamp = 0L
@@ -1130,12 +1131,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         setTargetAppForeground(selectedAppActive)
         if (wasAwaitingPostSleepReentry && !suppressForPostSleepReentry &&
-            selectedForegroundState == SelectedAppForegroundState.FOREGROUND &&
             targetAppForeground == true
         ) {
             // The target may already have been considered visible as a split-screen
-            // window, so its Boolean visibility did not change on real foreground re-entry.
-            // Resume the normal interval explicitly when the gate is released.
+            // window, so its Boolean visibility may not change when the gate is released.
+            // A changed selection follows the normal visibility policy; the same selection
+            // releases only on an actual FOREGROUND snapshot.
             val intervalMinutes = DetectionIntervalPreferences.getMinutes(this)
             lastActivityAt = SystemClock.elapsedRealtime()
             stillSince = 0L
@@ -1256,7 +1257,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (protectionJob?.isCompleted != false) {
                 triggered.set(false)
             }
-            updateNotification(ProtectionNotice.TargetAppLeft)
+            updateNotification(
+                if (postSleepReentryGate.isArmed) {
+                    ProtectionNotice.AwaitingForegroundReentry
+                } else {
+                    ProtectionNotice.TargetAppLeft
+                }
+            )
         }
     }
 
