@@ -669,7 +669,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             return false
         }
         if (!hasUsageAccess()) {
-            markForegroundStateUnknown("使用情况访问权限不可用", resetRecoveryThrottle = true)
+            markForegroundStateUnknown(
+                "使用情况访问权限不可用",
+                resetRecoveryThrottle = true,
+                notificationReason = ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
+            )
             return false
         }
         // UsageEvents timestamps use wall-clock time, but retry throttling must
@@ -1191,7 +1195,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private fun markForegroundStateUnknown(
         reason: String,
         resetRecoveryThrottle: Boolean = false,
-        notificationReason: ProtectionNotice.ForegroundUnknownReason = ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS,
+        notificationReason: ProtectionNotice.ForegroundUnknownReason = ProtectionNotice.ForegroundUnknownReason.RETRYING,
         preserveUsageEventState: Boolean = false
     ) {
         val wasKnown = targetAppForeground != null
