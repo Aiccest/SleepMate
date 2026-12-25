@@ -227,7 +227,8 @@ internal fun reduceUsageActivityState(
  * The business layer has three meaningful selected-app states:
  * 0 = not visible, 1 = latest resumed app, fake-1 = visible but another app
  * resumed more recently (for example a split-screen or floating window).
- * Null is reserved for a snapshot with no reconstructed visible Activity.
+ * This resolver consumes a completed UsageEvents snapshot, so an empty visible
+ * set means 0; query/replay failures are represented separately as UNKNOWN.
  */
 internal enum class SelectedAppForegroundState {
     NOT_VISIBLE,
@@ -267,7 +268,7 @@ internal fun SelectedAppForegroundState.isSelectedAppActive(): Boolean? = when (
     SelectedAppForegroundState.UNKNOWN -> null
 }
 
-/** Compatibility helper for callers that only need visible/not-visible. */
+/** Maps a completed reducer snapshot to visible/not-visible; query failures must not call this helper. */
 internal fun isSelectedAppVisible(
     visibleActivityKeys: Set<String>,
     selectedPackages: Set<String>
