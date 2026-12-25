@@ -1488,16 +1488,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val isLandscape = resources.configuration.orientation ==
             android.content.res.Configuration.ORIENTATION_LANDSCAPE
         class OverlayRoot(context: Context) : android.widget.FrameLayout(context) {
-            var countdownView: View? = null
+            var countdownView: android.view.View? = null
             private var landscapeCountdownSizeApplied = false
 
             override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
                 if (
                     isLandscape &&
                     !landscapeCountdownSizeApplied &&
-                    MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY
+                    android.view.View.MeasureSpec.getMode(heightMeasureSpec) == android.view.View.MeasureSpec.EXACTLY
                 ) {
-                    val availableHeightDp = MeasureSpec.getSize(heightMeasureSpec) / density
+                    val availableHeightDp = android.view.View.MeasureSpec.getSize(heightMeasureSpec) / density
                     val countdownSize = dp(if (availableHeightDp > 365f) 156 else 108)
                     countdownView?.let { view ->
                         view.layoutParams = (view.layoutParams as android.widget.LinearLayout.LayoutParams).apply {
