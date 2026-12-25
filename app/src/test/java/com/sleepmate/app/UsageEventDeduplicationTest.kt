@@ -301,6 +301,20 @@ class UsageEventDeduplicationTest {
 
 
     @Test
+    fun lifecycleTimestampsAreIndependentAcrossActivityClasses() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Detail", Build.VERSION_CODES.Q, 300L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
+
+        assertEquals(1, state.resumedCounts["reader\u0000Detail"])
+        assertFalse(state.resumedCounts.containsKey("reader\u0000Main"))
+        assertTrue(state.pausedVisibleCounts.containsKey("reader\u0000Main"))
+        assertEquals(300L, state.lastLifecycleTimestampByActivity["reader\u0000Detail"])
+        assertEquals(200L, state.lastLifecycleTimestampByActivity["reader\u0000Main"])
+    }
+
+    @Test
     fun olderPausedCannotOverrideNewerResumedActivity() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
