@@ -1485,6 +1485,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
+        val isLandscape = resources.configuration.orientation ==
+            android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val landscapeCardHeightDp = if (isLandscape) {
+            (resources.displayMetrics.heightPixels / density).toInt().coerceIn(340, 420)
+        } else {
+            0
+        }
         val root = android.widget.FrameLayout(this).apply {
             // Deep graphite scrim: the app remains faintly visible underneath,
             // while the confirmation becomes the only visual focus.
@@ -1530,7 +1537,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             gravity = android.view.Gravity.CENTER
             setPadding(0, 0, 0, dp(22))
         }
-        val countdownSize = dp(156)
+        val countdownSize = dp(
+            if (!isLandscape || landscapeCardHeightDp > 365) 156 else 108
+        )
         val countdown = object : android.view.View(this) {
             private val trackPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                 color = android.graphics.Color.argb(75, 210, 218, 230)
@@ -1606,7 +1615,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         })
         content.addView(awake, android.widget.LinearLayout.LayoutParams(-1, dp(54)))
         root.addView(content, android.widget.FrameLayout.LayoutParams(
-            dp(320), -2, android.view.Gravity.CENTER
+            dp(320),
+            if (isLandscape) dp(landscapeCardHeightDp) else -2,
+            android.view.Gravity.CENTER
         ).apply {
             leftMargin = dp(24)
             rightMargin = dp(24)
