@@ -1530,33 +1530,36 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             gravity = android.view.Gravity.CENTER
             setPadding(0, 0, 0, dp(22))
         }
-        val countdownScale = if (
-            resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-        ) 120f / 156f else 1f
-        fun countdownDp(value: Int) = (dp(value) * countdownScale).toInt()
-        val countdownSize = dp(if (countdownScale < 1f) 120 else 156)
+        // Base the landscape decision on the actual full-screen overlay bounds,
+        // not the configuration flag (which can lag during rotation).
+        val displaySize = android.graphics.Point()
+        @Suppress("DEPRECATION")
+        (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealSize(displaySize)
+        val isWideLandscape = displaySize.x > displaySize.y &&
+            displaySize.x / density > 360f
+        val countdownSize = dp(if (isWideLandscape) 120 else 156)
         val countdown = object : android.view.View(this) {
             private val trackPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                 color = android.graphics.Color.argb(75, 210, 218, 230)
                 style = android.graphics.Paint.Style.STROKE
-                strokeWidth = countdownDp(5).toFloat()
+                strokeWidth = dp(5).toFloat()
                 strokeCap = android.graphics.Paint.Cap.ROUND
             }
             private val progressPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                 color = android.graphics.Color.rgb(222, 228, 238)
                 style = android.graphics.Paint.Style.STROKE
-                strokeWidth = countdownDp(5).toFloat()
+                strokeWidth = dp(5).toFloat()
                 strokeCap = android.graphics.Paint.Cap.ROUND
             }
             private val numberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                 color = android.graphics.Color.WHITE
-                textSize = countdownDp(43).toFloat()
+                textSize = dp(43).toFloat()
                 textAlign = android.graphics.Paint.Align.CENTER
                 typeface = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL)
             }
             private val unitPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                 color = android.graphics.Color.rgb(157, 165, 178)
-                textSize = countdownDp(11).toFloat()
+                textSize = dp(11).toFloat()
                 textAlign = android.graphics.Paint.Align.CENTER
                 letterSpacing = 0f
             }
@@ -1564,7 +1567,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 set(value) { field = value.coerceIn(0f, 1f); invalidate() }
             override fun onDraw(canvas: android.graphics.Canvas) {
                 super.onDraw(canvas)
-                val inset = countdownDp(9).toFloat()
+                val inset = dp(9).toFloat()
                 val bounds = android.graphics.RectF(inset, inset, width - inset, height - inset)
                 canvas.drawArc(bounds, 0f, 360f, false, trackPaint)
                 if (remainingFraction > 0f) {
@@ -1572,9 +1575,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 val seconds = kotlin.math.ceil(10f * remainingFraction).toInt().coerceAtLeast(0)
                 val centerX = width / 2f
-                val numberBaseline = height / 2f - (numberPaint.ascent() + numberPaint.descent()) / 2f - countdownDp(5)
+                val numberBaseline = height / 2f - (numberPaint.ascent() + numberPaint.descent()) / 2f - dp(5)
                 canvas.drawText(seconds.toString(), centerX, numberBaseline, numberPaint)
-                canvas.drawText("秒", centerX, numberBaseline + countdownDp(25), unitPaint)
+                canvas.drawText("秒", centerX, numberBaseline + dp(25), unitPaint)
             }
         }
         val awake = android.widget.Button(this).apply {
