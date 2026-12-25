@@ -1582,10 +1582,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private fun startCameraCheck() {
         if (cameraJob?.isActive == true) return
         if (isKeyguardLockedSafely()) {
-            markForegroundStateUnknown(
-                reason = "设备在相机窗口启动前进入锁屏状态",
-                resetRecoveryThrottle = true,
-            )
+            stopDetectionWhileKeyguardLocked()
             return
         }
         cameraJob = scope.launch {
