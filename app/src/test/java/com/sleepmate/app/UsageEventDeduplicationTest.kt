@@ -315,6 +315,22 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
+    fun latestResumedActivityUsesLifecycleTimestampNotArrivalOrder() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main",
+            Build.VERSION_CODES.Q, 300L
+        )
+        reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Detail",
+            Build.VERSION_CODES.Q, 200L
+        )
+
+        // Detail arrived last, but Main has the newer lifecycle timestamp.
+        assertEquals("reader\\u0000Main", state.latestActivityKey)
+    }
+
+    @Test
     fun olderPausedCannotOverrideNewerResumedActivity() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
