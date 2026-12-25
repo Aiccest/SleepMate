@@ -656,7 +656,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             processedUsageEvents.clear()
             lastForegroundPackage = null
             lastLoggedForegroundSnapshot = null
-            setTargetAppForeground(active = false, actualForeground = false)
+            setTargetAppForeground(
+                active = false,
+                selectedForegroundState = SelectedAppForegroundState.NOT_VISIBLE
+            )
             return true
         }
         if (isKeyguardLockedSafely()) {
@@ -1125,7 +1128,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         setTargetAppForeground(
             active = selectedAppActive,
-            actualForeground = selectedForegroundState == SelectedAppForegroundState.FOREGROUND
+            selectedForegroundState = selectedForegroundState
         )
         return true
     }
@@ -1202,17 +1205,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         updateNotification(ProtectionNotice.ForegroundStateUnknown(notificationReason))
     }
 
-    private fun setTargetAppForeground(active: Boolean, actualForeground: Boolean) {
+    private fun setTargetAppForeground(
+        active: Boolean,
+        selectedForegroundState: SelectedAppForegroundState
+    ) {
         val previous = targetAppForeground
         targetAppForeground = active
         if (awaitingSelectedAppForegroundAfterSleep) {
             if (!shouldReleaseSleepCompletionHold(
                     awaitingForegroundReentry = true,
-                    selectedForegroundState = if (actualForeground) {
-                        SelectedAppForegroundState.FOREGROUND
-                    } else {
-                        SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND
-                    }
+                    selectedForegroundState = selectedForegroundState
                 )
             ) {
                 // A leftover PiP/floating window is visible, but it is not a
