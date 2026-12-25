@@ -1129,8 +1129,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             )
             lastLoggedForegroundSnapshot = foregroundSnapshot
         }
+        val previousTargetAppForeground = targetAppForeground
         setTargetAppForeground(selectedAppActive)
         if (wasAwaitingPostSleepReentry && !suppressForPostSleepReentry &&
+            previousTargetAppForeground == true &&
             targetAppForeground == true && protectionJob?.isActive != true
         ) {
             // The target may already have been considered visible as a split-screen
