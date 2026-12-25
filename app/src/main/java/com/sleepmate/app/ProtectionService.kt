@@ -1485,6 +1485,18 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
+        val root = android.widget.FrameLayout(this).apply {
+            // Deep graphite scrim: the app remains faintly visible underneath,
+            // while the confirmation becomes the only visual focus.
+            setBackgroundColor(android.graphics.Color.argb(150, 9, 11, 15))
+            isClickable = true
+            systemUiVisibility = (
+                android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                    android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                )
+        }
         val displaySize = android.graphics.Point()
         @Suppress("DEPRECATION")
         (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealSize(displaySize)
