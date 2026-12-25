@@ -631,6 +631,8 @@ private fun SleepMateApp(activity: MainActivity) {
                     onAbout = { screen = Screen.ABOUT.name },
                     onLogs = { screen = Screen.LOGS.name },
                     onTheme = { screen = Screen.THEME.name },
+                    cameraGranted = activity.cameraGranted,
+                    onRequestCamera = { activity.requestCamera() },
                     onRecognitionExperiment = { screen = Screen.RECOGNITION_EXPERIMENT.name },
                     onTestLock = {
                         try {
@@ -851,6 +853,9 @@ private fun HomeScreen(
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("权限状态", style = MaterialTheme.typography.titleMedium)
+                PermissionLine("摄像头权限", cameraGranted) {
+                    onRequestCamera()
+                }
                 PermissionLine(
                     "运行通知",
                     activity.notificationsGranted,
@@ -929,6 +934,8 @@ private fun SettingsScreen(
     onAbout: () -> Unit,
     onLogs: () -> Unit,
     onTheme: () -> Unit,
+    cameraGranted: Boolean,
+    onRequestCamera: () -> Unit,
     onRecognitionExperiment: () -> Unit,
     onTestLock: () -> Unit
 ) {
@@ -1096,25 +1103,26 @@ private fun StrategyScreen(onBack: () -> Unit) {
         ) {
             PageContentCard {
                 Text("权限用途说明", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("睡眠确认：等待间隔和手机静止条件满足后，显示悬浮提示“你还醒着吗？”，不采集图像或使用摄像头。")
+                Text("摄像头识别：设定间隔到期且手机连续静止约8秒后，短时启用前置摄像头识别人脸和双眼状态；无法可靠判断时显示“你还醒着吗？”确认叠层。")
+                Text("摄像头权限：用于上述短时前置摄像头识别；图像只在本机处理，不上传摄像头画面或人脸数据。")
                 Text("使用情况访问：用于识别当前处于前台的应用，以便只在你选择的应用中启动监测。")
                 Text("运行通知：用于显示前台服务运行通知。Android 13及以上可能询问通知权限，但它不是启动监测的前置条件；未开启时不主动弹出授权请求。")
-                Text("悬浮窗：用于显示“你还醒着吗？”确认叠层；这是无摄像头确认流程所需的系统特殊访问权限，必须由用户在系统界面授予。")
+                Text("悬浮窗：用于摄像头结果无法可靠判断时显示“你还醒着吗？”确认叠层；必须由用户在系统界面授予。")
                 Text("设备管理员：用于在确认符合保护条件后锁定屏幕；属于可选的系统授权，必须由用户在系统界面确认。")
             }
             PageContentCard {
                 Text("工作流程", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("1. 只在你选择的应用处于前台时进行睡眠监测；离开所选应用或屏幕熄灭时，暂停睡眠检测。")
-                Text("2. 应用进入前台后，先按设定间隔等待，再通过运动传感器判断手机是否静止。满足条件后显示睡眠确认叠层。")
-                Text("3. 叠层显示“你还醒着吗？”。点击“我还醒着”会结束本轮并按设定间隔重新检测；10秒内没有响应则进入保护流程。")
-                Text("4. 10秒内未收到“我还醒着”的响应时，进入省电流程：尝试暂停媒体并返回桌面，最多等待约1.5秒确认；未确认也继续。设备管理员权限已启用时执行锁屏，未启用时无法自动锁屏。")
-                Text("5. 每轮提示结束后撤销叠层并停止运动传感器，避免无必要的后台运行。")
+                Text("2. 应用进入前台后，先按设定间隔等待，再通过运动传感器判断手机是否连续静止约8秒。")
+                Text("3. 满足静止条件后，前置摄像头最多识别5秒：确认双眼睁开则按设定间隔复查；可靠闭眼证据直接进入保护流程；结果不可靠时才显示“你还醒着吗？”确认叠层。")
+                Text("4. 确认叠层显示后，点击“我还醒着”会结束本轮并按设定间隔重新检测；10秒内没有响应则进入省电流程。")
+                Text("5. 省电流程尝试暂停媒体并返回桌面，最多等待约1.5秒确认；未确认也继续。设备管理员权限已启用时执行锁屏，未启用时无法自动锁屏。每轮结束后停止摄像头和运动传感器。")
             }
             PageContentCard {
                 Text("隐私与系统限制", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("无摄像头版本不会申请摄像头权限，不采集、处理或上传摄像头画面及人脸数据。")
+                Text("摄像头只在所选应用处于前台、等待间隔结束且手机连续静止约8秒后短时启用；识别在本机处理，不上传摄像头画面或人脸数据。")
                 Text("普通应用无法可靠读取其他应用内的全部触摸或按键操作；因此首页选择的首次等待间隔只是等待时长，不代表系统精确识别了这段时间内完全没有触摸。此流程不增加无障碍权限。")
-                Text("叠层提示依赖 Android 悬浮窗权限；前台应用识别依赖 Android 使用情况访问权限。系统多窗口和厂商后台策略可能影响识别与叠层显示。")
+                Text("摄像头识别依赖摄像头权限；前台应用识别依赖 Android 使用情况访问权限；结果不可靠时的叠层提示依赖悬浮窗权限。系统多窗口和厂商后台策略可能影响识别与叠层显示。")
                 Text("以上为当前实现策略，不代表睡眠识别准确率、后台准点运行或省电效果已经通过真机验证。")
             }
         }
@@ -1447,7 +1455,7 @@ private fun AboutScreen(activity: MainActivity, onBack: () -> Unit) {
                 AboutLine("项目用途", "适合看手机容易犯困的你。看视频、刷短视频、阅读时，不知不觉就容易睡着？SleepMate 帮助监测你的使用状态，在符合条件时自动采取保护措施，减少手机一直亮屏运行的情况。")
                 AboutLine("版本", versionName)
                 AboutLine("项目状态", "自动化单元测试、Android Lint 与 ARM64 Release 构建状态以当前分支 CI 结果为准；尚未完成全面真机验证。")
-                AboutLine("隐私原则", "无摄像头版本不采集摄像头画面或人脸数据；监测状态在本机处理。")
+                AboutLine("隐私原则", "摄像头仅在满足静止监测条件后短时启用；图像和人脸识别均在本机处理，不上传摄像头画面或人脸数据。")
             }
         }
     }
