@@ -428,14 +428,27 @@ class UsageEventDeduplicationTest {
 
 
     @Test
-    fun stoppedWithoutPausedDoesNotConsumeResumedCountWithoutInstanceId() {
+    fun stoppedWithoutPausedClearsResumedActivityState() {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
 
-        assertTrue(state.resumedActivityKeys.contains("reader\u0000Main"))
-        assertTrue(state.visibleActivityKeys.contains("reader\u0000Main"))
-        assertEquals(1, state.resumedCounts["reader\u0000Main"])
+        assertFalse(state.resumedActivityKeys.contains("reader\\u0000Main"))
+        assertFalse(state.visibleActivityKeys.contains("reader\\u0000Main"))
+        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
+        assertTrue(state.resumedCounts.isEmpty())
+    }
+
+    @Test
+    fun activityCanBecomeVisibleAgainAfterStoppedClearsPreviousResume() {
+        val state = UsageActivityState()
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_STOPPED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
+        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 300L)
+
+        assertEquals(1, state.resumedCounts["reader\\u0000Main"])
+        assertTrue(state.visibleActivityKeys.contains("reader\\u0000Main"))
+        assertTrue(state.pausedVisibleActivityKeys.isEmpty())
     }
 
     @Test
