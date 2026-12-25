@@ -309,7 +309,7 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
 
         assertEquals(1, state.resumedCounts["reader\\u0000Main"])
-        assertTrue(state.pausedVisibleCounts.isEmpty())
+        assertEquals(1, state.pausedVisibleCounts["reader\\u0000Main"])
         assertEquals(300L, state.lastLifecycleTimestampByActivity["reader\\u0000Main"])
     }
 
