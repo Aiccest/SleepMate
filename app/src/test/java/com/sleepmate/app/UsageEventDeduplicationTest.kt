@@ -306,8 +306,11 @@ class UsageEventDeduplicationTest {
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 150L)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 300L)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
+        val stalePauseAccepted = reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 200L
+        )
 
+        assertFalse(stalePauseAccepted)
         assertEquals(1, state.resumedCounts["reader\u0000Main"])
         assertEquals(1, state.pausedVisibleCounts["reader\u0000Main"])
         assertEquals(300L, state.lastLifecycleTimestampByActivity["reader\u0000Main"])
@@ -318,8 +321,11 @@ class UsageEventDeduplicationTest {
         val state = UsageActivityState()
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 100L)
         reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_PAUSED, "reader", "Main", Build.VERSION_CODES.Q, 300L)
-        reduceUsageActivityState(state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 200L)
+        val staleResumeAccepted = reduceUsageActivityState(
+            state, UsageEvents.Event.ACTIVITY_RESUMED, "reader", "Main", Build.VERSION_CODES.Q, 200L
+        )
 
+        assertFalse(staleResumeAccepted)
         assertFalse(state.resumedCounts.containsKey("reader\u0000Main"))
         assertTrue(state.pausedVisibleCounts.containsKey("reader\u0000Main"))
         assertEquals(300L, state.lastLifecycleTimestampByActivity["reader\u0000Main"])
