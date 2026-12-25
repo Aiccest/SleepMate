@@ -126,7 +126,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     )
     internal data class ExperimentRecognitionSnapshot(
         val frameWidth: Int, val frameHeight: Int, val faces: List<ExperimentFaceSnapshot>,
-        val targetIndex: Int?, val diagnosticItems: List<Pair<String, String>>, val frameBitmap: Bitmap
+        val targetIndex: Int?, val frameBitmap: Bitmap
     )
     private data class CameraWindowResult(val analysisWindowValid: Boolean, val awakeConfirmed: Boolean, val sleepCandidate: Boolean)
     private data class CameraFrameAdmission(
@@ -3202,34 +3202,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                         )
                                     },
                                     targetIndex = recognizedFrame.quality.targetIndex,
-                                    diagnosticItems = buildList {
-                                        val quality = recognizedFrame.quality
-                                        val validation = recognizedFrame.validation
-                                        val left = quality.leftEyeProbability
-                                            ?.takeIf { it.isFinite() && it in 0f..1f }
-                                            ?.let { String.format(java.util.Locale.US, "%.2f", it) } ?: "—"
-                                        val right = quality.rightEyeProbability
-                                            ?.takeIf { it.isFinite() && it in 0f..1f }
-                                            ?.let { String.format(java.util.Locale.US, "%.2f", it) } ?: "—"
-                                        add("输入帧" to "${proxy.width}×${proxy.height}")
-                                        add("识别坐标帧" to "${orientedWidth}×${orientedHeight}")
-                                        add("人脸 / 合格" to "${quality.faceCount} / ${quality.acceptedFaceCount}")
-                                        add("目标" to (quality.targetIndex?.let { "F${it + 1}" } ?: "无"))
-                                        add("左眼概率" to left)
-                                        add("右眼概率" to right)
-                                        add("ML Kit 耗时" to String.format(java.util.Locale.US, "%.1f ms", detection.elapsedNanos / 1_000_000.0))
-                                        add("识别状态" to quality.frameState.toString())
-                                        add("未知原因" to (quality.unknownCause ?: "无"))
-                                        add("CameraX 方向" to "${normalizeCameraRotationDegrees(proxy.imageInfo.rotationDegrees)}°")
-                                        add("证据方向" to "${detection.evidenceOrientationDegrees}°")
-                                        add("恢复尝试" to "${detection.recoveryAttempts} 次")
-                                        validation.rejectionReasons.forEachIndexed { index, reason ->
-                                            add("候选 F${index + 1}" to (reason ?: "通过"))
-                                        }
-                                        if (validation.rejectionReasons.isEmpty()) {
-                                            add("候选校验" to "无检测人脸")
-                                        }
-                                    },
                                     frameBitmap = experimentBitmap
                                 )
                                 experimentBitmapPublished = true
