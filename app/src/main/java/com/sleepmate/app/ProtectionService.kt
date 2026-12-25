@@ -1597,7 +1597,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             when {
                 result != null && result.analysisWindowValid && result.sleepCandidate -> {
                     SleepMateLog.record(this@ProtectionService, "camera decision: reliable bilateral closed-eye evidence")
-                    enterSleepCandidate("reliable_bilateral_closed_eye_evidence", targetPackage)
+                    onSleepConfirmed("reliable_bilateral_closed_eye_evidence")
                 }
 
                 result != null && result.analysisWindowValid && result.awakeConfirmed -> {
@@ -1617,7 +1617,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         else -> "eye_state_not_reliably_classified"
                     }
                     SleepMateLog.record(this@ProtectionService, "camera decision unresolved; showing no-camera confirmation; reason=$reason")
-                    showSleepPrompt(targetPackage)
+                    showSleepPrompt()
                 }
             }
         }
