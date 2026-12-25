@@ -1490,91 +1490,35 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealSize(displaySize)
         val isLandscape = displaySize.x > displaySize.y
 
-        val configuration = resources.configuration
-        @Suppress("DEPRECATION")
-        val localeTag = configuration.locale?.toString().orEmpty()
-        val landscapeLayoutConfigKey = listOf(
-            displaySize.x,
-            displaySize.y,
-            resources.displayMetrics.densityDpi,
-            configuration.screenWidthDp,
-            configuration.screenHeightDp,
-            configuration.fontScale,
-            configuration.layoutDirection,
-            configuration.uiMode,
-            localeTag
-        ).joinToString("|")
-        val layoutPreferences = getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-        val cachedConfigKey = layoutPreferences.getString("landscape_overlay_card_config", null)
-        val cachedCardHeight = layoutPreferences.getInt("landscape_overlay_card_height_px", 0)
-        val cachedCountdownSize = layoutPreferences.getInt("landscape_overlay_countdown_size_px", 0)
-        val cachedLandscapeSize = if (
-            cachedConfigKey == landscapeLayoutConfigKey &&
-            cachedCardHeight > 0 &&
-            cachedCountdownSize > 0
-        ) {
-            cachedCardHeight to cachedCountdownSize
-        } else {
-            null
-        }
-
         class LandscapeCardLayout(
             context: Context,
             private val dp: (Int) -> Int,
-            private val density: Float,
-            private var cachedSize: Pair<Int, Int>?,
-            private val saveSize: (Int, Int) -> Unit
+            private val density: Float
         ) : android.widget.LinearLayout(context) {
             var countdownView: android.view.View? = null
 
             override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
                 val countdown = countdownView
                 val countdownParams = countdown?.layoutParams as? android.widget.LinearLayout.LayoutParams
-                val cached = cachedSize
-                if (cached != null && countdown != null && countdownParams != null) {
-                    if (countdownParams.width != cached.second || countdownParams.height != cached.second) {
-                        countdownParams.width = cached.second
-                        countdownParams.height = cached.second
-                        countdown.layoutParams = countdownParams
-                    }
-                    super.onMeasure(
-                        widthMeasureSpec,
-                        android.view.View.MeasureSpec.makeMeasureSpec(
-                            cached.first,
-                            android.view.View.MeasureSpec.EXACTLY
-                        )
-                    )
-                    return
+                if (countdown != null && countdownParams != null &&
+                    (countdownParams.width != dp(156) || countdownParams.height != dp(156))
+                ) {
+                    countdownParams.width = dp(156)
+                    countdownParams.height = dp(156)
+                    countdown.layoutParams = countdownParams
                 }
 
-                var countdownSize = dp(156)
-                var cardHeight = dp(360)
-
-                // Calibrate once for this display configuration. Later overlays
-                // reuse the measured dimensions without repeating the measurement loop.
-                for (iteration in 0 until 5) {
-                    if (countdown != null && countdownParams != null &&
-                        (countdownParams.width != countdownSize || countdownParams.height != countdownSize)
-                    ) {
-                        countdownParams.width = countdownSize
-                        countdownParams.height = countdownSize
-                        countdown.layoutParams = countdownParams
-                    }
-
-                    super.onMeasure(
-                        widthMeasureSpec,
-                        android.view.View.MeasureSpec.makeMeasureSpec(
-                            0,
-                            android.view.View.MeasureSpec.UNSPECIFIED
-                        )
+                // Use the original 156dp circle to determine the card's natural
+                // height, then select one fixed circle size for this layout.
+                super.onMeasure(
+                    widthMeasureSpec,
+                    android.view.View.MeasureSpec.makeMeasureSpec(
+                        0,
+                        android.view.View.MeasureSpec.UNSPECIFIED
                     )
-                    cardHeight = measuredHeight.coerceIn(dp(360), dp(420))
-                    val cardHeightDp = cardHeight / density
-                    val fraction = ((cardHeightDp - 360f) / 60f).coerceIn(0f, 1f)
-                    val nextCountdownSize = dp((120f + 36f * fraction).toInt())
-                    if (nextCountdownSize == countdownSize) break
-                    countdownSize = nextCountdownSize
-                }
+                )
+                val initialCardHeight = measuredHeight.coerceIn(dp(360), dp(420))
+                val countdownSize = if (initialCardHeight / density > 365f) dp(156) else dp(120)
 
                 if (countdown != null && countdownParams != null &&
                     (countdownParams.width != countdownSize || countdownParams.height != countdownSize)
@@ -1591,13 +1535,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         android.view.View.MeasureSpec.UNSPECIFIED
                     )
                 )
-                cardHeight = measuredHeight.coerceIn(dp(360), dp(420))
-                cachedSize = cardHeight to countdownSize
-                SleepMateLog.add(
-                    context,
-                    "横屏叠层尺寸测量结果；cardHeightPx=${cardHeight}；cardHeightDp=${cardHeight / density}；countdownSizePx=${countdownSize}；countdownSizeDp=${countdownSize / density}"
-                )
-                saveSize(cardHeight, countdownSize)
+                val cardHeight = measuredHeight.coerceIn(dp(360), dp(420))
                 super.onMeasure(
                     widthMeasureSpec,
                     android.view.View.MeasureSpec.makeMeasureSpec(
@@ -1609,13 +1547,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
 
         val content: android.widget.LinearLayout = if (isLandscape) {
-            LandscapeCardLayout(this, ::dp, density, cachedLandscapeSize) { cardHeight, countdownSize ->
-                layoutPreferences.edit()
-                    .putString("landscape_overlay_card_config", landscapeLayoutConfigKey)
-                    .putInt("landscape_overlay_card_height_px", cardHeight)
-                    .putInt("landscape_overlay_countdown_size_px", countdownSize)
-                    .apply()
-            }
+            LandscapeCardLayout(this, ::dp, density)
         } else {
             android.widget.LinearLayout(this)
         }.apply {
