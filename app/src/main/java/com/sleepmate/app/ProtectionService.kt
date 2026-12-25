@@ -4346,6 +4346,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     override fun onBind(intent: Intent): IBinder? {
         super.onBind(intent)
+        if (!runtimeInitialized) initializeRuntimeAfterForegroundPromotion()
         SleepMateLog.addCritical(
             this,
             "保护服务 onBind；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；action=${intent.action}；实例创建后=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；已有启动命令=$lastStartId"
