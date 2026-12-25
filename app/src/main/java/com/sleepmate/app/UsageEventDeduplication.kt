@@ -271,8 +271,8 @@ internal fun SelectedAppForegroundState.isSelectedAppActive(): Boolean? = when (
 internal fun isSelectedAppVisible(
     visibleActivityKeys: Set<String>,
     selectedPackages: Set<String>
-): Boolean? {
-    if (visibleActivityKeys.isEmpty()) return null
+): Boolean {
+    if (visibleActivityKeys.isEmpty()) return false
     return visibleActivityKeys.any { it.substringBefore('\u0000') in selectedPackages }
 }
 
