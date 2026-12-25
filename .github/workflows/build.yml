@@ -175,6 +175,8 @@ jobs:
           disable-animations: true
           script: |
             bash .github/scripts/wait-android-system-services.sh
+            # Give the emulator a real, deterministic keyguard for the unlock test.
+            adb shell locksettings set-pin 1234
             gradle --no-daemon connectedDebugAndroidTest -PtargetAbi=x86_64
 
   publish:
