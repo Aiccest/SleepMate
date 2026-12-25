@@ -1089,6 +1089,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val wasAwaitingPostSleepReentry = postSleepReentryGate.isArmed
         val suppressForPostSleepReentry = postSleepReentryGate.shouldSuppress(
             selected = selected,
+            isVisible = selectedForegroundState.isSelectedAppActive() == true,
             isActuallyForeground = selectedForegroundState == SelectedAppForegroundState.FOREGROUND
         )
         val selectedAppVisible = selectedForegroundState.isSelectedAppActive()
@@ -1135,10 +1136,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             previousTargetAppForeground == true &&
             targetAppForeground == true && protectionJob?.isActive != true
         ) {
-            // The target may already have been considered visible as a split-screen
-            // window, so its Boolean visibility may not change when the gate is released.
-            // A changed selection follows the normal visibility policy; the same selection
-            // releases only on an actual FOREGROUND snapshot.
+            // A 0→1 transition is scheduled by setTargetAppForeground().
+            // A fake-1→1 transition keeps the Boolean visibility true, so schedule here.
             val intervalMinutes = DetectionIntervalPreferences.getMinutes(this)
             lastActivityAt = SystemClock.elapsedRealtime()
             stillSince = 0L
