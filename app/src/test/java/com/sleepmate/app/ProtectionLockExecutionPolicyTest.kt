@@ -78,4 +78,32 @@ class ProtectionLockExecutionPolicyTest {
             )
         )
     }
+
+    @Test
+    fun sleepCompletionHoldIsReleasedOnlyWhenSelectedAppIsActuallyForeground() {
+        assertTrue(
+            shouldReleaseSleepCompletionHold(
+                awaitingForegroundReentry = true,
+                selectedForegroundState = SelectedAppForegroundState.FOREGROUND
+            )
+        )
+        assertFalse(
+            shouldReleaseSleepCompletionHold(
+                awaitingForegroundReentry = true,
+                selectedForegroundState = SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND
+            )
+        )
+        assertFalse(
+            shouldReleaseSleepCompletionHold(
+                awaitingForegroundReentry = true,
+                selectedForegroundState = SelectedAppForegroundState.NOT_VISIBLE
+            )
+        )
+        assertFalse(
+            shouldReleaseSleepCompletionHold(
+                awaitingForegroundReentry = false,
+                selectedForegroundState = SelectedAppForegroundState.FOREGROUND
+            )
+        )
+    }
 }
