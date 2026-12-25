@@ -4340,10 +4340,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
     }
 
-    private fun updateNotificationIfChanged(message: String) {
-        updateNotification(ProtectionNotice.WaitingForMonitoringConditions)
-    }
-
     override fun onBind(intent: Intent): IBinder? {
         super.onBind(intent)
         if (!runtimeInitialized) initializeRuntimeIfNeeded()
