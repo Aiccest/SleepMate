@@ -35,6 +35,7 @@ on:
       - simplify/3091-confirmed-sleep-execution
       - refactor/notification-state
       - fix/split-screen-foreground-selection
+      - fix/visible-gate-plus-hardened-200
 
 # Builds and artifact uploads need no repository write access.
 permissions:
