@@ -1530,7 +1530,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     )
                 )
                 val initialCardHeight = measuredHeight.coerceIn(dp(360), dp(420))
-                val countdownSize = if (initialCardHeight / density > 365f) dp(156) else dp(120)
+                val countdownSize = if (initialCardHeight / density > 365f) dp(156) else dp(110)
 
                 if (countdown != null && countdownParams != null &&
                     (countdownParams.width != countdownSize || countdownParams.height != countdownSize)
