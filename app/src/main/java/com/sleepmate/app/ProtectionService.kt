@@ -1177,7 +1177,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             processedUsageEvents.clear()
         }
         val hasActiveDetectionResources =
-            wasKnown || detectionJob?.isActive == true || awakeCheckOverlayController?.isShowing == true || sensorRegistered
+            wasKnown || detectionJob?.isActive == true || cameraJob?.isActive == true || awakeCheckOverlayController?.isShowing == true || sensorRegistered
         if (!hasActiveDetectionResources) {
             // The first foreground query can fail before any known state exists.
             // Avoid repeating teardown/logging when there is nothing to stop, but
@@ -1188,6 +1188,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         SleepMateLog.add(this, "所选应用前台状态变为未知：$reason；暂停检测但不判定为用户离开应用")
         detectionJob?.cancel()
         detectionJob = null
+        cameraJob?.cancel()
         // Unknown is not proof that the user left the selected app; dismiss any prompt until foreground state is known again.
         dismissSleepPrompt()
         if (sensorRegistered) {
@@ -1331,11 +1332,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     private fun stopDetectionWhileKeyguardLocked() {
         val hadDetectionWork = detectionJob?.isActive == true ||
+            cameraJob?.isActive == true ||
             stillSince != 0L ||
             sensorRegistered ||
             awakeCheckOverlayController?.isShowing == true
         detectionJob?.cancel()
         detectionJob = null
+        cameraJob?.cancel()
         stillSince = 0L
         if (awakeCheckOverlayController?.isShowing == true) dismissSleepPrompt()
         if (sensorRegistered) {
