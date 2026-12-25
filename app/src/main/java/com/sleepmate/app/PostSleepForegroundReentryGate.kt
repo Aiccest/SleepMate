@@ -1,15 +1,15 @@
 package com.sleepmate.app
 
 /**
- * Suppresses another detection cycle after HOME-only sleep handling.
+ * Prevents an immediate repeat after HOME-only sleep handling.
  *
- * The gate is released only after an observed non-foreground state (0 or fake-1)
- * transitions to actual foreground (1). A first snapshot of 1 is only a baseline:
- * it cannot prove that the user re-entered the selected app after the gate was armed.
+ * The gate ends as soon as the selected app is no longer visible: normal
+ * foreground monitoring then owns subsequent leave/re-entry transitions.
+ * If the app remains visible in split-screen or a floating window, the gate
+ * stays armed until it becomes the actual foreground app.
  */
 internal class PostSleepForegroundReentryGate {
     private enum class ObservedState {
-        NOT_VISIBLE,
         VISIBLE_NOT_FOREGROUND,
         FOREGROUND
     }
@@ -26,8 +26,9 @@ internal class PostSleepForegroundReentryGate {
     }
 
     /**
-     * Returns true while waiting for a confirmed transition into actual foreground.
-     * Both 0→1 and fake-1→1 count; remaining visible or receiving repeated snapshots do not.
+     * Returns true only while the post-sleep pause is still applicable.
+     * Leaving visibility returns control to the normal foreground state flow;
+     * visible-not-foreground → foreground also releases the gate.
      */
     fun shouldSuppress(
         selected: Set<String>,
@@ -40,10 +41,15 @@ internal class PostSleepForegroundReentryGate {
             return false
         }
 
-        val currentState = when {
-            isActuallyForeground -> ObservedState.FOREGROUND
-            isVisible -> ObservedState.VISIBLE_NOT_FOREGROUND
-            else -> ObservedState.NOT_VISIBLE
+        if (!isVisible) {
+            clear()
+            return false
+        }
+
+        val currentState = if (isActuallyForeground) {
+            ObservedState.FOREGROUND
+        } else {
+            ObservedState.VISIBLE_NOT_FOREGROUND
         }
         val previousState = lastObservedState
         lastObservedState = currentState
