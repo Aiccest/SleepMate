@@ -108,7 +108,7 @@ internal fun reduceUsageActivityState(
         current.lastLegacyLifecycleTimestamp = maxOf(previous ?: Long.MIN_VALUE, eventTimestampMs)
     }
 
-    if (eventTimestampMs != null && className != null) {
+    if (eventTimestampMs != null && sdkInt >= Build.VERSION_CODES.Q && className != null) {
         val previous = current.lastLifecycleTimestampByActivity[activityKey]
         if (previous != null && eventTimestampMs < previous) return false
     }
@@ -171,7 +171,7 @@ internal fun reduceUsageActivityState(
         }
     }
 
-    if (eventTimestampMs != null && className != null &&
+    if (eventTimestampMs != null && sdkInt >= Build.VERSION_CODES.Q && className != null &&
         (isUsageActivityResumedEvent(eventType, sdkInt) ||
             isUsageActivityPausedEvent(eventType, sdkInt) ||
             isUsageActivityStoppedEvent(eventType, sdkInt))
