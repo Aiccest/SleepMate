@@ -153,6 +153,16 @@ object SleepMateLog {
         }
     }
 
+    fun flushExperimentCameraBatch(context: Context) {
+        try {
+            synchronized(experimentLogLock) {
+                flushExperimentCameraBatchLocked(context)
+            }
+        } catch (error: Exception) {
+            reportAppendFailure(error)
+        }
+    }
+
     private fun flushExperimentCameraBatchLocked(context: Context) {
         if (pendingExperimentCameraEntries.isEmpty()) return
         val batch = pendingExperimentCameraEntries.toList()
