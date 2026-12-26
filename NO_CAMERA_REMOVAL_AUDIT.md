@@ -50,8 +50,12 @@ The run passed unit tests, Android lint, signed ARM64 release APK assembly, the 
 
 Run: https://github.com/Aiccest/SleepMate/actions/runs/51969753945
 
+## Camera-independent test coverage retained
+
+The deleted camera exposure test file also contained three camera-independent checks. Their coverage was retained in the existing focused test suites rather than discarded with the camera-only test class: same-second diagnostic ordering and legacy/capacity behavior in `SleepMateLogMergeTest`, and the interval value 16 normalization boundary in `DetectionIntervalPreferencesTest`.
+
 ## Verification boundary / remaining work
 
 - CI success verifies the build and automated checks; it does not replace installation and behavioral testing on a physical device.
 - Physical-device verification is still required for service start/stop, the full detection interval, the continuous-stillness trigger, overlay countdown/button, media pause, HOME navigation, device-admin lock, and portrait/landscape overlay presentation.
-- This audit records the focused method-level comparisons above; it does not claim that every line across every one of the 32 commits was manually reviewed.
+- This audit records the focused method-level comparisons above; it does not claim that every line across all 34 commits was manually reviewed.
