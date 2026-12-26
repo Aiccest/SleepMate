@@ -1387,7 +1387,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
 
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth().weight(1f),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = MaterialTheme.shapes.large
                 ) {
                     Column(Modifier.fillMaxSize().padding(12.dp)) {
                         Row(
