@@ -17,7 +17,7 @@ class SleepConfirmationTriggerTest {
         val start = CountDownLatch(1)
         val finished = CountDownLatch(32)
         val successfulAcquisitions = AtomicInteger(0)
-        val executor = Executors.newFixedThreadPool(8)
+        val executor = Executors.newFixedThreadPool(32)
 
         try {
             repeat(32) {
