@@ -246,7 +246,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         onHeartbeat = {
             SleepMateLog.add(
                 this,
-                "前台监测循环心跳（仅表示协程仍在运行）；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；循环活动=${foregroundMonitor.isActive}；屏幕亮起=$screenInteractive；前台状态已确认=${targetAppForeground != null}；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage"
+                "前台监测循环心跳（仅表示协程仍在运行）；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；心跳回调已触发；屏幕亮起=$screenInteractive；前台状态已确认=${targetAppForeground != null}；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage"
             )
         },
         onStarted = {
