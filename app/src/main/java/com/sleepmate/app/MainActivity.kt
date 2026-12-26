@@ -895,7 +895,7 @@ private fun HomeScreen(
                     activity.openAdminActivation()
                 }
                 Text(
-                    "设备管理员用于确认入睡后直接锁屏。未激活时仍可启动监测，但会尝试返回桌面，效果受系统限制。",
+                    "设备管理员用于入睡后锁屏。未激活仍可监测，但会尝试返回桌面，效果受系统限制。",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (activity.adminActive) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
                 )
