@@ -194,7 +194,7 @@ internal fun RecognitionExperimentScreen(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        PageHeader("识别实验", onBack)
+        PageHeader("识别实验", onBack, showBrand = true)
 
         Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             Column(
