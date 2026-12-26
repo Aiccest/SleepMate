@@ -238,6 +238,8 @@ internal fun RecognitionExperimentScreen(
                             )
                         }
                         if (snapshot != null && snapshot.frameWidth > 0 && snapshot.frameHeight > 0) {
+                            val targetMarkerColor = MaterialTheme.colorScheme.primary
+                            val secondaryMarkerColor = MaterialTheme.colorScheme.onSurfaceVariant
                             Canvas(Modifier.fillMaxSize()) {
                                 val scale = min(
                                     size.width / snapshot.frameWidth.toFloat(),
