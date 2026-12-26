@@ -100,7 +100,7 @@
     <string name="log_camera_diagnostics">カメラのフレーム別診断</string>
     <string name="log_camera_save_failed">カメラ診断の設定を保存できませんでした。再試行してください。</string>
     <string name="log_category_all">すべて</string>
-    <string name="log_category_runtime">通常</string>
+    <string name="log_category_runtime">実行</string>
     <string name="log_category_eyes">目</string>
     <string name="log_category_errors">エラー</string>
     <string name="log_time_range">期間</string>
