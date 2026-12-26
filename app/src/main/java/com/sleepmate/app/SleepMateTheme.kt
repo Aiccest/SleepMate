@@ -13,6 +13,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
+internal enum class ThemePalette(val label: String, val description: String) {
+    BLUE_TEAL("蓝青", "当前方案：冷蓝主色，青绿色用于状态强调"),
+    CLASSIC_PURPLE("经典紫", "Material 3 默认紫色系"),
+    SOFT_BLUE("柔和蓝灰", "浅蓝灰背景、白色卡片与稳重品牌蓝")
+}
+
 /**
  * SleepMate's visual system: calm, precise and modern, with restrained blue/teal accents.
  * It intentionally uses stable Material 3 primitives so older supported Android versions
