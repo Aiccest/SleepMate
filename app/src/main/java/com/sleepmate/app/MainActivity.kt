@@ -1109,7 +1109,7 @@ private fun StrategyScreen(onBack: () -> Unit) {
                 Text("1. 进入监测：仅当所选应用处于前台，或在分屏、小窗中仍可见时启动监测；全部不可见或屏幕熄灭时暂停。")
                 Text("2. 静止检测：按设定间隔等待，手机连续静止约8秒后显示确认叠层，等待响应最多10秒。")
                 Text("3. 睡眠确认：点击“我还醒着”则按间隔复查；等待超时仍未响应则进入保护流程。")
-                Text("4. 省电处理：未响应时尝试暂停媒体、返回桌面并锁屏（需要设备管理员权限）；处理结束后停止运动传感器。")
+                Text("4. 省电处理：未响应时尝试暂停媒体、返回桌面并锁屏（需要设备管理员权限）。")
             }
             PageContentCard {
                 Text("隐私与系统限制", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
