@@ -3951,11 +3951,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private fun onSleepConfirmed(reason: String) {
         // Camera evidence and overlay timeout can converge here. Commit the
         // decision exactly once before creating a protection job.
-        if (!triggered.compareAndSet(false, true)) {
+        if (!tryAcquireSleepConfirmation(triggered)) {
             SleepMateLog.add(this, "睡眠确认已处理；忽略重复触发 reason=$reason")
             return
         }
-        SleepMateLog.record(this, "sleep confirmed after no awake response reason=$reason")
+        SleepMateLog.record(this, "sleep confirmed reason=$reason")
         if (!launchProtectionExecution()) {
             // A previous execution can still be in its final completion window
             // after releasing the trigger (for example, HOME-only handling).
@@ -4682,3 +4682,7 @@ internal fun isCameraAnalysisDetached(
     providerReportsDetached: Boolean,
     analyzerCleared: Boolean = false
 ): Boolean = unbindSucceeded || providerReportsDetached || analyzerCleared
+
+
+internal fun tryAcquireSleepConfirmation(triggered: AtomicBoolean): Boolean =
+    triggered.compareAndSet(false, true)
