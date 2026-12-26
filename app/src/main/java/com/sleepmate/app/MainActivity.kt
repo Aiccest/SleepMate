@@ -36,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
@@ -555,6 +556,9 @@ private fun SleepMateApp(activity: MainActivity) {
     }
 
     MaterialTheme(colorScheme = if (useDarkTheme) darkColorScheme() else lightColorScheme()) {
+        SideEffect {
+            activity.window.statusBarColor = MaterialTheme.colorScheme.background.toArgb()
+        }
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             when (Screen.entries.firstOrNull { it.name == screen } ?: Screen.HOME) {
                 Screen.HOME -> HomeScreen(
@@ -688,12 +692,19 @@ private fun SleepMateApp(activity: MainActivity) {
 }
 
 @Composable
-internal fun PageHeader(title: String, onBack: () -> Unit) {
+internal fun PageHeader(title: String, onBack: () -> Unit, showBrand: Boolean = false) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        if (showBrand) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("SLEEPMATE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            }
+        } else {
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        }
         Spacer(Modifier.weight(1f))
         TextButton(onClick = onBack) { Text("返回 ›") }
     }
@@ -936,7 +947,7 @@ private fun SettingsScreen(
     onTestLock: () -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
-        PageHeader("设置", onBack)
+        PageHeader("设置", onBack, showBrand = true)
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
