@@ -79,4 +79,13 @@
 <string name="about_privacy_no_camera">As confirmações e o status são processados localmente. Registros pessoais e dados de sono não são enviados.</string>
 <string name="about_learn_more">Saiba mais sobre o SleepMate</string>
 <string name="unknown">Desconhecida</string>
+    <string name="content_description_app_icon">Ícone do app</string>
+    <string name="theme_entry_subtitle">Seguir o sistema ou escolher o tema claro ou escuro</string>
+    <string name="recognition_experiment">Teste de reconhecimento</string>
+    <string name="recognition_experiment_subtitle">Usa o mesmo sistema de reconhecimento pela câmera do monitoramento</string>
+    <string name="logs">Registros de execução</string>
+    <string name="logs_subtitle">Veja os registros recentes para ajudar a identificar problemas</string>
+    <string name="about">Sobre o SleepMate</string>
+    <string name="about_subtitle">Objetivo, versão, privacidade e informações do projeto</string>
+    <string name="tagline">Durma tranquilo e deixe o celular descansar também.</string>
 </resources>
