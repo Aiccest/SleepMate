@@ -1035,7 +1035,7 @@ private fun MonitorAppsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "所选应用在前台或分屏/小窗中仍可见时启动监测",
+                    "使用所选应用可见时启动监测",
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
