@@ -17,19 +17,19 @@
     <string name="notice_recovery_system_rejected">시스템이 복구를 허용하기를 기다리는 중입니다</string>
     <string name="notice_recovery_open_app">보호를 복구하려면 앱을 여세요</string>
     <string name="notification_channel_protection">SleepMate 보호 상태</string>
-    <string name="notice_waiting_conditions">수면 보호가 켜져 있으며 모니터링 조건을 기다리는 중입니다</string>
-    <string name="notice_foreground_recovering">선택한 앱 상태를 복원하는 중입니다. 확인될 때까지 감지를 일시 중지합니다</string>
-    <string name="notice_unknown_check_usage">선택한 앱 상태를 확인할 수 없습니다. 사용 정보 접근 권한을 확인하세요</string>
-    <string name="notice_unknown_retrying">선택한 앱 상태를 아직 확인할 수 없습니다. 다시 시도하는 중입니다</string>
-    <string name="notice_unknown_waiting_unlock">화면이 잠겨 있습니다. 잠금 해제 후 선택한 앱 상태를 다시 확인합니다</string>
-    <string name="notice_target_left">선택한 앱을 벗어나 수면 감지를 일시 중지했습니다</string>
-    <string name="notice_awaiting_reentry">수면 처리 후 감지가 일시 중지되었습니다. 선택한 앱 상태가 명확히 바뀌기를 기다립니다</string>
-    <string name="notice_target_entered">선택한 앱에 진입했습니다. %1$d분 후 정지 감지를 시작합니다</string>
-    <string name="notice_phone_still">휴대전화가 정지했습니다. 약 8초간 연속 정지를 기다립니다</string>
-    <string name="notice_phone_active">휴대전화 움직임이 감지되어 센서를 중지했습니다. %1$d분 후 다시 확인합니다</string>
-    <string name="notice_overlay_permission">수면 확인 메시지를 표시하려면 다른 앱 위에 표시 권한을 허용하세요</string>
-    <string name="notice_awake_confirmed">깨어 있음을 확인했습니다. %1$d분 후 다시 확인합니다</string>
-    <string name="notice_recovery_system_rejected">시스템이 복구를 허용하기를 기다리는 중입니다</string>
-    <string name="notice_recovery_open_app">보호를 복구하려면 앱을 여세요</string>
-    <string name="notification_channel_protection">SleepMate 보호 상태</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </resources>
