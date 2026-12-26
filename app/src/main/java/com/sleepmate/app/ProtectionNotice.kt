@@ -41,7 +41,7 @@ internal object ProtectionNoticeText {
                 "正在恢复所选应用状态；确认前暂不启动检测"
         }
         ProtectionNotice.TargetAppLeft -> "已离开所选应用，睡眠检测已暂停"
-        ProtectionNotice.AwaitingForegroundReentry -> "睡眠处理已完成；重新进入所选应用后恢复检测"
+        ProtectionNotice.AwaitingForegroundReentry -> "睡眠处理后检测已暂停；等待所选应用状态明确变化"
         is ProtectionNotice.TargetAppEntered -> "已进入所选应用；${notice.intervalMinutes}分钟后启动静止检测"
         ProtectionNotice.PhoneStill -> "手机已静止，等待连续静止约8秒"
         is ProtectionNotice.PhoneActive -> "检测到手机活动；传感器已停止，${notice.intervalMinutes}分钟后重新检测"
