@@ -9,7 +9,7 @@
     <string name="notice_unknown_waiting_unlock">A tela está bloqueada. O estado do app selecionado será verificado novamente após desbloquear.</string>
     <string name="notice_target_left">Você saiu do app selecionado. A detecção de sono está pausada.</string>
     <string name="notice_awaiting_reentry">A detecção está pausada após o processo de sono. Aguardando uma mudança no estado do app selecionado.</string>
-    <string name="notice_target_entered">Você está usando o app selecionado. A detecção de inatividade começará em %1$d min.</string>
+    <string name="notice_target_entered">Você está usando o app selecionado. A detecção de imobilidade começará em %1$d min.</string>
     <string name="notice_phone_still">O celular está parado. Aguardando cerca de 8 segundos sem movimento.</string>
     <string name="notice_phone_active">Movimento detectado. Os sensores foram desligados; nova verificação em %1$d min.</string>
     <string name="notice_overlay_permission">Permita que o SleepMate apareça sobre outros apps para exibir a confirmação de sono.</string>
@@ -52,7 +52,7 @@
     <string name="strategy_permissions">Finalidade das permissões</string>
     <string name="strategy_notification">Notificações: exibem o aviso do serviço de proteção.</string>
     <string name="strategy_camera">Câmera: usa brevemente a câmera frontal. As imagens são processadas localmente; imagens e dados faciais não são enviados.</string>
-    <string name="strategy_usage">Acesso de uso: detecta apps em primeiro plano, tela dividida ou janela flutuante.</string>
+    <string name="strategy_usage">Acesso aos dados de uso: verifica se um app selecionado está em primeiro plano ou visível em tela dividida ou em uma janela flutuante para controlar o monitoramento.</string>
     <string name="strategy_overlay_camera">Sobreposição: exibe uma confirmação se a câmera não chegar a uma conclusão.</string>
     <string name="strategy_overlay_no_camera">Sobreposição: mostra “Você ainda está acordado?”</string>
     <string name="strategy_admin">Administrador do dispositivo: bloqueia a tela quando as condições de proteção são atendidas. Se estiver desativado, não será possível bloquear a tela automaticamente.</string>
@@ -100,7 +100,7 @@
     <string name="log_camera_diagnostics">Diagnóstico da câmera por quadro</string>
     <string name="log_camera_save_failed">Não foi possível salvar a configuração da câmera. Tente novamente.</string>
     <string name="log_category_all">Tudo</string>
-    <string name="log_category_runtime">Atividade</string>
+    <string name="log_category_runtime">Execução</string>
     <string name="log_category_eyes">Olhos</string>
     <string name="log_category_errors">Erros</string>
     <string name="log_time_range">Período</string>
@@ -128,6 +128,6 @@
     <string name="app_list_limitation">A lista mostra apenas apps instalados com ícone de inicialização. A detecção em primeiro plano exige acesso aos dados de uso do Android. Alguns aparelhos podem demorar para atualizar as mudanças.</string>
     <string name="clear">Limpar</string>
     <string name="monitor_when_selected_visible">O monitoramento começa enquanto um app selecionado estiver visível</string>
-    <string name="selected_count">%1$d selecionado(s)</string>
+    <string name="selected_count">%1$d apps selecionados</string>
     <string name="no_matching_apps">Nenhum app correspondente foi encontrado.</string>
 </resources>
