@@ -27,20 +27,7 @@ internal enum class ThemePalette(val label: String, val description: String) {
  * Static Material 3 role-based schemes keep the appearance predictable
  * and avoid runtime color extraction or newer platform-only rendering APIs.
  */
-internal object SleepMatePalette {
-    // Shared native-view colors used by the system overlay.
-    const val OverlayScrim = -1777791208
-    const val OverlaySurface = -266722255
-    const val OverlayBorder = 0x403E668D
-    const val OverlayEyebrow = -7231811
-    const val OverlayTitle = -854276
-    const val OverlayBody = -4733482
-    const val OverlayTrack = 1301391037
-    const val OverlayProgress = -10114561
-    const val OverlayButton = -10114561
-    const val OverlayButtonText = -15720397
-}
-
+internal 
 private val ForestSageLightColors = lightColorScheme(
     primary = Color(0xFF426B55), onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFD0E9D7), onPrimaryContainer = Color(0xFF102F1E),
