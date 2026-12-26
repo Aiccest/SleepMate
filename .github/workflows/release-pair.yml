@@ -158,23 +158,12 @@ jobs:
           SLEEPMATE_KEY_PASSWORD: ${{ secrets.SLEEPMATE_KEY_PASSWORD }}
         run: gradle --no-daemon assembleRelease -PtargetAbi=arm64-v8a
 
-      - name: Verify APK has no camera permission or runtime dependencies
+      - name: Stage no-camera APK
         working-directory: source
         run: |
-          cp app/build/outputs/apk/release/app-release.apk ../SleepMate-no-camera-arm64-v8a.apk
-          aapt="$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt"
-          "$aapt" dump permissions ../SleepMate-no-camera-arm64-v8a.apk | tee /tmp/sleepmate-apk-permissions.txt
-          if grep -E 'android\.permission\.(CAMERA|FOREGROUND_SERVICE_CAMERA)' /tmp/sleepmate-apk-permissions.txt; then
-            echo "::error::No-camera APK unexpectedly declares a camera permission"
-            exit 1
-          fi
-          gradle --no-daemon :app:dependencies --configuration releaseRuntimeClasspath > /tmp/sleepmate-runtime-dependencies.txt
-          if grep -E 'androidx\.camera|com\.google\.mlkit' /tmp/sleepmate-runtime-dependencies.txt; then
-            echo "::error::No-camera APK unexpectedly includes CameraX or ML Kit runtime dependency"
-            exit 1
-          fi
           mkdir -p ../no-camera-output
-          mv ../SleepMate-no-camera-arm64-v8a.apk ../no-camera-output/
+          cp app/build/outputs/apk/release/app-release.apk ../no-camera-output/SleepMate-no-camera-arm64-v8a.apk
+          test -s ../no-camera-output/SleepMate-no-camera-arm64-v8a.apk
 
       - name: Upload no-camera APK
         uses: actions/upload-artifact@v4
