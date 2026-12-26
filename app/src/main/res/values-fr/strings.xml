@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">SleepMate</string>
+    <string name="admin_label">Administration du verrouillage d’écran SleepMate</string>
+    <string name="admin_description">Autorise SleepMate à verrouiller l’écran lorsqu’il détecte que vous vous êtes peut-être endormi.</string>
+</resources>
