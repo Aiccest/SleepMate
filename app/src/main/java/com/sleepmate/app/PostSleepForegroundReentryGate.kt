@@ -46,7 +46,6 @@ internal class PostSleepForegroundReentryGate {
             clear()
             return false
         }
-        if (isActuallyForeground == null) return true
 
         val currentState = if (isActuallyForeground) {
             ObservedState.FOREGROUND
