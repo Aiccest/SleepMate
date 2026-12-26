@@ -23,4 +23,24 @@
     <string name="theme_screen_title">Tema do app</string>
     <string name="theme_description">Escolha a aparência do SleepMate. “Seguir o sistema” é a opção padrão e acompanha automaticamente o tema claro ou escuro do celular.</string>
     <string name="theme_default">Padrão</string>
+    <string name="home_settings">Configurações</string>
+    <string name="home_protection_status">Status da proteção</string>
+    <string name="home_enable">Ativar proteção</string>
+    <string name="home_running">Em execução</string>
+    <string name="home_stopped">Parada</string>
+    <string name="home_stop">Parar proteção</string>
+    <string name="home_permission_status">Permissões</string>
+    <string name="home_notifications">Notificações</string>
+    <string name="home_camera">Acesso à câmera</string>
+    <string name="home_usage">Acesso aos dados de uso</string>
+    <string name="home_overlay">Exibir sobre outros apps</string>
+    <string name="home_admin">Administrador do dispositivo</string>
+    <string name="home_granted">Permitido</string>
+    <string name="home_not_granted">Não permitido</string>
+    <string name="home_refresh">Atualizar status das permissões</string>
+    <string name="apps_title">Apps monitorados</string>
+    <string name="apps_search">Buscar apps ou nomes de pacote</string>
+    <string name="apps_refresh">Atualizar</string>
+    <string name="apps_empty">Nenhum app que possa ser iniciado foi encontrado. Atualize a lista.</string>
+    <string name="apps_none_selected">Nenhum app selecionado. Não é possível iniciar o monitoramento do sono.</string>
 </resources>
