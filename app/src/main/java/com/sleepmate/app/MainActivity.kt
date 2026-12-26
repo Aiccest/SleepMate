@@ -1125,7 +1125,7 @@ private fun StrategyScreen(onBack: () -> Unit) {
                 Text("摄像头权限：用于短时前置摄像头识别。图像仅在本机处理，不会上传摄像头画面或人脸数据。")
                 Text("使用情况访问：用于判断所选应用是否处于前台，或在分屏、小窗中仍然可见，以便确定睡眠监测的启动和暂停时机。")
                 Text("悬浮窗权限：用于摄像头识别结果不可靠时，显示“你还醒着吗？”确认叠层。")
-                Text("设备管理员用于确认入睡后锁屏。未激活时可启动监测，但会尝试返回桌面，效果受系统限制。")
+                Text("设备管理员权限：用于确认符合保护条件后锁定屏幕。未启用时无法自动锁屏。")
             }
             PageContentCard {
                 Text("工作流程", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
