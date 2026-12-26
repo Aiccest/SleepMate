@@ -79,4 +79,13 @@
 <string name="about_privacy_no_camera">睡眠確認と監視状態は端末内で処理し、個人の使用記録や睡眠データは送信しません。</string>
 <string name="about_learn_more">SleepMate について</string>
 <string name="unknown">不明</string>
+    <string name="content_description_app_icon">アプリアイコン</string>
+    <string name="theme_entry_subtitle">システム設定に従うか、ライト／ダークを選択</string>
+    <string name="recognition_experiment">認識テスト</string>
+    <string name="recognition_experiment_subtitle">監視機能と同じカメラ認識処理を使用</string>
+    <string name="logs">実行ログ</string>
+    <string name="logs_subtitle">最近のログを確認して問題を調べます</string>
+    <string name="about">SleepMate について</string>
+    <string name="about_subtitle">目的、バージョン、プライバシー、プロジェクト情報</string>
+    <string name="tagline">安心して眠り、スマートフォンにも休息を。</string>
 </resources>
