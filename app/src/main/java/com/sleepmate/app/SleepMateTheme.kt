@@ -20,16 +20,16 @@ import androidx.compose.ui.unit.dp
  */
 internal object SleepMatePalette {
     // Shared native-view colors used by the system overlay.
-    const val OverlayScrim = 0x96090F18.toInt()
-    const val OverlaySurface = 0xF01A2431.toInt()
+    const val OverlayScrim = -1777791208
+    const val OverlaySurface = -266722255
     const val OverlayBorder = 0x403E668D
-    const val OverlayEyebrow = 0xFF91A6BD.toInt()
-    const val OverlayTitle = 0xFFF2F6FC.toInt()
-    const val OverlayBody = 0xFFB7C5D6.toInt()
-    const val OverlayTrack = 0x4D91A6BD
-    const val OverlayProgress = 0xFF65A9FF.toInt()
-    const val OverlayButton = 0xFF65A9FF.toInt()
-    const val OverlayButtonText = 0xFF102033.toInt()
+    const val OverlayEyebrow = -7231811
+    const val OverlayTitle = -854276
+    const val OverlayBody = -4733482
+    const val OverlayTrack = 1301391037
+    const val OverlayProgress = -10114561
+    const val OverlayButton = -10114561
+    const val OverlayButtonText = -15720397
 }
 
 private val SleepMateDarkColors = darkColorScheme(
