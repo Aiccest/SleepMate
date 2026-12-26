@@ -23,4 +23,24 @@
     <string name="theme_screen_title">Thème de l’application</string>
     <string name="theme_description">Choisissez le thème de SleepMate. « Selon le système » est le réglage par défaut et suit automatiquement le mode clair ou sombre de votre téléphone.</string>
     <string name="theme_default">Par défaut</string>
+    <string name="home_settings">Paramètres</string>
+    <string name="home_protection_status">État de la protection</string>
+    <string name="home_enable">Activer la protection</string>
+    <string name="home_running">En cours</string>
+    <string name="home_stopped">Arrêtée</string>
+    <string name="home_stop">Arrêter la protection</string>
+    <string name="home_permission_status">Autorisations</string>
+    <string name="home_notifications">Notifications</string>
+    <string name="home_camera">Accès à la caméra</string>
+    <string name="home_usage">Accès aux données d’utilisation</string>
+    <string name="home_overlay">Afficher par-dessus les autres applications</string>
+    <string name="home_admin">Administrateur de l’appareil</string>
+    <string name="home_granted">Autorisé</string>
+    <string name="home_not_granted">Non autorisé</string>
+    <string name="home_refresh">Actualiser les autorisations</string>
+    <string name="apps_title">Applications surveillées</string>
+    <string name="apps_search">Rechercher une application ou un nom de package</string>
+    <string name="apps_refresh">Actualiser</string>
+    <string name="apps_empty">Aucune application lançable trouvée. Actualisez la liste.</string>
+    <string name="apps_none_selected">Aucune application sélectionnée : la surveillance du sommeil ne peut pas démarrer.</string>
 </resources>
