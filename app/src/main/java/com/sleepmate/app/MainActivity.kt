@@ -562,7 +562,13 @@ private fun SleepMateApp(activity: MainActivity) {
         val systemBarColor = MaterialTheme.colorScheme.background.toArgb()
         SideEffect {
             activity.window.statusBarColor = systemBarColor
-            activity.window.navigationBarColor = systemBarColor
+            // API 23–25 cannot render dark navigation-bar icons. Keep that bar
+            // dark in light theme so the legacy white system buttons remain legible.
+            activity.window.navigationBarColor = if (!useDarkTheme && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                Color(0xFF171F2A).toArgb()
+            } else {
+                systemBarColor
+            }
             WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
                 isAppearanceLightStatusBars = !useDarkTheme
                 isAppearanceLightNavigationBars = !useDarkTheme
