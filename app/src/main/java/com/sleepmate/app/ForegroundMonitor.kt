@@ -65,7 +65,7 @@ internal class ForegroundMonitor(
                     onUnexpectedFailure(error)
                 }
 
-                val now = SystemClock.elapsedRealtime()
+                val now = elapsedRealtime()
                 if (now - lastHeartbeatAtElapsedMs >= heartbeatIntervalMs) {
                     lastHeartbeatAtElapsedMs = now
                     onHeartbeat()
