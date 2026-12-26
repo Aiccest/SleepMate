@@ -932,50 +932,68 @@ private fun HomeScreen(
             }
         }
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("权限状态", style = MaterialTheme.typography.titleMedium)
-                PermissionLine(
-                    "运行通知",
-                    activity.notificationsGranted,
-                    // Android 13+ may need the runtime permission; older versions
-                    // can still have app notifications disabled in system settings.
-                    onClick = if (!activity.notificationsGranted) {
-                        { activity.requestNotificationsIfNeeded() }
-                    } else null
-                )
-                PermissionLine("授权摄像头", activity.cameraGranted) {
-                    activity.requestCamera()
+        PageContentCard {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("权限状态", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("查看睡眠保护所需的系统授权", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                PermissionLine("开启使用情况访问", activity.usageAccessGranted) {
-                    activity.openUsageAccess()
-                }
-                PermissionLine("允许显示在其他应用上层", activity.overlayPermissionGranted) {
-                    activity.openOverlayPermission()
-                }
-                PermissionLine("激活自动锁屏权限", activity.adminActive) {
-                    activity.openAdminActivation()
-                }
-                Text(
-                    "设备管理员用于确认入睡后直接锁屏。未激活时仍可启动监测，但会尝试返回桌面，效果受系统限制。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (activity.adminActive) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
-                )
-                Text(
-                    "悬浮窗权限用于显示睡眠确认提示；未授予时无法显示提示，睡眠检测仍会按设定间隔继续。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                TextButton(onClick = { activity.refreshPermissions() }, modifier = Modifier.align(Alignment.End)) { Text("刷新权限状态") }
+                TextButton(onClick = { activity.refreshPermissions() }) { Text("刷新") }
             }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            PermissionLine(
+                "运行通知",
+                activity.notificationsGranted,
+                onClick = if (!activity.notificationsGranted) {
+                    { activity.requestNotificationsIfNeeded() }
+                } else null
+            )
+            PermissionLine("授权摄像头", activity.cameraGranted) {
+                activity.requestCamera()
+            }
+            PermissionLine("开启使用情况访问", activity.usageAccessGranted) {
+                activity.openUsageAccess()
+            }
+            PermissionLine("允许显示在其他应用上层", activity.overlayPermissionGranted) {
+                activity.openOverlayPermission()
+            }
+            PermissionLine("激活自动锁屏权限", activity.adminActive) {
+                activity.openAdminActivation()
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text(
+                "设备管理员用于确认入睡后直接锁屏。未激活时仍可启动监测，但会尝试返回桌面，效果受系统限制。",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (activity.adminActive) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
+            )
+            Text(
+                "悬浮窗权限用于显示睡眠确认提示；未授予时无法显示提示，睡眠检测仍会按设定间隔继续。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("系统运行提示", style = MaterialTheme.typography.titleMedium)
-                Text("小米 / Redmi 等系统建议为 SleepMate 开启自启动、允许后台弹出界面，并将电池策略设为无限制。")
-                Text("应用列表只显示具有桌面启动入口的已安装应用；前台识别依赖 Android 使用情况访问权限；部分系统可能延迟更新应用切换状态。", style = MaterialTheme.typography.bodySmall)
+        PageContentCard {
+            Text("系统运行提示", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Text(
+                    "小米 / Redmi 等系统建议为 SleepMate 开启自启动、允许后台弹出界面，并将电池策略设为无限制。",
+                    modifier = Modifier.padding(14.dp),
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
+            Text(
+                "应用列表只显示具有桌面启动入口的已安装应用；前台识别依赖 Android 使用情况访问权限；部分系统可能延迟更新应用切换状态。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -1116,7 +1134,12 @@ private fun MonitorAppsScreen(
             }
         }
 
-        Card(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp)) {
+        Card(
+            modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
             when {
                 activity.appsLoading -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1136,8 +1159,8 @@ private fun MonitorAppsScreen(
                     ) {
                         items(filteredApps, key = { it.packageName }) { app ->
                             val selected = app.packageName in selectedPackages
-                            Row(
-                                Modifier.fillMaxWidth()
+                            Surface(
+                                modifier = Modifier.fillMaxWidth()
                                     .clickable {
                                         val viewportIndex = listState.firstVisibleItemIndex
                                         val viewportOffset = listState.firstVisibleItemScrollOffset
@@ -1145,24 +1168,44 @@ private fun MonitorAppsScreen(
                                         if (selected) updated.remove(app.packageName) else updated.add(app.packageName)
                                         listState.requestScrollToItem(viewportIndex, viewportOffset)
                                         onSelectionChanged(updated)
-                                    }
-                                    .padding(vertical = 9.dp, horizontal = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                    },
+                                shape = MaterialTheme.shapes.medium,
+                                color = if (selected) MaterialTheme.colorScheme.secondaryContainer
+                                else MaterialTheme.colorScheme.surface
                             ) {
-                                Image(
-                                    bitmap = app.icon.asImageBitmap(),
-                                    contentDescription = app.label + " 图标",
-                                    modifier = Modifier.size(42.dp),
-                                    contentScale = ContentScale.Fit
-                                )
-                                Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(app.label, style = MaterialTheme.typography.bodyLarge)
-                                    Text(app.packageName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Image(
+                                        bitmap = app.icon.asImageBitmap(),
+                                        contentDescription = app.label + " 图标",
+                                        modifier = Modifier.size(44.dp),
+                                        contentScale = ContentScale.Fit
+                                    )
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(
+                                            app.label,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                            color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                                            else MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            app.packageName,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f)
+                                            else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Checkbox(checked = selected, onCheckedChange = null)
                                 }
-                                Checkbox(checked = selected, onCheckedChange = null)
                             }
-                            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                            HorizontalDivider(
+                                modifier = Modifier.padding(vertical = 4.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                            )
                         }
                     }
                 }
