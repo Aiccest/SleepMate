@@ -19,8 +19,8 @@
     <string name="notification_channel_protection">SleepMate protection status</string>
     <string name="notice_waiting_conditions">Sleep protection is on and waiting for monitoring conditions</string>
     <string name="notice_foreground_recovering">Restoring the selected app state; detection is paused until it is confirmed</string>
-    <string name="notice_unknown_check_usage">Can't confirm the selected app state; check Usage Access permission</string>
-    <string name="notice_unknown_retrying">Can't confirm the selected app state yet; retrying</string>
+    <string name="notice_unknown_check_usage">Cannot confirm the selected app state; check Usage Access permission</string>
+    <string name="notice_unknown_retrying">Cannot confirm the selected app state yet; retrying</string>
     <string name="notice_unknown_waiting_unlock">Screen is locked; the selected app state will be checked again after unlock</string>
     <string name="notice_target_left">You left the selected app; sleep detection is paused</string>
     <string name="notice_awaiting_reentry">Detection is paused after sleep handling; waiting for a clear change in the selected app state</string>
