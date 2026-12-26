@@ -74,9 +74,16 @@ private enum class ThemeMode(val label: String) {
     DARK("深色")
 }
 
+private enum class ThemePalette(val label: String, val description: String) {
+    BLUE_TEAL("蓝青", "当前方案：冷蓝主色，青绿色用于状态强调"),
+    CLASSIC_PURPLE("经典紫", "Material 3 默认紫色系"),
+    SOFT_BLUE("柔和蓝灰", "浅蓝灰背景、白色卡片与稳重品牌蓝")
+}
+
 private object ThemePreferences {
     private const val PREFS = "sleepmate_appearance"
     private const val KEY_THEME_MODE = "theme_mode"
+    private const val KEY_THEME_PALETTE = "theme_palette"
 
     fun getMode(context: Context): ThemeMode {
         return try {
@@ -90,6 +97,32 @@ private object ThemePreferences {
         } catch (error: Exception) {
             android.util.Log.e("SleepMate", "Unable to read theme preference; using system theme", error)
             ThemeMode.SYSTEM
+        }
+    }
+
+    fun getPalette(context: Context): ThemePalette {
+        return try {
+            val value = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_THEME_PALETTE, ThemePalette.BLUE_TEAL.name)
+            try {
+                ThemePalette.valueOf(value ?: ThemePalette.BLUE_TEAL.name)
+            } catch (_: IllegalArgumentException) {
+                ThemePalette.BLUE_TEAL
+            }
+        } catch (error: Exception) {
+            android.util.Log.e("SleepMate", "Unable to read theme palette; using blue teal", error)
+            ThemePalette.BLUE_TEAL
+        }
+    }
+
+    fun savePalette(context: Context, palette: ThemePalette): Boolean {
+        return try {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString(KEY_THEME_PALETTE, palette.name)
+                .commit()
+        } catch (error: Exception) {
+            android.util.Log.e("SleepMate", "Unable to save theme palette", error)
+            false
         }
     }
 
@@ -500,6 +533,7 @@ private fun SleepMateApp(activity: MainActivity) {
         navigateBackOneLevel()
     }
     var themeMode by remember { mutableStateOf(ThemePreferences.getMode(activity)) }
+    var themePalette by remember { mutableStateOf(ThemePreferences.getPalette(activity)) }
     val systemDark = isSystemInDarkTheme()
     val useDarkTheme = when (themeMode) {
         ThemeMode.SYSTEM -> systemDark
@@ -557,7 +591,7 @@ private fun SleepMateApp(activity: MainActivity) {
         }
     }
 
-    SleepMateTheme(darkTheme = useDarkTheme) {
+    SleepMateTheme(darkTheme = useDarkTheme, palette = themePalette) {
         val systemBarColor = MaterialTheme.colorScheme.background.toArgb()
         SideEffect {
             activity.window.statusBarColor = systemBarColor
@@ -687,6 +721,7 @@ private fun SleepMateApp(activity: MainActivity) {
                 )
                 Screen.THEME -> ThemeScreen(
                     selected = themeMode,
+                    selectedPalette = themePalette,
                     onBack = { screen = Screen.SETTINGS.name },
                     onSelect = {
                         if (ThemePreferences.saveMode(activity, it)) {
@@ -694,7 +729,18 @@ private fun SleepMateApp(activity: MainActivity) {
                         } else {
                             android.widget.Toast.makeText(
                                 activity,
-                                "主题设置保存失败，请稍后重试",
+                                "主题模式保存失败，请稍后重试",
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    },
+                    onSelectPalette = {
+                        if (ThemePreferences.savePalette(activity, it)) {
+                            themePalette = it
+                        } else {
+                            android.widget.Toast.makeText(
+                                activity,
+                                "主题配色保存失败，请稍后重试",
                                 android.widget.Toast.LENGTH_LONG
                             ).show()
                         }
@@ -1473,8 +1519,10 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
 @Composable
 private fun ThemeScreen(
     selected: ThemeMode,
+    selectedPalette: ThemePalette,
     onBack: () -> Unit,
-    onSelect: (ThemeMode) -> Unit
+    onSelect: (ThemeMode) -> Unit,
+    onSelectPalette: (ThemePalette) -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
         PageHeader("外观主题", onBack)
@@ -1484,24 +1532,74 @@ private fun ThemeScreen(
         ) {
             PageContentCard {
                 Text(
-                    "选择 SleepMate 的显示主题。跟随系统为默认模式，会随手机深色/浅色设置自动切换。",
+                    "主题模式",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    "跟随系统会随手机深色/浅色设置自动切换。",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 ThemeMode.values().forEach { mode ->
                     Row(
-                        Modifier.fillMaxWidth().clickable { onSelect(mode) }.padding(vertical = 8.dp),
+                        Modifier.fillMaxWidth().clickable { onSelect(mode) }.padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(mode.label, style = MaterialTheme.typography.bodyLarge)
-                            if (mode == ThemeMode.SYSTEM) {
-                                Text("默认", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                            }
-                        }
+                        Text(mode.label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                         RadioButton(selected = selected == mode, onClick = { onSelect(mode) })
                     }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                }
+            }
+            PageContentCard {
+                Text(
+                    "主题配色",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    "切换后立即应用到应用页面和系统栏，不影响保护检测逻辑。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                ThemePalette.values().forEach { palette ->
+                    val colors = when (palette) {
+                        ThemePalette.BLUE_TEAL -> listOf(Color(0xFF78B6FF), Color(0xFF65D6C1), Color(0xFF10151D))
+                        ThemePalette.CLASSIC_PURPLE -> listOf(Color(0xFFD0BCFF), Color(0xFFCCC2DC), Color(0xFF141218))
+                        ThemePalette.SOFT_BLUE -> listOf(Color(0xFF315FAD), Color(0xFF167F91), Color(0xFFF4F6FC))
+                    }
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clickable { onSelectPalette(palette) }
+                            .padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(palette.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                palette.description,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                colors.forEach { swatch ->
+                                    Surface(
+                                        modifier = Modifier.size(width = 30.dp, height = 18.dp),
+                                        color = swatch,
+                                        shape = MaterialTheme.shapes.small,
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                    ) {}
+                                }
+                            }
+                        }
+                        RadioButton(
+                            selected = selectedPalette == palette,
+                            onClick = { onSelectPalette(palette) }
+                        )
+                    }
+                    if (palette != ThemePalette.values().last()) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                    }
                 }
             }
         }
