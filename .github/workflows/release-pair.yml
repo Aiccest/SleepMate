@@ -19,6 +19,11 @@ on:
         description: "Expected no-camera source commit SHA (full 40-character SHA)"
         required: true
         type: string
+      dry_run:
+        description: "Verify and download both APKs without creating a release"
+        required: true
+        default: true
+        type: boolean
 
 permissions:
   actions: read
@@ -89,15 +94,24 @@ jobs:
           github-token: ${{ github.token }}
           path: release-assets/no-camera
 
-      - name: Verify downloaded APK files
+      - name: Verify downloaded APK files and calculate SHA-256
+        id: apk
         run: |
           set -euo pipefail
           test -s release-assets/camera/SleepMate-arm64-v8a.apk
           test -s release-assets/no-camera/SleepMate-arm64-v8a.apk
           mv release-assets/camera/SleepMate-arm64-v8a.apk release-assets/SleepMate-camera-arm64-v8a.apk
           mv release-assets/no-camera/SleepMate-arm64-v8a.apk release-assets/SleepMate-no-camera-arm64-v8a.apk
+          echo "Camera APK SHA-256: $(sha256sum release-assets/SleepMate-camera-arm64-v8a.apk | cut -d ' ' -f1)"
+          echo "No-camera APK SHA-256: $(sha256sum release-assets/SleepMate-no-camera-arm64-v8a.apk | cut -d ' ' -f1)"
+          echo "Both APK files exist and are non-empty."
+
+      - name: Finish verification-only run
+        if: inputs.dry_run
+        run: echo "Dry run complete. Both APKs were downloaded and verified; no release was created."
 
       - name: Create paired prerelease and upload both APKs
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ secrets.RELEASE_REPO_TOKEN }}
           RUN_NUMBER: ${{ github.run_number }}
