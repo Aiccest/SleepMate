@@ -116,7 +116,7 @@ jobs:
           test -s SleepMate-arm64-v8a.apk
 
       - name: Verify APK and runtime graph contain no camera components
-        if: github.ref != 'refs/heads/feature/camera-version-from-314' && github.ref != 'refs/heads/camera-381' && !(github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'camera-381' || github.event.pull_request.head.ref == 'feature/camera-version-from-314' || github.event.pull_request.head.ref == 'camera-381' || startsWith(github.event.pull_request.head.ref, 'validation/camera-314')))
+        if: github.ref != 'refs/heads/feature/camera-version-from-314' && github.ref != 'refs/heads/camera-381' && github.ref != 'refs/heads/camera' && !(github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'camera-381' || github.event.pull_request.head.ref == 'feature/camera-version-from-314' || github.event.pull_request.head.ref == 'camera-381' || startsWith(github.event.pull_request.head.ref, 'validation/camera-314')))
         run: |
           aapt="$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt"
           "$aapt" dump permissions SleepMate-arm64-v8a.apk | tee /tmp/sleepmate-apk-permissions.txt
@@ -132,7 +132,7 @@ jobs:
           echo "Verified: no camera permission, CameraX, or ML Kit runtime dependency."
 
       - name: Verify camera APK includes required permissions and runtime dependencies
-        if: github.ref == 'refs/heads/feature/camera-version-from-314' || github.ref == 'refs/heads/camera-381' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'camera-381' || github.event.pull_request.head.ref == 'feature/camera-version-from-314' || github.event.pull_request.head.ref == 'camera-381' || startsWith(github.event.pull_request.head.ref, 'validation/camera-314')))
+        if: github.ref == 'refs/heads/feature/camera-version-from-314' || github.ref == 'refs/heads/camera-381' || github.ref == 'refs/heads/camera' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'camera-381' || github.event.pull_request.head.ref == 'feature/camera-version-from-314' || github.event.pull_request.head.ref == 'camera-381' || startsWith(github.event.pull_request.head.ref, 'validation/camera-314')))
         run: |
           aapt="$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt"
           "$aapt" dump permissions SleepMate-arm64-v8a.apk | tee /tmp/sleepmate-camera-permissions.txt
