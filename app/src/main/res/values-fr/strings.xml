@@ -122,4 +122,12 @@
     <string name="log_clear_confirm">Confirmer</string>
     <string name="cancel">Annuler</string>
     <string name="back">Retour ›</string>
+    <string name="home_selected_apps">Protection configurée pour %1$d applications sélectionnées</string>
+    <string name="system_operation_tips">Conseils sur le fonctionnement du système</string>
+    <string name="oem_background_tip">Sur les appareils Xiaomi et Redmi, autorisez le démarrage automatique et les fenêtres contextuelles en arrière-plan, puis réglez la batterie sur « Sans restriction ».</string>
+    <string name="app_list_limitation">Seules les applications installées avec une icône de lancement sont affichées. La détection au premier plan nécessite l’accès aux données d’utilisation Android. Certains appareils peuvent signaler les changements avec retard.</string>
+    <string name="clear">Effacer</string>
+    <string name="monitor_when_selected_visible">La surveillance démarre lorsqu’une application sélectionnée est visible</string>
+    <string name="selected_count">%1$d sélectionnée(s)</string>
+    <string name="no_matching_apps">Aucune application correspondante trouvée.</string>
 </resources>
