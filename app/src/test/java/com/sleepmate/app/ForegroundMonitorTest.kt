@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -55,7 +56,7 @@ class ForegroundMonitorTest {
 
         try {
             monitor.start()
-            refreshStarted.await()
+            withTimeout(TEST_TIMEOUT_MS) { refreshStarted.await() }
 
             monitor.start()
 
@@ -92,8 +93,8 @@ class ForegroundMonitorTest {
         try {
             monitor.start()
 
-            assertTrue(failureReported.await() === expected)
-            recovered.await()
+            assertTrue(withTimeout(TEST_TIMEOUT_MS) { failureReported.await() } === expected)
+            withTimeout(TEST_TIMEOUT_MS) { recovered.await() }
             assertTrue(monitor.isActive)
             assertTrue(refreshCalls.get() >= 2)
         } finally {
@@ -119,8 +120,13 @@ class ForegroundMonitorTest {
         onStarted = {},
         onNotStarted = onNotStarted,
         heartbeatIntervalMs = Long.MAX_VALUE,
-        activePollIntervalMs = 1L,
-        idlePollIntervalMs = 1L,
+        activePollIntervalMs = TEST_POLL_INTERVAL_MS,
+        idlePollIntervalMs = TEST_POLL_INTERVAL_MS,
         elapsedRealtime = { 100L }
     )
+
+    private companion object {
+        const val TEST_TIMEOUT_MS = 5_000L
+        const val TEST_POLL_INTERVAL_MS = 10L
+    }
 }
