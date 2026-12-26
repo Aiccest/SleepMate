@@ -2255,7 +2255,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     cameraWindowAcceptingFrames &&
                     screenInteractive &&
                     (experimentOnly || targetAppForeground == true) &&
-                    (!experimentOnly || isExperimentCameraOwnerActive(cameraLifecycleOwner)) &&
+                    (!experimentOnly || (isExperimentCameraOwnerActive(cameraLifecycleOwner) && canRunExperimentCamera(this))) &&
                     !isKeyguardLockedSafely() &&
                     !triggered.get()
             }
@@ -2740,7 +2740,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private fun captureExperimentFrameBitmap(proxy: ImageProxy, experimentOnly: Boolean): Bitmap? {
         // Formal protection must never pay for or publish experiment preview frames.
         // Also reject late experiment callbacks after formal protection takes over.
-        if (!experimentOnly || running.value || experimentLifecycleOwner == null) return null
+        if (!experimentOnly || !canRunExperimentCamera(this) || experimentLifecycleOwner == null) return null
         val now = SystemClock.elapsedRealtime()
         if (now - lastExperimentBitmapCaptureAtElapsedMs < 200L) return null
         lastExperimentBitmapCaptureAtElapsedMs = now
@@ -2855,7 +2855,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         orientationAdmissionGeneration == null -> "orientation_reset"
                         triggered.get() -> "protection_triggered"
                         !screenInteractive || !deviceInteractive -> "screen_off"
-                        experimentOnly && (running.value || experimentLifecycleOwner == null) -> "experiment_owner_inactive"
+                        experimentOnly && (!canRunExperimentCamera(this@ProtectionService) || experimentLifecycleOwner == null) -> "experiment_owner_inactive"
                         (!experimentOnly && !shouldAdmitForegroundCameraFrame(
                             screenInteractive = screenInteractive,
                             deviceInteractive = deviceInteractive,
@@ -3191,7 +3191,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             // Publish the experiment view from this frame, then continue through
                             // the same target-evidence evaluation used by formal monitoring.
                             // The experiment caller discards the decision and performs no protection action.
-                            if (experimentOnly && !running.value && experimentLifecycleOwner != null) {
+                            if (experimentOnly && canRunExperimentCamera(this@ProtectionService) && experimentLifecycleOwner != null) {
                                 experimentCameraStatus.value = "摄像头已启动，正在识别"
                             }
                             fun validEyePoint(point: MlKitFacePoint?): Pair<Float, Float>? =
@@ -3200,7 +3200,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                         it.x in 0f..orientedWidth.toFloat() &&
                                         it.y in 0f..orientedHeight.toFloat()
                                 }?.let { it.x to it.y }
-                            if (experimentOnly && !running.value && experimentLifecycleOwner != null && experimentBitmap != null) {
+                            if (experimentOnly && canRunExperimentCamera(this@ProtectionService) && experimentLifecycleOwner != null && experimentBitmap != null) {
                                 experimentRecognition.value = ExperimentRecognitionSnapshot(
                                     frameWidth = orientedWidth,
                                     frameHeight = orientedHeight,
@@ -3274,6 +3274,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             }
                             if ((!experimentOnly &&
                                     (!screenInteractive || targetAppForeground == null || targetAppForeground != true)) ||
+                                (experimentOnly && !canRunExperimentCamera(this@ProtectionService)) ||
                                 triggered.get() || awakeConfirmedInWindow || sleepCandidateInWindow
                             ) return@synchronized
                             if (lastTargetEvidenceGenerationInWindow != currentTargetEvidenceGeneration) {
