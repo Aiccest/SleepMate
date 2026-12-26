@@ -839,7 +839,7 @@ private fun HomeScreen(
                     }
                 }
                 Text(
-                    "此间隔用于首次等待和正常复查。连续静止约8秒后启动摄像头检测，单轮最多5秒。",
+                    "此间隔用于首次等待和正常复查。连续静止约8秒后显示睡眠确认提示，等待响应最多10秒。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1100,21 +1100,20 @@ private fun StrategyScreen(onBack: () -> Unit) {
             PageContentCard {
                 Text("权限用途说明", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("运行通知：用于显示睡眠保护前台服务的运行通知。")
-                Text("摄像头权限：用于短时前置摄像头识别。图像仅在本机处理，不会上传摄像头画面或人脸数据。")
                 Text("使用情况访问：用于判断所选应用是否处于前台，或在分屏、小窗中仍然可见，以便确定睡眠监测的启动和暂停时机。")
-                Text("悬浮窗权限：用于摄像头识别结果不可靠时，显示“你还醒着吗？”确认叠层。")
+                Text("悬浮窗权限：用于显示“你还醒着吗？”确认叠层。")
                 Text("设备管理员权限：用于确认符合保护条件后锁定屏幕。未启用时无法自动锁屏。")
             }
             PageContentCard {
                 Text("工作流程", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("1. 进入监测：仅当所选应用处于前台，或在分屏、小窗中仍可见时启动监测；全部不可见或屏幕熄灭时暂停。")
-                Text("2. 静止检测：按设定间隔等待，手机连续静止约8秒后启动摄像头识别，单轮最多5秒。")
-                Text("3. 睡眠确认：确认双眼睁开则按间隔复查；获得可靠闭眼证据则进入保护流程；结果不可靠时显示确认叠层，等待响应最多10秒。")
-                Text("4. 省电处理：未响应时尝试暂停媒体、返回桌面并锁屏（需要设备管理员权限）；处理结束后停止摄像头和运动传感器。")
+                Text("2. 静止检测：按设定间隔等待，手机连续静止约8秒后显示确认叠层，等待响应最多10秒。")
+                Text("3. 睡眠确认：点击“我还醒着”则按间隔复查；等待超时仍未响应则进入保护流程。")
+                Text("4. 省电处理：未响应时尝试暂停媒体、返回桌面并锁屏（需要设备管理员权限）；处理结束后停止运动传感器。")
             }
             PageContentCard {
                 Text("隐私与系统限制", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("摄像头仅在满足监测条件后短时启用，识别过程在本机完成，不上传摄像头画面或人脸数据。")
+                Text("睡眠确认和监测状态均在本机处理，不上传个人使用记录或睡眠检测数据。")
                 Text("首次等待间隔仅表示等待时长，系统无法准确判断期间是否发生过触摸或按键操作。")
                 Text("系统多窗口行为及厂商后台管理策略可能影响应用状态识别、叠层显示和后台运行。")
             }
@@ -1449,7 +1448,7 @@ private fun AboutScreen(activity: MainActivity, onBack: () -> Unit) {
                 AboutLine("项目用途", "适合看手机容易犯困的你。看视频、刷短视频、阅读时，不知不觉就容易睡着？SleepMate 帮助监测你的使用状态，在符合条件时自动采取保护措施，减少手机一直亮屏运行的情况。")
                 AboutLine("版本", versionName)
                 AboutLine("项目状态", "自动化单元测试、Android Lint 与 ARM64 Release 构建状态以当前分支 CI 结果为准；尚未完成全面真机验证。")
-                AboutLine("隐私原则", "摄像头仅在满足静止监测条件后短时启用；图像和人脸识别均在本机处理，不上传摄像头画面或人脸数据。")
+                AboutLine("隐私原则", "睡眠确认和监测状态均在本机处理，不上传个人使用记录或睡眠检测数据。")
             }
         }
     }
