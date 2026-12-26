@@ -78,8 +78,15 @@ object SleepMateLog {
         false
     }
 
-    fun setVerboseCameraDiagnosticsEnabled(context: Context, enabled: Boolean): Boolean =
-        setDiagnosticBoolean(context, KEY_VERBOSE_CAMERA_DIAGNOSTICS, enabled, defaultValue = false)
+    fun setVerboseCameraDiagnosticsEnabled(context: Context, enabled: Boolean): Boolean {
+        try {
+            synchronized(experimentLogLock) { flushExperimentCameraBatchLocked(context) }
+        } catch (error: Exception) {
+            reportAppendFailure(error)
+            return false
+        }
+        return setDiagnosticBoolean(context, KEY_VERBOSE_CAMERA_DIAGNOSTICS, enabled, defaultValue = false)
+    }
 
     fun add(context: Context, message: String) {
         try {
