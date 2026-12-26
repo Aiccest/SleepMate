@@ -3,11 +3,11 @@
     <string name="admin_label">SleepMate screen lock administrator</string>
     <string name="admin_description">Allows SleepMate to lock the screen when you may have fallen asleep.</string>
     <string name="notice_waiting_conditions">Sleep protection is active. Waiting for monitoring conditions.</string>
-    <string name="notice_foreground_recovering">Restoring the selected app's status. Detection will remain paused until it is confirmed.</string>
-    <string name="notice_unknown_check_usage">Can't verify the selected app's status. Check the Usage Access permission.</string>
-    <string name="notice_unknown_retrying">Can't verify the selected app's status yet. Trying again.</string>
-    <string name="notice_unknown_waiting_unlock">The screen is locked. The selected app's status will be checked again after you unlock it.</string>
-    <string name="notice_target_left">You've left the selected app. Sleep detection is paused.</string>
+    <string name="notice_foreground_recovering">Restoring the selected app status. Detection will remain paused until it is confirmed.</string>
+    <string name="notice_unknown_check_usage">Unable to verify the selected app status. Check the Usage Access permission.</string>
+    <string name="notice_unknown_retrying">Unable to verify the selected app status yet. Trying again.</string>
+    <string name="notice_unknown_waiting_unlock">The screen is locked. The selected app status will be checked again after you unlock it.</string>
+    <string name="notice_target_left">You have left the selected app. Sleep detection is paused.</string>
     <string name="notice_awaiting_reentry">Detection is paused after sleep handling. Waiting for the selected app's status to change.</string>
     <string name="notice_target_entered">You're using the selected app. Stillness detection starts in %1$d min.</string>
     <string name="notice_phone_still">The phone is still. Waiting for about 8 seconds of continuous stillness.</string>
@@ -42,7 +42,7 @@
     <string name="apps_search">Search apps or package names</string>
     <string name="apps_refresh">Refresh</string>
     <string name="apps_empty">No launchable apps found. Try refreshing.</string>
-    <string name="apps_none_selected">No apps are selected. Sleep monitoring can't start.</string>
+    <string name="apps_none_selected">No apps are selected. Sleep monitoring cannot start.</string>
     <string name="apps_subtitle">Choose apps for sleep protection</string>
     <string name="strategy_title">Low-power monitoring strategy</string>
     <string name="strategy_subtitle">Monitoring flow, permissions, and privacy limits</string>
