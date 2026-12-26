@@ -111,13 +111,61 @@ private val SleepMateTypography = Typography().let { base ->
     )
 }
 
+
+private val SoftBlueDarkColors = darkColorScheme(
+    primary = Color(0xFF9ABCF2),
+    onPrimary = Color(0xFF102746),
+    primaryContainer = Color(0xFF29466F),
+    onPrimaryContainer = Color(0xFFDCE8FF),
+    secondary = Color(0xFF79C6C1),
+    onSecondary = Color(0xFF073735),
+    secondaryContainer = Color(0xFF174E4C),
+    onSecondaryContainer = Color(0xFFC1F0EC),
+    background = Color(0xFF111827),
+    onBackground = Color(0xFFE9EEF7),
+    surface = Color(0xFF182233),
+    onSurface = Color(0xFFE9EEF7),
+    surfaceVariant = Color(0xFF243247),
+    onSurfaceVariant = Color(0xFFB4C0D2),
+    outline = Color(0xFF64758C),
+    outlineVariant = Color(0xFF394A61)
+)
+
+private val SoftBlueLightColors = lightColorScheme(
+    primary = Color(0xFF315FAD),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDCE7FA),
+    onPrimaryContainer = Color(0xFF142E55),
+    secondary = Color(0xFF167F91),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD6EEF1),
+    onSecondaryContainer = Color(0xFF103C44),
+    tertiary = Color(0xFF596D9C),
+    onTertiary = Color(0xFFFFFFFF),
+    background = Color(0xFFF4F6FC),
+    onBackground = Color(0xFF202A3A),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF202A3A),
+    surfaceVariant = Color(0xFFE9EEF6),
+    onSurfaceVariant = Color(0xFF566477),
+    outline = Color(0xFF7C8BA0),
+    outlineVariant = Color(0xFFD6DEEA),
+    error = Color(0xFFB32632)
+)
+
 @Composable
 internal fun SleepMateTheme(
     darkTheme: Boolean,
+    palette: ThemePalette = ThemePalette.BLUE_TEAL,
     content: @Composable () -> Unit
 ) {
+    val colorScheme = when (palette) {
+        ThemePalette.BLUE_TEAL -> if (darkTheme) SleepMateDarkColors else SleepMateLightColors
+        ThemePalette.CLASSIC_PURPLE -> if (darkTheme) darkColorScheme() else lightColorScheme()
+        ThemePalette.SOFT_BLUE -> if (darkTheme) SoftBlueDarkColors else SoftBlueLightColors
+    }
     MaterialTheme(
-        colorScheme = if (darkTheme) SleepMateDarkColors else SleepMateLightColors,
+        colorScheme = colorScheme,
         typography = SleepMateTypography,
         shapes = SleepMateShapes,
         content = content
