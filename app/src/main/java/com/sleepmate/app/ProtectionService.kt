@@ -190,8 +190,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     // Older resumed records can become stale when an OEM/force-stop path omits PAUSED.
     private val latestResumedActivityKey get() = usageActivityState.latestActivityKey
     private val processedUsageEvents = LinkedHashSet<String>()
-    private var foregroundMonitorJob: Job? = null
-    private var lastMonitorHeartbeatAt = 0L
     private var lastLoggedForegroundSnapshot: String? = null
     private var lastStartAction: String = "尚未收到启动请求"
     private var lastStartId: Int = 0
@@ -220,6 +218,50 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     // Invalidates results whose UsageEvents read overlapped a screen-off or target change.
     private val foregroundRefreshGeneration = AtomicLong(0L)
     private val usageEventsQueryExecutor = ProcessUsageEventsQueryExecutor.instance
+    // Owns only the polling coroutine; UsageEvents reconstruction and protection
+    // state transitions remain in this Service until they can be extracted intact.
+    private val foregroundMonitor = ForegroundMonitor(
+        scope = scope,
+        isScreenInteractive = { screenInteractive },
+        currentRefreshGeneration = { foregroundRefreshGeneration.get() },
+        refresh = {
+            refreshForegroundState()
+            Unit
+        },
+        onUnexpectedFailure = { error ->
+            SleepMateLog.add(
+                this,
+                "前台监测循环异常；前台状态转为未知并暂停检测，稍后重试：${error.javaClass.simpleName}: ${error.message}"
+            )
+            Log.e(TAG, "前台应用监测循环执行失败", error)
+            // An unexpected query/reducer failure means the cached foreground
+            // package is no longer authoritative. Never keep sensor work
+            // running on the basis of that stale snapshot.
+            markForegroundStateUnknown(
+                reason = "前台监测循环异常：${error.javaClass.simpleName}",
+                notificationReason = ProtectionNotice.ForegroundUnknownReason.RETRYING
+            )
+        },
+        targetAppForeground = { targetAppForeground },
+        onHeartbeat = {
+            SleepMateLog.add(
+                this,
+                "前台监测循环心跳（仅表示协程仍在运行）；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；循环活动=${foregroundMonitor.isActive}；屏幕亮起=$screenInteractive；前台状态已确认=${targetAppForeground != null}；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage"
+            )
+        },
+        onStarted = {
+            SleepMateLog.add(
+                this,
+                "前台应用监测循环已启动；心跳日志间隔=${MONITOR_HEARTBEAT_LOG_INTERVAL_MS / 60_000L}分钟；屏幕亮起=$screenInteractive"
+            )
+        },
+        onNotStarted = {
+            SleepMateLog.add(this, "未启动前台监测循环：屏幕处于关闭状态")
+        },
+        heartbeatIntervalMs = MONITOR_HEARTBEAT_LOG_INTERVAL_MS,
+        activePollIntervalMs = ACTIVE_FOREGROUND_POLL_MS,
+        idlePollIntervalMs = IDLE_FOREGROUND_POLL_MS
+    )
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
@@ -499,7 +541,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             recordServiceCreationDiagnostics()
             SleepMateLog.add(
                 this@ProtectionService,
-                "onStartCommand已完成前台提升；instance=${System.identityHashCode(this@ProtectionService)}；pid=${Process.myPid()}；startId=$startId；action=$lastStartAction；服务重建=$isServiceRecreation；onStartCommand到startForeground耗时=${foregroundPromotionElapsedMs}毫秒；服务实例创建后耗时=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；监测循环活动=${foregroundMonitorJob?.isActive == true}"
+                "onStartCommand已完成前台提升；instance=${System.identityHashCode(this@ProtectionService)}；pid=${Process.myPid()}；startId=$startId；action=$lastStartAction；服务重建=$isServiceRecreation；onStartCommand到startForeground耗时=${foregroundPromotionElapsedMs}毫秒；服务实例创建后耗时=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；监测循环活动=${foregroundMonitor.isActive}"
             )
         }
         return START_STICKY
@@ -520,51 +562,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private fun startForegroundMonitor() {
-        if (!screenInteractive) {
-            SleepMateLog.add(this, "未启动前台监测循环：屏幕处于关闭状态")
-            return
-        }
-        if (foregroundMonitorJob?.isActive == true) return
-        lastMonitorHeartbeatAt = SystemClock.elapsedRealtime()
-        foregroundMonitorJob = scope.launch {
-            while (isActive) {
-                val refreshGeneration = foregroundRefreshGeneration.get()
-                try {
-                    refreshForegroundState()
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // A newer refresh may have superseded this poll while it was
-                    // waiting for the foreground mutex. Its failure is no longer
-                    // authoritative and must not publish an unknown state.
-                    if (!screenInteractive || refreshGeneration != foregroundRefreshGeneration.get()) {
-                        continue
-                    }
-                    SleepMateLog.add(this@ProtectionService, "前台监测循环异常；前台状态转为未知并暂停检测，稍后重试：${e.javaClass.simpleName}: ${e.message}")
-                    Log.e(TAG, "前台应用监测循环执行失败", e)
-                    // An unexpected query/reducer failure means the cached foreground
-                    // package is no longer authoritative. Never keep sensor work
-                    // running on the basis of that stale snapshot.
-                    markForegroundStateUnknown(
-                        reason = "前台监测循环异常：${e.javaClass.simpleName}",
-                        notificationReason = ProtectionNotice.ForegroundUnknownReason.RETRYING
-                    )
-                }
-                val now = SystemClock.elapsedRealtime()
-                if (now - lastMonitorHeartbeatAt >= MONITOR_HEARTBEAT_LOG_INTERVAL_MS) {
-                    lastMonitorHeartbeatAt = now
-                    SleepMateLog.add(this@ProtectionService, "前台监测循环心跳（仅表示协程仍在运行）；instance=${System.identityHashCode(this@ProtectionService)}；pid=${Process.myPid()}；循环活动=${foregroundMonitorJob?.isActive == true}；屏幕亮起=$screenInteractive；前台状态已确认=${targetAppForeground != null}；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage")
-                }
-                delay(if (targetAppForeground == true) ACTIVE_FOREGROUND_POLL_MS else IDLE_FOREGROUND_POLL_MS)
-            }
-        }
-        // Start the first foreground query before doing synchronous diagnostics.
-        scope.launch(Dispatchers.IO) {
-            SleepMateLog.add(
-                this@ProtectionService,
-                "前台应用监测循环已启动；心跳日志间隔=${MONITOR_HEARTBEAT_LOG_INTERVAL_MS / 60_000L}分钟；屏幕亮起=$screenInteractive"
-            )
-        }
+        foregroundMonitor.start()
     }
 
     /**
@@ -573,13 +571,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
      */
     private fun reconcileForegroundMonitor(reason: String, restartIfActive: Boolean = true) {
         if (!running.value || !isProtectionDesired(this) || !screenInteractive) return
-        if (foregroundMonitorJob?.isActive == true) {
+        if (foregroundMonitor.isActive) {
             // A routine Activity resume only needs to ensure the monitor exists.
             // Explicit service recovery/selection changes may still request an
             // immediate fresh poll by cancelling the active loop.
             if (!restartIfActive) return
-            foregroundMonitorJob?.cancel()
-            foregroundMonitorJob = null
+            foregroundMonitor.stop()
             SleepMateLog.add(
                 this,
                 "生命周期恢复请求触发前台监测重新刷新；原因=$reason；instance=${System.identityHashCode(this)}"
@@ -594,9 +591,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private fun stopForegroundMonitor() {
-        if (foregroundMonitorJob != null) SleepMateLog.add(this, "前台应用监测循环已请求停止/暂停")
-        foregroundMonitorJob?.cancel()
-        foregroundMonitorJob = null
+        if (foregroundMonitor.hasJob) SleepMateLog.add(this, "前台应用监测循环已请求停止/暂停")
+        foregroundMonitor.stop()
     }
 
     private suspend fun refreshForegroundState(queryTimeoutMs: Long = USAGE_EVENTS_QUERY_TIMEOUT_MS): Boolean {
@@ -4182,7 +4178,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val serviceRunning = running.value
         SleepMateLog.addCritical(
             this,
-            "SleepMate最近任务被划掉；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；startAction=$lastStartAction；startId=$lastStartId；期望保持开启=$protectionDesired；服务运行中=$serviceRunning；监测循环活动=${foregroundMonitorJob?.isActive == true}；屏幕亮起=$screenInteractive；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage；rootAction=${rootIntent?.action}"
+            "SleepMate最近任务被划掉；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；startAction=$lastStartAction；startId=$lastStartId；期望保持开启=$protectionDesired；服务运行中=$serviceRunning；监测循环活动=${foregroundMonitor.isActive}；屏幕亮起=$screenInteractive；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage；rootAction=${rootIntent?.action}"
         )
         if (protectionDesired && serviceRunning && screenInteractive) {
             reconcileForegroundMonitor("最近任务移除")
@@ -4214,7 +4210,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     override fun onDestroy() {
         if (activeInstance === this) activeInstance = null
         try {
-            SleepMateLog.addCritical(this, "保护服务 onDestroy；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；服务实例存活=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；lastStartAction=$lastStartAction；lastStartId=$lastStartId；期望保持开启=${isProtectionDesired(this)}；监测循环活动=${foregroundMonitorJob?.isActive == true}；说明=onDestroy本身无法区分系统回收、用户停止或其他销毁原因")
+            SleepMateLog.addCritical(this, "保护服务 onDestroy；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；服务实例存活=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；lastStartAction=$lastStartAction；lastStartId=$lastStartId；期望保持开启=${isProtectionDesired(this)}；监测循环活动=${foregroundMonitor.isActive}；说明=onDestroy本身无法区分系统回收、用户停止或其他销毁原因")
         } catch (_: Exception) {
             // Teardown must proceed even if critical diagnostics cannot be persisted.
         }
