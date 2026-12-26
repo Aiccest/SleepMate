@@ -1418,11 +1418,12 @@ private fun ThemeScreen(
 
 @Composable
 private fun AboutScreen(activity: MainActivity, onBack: () -> Unit) {
-    val versionName = remember {
+    val unknownVersion = stringResource(R.string.unknown)
+    val versionName = remember(unknownVersion) {
         try {
             @Suppress("DEPRECATION")
-            activity.packageManager.getPackageInfo(activity.packageName, 0).versionName ?: stringResource(R.string.unknown)
-        } catch (_: Exception) { "未知" }
+            activity.packageManager.getPackageInfo(activity.packageName, 0).versionName ?: unknownVersion
+        } catch (_: Exception) { unknownVersion }
     }
     Column(Modifier.fillMaxSize()) {
         PageHeader(stringResource(R.string.about), onBack, showBrand = true)
@@ -1438,7 +1439,7 @@ private fun AboutScreen(activity: MainActivity, onBack: () -> Unit) {
                 ) {
                     Image(
                         painter = painterResource(R.drawable.ic_sleepmate_content),
-                        contentDescription = "SleepMate 正式图标",
+                        contentDescription = stringResource(R.string.content_description_app_icon),
                         modifier = Modifier.size(68.dp),
                         contentScale = ContentScale.Fit
                     )
