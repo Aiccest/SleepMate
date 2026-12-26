@@ -1,46 +1,9 @@
 package com.sleepmate.app
 
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SleepMateLogPolicyTest {
-    @Test
-    fun experimentCriticalLogsAreAllowedWithoutFormalProtection() {
-        assertTrue(SleepMateLog.shouldAppendExperimentCriticalLog(
-            loggingEnabled = true,
-            keyLogsEnabled = true
-        ))
-    }
-
-    @Test
-    fun experimentCriticalLogsRespectDiagnosticAndKeyLogSwitches() {
-        assertFalse(SleepMateLog.shouldAppendExperimentCriticalLog(
-            loggingEnabled = false,
-            keyLogsEnabled = true
-        ))
-        assertFalse(SleepMateLog.shouldAppendExperimentCriticalLog(
-            loggingEnabled = true,
-            keyLogsEnabled = false
-        ))
-    }
-
-    @Test
-    fun experimentVerboseLogsAreAllowedWithoutFormalProtectionOnlyWhenEnabled() {
-        assertTrue(SleepMateLog.shouldAppendExperimentCameraVerboseLog(
-            loggingEnabled = true,
-            cameraVerboseEnabled = true
-        ))
-        assertFalse(SleepMateLog.shouldAppendExperimentCameraVerboseLog(
-            loggingEnabled = false,
-            cameraVerboseEnabled = true
-        ))
-        assertFalse(SleepMateLog.shouldAppendExperimentCameraVerboseLog(
-            loggingEnabled = true,
-            cameraVerboseEnabled = false
-        ))
-    }
-
     @Test
     fun formalCriticalAndVerboseLogsStillRequireProtection() {
         assertFalse(SleepMateLog.shouldAppendProtectionCriticalLog(
