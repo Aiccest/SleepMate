@@ -1128,7 +1128,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
     var entries by remember { mutableStateOf(SleepMateLog.read(activity)) }
     // Refresh while this screen is composed so records written by the foreground
     // service appear without requiring a filter change or leaving the page.
-    LaunchedEffect(activity, experimentLogsSelected) {
+    LaunchedEffect(activity) {
         activity.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
             while (true) {
                 delay(1_500L)
@@ -1161,22 +1161,6 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
         }
     }
     val filteredEntries = entries.filter { line ->
-        val isEyeDiagnostic = line.contains("确认睁眼比例") ||
-            line.contains("本轮检测已确认清醒") ||
-            line.contains("双眼同时达到睁眼标准") ||
-            line.contains("双眼同时睁开") ||
-            line.contains("双眼未同时达到睁眼标准") ||
-            line.contains("技术性无效") ||
-            line.contains("双眼睁开帧数") ||
-            line.contains("awake confirmed in window") ||
-            line.contains("openFrames=") ||
-            line.contains("validEyeFrames=") ||
-            line.contains("unknownEyeFrames=") ||
-            line.contains("awakeRatio=") ||
-            line.contains("awakePct=") ||
-            line.contains("lastLeft=") ||
-            line.contains("lastRight=") ||
-            Regex("""\bclass=(?:OPEN|NOT_BOTH_OPEN|TECHNICAL_INVALID)\b""").containsMatchIn(line)
         val explicitFailure = listOf("异常", "失败", "错误", "无效", "不可用")
             .any { line.contains(it) }
         val failureCount = Regex("""(?:失败次数|失败数量)\s*[=:：]\s*(?:[1-9]\d*(?:\.\d+)?|是)""")
@@ -1193,8 +1177,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
         val isException = explicitFailure || failureCount || errorValue || timeoutValue ||
             technicalFailureMarker
         val categoryMatches = when (category) {
-            "运行" -> !isEyeDiagnostic && !isException
-            "眼睛" -> isEyeDiagnostic
+            "运行" -> !isException
             "异常" -> isException
             else -> true
         }
@@ -1221,7 +1204,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.weight(1f))
                     Text("总开关", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Switch(
                         checked = loggingEnabled,
@@ -1266,7 +1249,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    listOf("全部", "运行", "眼睛", "异常").forEach { item ->
+                    listOf("全部", "运行", "异常").forEach { item ->
                         FilterChip(
                             selected = category == item,
                             onClick = {
@@ -1379,11 +1362,11 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text(if (experimentLogsSelected) "清空识别实验日志？" else "清空正式保护日志？") },
+            title = { Text("清空运行日志？") },
             text = { Text("这只会删除当前选中的日志，不受分类和时间筛选影响。") },
             confirmButton = {
                 TextButton(onClick = {
-                    if (experimentLogsSelected) SleepMateLog.clearExperiment(activity) else SleepMateLog.clear(activity)
+                    SleepMateLog.clear(activity)
                     entries = emptyList()
                     confirmClear = false
                 }) { Text("确认清空") }
