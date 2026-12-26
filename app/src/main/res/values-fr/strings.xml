@@ -52,7 +52,7 @@
 <string name="strategy_permissions">Utilisation des autorisations</string>
 <string name="strategy_notification">Notifications : affichent l’avis du service de protection.</string>
 <string name="strategy_camera">Caméra : utilise brièvement la caméra avant. Les images sont traitées localement ; aucune image ni donnée faciale n’est envoyée.</string>
-<string name="strategy_usage">Accès aux données d’utilisation : détecte les applications au premier plan, en écran partagé ou en fenêtre flottante.</string>
+<string name="strategy_usage">Accès aux données d’utilisation : vérifie si une application sélectionnée est au premier plan ou visible en écran partagé ou dans une fenêtre flottante afin de contrôler la surveillance.</string>
 <string name="strategy_overlay_camera">Superposition : affiche une confirmation si la caméra ne permet pas de conclure.</string>
 <string name="strategy_overlay_no_camera">Superposition : affiche « Êtes-vous toujours réveillé ? »</string>
 <string name="strategy_admin">Administrateur de l’appareil : verrouille l’écran lorsque les conditions de protection sont réunies. Sans activation, le verrouillage automatique n’est pas disponible.</string>
@@ -100,7 +100,7 @@
     <string name="log_camera_diagnostics">Diagnostic image par image</string>
     <string name="log_camera_save_failed">Impossible d’enregistrer le réglage caméra. Réessayez.</string>
     <string name="log_category_all">Tout</string>
-    <string name="log_category_runtime">Activité</string>
+    <string name="log_category_runtime">Exécution</string>
     <string name="log_category_eyes">Yeux</string>
     <string name="log_category_errors">Erreurs</string>
     <string name="log_time_range">Période</string>
@@ -128,6 +128,6 @@
     <string name="app_list_limitation">Seules les applications installées avec une icône de lancement sont affichées. La détection au premier plan nécessite l’accès aux données d’utilisation Android. Certains appareils peuvent signaler les changements avec retard.</string>
     <string name="clear">Effacer</string>
     <string name="monitor_when_selected_visible">La surveillance démarre lorsqu’une application sélectionnée est visible</string>
-    <string name="selected_count">%1$d sélectionnée(s)</string>
+    <string name="selected_count">%1$d applications sélectionnées</string>
     <string name="no_matching_apps">Aucune application correspondante trouvée.</string>
 </resources>
