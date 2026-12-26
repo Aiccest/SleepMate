@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -67,10 +68,10 @@ private enum class Screen {
     HOME, SETTINGS, MONITOR_APPS, STRATEGY, ABOUT, LOGS, THEME
 }
 
-private enum class ThemeMode(val label: String) {
-    SYSTEM("跟随系统"),
-    LIGHT("浅色"),
-    DARK("深色")
+private enum class ThemeMode {
+    SYSTEM,
+    LIGHT,
+    DARK
 }
 
 private object ThemePreferences {
@@ -1384,14 +1385,14 @@ private fun ThemeScreen(
     onSelect: (ThemeMode) -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
-        PageHeader("外观主题", onBack, showBrand = true)
+        PageHeader(stringResource(R.string.theme_screen_title), onBack, showBrand = true)
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             PageContentCard {
                 Text(
-                    "选择 SleepMate 的显示主题。跟随系统为默认模式，会随手机深色/浅色设置自动切换。",
+                    stringResource(R.string.theme_description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1401,9 +1402,9 @@ private fun ThemeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(mode.label, style = MaterialTheme.typography.bodyLarge)
+                            Text(stringResource(when (mode) { ThemeMode.SYSTEM -> R.string.theme_mode_system; ThemeMode.LIGHT -> R.string.theme_mode_light; ThemeMode.DARK -> R.string.theme_mode_dark }), style = MaterialTheme.typography.bodyLarge)
                             if (mode == ThemeMode.SYSTEM) {
-                                Text("默认", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.theme_default), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                             }
                         }
                         RadioButton(selected = selected == mode, onClick = { onSelect(mode) })
