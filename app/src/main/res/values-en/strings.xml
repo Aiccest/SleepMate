@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">SleepMate</string>
+    <string name="admin_label">SleepMate screen lock administrator</string>
+    <string name="admin_description">Allows SleepMate to lock the screen when you may have fallen asleep.</string>
+</resources>
