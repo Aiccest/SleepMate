@@ -41,7 +41,7 @@ internal class PostSleepForegroundReentryGate {
             return false
         }
 
-        if (isVisible == null) return true
+        if (isVisible == null || isActuallyForeground == null) return true
         if (!isVisible) {
             clear()
             return false
