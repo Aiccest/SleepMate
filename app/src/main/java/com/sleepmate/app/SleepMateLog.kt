@@ -35,8 +35,15 @@ object SleepMateLog {
         false
     }
 
-    fun setLoggingEnabled(context: Context, enabled: Boolean): Boolean =
-        setDiagnosticBoolean(context, KEY_LOGGING_ENABLED, enabled, defaultValue = false)
+    fun setLoggingEnabled(context: Context, enabled: Boolean): Boolean = try {
+        synchronized(experimentLogLock) {
+            if (!enabled) flushExperimentCameraBatchLocked(context)
+            setDiagnosticBoolean(context, KEY_LOGGING_ENABLED, enabled, defaultValue = false)
+        }
+    } catch (error: Exception) {
+        reportAppendFailure(error)
+        false
+    }
 
     fun isKeyLogsEnabled(context: Context): Boolean = try {
         context.getSharedPreferences(DIAGNOSTIC_PREFS, Context.MODE_PRIVATE)
@@ -79,14 +86,14 @@ object SleepMateLog {
         false
     }
 
-    fun setVerboseCameraDiagnosticsEnabled(context: Context, enabled: Boolean): Boolean {
-        try {
-            synchronized(experimentLogLock) { flushExperimentCameraBatchLocked(context) }
-        } catch (error: Exception) {
-            reportAppendFailure(error)
-            return false
+    fun setVerboseCameraDiagnosticsEnabled(context: Context, enabled: Boolean): Boolean = try {
+        synchronized(experimentLogLock) {
+            flushExperimentCameraBatchLocked(context)
+            setDiagnosticBoolean(context, KEY_VERBOSE_CAMERA_DIAGNOSTICS, enabled, defaultValue = false)
         }
-        return setDiagnosticBoolean(context, KEY_VERBOSE_CAMERA_DIAGNOSTICS, enabled, defaultValue = false)
+    } catch (error: Exception) {
+        reportAppendFailure(error)
+        false
     }
 
     fun add(context: Context, message: String) {
@@ -129,18 +136,28 @@ object SleepMateLog {
 
     fun addExperimentCameraVerbose(context: Context, message: String) {
         try {
-            if (!shouldAppendExperimentCameraVerboseLog(
-                    isLoggingEnabled(context),
-                    isVerboseCameraDiagnosticsEnabled(context)
-                )
-            ) return
             synchronized(experimentLogLock) {
+                if (!shouldAppendExperimentCameraVerboseLog(
+                        isLoggingEnabled(context),
+                        isVerboseCameraDiagnosticsEnabled(context)
+                    )
+                ) return
                 pendingExperimentCameraEntries.add(
                     "${formatTimestamp(System.currentTimeMillis())}  ${translateDiagnosticMessage(message)}"
                 )
                 if (pendingExperimentCameraEntries.size >= CAMERA_LOG_BATCH_SIZE) {
                     flushExperimentCameraBatchLocked(context)
                 }
+            }
+        } catch (error: Exception) {
+            reportAppendFailure(error)
+        }
+    }
+
+    fun flushExperimentCameraBatch(context: Context) {
+        try {
+            synchronized(experimentLogLock) {
+                flushExperimentCameraBatchLocked(context)
             }
         } catch (error: Exception) {
             reportAppendFailure(error)
