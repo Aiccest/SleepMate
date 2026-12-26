@@ -252,7 +252,7 @@ internal fun RecognitionExperimentScreen(
                                     val right = offsetX + face.right * scale
                                     val bottom = offsetY + face.bottom * scale
                                     // Render this frame's detections and highlight the shared selected target.
-                                    val markerColor = if (isTarget) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                    val markerColor = if (isTarget) targetMarkerColor else secondaryMarkerColor
                                     drawRect(
                                         color = markerColor,
                                         topLeft = Offset(left, top),
