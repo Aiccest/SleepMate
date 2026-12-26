@@ -79,4 +79,13 @@
     <string name="about_privacy_no_camera">Sleep confirmations and monitoring states are processed on-device. Personal usage records and sleep-detection data are not uploaded.</string>
     <string name="about_learn_more">Learn about SleepMate</string>
     <string name="unknown">Unknown</string>
+    <string name="content_description_app_icon">App icon</string>
+    <string name="theme_entry_subtitle">Follow the system or choose light or dark mode</string>
+    <string name="recognition_experiment">Recognition test</string>
+    <string name="recognition_experiment_subtitle">Uses the same camera recognition pipeline as monitoring</string>
+    <string name="logs">Runtime logs</string>
+    <string name="logs_subtitle">View recent logs to help troubleshoot issues</string>
+    <string name="about">About SleepMate</string>
+    <string name="about_subtitle">Purpose, version status, privacy, and project information</string>
+    <string name="tagline">Sleep well and let your phone rest, too.</string>
 </resources>
