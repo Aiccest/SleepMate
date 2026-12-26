@@ -80,6 +80,27 @@ class PostSleepForegroundReentryGateTest {
     }
 
     @Test
+    fun unknownForegroundOnlyPreservesGateAndDoesNotOverwriteBaseline() {
+        val gate = PostSleepForegroundReentryGate()
+        gate.arm(setOf("reader"))
+
+        assertTrue(gate.shouldSuppress(setOf("reader"), isVisible = true, isActuallyForeground = false))
+        assertTrue(gate.shouldSuppress(setOf("reader"), isVisible = true, isActuallyForeground = null))
+        assertTrue(gate.isArmed)
+        assertFalse(gate.shouldSuppress(setOf("reader"), isVisible = true, isActuallyForeground = true))
+        assertFalse(gate.isArmed)
+    }
+
+    @Test
+    fun unknownVisibilityOnlyPreservesGateEvenWhenForegroundFlagIsFalse() {
+        val gate = PostSleepForegroundReentryGate()
+        gate.arm(setOf("reader"))
+
+        assertTrue(gate.shouldSuppress(setOf("reader"), isVisible = null, isActuallyForeground = false))
+        assertTrue(gate.isArmed)
+    }
+
+    @Test
     fun firstUnknownSnapshotKeepsGateUntilVisibilityIsConfirmedFalse() {
         val gate = PostSleepForegroundReentryGate()
         gate.arm(setOf("reader"))
