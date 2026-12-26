@@ -1121,12 +1121,11 @@ private fun StrategyScreen(onBack: () -> Unit) {
         ) {
             PageContentCard {
                 Text("权限用途说明", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("摄像头识别：设定间隔到期且手机连续静止约8秒后，短时启用前置摄像头识别人脸和双眼状态；无法可靠判断时显示“你还醒着吗？”确认叠层。")
                 Text("摄像头权限：用于上述短时前置摄像头识别；图像只在本机处理，不上传摄像头画面或人脸数据。")
                 Text("使用情况访问：用于识别所选应用是否仍处于前台或在分屏/小窗中可见，以便只在所选应用可见时启动监测。")
-                Text("运行通知：用于显示前台服务运行通知。Android 13及以上可能询问通知权限，但它不是启动监测的前置条件；未开启时不主动弹出授权请求。")
-                Text("悬浮窗：用于摄像头结果无法可靠判断时显示“你还醒着吗？”确认叠层；必须由用户在系统界面授予。")
-                Text("设备管理员：用于在确认符合保护条件后锁定屏幕；属于可选的系统授权，必须由用户在系统界面确认。")
+                Text("运行通知：用于显示前台服务运行通知。")
+                Text("悬浮窗：用于摄像头结果无法可靠判断时显示“你还醒着吗？”确认叠层。")
+                Text("设备管理员：用于在确认符合保护条件后锁定屏幕。")
             }
             PageContentCard {
                 Text("工作流程", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
