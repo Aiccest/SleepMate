@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextOverflow
@@ -237,8 +238,6 @@ internal fun RecognitionExperimentScreen(
                             )
                         }
                         if (snapshot != null && snapshot.frameWidth > 0 && snapshot.frameHeight > 0) {
-                            val targetMarkerColor = MaterialTheme.colorScheme.primary
-                            val secondaryMarkerColor = MaterialTheme.colorScheme.onSurfaceVariant
                             Canvas(Modifier.fillMaxSize()) {
                                 val scale = min(
                                     size.width / snapshot.frameWidth.toFloat(),
@@ -253,7 +252,7 @@ internal fun RecognitionExperimentScreen(
                                     val right = offsetX + face.right * scale
                                     val bottom = offsetY + face.bottom * scale
                                     // Render this frame's detections and highlight the shared selected target.
-                                    val markerColor = if (isTarget) targetMarkerColor else secondaryMarkerColor
+                                    val markerColor = if (isTarget) Color.Yellow else Color.LightGray
                                     drawRect(
                                         color = markerColor,
                                         topLeft = Offset(left, top),
