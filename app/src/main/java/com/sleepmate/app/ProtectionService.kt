@@ -2204,7 +2204,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
          * no foreground service owns the persistent notification.
          */
         internal fun notifyRecoveryRequired(context: Context, reason: ProtectionNotice.RecoveryReason) {
-            val message = ProtectionNoticeText.render(this, ProtectionNotice.RecoveryRequired(reason))
+            val message = ProtectionNoticeText.render(context, ProtectionNotice.RecoveryRequired(reason))
             // Serialize the final state check and notification replacement with
             // startForeground() and explicit stop. A delayed recovery notice must
             // never overwrite a newly promoted foreground-service notification.
