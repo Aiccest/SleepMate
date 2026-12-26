@@ -55,3 +55,14 @@ Current stillness route is `scheduleDetection()` → `startCameraCheck()` → `r
 4. Refactor ProtectionService using method boundaries and compile after each logical slice; keep the overlay/execution chain intact.
 5. Search whole repository for camera/ML Kit references; classify intentional workflow/audit text vs executable residue.
 6. Run unit tests, lint, signed ARM64 APK, manifest permission check and runtime dependency graph check.
+
+## Call-site checks completed during review
+- `scheduleDetection()` calls `startCameraCheck()` only after the configured idle interval, valid/fresh accelerometer data, and the continuous stillness threshold. The no-camera replacement belongs at this boundary; do not alter the preceding gates.
+- Current `startCameraCheck()` has three camera-specific branches: camera window execution, reliable closed-eye / open-eye result handling, and unresolved-result fallback to `showSleepPrompt()`. No-camera should remove the first two and route directly to the existing prompt; retain the prompt's own eligibility, overlay-permission, timeout and retry behavior.
+- `showSleepPrompt()` is already camera-independent. It owns the existing 10-second countdown and invokes `onSleepConfirmed("overlay_prompt_timeout")`; its dimensions, styling, click behavior and timeout must remain unchanged.
+- `onSleepConfirmed()` is shared by the overlay and was previously also reachable from camera evidence. Only its explanatory comment mentions camera evidence; the atomic one-shot gate and protection job creation are non-camera and must remain.
+- `onDestroy()` currently has a clean non-camera prefix (scope cancellation, overlay dismissal, sensor and screen receiver teardown) followed by a camera-only teardown tail. Remove only that tail; retain `super.onDestroy()` exactly once.
+- `ExperimentBinder` / `onBind()` / `onUnbind()` exist solely to support `RecognitionExperimentScreen` in the current tree. Verify no other bindService call site before removing them; preserve the service's start/stop lifecycle and critical lifecycle diagnostics.
+- The LogsScreen has a separate "识别实验 / 正式保护" source selector and an experiment log store. This is recognition-experiment-only UI/data; after confirming no non-camera caller of `addExperiment`, `readExperiment`, or `clearExperiment`, remove that experiment store and selector as a coherent unit. Keep formal log filters and runtime diagnostics.
+- The current HOME start path explicitly requests CAMERA before Usage Access / overlay permissions. This gate must be removed so camera permission is not a prerequisite; retain selected-app, Usage Access and overlay checks.
+- The permission status card's CAMERA row and the LogsScreen camera verbose switch are UI-only camera controls and should be removed with their state/callbacks.
