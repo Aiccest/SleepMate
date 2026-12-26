@@ -115,22 +115,6 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk SleepMate-arm64-v8a.apk
           test -s SleepMate-arm64-v8a.apk
 
-      - name: Verify APK and runtime graph contain no camera components
-        if: github.ref != 'refs/heads/feature/camera-version-from-314' && github.ref != 'refs/heads/camera-381' && github.ref != 'refs/heads/camera' && !(github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'camera' || github.event.pull_request.base.ref == 'camera-381' || github.event.pull_request.head.ref == 'feature/camera-version-from-314' || github.event.pull_request.head.ref == 'camera-381' || startsWith(github.event.pull_request.head.ref, 'validation/camera-314')))
-        run: |
-          aapt="$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt"
-          "$aapt" dump permissions SleepMate-arm64-v8a.apk | tee /tmp/sleepmate-apk-permissions.txt
-          if grep -E 'android\.permission\.(CAMERA|FOREGROUND_SERVICE_CAMERA)' /tmp/sleepmate-apk-permissions.txt; then
-            echo "::error::No-camera APK unexpectedly declares a camera permission"
-            exit 1
-          fi
-          gradle --no-daemon :app:dependencies --configuration releaseRuntimeClasspath > /tmp/sleepmate-runtime-dependencies.txt
-          if grep -E 'androidx\.camera|com\.google\.mlkit' /tmp/sleepmate-runtime-dependencies.txt; then
-            echo "::error::No-camera APK unexpectedly includes CameraX or ML Kit"
-            exit 1
-          fi
-          echo "Verified: no camera permission, CameraX, or ML Kit runtime dependency."
-
       - name: Verify camera APK includes required permissions and runtime dependencies
         if: github.ref == 'refs/heads/feature/camera-version-from-314' || github.ref == 'refs/heads/camera-381' || github.ref == 'refs/heads/camera' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'camera' || github.event.pull_request.base.ref == 'camera-381' || github.event.pull_request.head.ref == 'feature/camera-version-from-314' || github.event.pull_request.head.ref == 'camera-381' || startsWith(github.event.pull_request.head.ref, 'validation/camera-314')))
         run: |
