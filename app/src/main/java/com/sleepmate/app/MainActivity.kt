@@ -834,7 +834,7 @@ private fun HomeScreen(
                     }
                 }
                 Text(
-                    "此间隔同时用于首次等待和每次正常复查。手机连续静止约 8 秒后启动摄像头检测，单轮最多 5 秒。",
+                    "此间隔用于首次等待和正常复查。连续静止约8秒后启动摄像头检测，单轮最多5秒。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
