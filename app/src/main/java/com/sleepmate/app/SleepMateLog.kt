@@ -68,6 +68,12 @@ object SleepMateLog {
         verboseEnabled: Boolean
     ): Boolean = protectionEnabled && loggingEnabled && verboseEnabled
 
+    internal fun shouldAppendProtectionCameraVerboseLog(
+        protectionEnabled: Boolean,
+        loggingEnabled: Boolean,
+        cameraVerboseEnabled: Boolean
+    ): Boolean = protectionEnabled && loggingEnabled && cameraVerboseEnabled
+
     internal fun shouldAppendExperimentCriticalLog(
         loggingEnabled: Boolean,
         keyLogsEnabled: Boolean
@@ -599,6 +605,24 @@ object SleepMateLog {
                         protectionEnabled,
                         isLoggingEnabled(context),
                         isVerboseRuntimeDiagnosticsEnabled(context)
+                    )
+                ) return
+                enqueueEntryLocked(context, message)
+            }
+        } catch (error: Exception) {
+            reportAppendFailure(error)
+        }
+    }
+
+    fun addCameraVerbose(context: Context, message: String) {
+        try {
+            synchronized(stateLock) {
+                val protectionEnabled = context.getSharedPreferences(PROTECTION_PREFS, Context.MODE_PRIVATE)
+                    .getBoolean(KEY_PROTECTION_ENABLED, false)
+                if (!shouldAppendProtectionCameraVerboseLog(
+                        protectionEnabled,
+                        isLoggingEnabled(context),
+                        isVerboseCameraDiagnosticsEnabled(context)
                     )
                 ) return
                 enqueueEntryLocked(context, message)
