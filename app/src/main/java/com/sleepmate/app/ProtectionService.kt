@@ -1493,7 +1493,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 return@launch
             }
             SleepMateLog.record(this@ProtectionService, "phone still for ${stillFor}ms; showing sleep prompt")
-            startCameraCheck()
+            startAwakeConfirmation()
         }
     }
 
