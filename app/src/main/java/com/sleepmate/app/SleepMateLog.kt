@@ -20,6 +20,11 @@ object SleepMateLog {
     private const val KEY_LOGGING_ENABLED = "logging_enabled"
     private const val KEY_KEY_LOGS_ENABLED = "key_logs_enabled"
     private const val KEY_VERBOSE_RUNTIME_DIAGNOSTICS = "verbose_runtime_diagnostics"
+    private const val KEY_VERBOSE_CAMERA_DIAGNOSTICS = "verbose_camera_diagnostics"
+    private const val EXPERIMENT_PREFS = "sleepmate_experiment_diagnostic_logs"
+    private const val EXPERIMENT_KEY_ENTRIES = "entries"
+    private val experimentLogLock = Any()
+    private val pendingExperimentCameraEntries = mutableListOf<String>()
 
     fun isLoggingEnabled(context: Context): Boolean = try {
         context.getSharedPreferences(DIAGNOSTIC_PREFS, Context.MODE_PRIVATE)
@@ -60,10 +65,21 @@ object SleepMateLog {
         keyLogsEnabled: Boolean
     ): Boolean = loggingEnabled && keyLogsEnabled
 
-    internal fun shouldAppendExperimentVerboseLog(
+    internal fun shouldAppendExperimentCameraVerboseLog(
         loggingEnabled: Boolean,
-        verboseEnabled: Boolean
-    ): Boolean = loggingEnabled && verboseEnabled
+        cameraVerboseEnabled: Boolean
+    ): Boolean = loggingEnabled && cameraVerboseEnabled
+
+    fun isVerboseCameraDiagnosticsEnabled(context: Context): Boolean = try {
+        context.getSharedPreferences(DIAGNOSTIC_PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_VERBOSE_CAMERA_DIAGNOSTICS, false)
+    } catch (error: Exception) {
+        reportAppendFailure(error)
+        false
+    }
+
+    fun setVerboseCameraDiagnosticsEnabled(context: Context, enabled: Boolean): Boolean =
+        setDiagnosticBoolean(context, KEY_VERBOSE_CAMERA_DIAGNOSTICS, enabled, defaultValue = false)
 
     fun add(context: Context, message: String) {
         try {
@@ -83,37 +99,73 @@ object SleepMateLog {
         }
     }
 
-    // Experiment diagnostics are allowed while formal protection is disabled.
-    // They still obey the user's diagnostic and key-log switches.
+    // Experiment diagnostics have their own store, separate from formal protection logs.
+    // They remain available while formal protection is disabled.
     fun addExperiment(context: Context, message: String) {
         try {
-            synchronized(stateLock) {
-                if (!shouldAppendExperimentCriticalLog(
-                        isLoggingEnabled(context),
-                        isKeyLogsEnabled(context)
-                    )
-                ) return
-                enqueueEntryLocked(context, message, critical = true)
+            if (!shouldAppendExperimentCriticalLog(
+                    isLoggingEnabled(context),
+                    isKeyLogsEnabled(context)
+                )
+            ) return
+            synchronized(experimentLogLock) {
+                appendExperimentEntriesLocked(
+                    context,
+                    listOf("${formatTimestamp(System.currentTimeMillis())}  ${translateDiagnosticMessage(message)}")
+                )
             }
         } catch (error: Exception) {
             reportAppendFailure(error)
         }
     }
 
-    // Verbose experiment records use the same runtime-diagnostics switch as
-    // formal verbose records, but do not require formal protection to be on.
-    fun addExperimentVerbose(context: Context, message: String) {
+    fun addExperimentCameraVerbose(context: Context, message: String) {
         try {
-            synchronized(stateLock) {
-                if (!shouldAppendExperimentVerboseLog(
-                        isLoggingEnabled(context),
-                        isVerboseRuntimeDiagnosticsEnabled(context)
-                    )
-                ) return
-                enqueueEntryLocked(context, message)
+            if (!shouldAppendExperimentCameraVerboseLog(
+                    isLoggingEnabled(context),
+                    isVerboseCameraDiagnosticsEnabled(context)
+                )
+            ) return
+            synchronized(experimentLogLock) {
+                pendingExperimentCameraEntries.add(
+                    "${formatTimestamp(System.currentTimeMillis())}  ${translateDiagnosticMessage(message)}"
+                )
+                if (pendingExperimentCameraEntries.size >= CAMERA_LOG_BATCH_SIZE) {
+                    flushExperimentCameraBatchLocked(context)
+                }
             }
         } catch (error: Exception) {
             reportAppendFailure(error)
+        }
+    }
+
+    private fun flushExperimentCameraBatchLocked(context: Context) {
+        if (pendingExperimentCameraEntries.isEmpty()) return
+        val batch = pendingExperimentCameraEntries.toList()
+        pendingExperimentCameraEntries.clear()
+        appendExperimentEntriesLocked(context, batch)
+    }
+
+    private fun appendExperimentEntriesLocked(context: Context, additions: List<String>) {
+        val preferences = context.getSharedPreferences(EXPERIMENT_PREFS, Context.MODE_PRIVATE)
+        val existing = preferences.getString(EXPERIMENT_KEY_ENTRIES, "").orEmpty()
+            .lines().filter { it.isNotBlank() }
+        val retained = (existing + additions).takeLast(MAX_ENTRIES)
+        preferences.edit().putString(EXPERIMENT_KEY_ENTRIES, retained.joinToString("\n")).apply()
+    }
+
+    fun readExperiment(context: Context): List<String> = synchronized(experimentLogLock) {
+        flushExperimentCameraBatchLocked(context)
+        context.getSharedPreferences(EXPERIMENT_PREFS, Context.MODE_PRIVATE)
+            .getString(EXPERIMENT_KEY_ENTRIES, "").orEmpty()
+            .lines().filter { it.isNotBlank() }.takeLast(MAX_ENTRIES)
+    }
+
+    fun clearExperiment(context: Context) {
+        synchronized(experimentLogLock) {
+            pendingExperimentCameraEntries.clear()
+            context.getSharedPreferences(EXPERIMENT_PREFS, Context.MODE_PRIVATE)
+                .edit().remove(EXPERIMENT_KEY_ENTRIES).apply()
         }
     }
 

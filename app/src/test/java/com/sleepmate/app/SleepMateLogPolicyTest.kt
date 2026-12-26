@@ -27,17 +27,17 @@ class SleepMateLogPolicyTest {
 
     @Test
     fun experimentVerboseLogsAreAllowedWithoutFormalProtectionOnlyWhenEnabled() {
-        assertTrue(SleepMateLog.shouldAppendExperimentVerboseLog(
+        assertTrue(SleepMateLog.shouldAppendExperimentCameraVerboseLog(
             loggingEnabled = true,
-            verboseEnabled = true
+            cameraVerboseEnabled = true
         ))
-        assertFalse(SleepMateLog.shouldAppendExperimentVerboseLog(
+        assertFalse(SleepMateLog.shouldAppendExperimentCameraVerboseLog(
             loggingEnabled = false,
-            verboseEnabled = true
+            cameraVerboseEnabled = true
         ))
-        assertFalse(SleepMateLog.shouldAppendExperimentVerboseLog(
+        assertFalse(SleepMateLog.shouldAppendExperimentCameraVerboseLog(
             loggingEnabled = true,
-            verboseEnabled = false
+            cameraVerboseEnabled = false
         ))
     }
 
@@ -51,7 +51,7 @@ class SleepMateLogPolicyTest {
         assertFalse(SleepMateLog.shouldAppendProtectionVerboseLog(
             protectionEnabled = false,
             loggingEnabled = true,
-            verboseEnabled = true
+            cameraVerboseEnabled = true
         ))
     }
 
@@ -70,12 +70,12 @@ class SleepMateLogPolicyTest {
         assertFalse(SleepMateLog.shouldAppendProtectionVerboseLog(
             protectionEnabled = true,
             loggingEnabled = false,
-            verboseEnabled = true
+            cameraVerboseEnabled = true
         ))
         assertFalse(SleepMateLog.shouldAppendProtectionVerboseLog(
             protectionEnabled = true,
             loggingEnabled = true,
-            verboseEnabled = false
+            cameraVerboseEnabled = false
         ))
     }
 }

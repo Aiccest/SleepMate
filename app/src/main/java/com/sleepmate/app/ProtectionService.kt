@@ -1669,7 +1669,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             else SleepMateLog.record(context, message)
         }
         val cameraVerboseRecord: (Context, String) -> Unit = { context, message ->
-            if (experimentOnly) SleepMateLog.addExperimentVerbose(context, message)
+            if (experimentOnly) SleepMateLog.addExperimentCameraVerbose(context, message)
             else SleepMateLog.addVerbose(context, message)
         }
         // The previous window closes frame admission before draining. Wait for
@@ -2800,7 +2800,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             else SleepMateLog.record(context, message)
         }
         val cameraVerboseRecord: (Context, String) -> Unit = { context, message ->
-            if (experimentOnly) SleepMateLog.addExperimentVerbose(context, message)
+            if (experimentOnly) SleepMateLog.addExperimentCameraVerbose(context, message)
             else SleepMateLog.addVerbose(context, message)
         }
 
