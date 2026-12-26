@@ -18,7 +18,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.clickable
@@ -38,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
@@ -78,7 +78,6 @@ private enum class ThemeMode(val label: String) {
 private object ThemePreferences {
     private const val PREFS = "sleepmate_appearance"
     private const val KEY_THEME_MODE = "theme_mode"
-    private const val KEY_THEME_PALETTE = "theme_palette"
 
     fun getMode(context: Context): ThemeMode {
         return try {
@@ -92,36 +91,6 @@ private object ThemePreferences {
         } catch (error: Exception) {
             android.util.Log.e("SleepMate", "Unable to read theme preference; using system theme", error)
             ThemeMode.SYSTEM
-        }
-    }
-
-    fun getPalette(context: Context): ThemePalette {
-        return try {
-            val value = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getString(KEY_THEME_PALETTE, ThemePalette.FOREST_SAGE.name)
-            when (value) {
-                "BLUE_TEAL", "SOFT_BLUE" -> ThemePalette.MIST_BLUE
-                null -> ThemePalette.FOREST_SAGE
-                else -> try {
-                    ThemePalette.valueOf(value)
-                } catch (_: IllegalArgumentException) {
-                    ThemePalette.FOREST_SAGE
-                }
-            }
-        } catch (error: Exception) {
-            android.util.Log.e("SleepMate", "Unable to read theme palette; using forest sage", error)
-            ThemePalette.FOREST_SAGE
-        }
-    }
-
-    fun savePalette(context: Context, palette: ThemePalette): Boolean {
-        return try {
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putString(KEY_THEME_PALETTE, palette.name)
-                .commit()
-        } catch (error: Exception) {
-            android.util.Log.e("SleepMate", "Unable to save theme palette", error)
-            false
         }
     }
 
@@ -532,7 +501,6 @@ private fun SleepMateApp(activity: MainActivity) {
         navigateBackOneLevel()
     }
     var themeMode by remember { mutableStateOf(ThemePreferences.getMode(activity)) }
-    var themePalette by remember { mutableStateOf(ThemePreferences.getPalette(activity)) }
     val systemDark = isSystemInDarkTheme()
     val useDarkTheme = when (themeMode) {
         ThemeMode.SYSTEM -> systemDark
@@ -590,21 +558,11 @@ private fun SleepMateApp(activity: MainActivity) {
         }
     }
 
-    SleepMateTheme(darkTheme = useDarkTheme, palette = themePalette) {
-        val systemBarColor = MaterialTheme.colorScheme.background.toArgb()
+    MaterialTheme(colorScheme = if (useDarkTheme) darkColorScheme() else lightColorScheme()) {
+        val statusBarColor = MaterialTheme.colorScheme.background.toArgb()
         SideEffect {
-            activity.window.statusBarColor = systemBarColor
-            // API 23–25 cannot render dark navigation-bar icons. Keep that bar
-            // dark in light theme so the legacy white system buttons remain legible.
-            activity.window.navigationBarColor = if (!useDarkTheme && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-                Color(0xFF171F2A).toArgb()
-            } else {
-                systemBarColor
-            }
-            WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
-                isAppearanceLightStatusBars = !useDarkTheme
-                isAppearanceLightNavigationBars = !useDarkTheme
-            }
+            activity.window.statusBarColor = statusBarColor
+            WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightStatusBars = !useDarkTheme
         }
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             when (Screen.entries.firstOrNull { it.name == screen } ?: Screen.HOME) {
@@ -720,7 +678,6 @@ private fun SleepMateApp(activity: MainActivity) {
                 )
                 Screen.THEME -> ThemeScreen(
                     selected = themeMode,
-                    selectedPalette = themePalette,
                     onBack = { screen = Screen.SETTINGS.name },
                     onSelect = {
                         if (ThemePreferences.saveMode(activity, it)) {
@@ -733,165 +690,7 @@ private fun SleepMateApp(activity: MainActivity) {
                             ).show()
                         }
                     },
-                    onSelectPalette = {
-                        if (ThemePreferences.savePalette(activity, it)) {
-                            themePalette = it
-                        } else {
-                            android.widget.Toast.makeText(
-                                activity,
-                                "主题配色保存失败，请稍后重试",
-                                android.widget.Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    }
-                )
-            }
-        }
-    }
-}
 
-@Composable
-internal fun PageHeader(title: String, onBack: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("SLEEPMATE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-            Text(title, style = MaterialTheme.typography.headlineSmall)
-        }
-        TextButton(onClick = onBack) { Text("返回  ‹") }
-    }
-}
-
-@Composable
-private fun PageContentCard(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(
-            Modifier.fillMaxWidth().padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            content = content
-        )
-    }
-}
-
-@Composable
-private fun HomeScreen(
-    activity: MainActivity,
-    running: Boolean,
-    selectedCount: Int,
-    onSettings: () -> Unit,
-    onStart: () -> Unit,
-    onStop: () -> Unit
-) {
-    var intervalMinutes by rememberSaveable { mutableStateOf(DetectionIntervalPreferences.getMinutes(activity)) }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Image(
-                painter = painterResource(R.drawable.ic_sleepmate_content),
-                contentDescription = "SleepMate 正式图标",
-                modifier = Modifier.size(52.dp),
-                contentScale = ContentScale.Fit
-            )
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text("SleepMate", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("让你安心入睡，让手机及时休息。", style = MaterialTheme.typography.bodySmall)
-            }
-            TextButton(onClick = onSettings) { Text("设置") }
-        }
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(
-                        Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            "保护状态",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                        Text(
-                            "$intervalMinutes 分钟",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
-                    Button(
-                        onClick = onStart,
-                        enabled = !running,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
-                    ) {
-                        Text("启用保护", maxLines = 1, softWrap = false)
-                    }
-                }
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = if (running) MaterialTheme.colorScheme.secondaryContainer
-                        else MaterialTheme.colorScheme.surface
-                    ) {
-                        Text(
-                            if (running) "已启动" else "已停止",
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (running) MaterialTheme.colorScheme.onSecondaryContainer
-                            else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(Modifier.weight(1f))
-                    OutlinedButton(
-                        onClick = onStop,
-                        enabled = running,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
-                    ) {
-                        Text("停止保护", maxLines = 1, softWrap = false)
-                    }
-                }
-                Text("已选择 $selectedCount 个应用保护", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (running && !activity.usageAccessGranted) {
-                    Text(
-                        "尚未获得使用情况访问权限，暂时无法识别前台应用。",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-                Slider(
-                    value = intervalMinutes.toFloat(),
-                    onValueChange = { value ->
-                        intervalMinutes = (value / 5f).roundToInt() * 5
-                    },
                     valueRange = 5f..30f,
                     steps = 4,
                     enabled = !running,
@@ -932,68 +731,50 @@ private fun HomeScreen(
             }
         }
 
-        PageContentCard {
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("权限状态", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text("查看睡眠保护所需的系统授权", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("权限状态", style = MaterialTheme.typography.titleMedium)
+                PermissionLine(
+                    "运行通知",
+                    activity.notificationsGranted,
+                    // Android 13+ may need the runtime permission; older versions
+                    // can still have app notifications disabled in system settings.
+                    onClick = if (!activity.notificationsGranted) {
+                        { activity.requestNotificationsIfNeeded() }
+                    } else null
+                )
+                PermissionLine("授权摄像头", activity.cameraGranted) {
+                    activity.requestCamera()
                 }
-                TextButton(onClick = { activity.refreshPermissions() }) { Text("刷新") }
+                PermissionLine("开启使用情况访问", activity.usageAccessGranted) {
+                    activity.openUsageAccess()
+                }
+                PermissionLine("允许显示在其他应用上层", activity.overlayPermissionGranted) {
+                    activity.openOverlayPermission()
+                }
+                PermissionLine("激活自动锁屏权限", activity.adminActive) {
+                    activity.openAdminActivation()
+                }
+                Text(
+                    "设备管理员用于确认入睡后直接锁屏。未激活时仍可启动监测，但会尝试返回桌面，效果受系统限制。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (activity.adminActive) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
+                )
+                Text(
+                    "悬浮窗权限用于显示睡眠确认提示；未授予时无法显示提示，睡眠检测仍会按设定间隔继续。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TextButton(onClick = { activity.refreshPermissions() }, modifier = Modifier.align(Alignment.End)) { Text("刷新权限状态") }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            PermissionLine(
-                "运行通知",
-                activity.notificationsGranted,
-                onClick = if (!activity.notificationsGranted) {
-                    { activity.requestNotificationsIfNeeded() }
-                } else null
-            )
-            PermissionLine("授权摄像头", activity.cameraGranted) {
-                activity.requestCamera()
-            }
-            PermissionLine("开启使用情况访问", activity.usageAccessGranted) {
-                activity.openUsageAccess()
-            }
-            PermissionLine("允许显示在其他应用上层", activity.overlayPermissionGranted) {
-                activity.openOverlayPermission()
-            }
-            PermissionLine("激活自动锁屏权限", activity.adminActive) {
-                activity.openAdminActivation()
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Text(
-                "设备管理员用于确认入睡后直接锁屏。未激活时仍可启动监测，但会尝试返回桌面，效果受系统限制。",
-                style = MaterialTheme.typography.bodySmall,
-                color = if (activity.adminActive) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
-            )
-            Text(
-                "悬浮窗权限用于显示睡眠确认提示；未授予时无法显示提示，睡眠检测仍会按设定间隔继续。",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
 
-        PageContentCard {
-            Text("系统运行提示", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceVariant
-            ) {
-                Text(
-                    "小米 / Redmi 等系统建议为 SleepMate 开启自启动、允许后台弹出界面，并将电池策略设为无限制。",
-                    modifier = Modifier.padding(14.dp),
-                    style = MaterialTheme.typography.bodyMedium
-                )
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("系统运行提示", style = MaterialTheme.typography.titleMedium)
+                Text("小米 / Redmi 等系统建议为 SleepMate 开启自启动、允许后台弹出界面，并将电池策略设为无限制。")
+                Text("应用列表只显示具有桌面启动入口的已安装应用；前台识别依赖 Android 使用情况访问权限；部分系统可能延迟更新应用切换状态。", style = MaterialTheme.typography.bodySmall)
             }
-            Text(
-                "应用列表只显示具有桌面启动入口的已安装应用；前台识别依赖 Android 使用情况访问权限；部分系统可能延迟更新应用切换状态。",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }
@@ -1059,14 +840,8 @@ private fun SettingsScreen(
 
 @Composable
 private fun SettingsEntry(title: String, subtitle: String, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 17.dp), verticalAlignment = Alignment.CenterVertically) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1134,12 +909,7 @@ private fun MonitorAppsScreen(
             }
         }
 
-        Card(
-            modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
+        Card(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp)) {
             when {
                 activity.appsLoading -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1159,8 +929,8 @@ private fun MonitorAppsScreen(
                     ) {
                         items(filteredApps, key = { it.packageName }) { app ->
                             val selected = app.packageName in selectedPackages
-                            Surface(
-                                modifier = Modifier.fillMaxWidth()
+                            Row(
+                                Modifier.fillMaxWidth()
                                     .clickable {
                                         val viewportIndex = listState.firstVisibleItemIndex
                                         val viewportOffset = listState.firstVisibleItemScrollOffset
@@ -1168,44 +938,24 @@ private fun MonitorAppsScreen(
                                         if (selected) updated.remove(app.packageName) else updated.add(app.packageName)
                                         listState.requestScrollToItem(viewportIndex, viewportOffset)
                                         onSelectionChanged(updated)
-                                    },
-                                shape = MaterialTheme.shapes.medium,
-                                color = if (selected) MaterialTheme.colorScheme.secondaryContainer
-                                else MaterialTheme.colorScheme.surface
-                            ) {
-                                Row(
-                                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Image(
-                                        bitmap = app.icon.asImageBitmap(),
-                                        contentDescription = app.label + " 图标",
-                                        modifier = Modifier.size(44.dp),
-                                        contentScale = ContentScale.Fit
-                                    )
-                                    Spacer(Modifier.width(12.dp))
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        Text(
-                                            app.label,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                            color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
-                                            else MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            app.packageName,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f)
-                                            else MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
                                     }
-                                    Checkbox(checked = selected, onCheckedChange = null)
+                                    .padding(vertical = 9.dp, horizontal = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Image(
+                                    bitmap = app.icon.asImageBitmap(),
+                                    contentDescription = app.label + " 图标",
+                                    modifier = Modifier.size(42.dp),
+                                    contentScale = ContentScale.Fit
+                                )
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(app.label, style = MaterialTheme.typography.bodyLarge)
+                                    Text(app.packageName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
+                                Checkbox(checked = selected, onCheckedChange = null)
                             }
-                            HorizontalDivider(
-                                modifier = Modifier.padding(vertical = 4.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                            )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
                         }
                     }
                 }
@@ -1474,7 +1224,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
 
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth().weight(1f),
-                    shape = MaterialTheme.shapes.large
+                    shape = RoundedCornerShape(16.dp)
                 ) {
                     Column(Modifier.fillMaxSize().padding(12.dp)) {
                         Row(
@@ -1561,10 +1311,8 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
 @Composable
 private fun ThemeScreen(
     selected: ThemeMode,
-    selectedPalette: ThemePalette,
     onBack: () -> Unit,
-    onSelect: (ThemeMode) -> Unit,
-    onSelectPalette: (ThemePalette) -> Unit
+    onSelect: (ThemeMode) -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
         PageHeader("外观主题", onBack)
@@ -1574,77 +1322,24 @@ private fun ThemeScreen(
         ) {
             PageContentCard {
                 Text(
-                    "主题模式",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    "跟随系统会随手机深色/浅色设置自动切换。",
+                    "选择 SleepMate 的显示主题。跟随系统为默认模式，会随手机深色/浅色设置自动切换。",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 ThemeMode.values().forEach { mode ->
                     Row(
-                        Modifier.fillMaxWidth().clickable { onSelect(mode) }.padding(vertical = 6.dp),
+                        Modifier.fillMaxWidth().clickable { onSelect(mode) }.padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(mode.label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        RadioButton(selected = selected == mode, onClick = { onSelect(mode) })
-                    }
-                }
-            }
-            PageContentCard {
-                Text(
-                    "主题配色",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    "切换后立即应用到应用页面和系统栏，不影响保护检测逻辑。",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                ThemePalette.values().forEach { palette ->
-                    val colors = when (palette) {
-                        ThemePalette.FOREST_SAGE -> listOf(Color(0xFF426B55), Color(0xFF526B5D), Color(0xFFF3F6F2))
-                        ThemePalette.MIST_BLUE -> listOf(Color(0xFF456A96), Color(0xFF536F65), Color(0xFFF3F5F7))
-                        ThemePalette.DUSK_PLUM -> listOf(Color(0xFF705C83), Color(0xFF655F73), Color(0xFFF6F3F7))
-                        ThemePalette.WARM_STONE -> listOf(Color(0xFF765F4D), Color(0xFF536B5A), Color(0xFFF6F3EE))
-                        ThemePalette.GRAPHITE -> listOf(Color(0xFF49545F), Color(0xFF58636B), Color(0xFFF3F4F5))
-                        ThemePalette.CLASSIC_PURPLE -> listOf(Color(0xFF6750A4), Color(0xFF625B71), Color(0xFFFFFBFE))
-                    }
-                    Row(
-                        Modifier.fillMaxWidth()
-                            .clickable { onSelectPalette(palette) }
-                            .padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(palette.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                            Text(
-                                palette.description,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                colors.forEach { swatch ->
-                                    Surface(
-                                        modifier = Modifier.size(width = 30.dp, height = 18.dp),
-                                        color = swatch,
-                                        shape = MaterialTheme.shapes.small,
-                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                                    ) {}
-                                }
+                        Column(Modifier.weight(1f)) {
+                            Text(mode.label, style = MaterialTheme.typography.bodyLarge)
+                            if (mode == ThemeMode.SYSTEM) {
+                                Text("默认", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                             }
                         }
-                        RadioButton(
-                            selected = selectedPalette == palette,
-                            onClick = { onSelectPalette(palette) }
-                        )
+                        RadioButton(selected = selected == mode, onClick = { onSelect(mode) })
                     }
-                    if (palette != ThemePalette.values().last()) {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
-                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
                 }
             }
         }
