@@ -55,13 +55,13 @@
     <string name="strategy_usage">Nutzungszugriff: erkennt ausgewählte Apps im Vordergrund sowie in geteilten oder schwebenden Fenstern.</string>
     <string name="strategy_overlay_camera">Overlay: zeigt bei unklarem Kameraergebnis eine Rückfrage.</string>
     <string name="strategy_overlay_no_camera">Overlay: zeigt die Frage „Bist du noch wach?“</string>
-    <string name="strategy_admin">Geräteadministrator: sperrt bei erfüllten Schutzbedingungen den Bildschirm.</string>
+    <string name="strategy_admin">Geräteadministrator: Sperrt den Bildschirm, wenn die Schutzbedingungen erfüllt sind. Ohne Aktivierung ist keine automatische Bildschirmsperre möglich.</string>
     <string name="strategy_workflow">Ablauf</string>
     <string name="strategy_step1">1. Start: Überwachung bei sichtbarer ausgewählter App; Pause, wenn alle verborgen sind oder der Bildschirm ausgeht.</string>
     <string name="strategy_step2_camera">2. Ruhe: Nach dem Intervall startet die Kamera nach etwa 8 Sekunden Stillstand für höchstens 5 Sekunden.</string>
     <string name="strategy_step2_no_camera">2. Ruhe: Nach dem Intervall erscheint nach etwa 8 Sekunden Stillstand die Rückfrage; Wartezeit höchstens 10 Sekunden.</string>
     <string name="strategy_step3_camera">3. Schlafprüfung: offene Augen führen zu regelmäßigen Prüfungen; zuverlässige Hinweise auf geschlossene Augen starten den Schutz. Bei unklarem Ergebnis erscheint bis zu 10 Sekunden eine Rückfrage.</string>
-    <string name="strategy_step3_no_camera">3. Schlafprüfung: Tippe auf „Ich bin noch wach“, um erneut zu prüfen. Ohne Reaktion startet nach Ablauf der Schutz.</string>
+    <string name="strategy_step3_no_camera">3. Schlafprüfung: Tippe auf „Ich bin noch wach“, um erneut zu prüfen. Ohne Reaktion startet der Schutz nach Ablauf der Wartezeit.</string>
     <string name="strategy_step4_camera">4. Energiesparen: Ohne Reaktion werden Medien pausiert, Home geöffnet und der Bildschirm gesperrt (Geräteadministrator nötig); danach stoppen Kamera und Bewegungssensoren.</string>
     <string name="strategy_step4_no_camera">4. Energiesparen: Ohne Reaktion versucht SleepMate, Medien anzuhalten, Home zu öffnen und den Bildschirm zu sperren (Geräteadministrator nötig).</string>
     <string name="strategy_privacy">Datenschutz und Systemgrenzen</string>
