@@ -137,4 +137,12 @@
     <string name="log_clear_confirm">确认清空</string>
     <string name="cancel">取消</string>
     <string name="back">返回 ›</string>
+    <string name="home_selected_apps">已选择 %1$d 个应用保护</string>
+    <string name="system_operation_tips">系统运行提示</string>
+    <string name="oem_background_tip">小米 / Redmi 等系统建议为 SleepMate 开启自启动、允许后台弹出界面，并将电池策略设为无限制。</string>
+    <string name="app_list_limitation">应用列表只显示具有桌面启动入口的已安装应用；前台识别依赖 Android 使用情况访问权限；部分系统可能延迟更新应用切换状态。</string>
+    <string name="clear">清除</string>
+    <string name="monitor_when_selected_visible">所选应用可见时启动监测</string>
+    <string name="selected_count">已选 %1$d 个</string>
+    <string name="no_matching_apps">没有找到匹配的应用。</string>
 </resources>
