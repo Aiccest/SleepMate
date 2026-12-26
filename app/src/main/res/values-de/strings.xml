@@ -122,12 +122,12 @@
     <string name="log_clear_confirm">Löschen bestätigen</string>
     <string name="cancel">Abbrechen</string>
     <string name="back">Zurück ›</string>
-    <string name="home_selected_apps">Schutz für %1 ausgewählte Apps eingerichtet</string>
+    <string name="home_selected_apps">Schutz für %1$d ausgewählte Apps eingerichtet</string>
     <string name="system_operation_tips">Hinweise zum Systemverhalten</string>
     <string name="oem_background_tip">Auf Xiaomi- und Redmi-Geräten solltest du Autostart und Pop-ups im Hintergrund erlauben und den Akkuverbrauch auf „Uneingeschränkt“ setzen.</string>
     <string name="app_list_limitation">Angezeigt werden nur installierte Apps mit Launcher-Symbol. Die Vordergrunderkennung benötigt den Android-Nutzungszugriff. Bei manchen Geräten werden App-Wechsel verzögert gemeldet.</string>
     <string name="clear">Leeren</string>
     <string name="monitor_when_selected_visible">Überwachung läuft, solange eine ausgewählte App sichtbar ist</string>
-    <string name="selected_count">%1 ausgewählt</string>
+    <string name="selected_count">%1$d ausgewählt</string>
     <string name="no_matching_apps">Keine passenden Apps gefunden.</string>
 </resources>
