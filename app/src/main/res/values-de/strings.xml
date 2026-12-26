@@ -23,4 +23,24 @@
     <string name="theme_screen_title">Darstellung</string>
     <string name="theme_description">Wähle das Erscheinungsbild von SleepMate. „Systemeinstellung“ ist die Standardoption und übernimmt automatisch den Hell- oder Dunkelmodus deines Smartphones.</string>
     <string name="theme_default">Standard</string>
+    <string name="home_settings">Einstellungen</string>
+    <string name="home_protection_status">Schutzstatus</string>
+    <string name="home_enable">Schutz aktivieren</string>
+    <string name="home_running">Aktiv</string>
+    <string name="home_stopped">Gestoppt</string>
+    <string name="home_stop">Schutz stoppen</string>
+    <string name="home_permission_status">Berechtigungen</string>
+    <string name="home_notifications">Benachrichtigungen</string>
+    <string name="home_camera">Kamerazugriff</string>
+    <string name="home_usage">Nutzungszugriff</string>
+    <string name="home_overlay">Über anderen Apps einblenden</string>
+    <string name="home_admin">Geräteadministrator</string>
+    <string name="home_granted">Erlaubt</string>
+    <string name="home_not_granted">Nicht erlaubt</string>
+    <string name="home_refresh">Berechtigungsstatus aktualisieren</string>
+    <string name="apps_title">Überwachte Apps</string>
+    <string name="apps_search">Apps oder Paketnamen suchen</string>
+    <string name="apps_refresh">Aktualisieren</string>
+    <string name="apps_empty">Keine startbaren Apps gefunden. Bitte aktualisieren.</string>
+    <string name="apps_none_selected">Keine App ausgewählt. Die Schlafüberwachung kann nicht starten.</string>
 </resources>
