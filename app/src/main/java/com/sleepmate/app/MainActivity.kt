@@ -891,7 +891,7 @@ private fun HomeScreen(
                 PermissionLine("允许显示在其他应用上层", activity.overlayPermissionGranted) {
                     activity.openOverlayPermission()
                 }
-                PermissionLine("激活自动锁屏权限", activity.adminActive) {
+                PermissionLine("设备管理应用权限", activity.adminActive) {
                     activity.openAdminActivation()
                 }
                 Text(
