@@ -2,28 +2,6 @@ name: Publish paired SleepMate APKs
 
 on:
   workflow_dispatch:
-    inputs:
-      camera_run_id:
-        description: "Successful camera build workflow Run ID"
-        required: true
-        type: string
-      camera_sha:
-        description: "Expected camera source commit SHA (full 40-character SHA)"
-        required: true
-        type: string
-      no_camera_run_id:
-        description: "Successful no-camera build workflow Run ID"
-        required: true
-        type: string
-      no_camera_sha:
-        description: "Expected no-camera source commit SHA (full 40-character SHA)"
-        required: true
-        type: string
-      dry_run:
-        description: "Verify and download both APKs without creating a release"
-        required: true
-        default: true
-        type: boolean
 
 permissions:
   actions: read
@@ -31,57 +9,75 @@ permissions:
 
 jobs:
   publish:
-    name: Verify and publish paired APKs
+    name: Find, verify and publish paired APKs
     runs-on: ubuntu-latest
     steps:
-      - name: Validate source runs and artifacts
-        id: verify
+      - name: Find latest successful camera and no-camera builds
+        id: source
         env:
           GH_TOKEN: ${{ github.token }}
-          CAMERA_RUN_ID: ${{ inputs.camera_run_id }}
-          CAMERA_SHA: ${{ inputs.camera_sha }}
-          NO_CAMERA_RUN_ID: ${{ inputs.no_camera_run_id }}
-          NO_CAMERA_SHA: ${{ inputs.no_camera_sha }}
         shell: bash
         run: |
           set -euo pipefail
 
-          validate_run() {
-            local label="$1"
-            local run_id="$2"
-            local expected_branch="$3"
-            local expected_sha="$4"
-            local run_json artifacts_json
+          find_latest_build() {
+            local branch="$1"
+            local label="$2"
+            local runs_json run_id run_json artifacts_json
+            local selected=""
 
-            [[ "$run_id" =~ ^[0-9]+$ ]] || { echo "::error::$label Run ID must be numeric"; exit 1; }
-            [[ "$expected_sha" =~ ^[0-9a-fA-F]{40}$ ]] || { echo "::error::$label expected SHA must be a full 40-character commit SHA"; exit 1; }
+            runs_json="$(gh api "repos/Aiccest/SleepMate/actions/workflows/build.yml/runs?branch=$branch&status=success&per_page=100")"
 
-            run_json="$(gh api "repos/Aiccest/SleepMate/actions/runs/$run_id")"
-            [[ "$(jq -r '.status' <<<"$run_json")" == "completed" ]] || { echo "::error::$label run is not completed"; exit 1; }
-            [[ "$(jq -r '.conclusion' <<<"$run_json")" == "success" ]] || { echo "::error::$label run did not succeed"; exit 1; }
-            [[ "$(jq -r '.head_repository.full_name // empty' <<<"$run_json")" == "Aiccest/SleepMate" ]] || { echo "::error::$label run belongs to an unexpected repository"; exit 1; }
-            [[ "$(jq -r '.head_branch' <<<"$run_json")" == "$expected_branch" ]] || { echo "::error::$label run is not from branch $expected_branch"; exit 1; }
-            [[ "$(jq -r '.head_sha' <<<"$run_json")" == "$expected_sha" ]] || { echo "::error::$label run SHA does not match the expected SHA"; exit 1; }
-            [[ "$(jq -r '.path' <<<"$run_json")" == ".github/workflows/build.yml" ]] || { echo "::error::$label run did not use build.yml"; exit 1; }
+            while IFS= read -r run_id; do
+              [[ -n "$run_id" ]] || continue
+              run_json="$(gh api "repos/Aiccest/SleepMate/actions/runs/$run_id")"
 
-            artifacts_json="$(gh api "repos/Aiccest/SleepMate/actions/runs/$run_id/artifacts")"
-            jq -e '.artifacts[] | select(.name == "SleepMate-arm64-release" and .expired == false)' <<<"$artifacts_json" >/dev/null || {
-              echo "::error::$label run has no unexpired SleepMate-arm64-release artifact"
+              [[ "$(jq -r '.status' <<<"$run_json")" == "completed" ]] || continue
+              [[ "$(jq -r '.conclusion' <<<"$run_json")" == "success" ]] || continue
+              [[ "$(jq -r '.head_repository.full_name // empty' <<<"$run_json")" == "Aiccest/SleepMate" ]] || continue
+              [[ "$(jq -r '.head_branch' <<<"$run_json")" == "$branch" ]] || continue
+              [[ "$(jq -r '.path' <<<"$run_json")" == ".github/workflows/build.yml" ]] || continue
+              case "$(jq -r '.event' <<<"$run_json")" in
+                push|workflow_dispatch) ;;
+                *) continue ;;
+              esac
+
+              artifacts_json="$(gh api "repos/Aiccest/SleepMate/actions/runs/$run_id/artifacts")"
+              if jq -e '.artifacts[] | select(.name == "SleepMate-arm64-release" and .expired == false)' <<<"$artifacts_json" >/dev/null; then
+                selected="$run_id"
+                break
+              fi
+            done < <(jq -r '.workflow_runs
+              | map(select(.status == "completed"
+                and .conclusion == "success"
+                and .head_branch == "'"$branch"'"
+                and .path == ".github/workflows/build.yml"
+                and (.event == "push" or .event == "workflow_dispatch")
+                and .head_repository.full_name == "Aiccest/SleepMate"))
+              | sort_by(.created_at) | reverse | .[].id' <<<"$runs_json")
+
+            [[ -n "$selected" ]] || {
+              echo "::error::No successful, matching $label build with an unexpired APK artifact was found on branch $branch."
               exit 1
             }
 
-            echo "$label verified: branch=$expected_branch sha=$expected_sha run=$run_id"
+            run_json="$(gh api "repos/Aiccest/SleepMate/actions/runs/$selected")"
+            local sha
+            sha="$(jq -r '.head_sha' <<<"$run_json")"
+            echo "$label selected: branch=$branch run=$selected sha=$sha"
+            echo "${label}_run_id=$selected" >> "$GITHUB_OUTPUT"
+            echo "${label}_sha=$sha" >> "$GITHUB_OUTPUT"
           }
 
-          validate_run "Camera" "$CAMERA_RUN_ID" "camera" "$CAMERA_SHA"
-          validate_run "No-camera" "$NO_CAMERA_RUN_ID" "no-camera" "$NO_CAMERA_SHA"
+          find_latest_build "camera" "camera"
+          find_latest_build "no-camera" "no_camera"
 
       - name: Download verified camera APK
         uses: actions/download-artifact@v4
         with:
           name: SleepMate-arm64-release
           repository: Aiccest/SleepMate
-          run-id: ${{ inputs.camera_run_id }}
+          run-id: ${{ steps.source.outputs.camera_run_id }}
           github-token: ${{ github.token }}
           path: release-assets/camera
 
@@ -90,12 +86,11 @@ jobs:
         with:
           name: SleepMate-arm64-release
           repository: Aiccest/SleepMate
-          run-id: ${{ inputs.no_camera_run_id }}
+          run-id: ${{ steps.source.outputs.no_camera_run_id }}
           github-token: ${{ github.token }}
           path: release-assets/no-camera
 
       - name: Verify downloaded APK files and calculate SHA-256
-        id: apk
         run: |
           set -euo pipefail
           test -s release-assets/camera/SleepMate-arm64-v8a.apk
@@ -106,25 +101,20 @@ jobs:
           echo "No-camera APK SHA-256: $(sha256sum release-assets/SleepMate-no-camera-arm64-v8a.apk | cut -d ' ' -f1)"
           echo "Both APK files exist and are non-empty."
 
-      - name: Finish verification-only run
-        if: inputs.dry_run
-        run: echo "Dry run complete. Both APKs were downloaded and verified; no release was created."
-
       - name: Create paired prerelease and upload both APKs
-        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ secrets.RELEASE_REPO_TOKEN }}
           RUN_NUMBER: ${{ github.run_number }}
-          CAMERA_RUN_ID: ${{ inputs.camera_run_id }}
-          CAMERA_SHA: ${{ inputs.camera_sha }}
-          NO_CAMERA_RUN_ID: ${{ inputs.no_camera_run_id }}
-          NO_CAMERA_SHA: ${{ inputs.no_camera_sha }}
+          CAMERA_RUN_ID: ${{ steps.source.outputs.camera_run_id }}
+          CAMERA_SHA: ${{ steps.source.outputs.camera_sha }}
+          NO_CAMERA_RUN_ID: ${{ steps.source.outputs.no_camera_run_id }}
+          NO_CAMERA_SHA: ${{ steps.source.outputs.no_camera_sha }}
         run: |
           set -euo pipefail
           test -n "$GH_TOKEN"
           tag="sleepmate-pair-build-$RUN_NUMBER"
           notes="$(cat <<EOF
-          Paired ARM64 APKs downloaded from independently completed and verified build workflows.
+          Paired ARM64 APKs downloaded from the latest successful independent variant builds.
 
           | Variant | Source branch | Source commit | Build run |
           |---|---|---|---:|
