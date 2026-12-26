@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">SleepMate</string>
+    <string name="admin_label">SleepMate 화면 잠금 관리자</string>
+    <string name="admin_description">사용자가 잠든 것으로 감지되면 SleepMate가 화면을 잠글 수 있도록 허용합니다.</string>
+</resources>
