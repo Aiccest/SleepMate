@@ -17,4 +17,10 @@
     <string name="notice_recovery_system_rejected">Warte darauf, dass das System den Schutz wieder zulässt.</string>
     <string name="notice_recovery_open_app">Öffne SleepMate, um den Schutz wieder zu aktivieren.</string>
     <string name="notification_channel_protection">SleepMate-Schutzstatus</string>
+    <string name="theme_mode_system">Systemeinstellung</string>
+    <string name="theme_mode_light">Hell</string>
+    <string name="theme_mode_dark">Dunkel</string>
+    <string name="theme_screen_title">Darstellung</string>
+    <string name="theme_description">Wähle das Erscheinungsbild von SleepMate. „Systemeinstellung“ ist die Standardoption und übernimmt automatisch den Hell- oder Dunkelmodus deines Smartphones.</string>
+    <string name="theme_default">Standard</string>
 </resources>
