@@ -79,4 +79,13 @@
 <string name="about_privacy_no_camera">Schlafbestätigungen und Überwachungsstatus werden lokal verarbeitet. Persönliche Nutzungs- und Schlafdaten werden nicht hochgeladen.</string>
 <string name="about_learn_more">Mehr über SleepMate</string>
 <string name="unknown">Unbekannt</string>
+    <string name="content_description_app_icon">App-Symbol</string>
+    <string name="theme_entry_subtitle">Systemeinstellung übernehmen oder Hell/Dunkel wählen</string>
+    <string name="recognition_experiment">Erkennungstest</string>
+    <string name="recognition_experiment_subtitle">Verwendet dieselbe Kameraerkennung wie die Überwachung</string>
+    <string name="logs">Laufzeitprotokolle</string>
+    <string name="logs_subtitle">Letzte Einträge zur Fehlersuche anzeigen</string>
+    <string name="about">Über SleepMate</string>
+    <string name="about_subtitle">Zweck, Versionsstatus, Datenschutz und Projektinformationen</string>
+    <string name="tagline">Schlaf gut – und gönn auch deinem Smartphone eine Pause.</string>
 </resources>
