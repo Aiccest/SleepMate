@@ -1184,7 +1184,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
             line.contains("awakePct=") ||
             line.contains("lastLeft=") ||
             line.contains("lastRight=") ||
-            Regex("""\\bclass=(?:OPEN|NOT_BOTH_OPEN|TECHNICAL_INVALID)\\b""").containsMatchIn(line)
+            Regex("""\bclass=(?:OPEN|NOT_BOTH_OPEN|TECHNICAL_INVALID)\b""").containsMatchIn(line)
         val explicitFailure = listOf("异常", "失败", "错误", "无效", "不可用")
             .any { line.contains(it) }
         val failureCount = Regex("""(?:失败次数|失败数量)\s*[=:：]\s*(?:[1-9]\d*(?:\.\d+)?|是)""")
@@ -1231,8 +1231,9 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Button(
                         onClick = {
-                            experimentLogsSelected = !experimentLogsSelected
-                            entries = readSelectedLogs()
+                            val nextSelection = !experimentLogsSelected
+                            experimentLogsSelected = nextSelection
+                            entries = if (nextSelection) SleepMateLog.readExperiment(activity) else SleepMateLog.read(activity)
                         }
                     ) {
                         Text(if (experimentLogsSelected) "识别实验" else "正式保护")

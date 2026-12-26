@@ -51,7 +51,7 @@ class SleepMateLogPolicyTest {
         assertFalse(SleepMateLog.shouldAppendProtectionVerboseLog(
             protectionEnabled = false,
             loggingEnabled = true,
-            cameraVerboseEnabled = true
+            verboseEnabled = true
         ))
     }
 
@@ -70,12 +70,12 @@ class SleepMateLogPolicyTest {
         assertFalse(SleepMateLog.shouldAppendProtectionVerboseLog(
             protectionEnabled = true,
             loggingEnabled = false,
-            cameraVerboseEnabled = true
+            verboseEnabled = true
         ))
         assertFalse(SleepMateLog.shouldAppendProtectionVerboseLog(
             protectionEnabled = true,
             loggingEnabled = true,
-            cameraVerboseEnabled = false
+            verboseEnabled = false
         ))
     }
 }
