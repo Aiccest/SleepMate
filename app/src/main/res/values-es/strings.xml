@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">SleepMate</string>
+    <string name="admin_label">Administrador de bloqueo de pantalla de SleepMate</string>
+    <string name="admin_description">Permite que SleepMate bloquee la pantalla cuando detecte que quizá te has dormido.</string>
+</resources>
