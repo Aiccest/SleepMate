@@ -1669,8 +1669,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             else SleepMateLog.record(context, message)
         }
         val cameraVerboseRecord: (Context, String) -> Unit = { context, message ->
-            if (experimentOnly) SleepMateLog.addExperimentCameraVerbose(context, message)
-            else SleepMateLog.addVerbose(context, message)
+            synchronized(cameraWindowStateLock) {
+                if (cameraWindowId == windowId) {
+                    if (experimentOnly) SleepMateLog.addExperimentCameraVerbose(context, message)
+                    else SleepMateLog.addCameraVerbose(context, message)
+                }
+            }
         }
         // The previous window closes frame admission before draining. Wait for
         // leases on its active detector session; on timeout, retire that session.
@@ -2533,7 +2537,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 } ?: false
                 if (!activeSessionLeasesDrained) detectorSessions.retireActive()
             }
-            if (experimentOnly) Unit
+            if (experimentOnly) {
+                runCameraCleanupStep("flush experiment camera diagnostics") {
+                    SleepMateLog.flushExperimentCameraBatch(this@ProtectionService)
+                }
+            }
         }
     }
 
