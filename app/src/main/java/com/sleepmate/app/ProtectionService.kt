@@ -16,7 +16,6 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
-import android.os.IBinder
 import android.app.AppOpsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
@@ -41,38 +40,11 @@ import java.util.LinkedHashSet
 
 import android.app.ActivityManager
 import android.content.pm.PackageManager
-import android.hardware.camera2.CameraCaptureSession
-import android.hardware.camera2.CaptureRequest
-import android.hardware.camera2.TotalCaptureResult
-import android.graphics.Bitmap
-import android.graphics.Matrix
-import android.view.Surface
-import androidx.camera.core.CameraState
-import androidx.camera.core.ImageAnalysis
-import androidx.camera.core.ImageProxy
-import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.camera2.interop.Camera2Interop
-import androidx.camera.camera2.interop.ExperimentalCamera2Interop
-import androidx.camera.core.CameraSelector
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.Observer
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicReference
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 class ProtectionService : LifecycleService(), SensorEventListener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var sensorManager: SensorManager
-    private val cameraExecutor: ExecutorService = Executors.newSingleThreadExecutor()
-    private fun shouldCollectVerboseCameraDiagnostics(): Boolean =
         SleepMateLog.isLoggingEnabled(this) && SleepMateLog.isVerboseRuntimeDiagnosticsEnabled(this)
-    private val detectorLock = Any()
-    private val detectorSessions = DetectorSessionPool<SharedMlKitDetectionCore>(maxSessions = 2)
-    private var detectorClosing = false
-    private val inFlightDetectorTasks = AtomicInteger(0)
     @Volatile private var maxInFlightDetectorTasksInWindow = 0
     @Volatile private var totalRecoveryAttemptsInWindow = 0L
     @Volatile private var recoveryFramesInWindow = 0
@@ -114,9 +86,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     @Volatile private var unknownDiagnosticSamplesInWindow = 0
     @Volatile private var bothEyesOpenFramesInWindow = 0
     @Volatile private var closedEyeFramesInWindow = 0
-    private val cameraInputDiagnosticFramesLoggedInWindow = AtomicInteger(0)
-    private val cameraInputNullFrameLoggedInWindow = AtomicBoolean(false)
-    private val mlKitResultDiagnosticSamplesInWindow = AtomicInteger(0)
     @Volatile private var eyeDiagnosticSamplesInWindow = 0
     @Volatile private var lastLeftEyeProbabilityInWindow: Float? = null
     @Volatile private var lastRightEyeProbabilityInWindow: Float? = null
@@ -128,8 +97,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val frameWidth: Int, val frameHeight: Int, val faces: List<ExperimentFaceSnapshot>,
         val targetIndex: Int?, val diagnosticItems: List<Pair<String, String>>, val frameBitmap: Bitmap
     )
-    private data class CameraWindowResult(val analysisWindowValid: Boolean, val awakeConfirmed: Boolean, val sleepCandidate: Boolean)
-    private data class CameraFrameAdmission(
         val dropReason: String?, val detector: SharedMlKitDetectionCore?, val frameEntryCount: Int,
         val detectorLease: DetectorSessionPool.Lease<SharedMlKitDetectionCore>? = null,
         val staleCallbackCount: Long? = null, val activeWindowId: Long? = null,
@@ -137,11 +104,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val eyeEvidenceEpoch: Long = 0L
     )
     @Volatile private var cameraTaskDrainTimedOutInWindow = false
-    internal val experimentRecognition = MutableStateFlow<ExperimentRecognitionSnapshot?>(null)
-    internal val experimentCameraStatus = MutableStateFlow("未连接")
     @Volatile private var experimentLifecycleOwner: LifecycleOwner? = null
     @Volatile private var lastExperimentBitmapCaptureAtElapsedMs = 0L
-    private val cameraWindowStateLock = Any()
     private var motionDiagnosticWindowStartedAtElapsedMs = 0L
     private var motionDiagnosticSampleCount = 0
     private var motionDiagnosticMotionSampleCount = 0
@@ -150,7 +114,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var lastMotionDiagnosticClassification: Boolean? = null
     @Volatile private var analyzedFrameCount = 0
     @Volatile private var analyzeFrameEntryCountInWindow = 0
-    private val staleAnalyzerCallbackCount = AtomicLong(0L)
     @Volatile private var triggeredDropCountInWindow = 0
     @Volatile private var screenOffDropCountInWindow = 0
     @Volatile private var targetForegroundDropCountInWindow = 0
@@ -163,14 +126,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     @Volatile private var mlKitFailureCountInWindow = 0
     @Volatile private var mlKitCompleteCountInWindow = 0
     @Volatile private var framesWithFaceInWindow = 0
-    private var cameraJob: Job? = null
     private var sleepPromptJob: Job? = null
     private var sleepPromptView: android.view.View? = null
-    private var experimentCameraJob: Job? = null
-    private val cameraMutex = Mutex()
     @Volatile private var cameraWindowId = 0L
-    private var cameraWindowAcceptingFrames = false
-    private var eyeEvidenceEpochInWindow = 0L
     private var screenReceiverRegistered = false
     private var runtimeInitialized = false
 
@@ -287,11 +245,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     // pauses monitoring, but must not cancel its HOME/lock sequence.
                     detectionJob?.cancel()
                     detectionJob = null
-                    cameraJob?.cancel()
-                    cancelExperimentCamera("屏幕关闭")
-                    experimentRecognition.value = null
-                    experimentCameraStatus.value = "摄像头已暂停"
-                    synchronized(cameraWindowStateLock) { cameraWindowAcceptingFrames = false; cameraWindowId++ }
                     dismissSleepPrompt()
                     stillSince = 0L
                     unregisterMotionSensor("屏幕关闭", "暂停全部检测")
@@ -312,14 +265,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         // the recovery result with a stale "left selected app" notice.
                         updateNotification(ProtectionNotice.ForegroundStateRecovering)
                         startForegroundMonitor()
-                    } else if (experimentLifecycleOwner != null) {
-                        startExperimentCamera()
-                    }
                 }
                 Intent.ACTION_USER_PRESENT -> {
-                    if (!running.value && experimentLifecycleOwner != null) {
-                        startExperimentCamera()
-                    }
                     runKeyguardUnlockRecovery(
                         eligible = shouldRunKeyguardUnlockRecovery(
                             protectionRunning = running.value,
@@ -488,12 +435,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // Publish running only after Android has accepted the foreground-service
                 // transition. If startForeground throws, callers must not see a live service.
                 running.value = true
-                if (experimentLifecycleOwner != null) {
-                    cancelExperimentCamera("正式保护接管摄像头")
-                    experimentCameraJob = null
-                    experimentRecognition.value = null
-                    experimentCameraStatus.value = "正式保护已启动"
-                }
             }
         } catch (error: Exception) {
             recordServiceCreationDiagnostics()
@@ -1175,7 +1116,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             processedUsageEvents.clear()
         }
         val hasActiveDetectionResources =
-            wasKnown || detectionJob?.isActive == true || cameraJob?.isActive == true || awakeCheckOverlayController?.isShowing == true || sensorRegistered
+            wasKnown || detectionJob?.isActive == true || awakeCheckOverlayController?.isShowing == true || sensorRegistered
         if (!hasActiveDetectionResources) {
             // The first foreground query can fail before any known state exists.
             // Avoid repeating teardown/logging when there is nothing to stop, but
@@ -1186,7 +1127,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         SleepMateLog.add(this, "所选应用前台状态变为未知：$reason；暂停检测但不判定为用户离开应用")
         detectionJob?.cancel()
         detectionJob = null
-        cameraJob?.cancel()
         // Unknown is not proof that the user left the selected app; dismiss any prompt until foreground state is known again.
         dismissSleepPrompt()
         if (sensorRegistered) {
@@ -1349,7 +1289,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     private fun stopDetectionWhileKeyguardLocked() {
         val hadDetectionWork = detectionJob?.isActive == true ||
-            cameraJob?.isActive == true ||
             stillSince != 0L ||
             sensorRegistered ||
             awakeCheckOverlayController?.isShowing == true
@@ -2168,94 +2107,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 screenReceiverRegistered = false
             }
         }
-        synchronized(cameraWindowStateLock) {
-            cameraWindowAcceptingFrames = false
-            cameraWindowId++
-            resetOpenEyeConfirmationLocked()
-        }
-        // Close exposure feedback synchronously before service teardown. An analyzer
-        // callback may already have passed frame admission and still be sampling luma;
-        // close() prevents it from submitting a control request to the dying camera.
-        runCameraCleanupStep("close exposure controller during service destroy") {
-            activeExposureController?.close()
-        }
-        activeExposureController = null
-        // Stop new frames before marking the detector as closing. Even if
-        // CameraX rejects analyzer detachment, detector shutdown must continue.
-        val analysisAtDestroy = activeImageAnalysis
-        val providerAtDestroy = activeCameraProvider
-        runCameraCleanupStep("clear analyzer during service destroy") {
-            analysisAtDestroy?.clearAnalyzer()
-        }
-        val analysisUnboundAtDestroy = runCameraCleanupStep("unbind analysis during service destroy") {
-            analysisAtDestroy?.let { analysis ->
-                providerAtDestroy?.unbind(analysis)
-                    ?: throw IllegalStateException("Active camera provider reference is unavailable during service destroy")
-            }
-        }
-        // A successful unbind is the decisive boundary: even if clearAnalyzer()
-        // failed, CameraX can no longer submit new callbacks for this use case.
-        // Keep the references only when unbind itself failed so the executor
-        // shutdown gate can protect callbacks queued during lifecycle teardown.
-        if (analysisUnboundAtDestroy) {
-            if (activeImageAnalysis === analysisAtDestroy) activeImageAnalysis = null
-            if (activeCameraProvider === providerAtDestroy) activeCameraProvider = null
-        }
-        synchronized(detectorLock) {
-            // Stop all future session acquisition immediately. closeDetectorIfIdle()
-            // retires the pool after LifecycleService reaches DESTROYED; outstanding
-            // frame/reset leases keep their own sessions alive until terminal completion.
-            detectorClosing = true
-        }
-        // Let LifecycleService publish DESTROYED before the camera executor is
-        // shut down. CameraX may still be detaching lifecycle-bound use cases
-        // after an explicit clearAnalyzer/unbind failure; queued callbacks must
-        // retain a live executor long enough to close their ImageProxy instances.
-        try {
-            super.onDestroy()
-        } finally {
-            // LifecycleService now reports DESTROYED, allowing CameraX to detach
-            // lifecycle-bound use cases. Retry once after that transition before
-            // deciding whether analyzer callbacks can no longer arrive.
-            val lingeringAnalysis = activeImageAnalysis
-            if (lingeringAnalysis != null) {
-                val lingeringProvider = activeCameraProvider
-                val analyzerClearedAfterDestroy = runCameraCleanupStep("retry analyzer clear after lifecycle destroy") {
-                    lingeringAnalysis?.clearAnalyzer()
-                }
-                val detachedAfterDestroy = runCameraCleanupStep("retry analysis unbind after lifecycle destroy") {
-                    lingeringProvider?.unbind(lingeringAnalysis)
-                        ?: throw IllegalStateException("Camera provider reference is unavailable after lifecycle destroy")
-                }
-                // CameraX automatically removes lifecycle-bound use cases when the
-                // LifecycleOwner reaches DESTROYED. If explicit unbind still failed,
-                // verify the provider's actual binding state before retaining the
-                // executor forever. shutdown() still drains callbacks already queued.
-                val providerReportsDetached = if (
-                    !detachedAfterDestroy && !analyzerClearedAfterDestroy && lingeringProvider != null
-                ) {
-                    runCameraCleanupStep("verify analysis detached by destroyed lifecycle") {
-                        if (lingeringProvider.isBound(lingeringAnalysis)) {
-                            throw IllegalStateException("CameraX still reports the analysis use case as bound")
-                        }
-                    }
-                } else false
-                if (isCameraAnalysisDetached(
-                        unbindSucceeded = detachedAfterDestroy,
-                        providerReportsDetached = providerReportsDetached,
-                        analyzerCleared = analyzerClearedAfterDestroy
-                    )
-                ) {
-                    // A successful clearAnalyzer() is sufficient for executor safety:
-                    // no new analyzer callbacks can be submitted. shutdown() drains
-                    // callbacks already queued, while in-flight ML Kit leases are gated
-                    // separately. Keep the provider unbind attempt independent.
-                    if (activeImageAnalysis === lingeringAnalysis) activeImageAnalysis = null
-                    if (activeCameraProvider === lingeringProvider) activeCameraProvider = null
-                }
-            }
-            closeDetectorIfIdle()
-        }
+        super.onDestroy()
     }
 
     private fun createNotificationChannel() {
@@ -2293,52 +2145,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
     }
 
-    private val experimentBinder = ExperimentBinder()
-
-    inner class ExperimentBinder : android.os.Binder() {
-        fun service(): ProtectionService = this@ProtectionService
-        fun attachObserver(owner: LifecycleOwner) {
-            if (experimentLifecycleOwner !== owner) {
-                cancelExperimentCamera("实验页观察者被新页面替换")
-                experimentCameraJob = null
-                synchronized(cameraWindowStateLock) { cameraWindowAcceptingFrames = false; cameraWindowId++ }
-            }
-            experimentLifecycleOwner = owner
-            lastExperimentBitmapCaptureAtElapsedMs = 0L
-            experimentRecognition.value = null
-            experimentCameraStatus.value = "正在启动摄像头…"
-            if (!running.value) startExperimentCamera()
-        }
-        fun detachObserver(owner: LifecycleOwner) {
-            if (experimentLifecycleOwner !== owner) return
-            synchronized(cameraWindowStateLock) { cameraWindowAcceptingFrames = false; cameraWindowId++ }
-            experimentLifecycleOwner = null
-            cancelExperimentCamera("实验页停止或解绑")
-            experimentCameraJob = null
-            experimentRecognition.value = null
-            experimentCameraStatus.value = "未连接"
-        }
-    }
-
-    override fun onBind(intent: Intent): IBinder? {
-        super.onBind(intent)
-        if (!runtimeInitialized) initializeRuntimeIfNeeded()
-        SleepMateLog.addCritical(
-            this,
-            "保护服务 onBind；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；action=${intent.action}；实例创建后=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；已有启动命令=$lastStartId"
-        )
-        return experimentBinder
-    }
-
-    override fun onUnbind(intent: Intent): Boolean {
-        experimentLifecycleOwner?.let(experimentBinder::detachObserver)
-        SleepMateLog.addCritical(
-            this,
-            "保护服务 onUnbind；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；action=${intent.action}；实例创建后=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；已有启动命令=$lastStartId"
-        )
-        return super.onUnbind(intent)
-    }
-
     companion object {
         val running = MutableStateFlow(false)
         val protectionDesired = MutableStateFlow<Boolean?>(null)
@@ -2358,18 +2164,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 Log.e(TAG, "Unable to read persisted protection state; refusing automatic start", error)
                 false
             }
-        }
-
-        internal fun canRunExperimentCamera(context: Context): Boolean {
-            if (running.value) return false
-            val persistedProtectionDesired = try {
-                context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-                    .getBoolean(KEY_PROTECTION_DESIRED, false)
-            } catch (error: Exception) {
-                Log.e(TAG, "Unable to verify persisted protection state; blocking experiment camera", error)
-                return false
-            }
-            return !persistedProtectionDesired
         }
 
         private fun setProtectionDesired(context: Context, enabled: Boolean) {
@@ -2421,18 +2215,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val IDLE_FOREGROUND_POLL_MS = 4500L
         private const val MOTION_SENSOR_SAMPLING_PERIOD_US = 300_000
         private const val MOTION_SENSOR_MAX_REPORT_LATENCY_US = 0
-        private const val MIN_VALID_ANALYZED_FRAMES = 5
-        private const val MIN_VALID_ANALYSIS_COVERAGE_MS = 1000L
-        private const val MAX_VALID_ANALYSIS_FRAME_GAP_MS = 1500L
-        private const val MIN_VALID_EYE_FRAMES = 5
-        private const val MIN_AWAKE_OBSERVATION_DURATION_MS = 1000L
-        private const val MIN_SLEEP_CLOSED_EYE_RATIO = 0.80f
-        private const val MIN_AWAKE_RATIO = 0.25f
-        private const val MAX_AWAKE_UNKNOWN_FRAME_RATIO = 0.60f
-        private const val MAX_SLEEP_UNKNOWN_FRAME_RATIO = 0.50f
-        private const val CAMERA_WINDOW_MS = 5_000L
-        private const val CAMERA_PROVIDER_TIMEOUT_MS = 10_000L
-        private const val CAMERA_TASK_DRAIN_TIMEOUT_MS = 5_000L
         private const val PHONE_STILL_REQUIRED_MS = 8000L
         private const val INITIAL_USAGE_EVENT_HISTORY_WINDOW_MS = 60 * 60 * 1000L
         private const val INITIAL_USAGE_RECOVERY_RETRY_MS = 15_000L
