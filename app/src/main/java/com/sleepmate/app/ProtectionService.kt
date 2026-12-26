@@ -1378,7 +1378,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
     }
 
-    private fun startCameraCheck() {
+    private fun startAwakeConfirmation() {
         showSleepPrompt()
     }
 
@@ -1497,7 +1497,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
     }
 
-    /** Shows a non-camera confirmation overlay after the normal idle + stillness gates. */
+    /** Shows the confirmation overlay after the normal idle + stillness gates. */
     private fun showSleepPrompt() {
         if (!screenInteractive || targetAppForeground != true || triggered.get()) return
         if (isKeyguardLockedSafely()) {
@@ -1762,8 +1762,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private fun onSleepConfirmed(reason: String) {
-        // Camera evidence and overlay timeout can converge here. Commit the
-        // decision exactly once before creating a protection job.
+        // Commit the overlay decision exactly once before creating a protection job.
         if (!tryAcquireSleepConfirmation(triggered)) {
             SleepMateLog.add(this, "睡眠确认已处理；忽略重复触发 reason=$reason")
             return
@@ -2326,25 +2325,6 @@ internal fun shouldExecuteDeviceAdminLock(
     protectionJobActive = protectionJobActive,
     stopPending = stopPending
 ) && adminActive
-internal fun shouldAdmitForegroundCameraFrame(
-    screenInteractive: Boolean,
-    deviceInteractive: Boolean,
-    targetAppForeground: Boolean,
-    keyguardLocked: Boolean
-): Boolean = screenInteractive && deviceInteractive && targetAppForeground && !keyguardLocked
-
-internal fun shouldShutdownCameraExecutor(
-    inFlightDetectorTasks: Int,
-    cameraAnalysisDetached: Boolean
-): Boolean = inFlightDetectorTasks == 0 && cameraAnalysisDetached
-
-internal fun isCameraAnalysisDetached(
-    unbindSucceeded: Boolean,
-    providerReportsDetached: Boolean,
-    analyzerCleared: Boolean = false
-): Boolean = unbindSucceeded || providerReportsDetached || analyzerCleared
-
-
 internal fun tryAcquireSleepConfirmation(triggered: AtomicBoolean): Boolean =
     triggered.compareAndSet(false, true)
 internal fun isHomeLauncherConfirmed(
