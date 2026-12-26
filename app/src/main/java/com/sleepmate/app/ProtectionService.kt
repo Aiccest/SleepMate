@@ -3896,8 +3896,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         awakeCheckOverlayController?.dismiss()
     }
 
-    private fun launchProtectionExecution() {
-        if (protectionJob?.isActive == true) return
+    private fun launchProtectionExecution(): Boolean {
+        if (protectionJob?.isActive == true) return false
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 performProtection()
@@ -3945,14 +3945,24 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
         }
         job.start()
+        return true
     }
 
     private fun onSleepConfirmed(reason: String) {
-        // The overlay owns a single timeout callback. No second sleep-trigger
-        // arbitration is needed: unanswered confirmation means sleep is confirmed.
-        triggered.set(true)
-        SleepMateLog.record(this, "sleep confirmed after no awake response reason=${reason}")
-        launchProtectionExecution()
+        // Camera evidence and overlay timeout can converge here. Commit the
+        // decision exactly once before creating a protection job.
+        if (!triggered.compareAndSet(false, true)) {
+            SleepMateLog.add(this, "睡眠确认已处理；忽略重复触发 reason=$reason")
+            return
+        }
+        SleepMateLog.record(this, "sleep confirmed after no awake response reason=$reason")
+        if (!launchProtectionExecution()) {
+            // A previous execution can still be in its final completion window
+            // after releasing the trigger (for example, HOME-only handling).
+            // Do not leave a newly acquired trigger latched without a new job.
+            triggered.compareAndSet(true, false)
+            SleepMateLog.add(this, "保护任务仍在结束；忽略本次重复睡眠确认 reason=$reason")
+        }
     }
 
     private suspend fun performProtection() {
