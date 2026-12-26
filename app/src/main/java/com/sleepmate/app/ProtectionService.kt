@@ -3744,7 +3744,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         ).apply {
             // Deep graphite scrim: the app remains faintly visible underneath,
             // while the confirmation becomes the only visual focus.
-            setBackgroundColor(SleepMatePalette.OverlayScrim)
+            setBackgroundColor(android.graphics.Color.argb(150, 9, 11, 15))
             isClickable = true
             systemUiVisibility = (
                 android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
@@ -3758,9 +3758,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             gravity = android.view.Gravity.CENTER_HORIZONTAL
             setPadding(dp(30), dp(18), dp(30), dp(18))
             background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(SleepMatePalette.OverlaySurface)
+                setColor(android.graphics.Color.argb(185, 25, 29, 36))
                 cornerRadius = dp(28).toFloat()
-                setStroke(dp(1), SleepMatePalette.OverlayBorder)
+                setStroke(dp(1), android.graphics.Color.argb(55, 255, 255, 255))
             }
             elevation = dp(18).toFloat()
         }
@@ -3768,46 +3768,46 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             text = "S L E E P M A T E"
             textSize = 11f
             letterSpacing = 0.22f
-            setTextColor(SleepMatePalette.OverlayEyebrow)
+            setTextColor(android.graphics.Color.rgb(157, 165, 178))
             gravity = android.view.Gravity.CENTER
         }
         val title = android.widget.TextView(this).apply {
             text = "你还醒着吗？"
             textSize = 25f
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-            setTextColor(SleepMatePalette.OverlayTitle)
+            setTextColor(android.graphics.Color.WHITE)
             gravity = android.view.Gravity.CENTER
             setPadding(0, dp(18), 0, dp(8))
         }
         val detail = android.widget.TextView(this).apply {
             text = "轻触下方按钮，继续保持清醒"
             textSize = 14f
-            setTextColor(SleepMatePalette.OverlayBody)
+            setTextColor(android.graphics.Color.rgb(170, 178, 190))
             gravity = android.view.Gravity.CENTER
             setPadding(0, 0, 0, dp(22))
         }
         val countdownSize = dp(156)
         val countdown = object : android.view.View(this) {
             private val trackPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                color = SleepMatePalette.OverlayTrack
+                color = android.graphics.Color.argb(75, 210, 218, 230)
                 style = android.graphics.Paint.Style.STROKE
                 strokeWidth = dp(5).toFloat()
                 strokeCap = android.graphics.Paint.Cap.ROUND
             }
             private val progressPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                color = SleepMatePalette.OverlayProgress
+                color = android.graphics.Color.rgb(222, 228, 238)
                 style = android.graphics.Paint.Style.STROKE
                 strokeWidth = dp(5).toFloat()
                 strokeCap = android.graphics.Paint.Cap.ROUND
             }
             private val numberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                color = SleepMatePalette.OverlayTitle
+                color = android.graphics.Color.WHITE
                 textSize = dp(43).toFloat()
                 textAlign = android.graphics.Paint.Align.CENTER
                 typeface = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL)
             }
             private val unitPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                color = SleepMatePalette.OverlayEyebrow
+                color = android.graphics.Color.rgb(157, 165, 178)
                 textSize = dp(11).toFloat()
                 textAlign = android.graphics.Paint.Align.CENTER
                 letterSpacing = 0f
@@ -3835,9 +3835,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             text = "我还醒着"
             textSize = 16f
             isAllCaps = false
-            setTextColor(SleepMatePalette.OverlayButtonText)
+            setTextColor(android.graphics.Color.rgb(20, 23, 29))
             background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(SleepMatePalette.OverlayButton)
+                setColor(android.graphics.Color.rgb(232, 236, 243))
                 cornerRadius = dp(16).toFloat()
             }
             minHeight = dp(54)
