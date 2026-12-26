@@ -94,4 +94,13 @@
     <string name="about_privacy_no_camera">睡眠确认和监测状态均在本机处理，不上传个人使用记录或睡眠检测数据。</string>
     <string name="about_learn_more">了解 SleepMate</string>
     <string name="unknown">未知</string>
+    <string name="content_description_app_icon">应用图标</string>
+    <string name="theme_entry_subtitle">跟随系统或手动选择浅色、深色</string>
+    <string name="recognition_experiment">识别实验</string>
+    <string name="recognition_experiment_subtitle">直接调用正式监测使用的摄像头识别链</string>
+    <string name="logs">运行日志</string>
+    <string name="logs_subtitle">查看最近运行记录，方便排查问题</string>
+    <string name="about">关于 SleepMate</string>
+    <string name="about_subtitle">项目用途、版本状态、隐私说明与项目介绍</string>
+    <string name="tagline">让你安心入睡，让手机及时休息。</string>
 </resources>
