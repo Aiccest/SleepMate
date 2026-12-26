@@ -122,4 +122,12 @@
     <string name="log_clear_confirm">Confirmar limpeza</string>
     <string name="cancel">Cancelar</string>
     <string name="back">Voltar ›</string>
+    <string name="home_selected_apps">Proteção configurada para %1$d apps selecionados</string>
+    <string name="system_operation_tips">Dicas sobre o sistema</string>
+    <string name="oem_background_tip">Em celulares Xiaomi e Redmi, permita a inicialização automática e as janelas em segundo plano e defina o uso da bateria como “Sem restrições”.</string>
+    <string name="app_list_limitation">A lista mostra apenas apps instalados com ícone de inicialização. A detecção em primeiro plano exige acesso aos dados de uso do Android. Alguns aparelhos podem demorar para atualizar as mudanças.</string>
+    <string name="clear">Limpar</string>
+    <string name="monitor_when_selected_visible">O monitoramento começa enquanto um app selecionado estiver visível</string>
+    <string name="selected_count">%1$d selecionado(s)</string>
+    <string name="no_matching_apps">Nenhum app correspondente foi encontrado.</string>
 </resources>
