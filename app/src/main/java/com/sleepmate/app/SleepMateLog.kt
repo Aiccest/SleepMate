@@ -13,6 +13,7 @@ object SleepMateLog {
     private const val KEY_ENTRIES = "entries"
     private const val KEY_CRITICAL_ENTRIES = "critical_entries"
     private const val MAX_ENTRIES = 300
+    private const val CAMERA_LOG_BATCH_SIZE = 10
     private const val PERSISTED_ENTRY_ID_MARKER = "\u001Fsm-log-id:"
     private const val PROTECTION_PREFS = "sleepmate_protection_state"
     private const val KEY_PROTECTION_ENABLED = "protection_enabled"
