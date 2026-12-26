@@ -1,68 +1,57 @@
-# no-camera removal audit (baseline: camera @ 00014cd40e0d148bec82a03f9ca420c396bae1d2)
+# no-camera implementation audit
 
-This is the review map before implementation. No production source has been changed on this fresh branch.
+Baseline: `camera` commit `00014cd40e0d148bec82a03f9ca420c396bae1d2`
+Audited branch head before this documentation cleanup: `684c259e7ff55cae3eafc40c7866f7a850477c77`
 
-## Keep unchanged
-- Foreground selection and UsageEvents pipeline: `UsageEventsQueryExecutor`, `UsageEventsSnapshotReader`, `ForegroundMonitor`, `UsageActivityState`, selected-app visible/foreground reducer, bounded query recovery, notification publication.
-- Motion/stillness path: accelerometer registration, idle interval, stillness gate, keyguard stop policy, `scheduleDetection`.
-- Sleep confirmation UI: `showSleepPrompt()`, `dismissSleepPrompt()`, existing overlay controller and its visual dimensions/layout.
-- Sleep decision/execution: one-shot `triggered` gate, `launchProtectionExecution()`, `onSleepConfirmed()`, `performProtection()`, media pause, HOME, device-admin lock, post-sleep foreground re-entry gate.
-- Non-camera settings, status-bar/title branding, notification and service lifecycle behavior.
+## Scope and result
 
-## Remove: dependency / platform declarations
-- `app/build.gradle.kts`: CameraX core/camera2/lifecycle and ML Kit face-detection dependencies; change camera-specific versionName suffix to normal no-camera version.
-- `AndroidManifest.xml`: CAMERA and FOREGROUND_SERVICE_CAMERA permissions, camera hardware feature declarations, camera foreground-service type and camera-specific service description. Retain the required non-camera foreground service declaration (specialUse) and its existing property.
-- `.github/workflows/build.yml`: make no-camera APK permission/runtime graph verification run on `no-camera`; keep camera verification for camera branches.
+The no-camera branch was rebuilt from the stated camera baseline. The changes remove camera capture, face-detection, and recognition-experiment functionality while retaining the existing motion-triggered sleep-confirmation and protection-execution path.
 
-## Remove: camera-only source files and tests
-- Main source: `AwakeEvidencePolicy.kt`, `CameraExposureController.kt`, `DetectorSessionPool.kt`, `FaceOrientationRecoveryPolicy.kt`, `FaceValidationEngine.kt`, `LowLightEnhancementLab.kt`, `MlKitFaceDetector.kt`, `Nv21LowLightFrame.kt`, `OrientationFrameAdmission.kt`, `RecognitionExperimentScreen.kt`, `SharedExposureFeedbackCore.kt`, `SharedMlKitDetectionCore.kt`.
-- Camera-only tests: `AwakeEvidencePolicyTest.kt`, `DetectorSessionPoolTest.kt`, `FaceOrientationRecoveryPolicyTest.kt`, `FaceValidationEngineTest.kt`, `OrientationFrameAdmissionTest.kt`, `SharedExposureFeedbackCoreTest.kt` (verify each test has no non-camera consumers before deletion).
+This document records the implemented state. It replaces the earlier pre-implementation review map.
 
-## MainActivity.kt removal map
-- Remove `Screen.RECOGNITION_EXPERIMENT`, camera permission state/result launcher/request and refresh check.
-- Remove camera permission gate from starting protection; camera must no longer be a prerequisite.
-- Remove recognition experiment navigation callback/screen branch and SettingsEntry.
-- Remove camera permission row from permission UI.
-- Remove camera verbose diagnostics state and switch from LogsScreen.
-- Review experiment-log tab/filter UI separately; remove only if it exists solely for the recognition experiment. Keep ordinary formal protection logs.
+## Removed camera-only functionality
 
-## SleepMateLog.kt removal map
-- Remove camera-specific verbose preference key, getter/setter, gating helpers, `addCameraVerbose`, `addExperimentCameraVerbose`, pending experiment-camera batch and flush machinery, and camera-only batch size.
-- Inspect all `addExperiment` / `readExperiment` / `clearExperiment` consumers before deciding whether the experiment log store can be removed entirely; do not remove shared diagnostic primitives without call-site proof.
+- Camera runtime permission request, permission status UI, and the camera permission gate when starting protection.
+- Recognition-experiment screen/navigation/settings entry and experiment-specific log UI.
+- Camera verbose/experiment logging controls and camera-frame diagnostic logging/storage.
+- Camera state, camera lifecycle and frame-processing paths in `ProtectionService`, including CameraX window/session handling and ML Kit analysis.
+- Camera-only source files, tests, CameraX/ML Kit dependencies, camera manifest permissions/hardware declarations, and camera foreground-service type.
 
-## ProtectionService.kt removal map
+The remaining ordinary protection logs and detailed diagnostics are not camera-specific and remain.
 
-### Camera-only state/imports (remove after method references are gone)
-- Camera2/CameraX/ML Kit imports, camera executor, detector session pool/leases, exposure controller/provider/image-analysis references, camera mutex/window token/accepting-frames state, camera and experiment camera jobs, experiment lifecycle owner/binder/snapshots/status, frame/evidence counters, camera-only atomic counters and camera diagnostic helpers.
-- `cameraWindowStateLock` and `eyeEvidenceEpochInWindow` are camera-window ownership state; remove with all camera-window uses, not by deleting unrelated synchronized blocks.
-- `motionDiagnostic*`, `screenReceiverRegistered`, foreground lifecycle state, motion sensor state, `triggered`, `postSleepReentryGate`, and overlay fields are NOT camera-only; keep.
+## Retained protection path
 
-### Camera-only methods / regions
-- Lines 1521-1598: experiment camera owner, cancellation, and experiment camera loop — remove.
-- `startCameraCheck()` at ~1599: retain as the stillness-trigger entry but replace its camera round with a direct call to `showSleepPrompt()` after the existing keyguard/foreground checks; preserve notification/sensor scheduling semantics deliberately.
-- Lines 1663-3579: `runCameraWindow()`, CameraX bind/unbind, orientation/frame admission, exposure feedback, ML Kit tasks, face/eye evidence and camera cleanup helpers — remove as one reviewed method-bounded region. Check the call graph first; do not include `scheduleDetection()` at ~3580.
-- `resetOpenEyeConfirmationLocked()`, `resetEyeEvidenceAfterTechnicalFailureLocked()`, camera diagnostics and bitmap capture helpers — remove only after confirming all callers are in camera region.
-- `onDestroy()` at ~4201: remove camera-window invalidation, exposure/analyzer/provider teardown, detector-pool/executor shutdown. Preserve service scope cancellation, overlay dismissal, sensor unregister, receiver unregister, and `super.onDestroy()`.
-- `ExperimentBinder`, experiment-only `onBind` return path, `canRunExperimentCamera()`, camera-only top-level helper functions at file end — remove. Preserve lifecycle logging if binding remains needed by another feature; otherwise remove binding override only after checking service binding call sites.
+The current no-camera path is:
 
-### Camera-to-overlay behavior
-Current stillness route is `scheduleDetection()` → `startCameraCheck()` → `runCameraWindow()` → reliable sleep/awake decision or `showSleepPrompt()`. No-camera route must become `scheduleDetection()` → `startCameraCheck()` → `showSleepPrompt()`. The existing 10-second overlay and its `onSleepConfirmed` callback remain unchanged. Do not modify overlay dimensions/styles.
+`scheduleDetection()` → sensor freshness and continuous-stillness gates → `startAwakeConfirmation()` → `showSleepPrompt()` → timeout decision → `onSleepConfirmed()` → `launchProtectionExecution()` → `performProtection()`.
 
-## Review sequence
-1. Confirm this baseline builds unchanged (camera validation path).
-2. Remove UI permission/experiment entry and logging-only camera toggles with exact call-site checks.
-3. Remove camera-only files/dependencies/manifest declarations as one coherent buildable step.
-4. Refactor ProtectionService using method boundaries and compile after each logical slice; keep the overlay/execution chain intact.
-5. Search whole repository for camera/ML Kit references; classify intentional workflow/audit text vs executable residue.
-6. Run unit tests, lint, signed ARM64 APK, manifest permission check and runtime dependency graph check.
+- The configured detection interval, sensor freshness checks, and continuous-stillness gate remain in place.
+- Once stillness qualifies, the service displays the existing sleep-confirmation overlay directly; it does not open a camera window or run eye/face recognition.
+- The overlay's existing countdown, button interaction, layout, dimensions, and styling are retained.
+- The downstream protection execution remains: stop detection/sensors, best-effort media pause, HOME navigation and bounded confirmation, then device-admin lock when available. Failure to confirm HOME does not suppress the lock attempt.
+- The lifecycle request serialization and post-sleep foreground re-entry behavior remain.
 
-## Call-site checks completed during review
-- `scheduleDetection()` calls `startCameraCheck()` only after the configured idle interval, valid/fresh accelerometer data, and the continuous stillness threshold. The no-camera replacement belongs at this boundary; do not alter the preceding gates.
-- Current `startCameraCheck()` has three camera-specific branches: camera window execution, reliable closed-eye / open-eye result handling, and unresolved-result fallback to `showSleepPrompt()`. No-camera should remove the first two and route directly to the existing prompt; retain the prompt's own eligibility, overlay-permission, timeout and retry behavior.
-- `showSleepPrompt()` is already camera-independent. It owns the existing 10-second countdown and invokes `onSleepConfirmed("overlay_prompt_timeout")`; its dimensions, styling, click behavior and timeout must remain unchanged.
-- `onSleepConfirmed()` is shared by the overlay and was previously also reachable from camera evidence. Only its explanatory comment mentions camera evidence; the atomic one-shot gate and protection job creation are non-camera and must remain.
-- `onDestroy()` currently has a clean non-camera prefix (scope cancellation, overlay dismissal, sensor and screen receiver teardown) followed by a camera-only teardown tail. Remove only that tail; retain `super.onDestroy()` exactly once.
-- `ExperimentBinder` / `onBind()` / `onUnbind()` exist solely to support `RecognitionExperimentScreen` in the current tree. Verify no other bindService call site before removing them; preserve the service's start/stop lifecycle and critical lifecycle diagnostics.
-- The LogsScreen has a separate "识别实验 / 正式保护" source selector and an experiment log store. This is recognition-experiment-only UI/data; after confirming no non-camera caller of `addExperiment`, `readExperiment`, or `clearExperiment`, remove that experiment store and selector as a coherent unit. Keep formal log filters and runtime diagnostics.
-- The current HOME start path explicitly requests CAMERA before Usage Access / overlay permissions. This gate must be removed so camera permission is not a prerequisite; retain selected-app, Usage Access and overlay checks.
-- The permission status card's CAMERA row and the LogsScreen camera verbose switch are UI-only camera controls and should be removed with their state/callbacks.
+## Direct baseline comparisons performed
+
+At the audited head, the following complete method bodies were compared with the baseline `00014cd4`:
+
+- `showSleepPrompt()`: byte-for-byte identical.
+- `launchProtectionExecution()`: byte-for-byte identical.
+- `performProtection()`: byte-for-byte identical.
+- `onSleepConfirmed()`: executable logic identical; only its explanatory comment changed to remove the obsolete camera-evidence wording.
+
+The service's camera-specific state, experiment binding/lifecycle code, camera window and frame-analysis regions were removed. The main activity and logging source were also searched for camera/experiment entry points and camera-specific diagnostic references; no such references remained in those files at the audited head.
+
+## Build verification
+
+GitHub Actions run #604 built commit `684c259e7ff55cae3eafc40c7866f7a850477c77` on branch `no-camera` and completed successfully.
+
+The run passed unit tests, Android lint, signed ARM64 release APK assembly, the no-camera permission/runtime-dependency verification, and artifact upload. The camera-specific APK verification step was skipped as intended for this branch. The pre-release publication job was also skipped; this was not a build failure.
+
+Run: https://github.com/Aiccest/SleepMate/actions/runs/51969753945
+
+## Verification boundary / remaining work
+
+- CI success verifies the build and automated checks; it does not replace installation and behavioral testing on a physical device.
+- Physical-device verification is still required for service start/stop, the full detection interval, the continuous-stillness trigger, overlay countdown/button, media pause, HOME navigation, device-admin lock, and portrait/landscape overlay presentation.
+- This audit records the focused method-level comparisons above; it does not claim that every line across every one of the 32 commits was manually reviewed.
