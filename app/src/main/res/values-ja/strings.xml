@@ -17,4 +17,10 @@
     <string name="notice_recovery_system_rejected">システムが保護の再開を許可するのを待っています</string>
     <string name="notice_recovery_open_app">保護を再開するには、SleepMate を開いてください</string>
     <string name="notification_channel_protection">SleepMate の保護状態</string>
+    <string name="theme_mode_system">システム設定に従う</string>
+    <string name="theme_mode_light">ライト</string>
+    <string name="theme_mode_dark">ダーク</string>
+    <string name="theme_screen_title">外観テーマ</string>
+    <string name="theme_description">SleepMate の表示テーマを選択します。「システム設定に従う」は初期設定で、端末のライト／ダークモードに合わせて切り替わります。</string>
+    <string name="theme_default">デフォルト</string>
 </resources>
