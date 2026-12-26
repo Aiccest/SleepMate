@@ -51,11 +51,11 @@
     <string name="test_lock_description">O teste exige permissão de administrador.</string>
     <string name="strategy_permissions">Finalidade das permissões</string>
     <string name="strategy_notification">Notificações: exibem o aviso do serviço de proteção.</string>
-    <string name="strategy_camera">Câmera: usa brevemente a câmera frontal. As imagens são processadas localmente e não são enviadas.</string>
+    <string name="strategy_camera">Câmera: usa brevemente a câmera frontal. As imagens são processadas localmente; imagens e dados faciais não são enviados.</string>
     <string name="strategy_usage">Acesso de uso: detecta apps em primeiro plano, tela dividida ou janela flutuante.</string>
     <string name="strategy_overlay_camera">Sobreposição: exibe uma confirmação se a câmera não chegar a uma conclusão.</string>
     <string name="strategy_overlay_no_camera">Sobreposição: mostra “Você ainda está acordado?”</string>
-    <string name="strategy_admin">Administrador: bloqueia a tela quando as condições são atendidas.</string>
+    <string name="strategy_admin">Administrador do dispositivo: bloqueia a tela quando as condições de proteção são atendidas. Se estiver desativado, não será possível bloquear a tela automaticamente.</string>
     <string name="strategy_workflow">Como funciona</string>
     <string name="strategy_step1">1. Início: monitora enquanto um app selecionado estiver visível; pausa se todos forem ocultados ou a tela apagar.</string>
     <string name="strategy_step2_camera">2. Imobilidade: após o intervalo, a câmera inicia depois de cerca de 8 segundos parado, por até 5 segundos.</string>
@@ -75,7 +75,7 @@
     <string name="about_project_status">Status do projeto</string>
     <string name="about_project_status_text">O status dos testes, Android Lint e da compilação ARM64 depende da CI desta branch. Os testes completos em aparelhos reais ainda não foram concluídos.</string>
     <string name="about_privacy">Privacidade</string>
-    <string name="about_privacy_camera">A câmera só é ativada brevemente quando as condições de imobilidade são atendidas. Imagens e reconhecimento facial são processados localmente.</string>
+    <string name="about_privacy_camera">A câmera só é ativada brevemente quando as condições de imobilidade são atendidas. As imagens e o reconhecimento facial são processados localmente; imagens capturadas e dados faciais não são enviados.</string>
     <string name="about_privacy_no_camera">As confirmações e o status são processados localmente. Registros pessoais e dados de sono não são enviados.</string>
     <string name="about_learn_more">Saiba mais sobre o SleepMate</string>
     <string name="unknown">Desconhecida</string>
