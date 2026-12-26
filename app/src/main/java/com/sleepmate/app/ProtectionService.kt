@@ -1668,10 +1668,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (experimentOnly) SleepMateLog.addExperiment(context, message)
             else SleepMateLog.record(context, message)
         }
-        val cameraVerboseRecord: (Context, String) -> Unit = { context, message ->
-            if (experimentOnly) SleepMateLog.addExperimentCameraVerbose(context, message)
-            else SleepMateLog.addVerbose(context, message)
-        }
         // The previous window closes frame admission before draining. Wait for
         // leases on its active detector session; on timeout, retire that session.
         // Its outstanding Tasks keep their own leases and remain isolated from a
@@ -1808,6 +1804,17 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // The preceding session reset completed before this window was opened.
             cameraWindowAcceptingFrames = true
             cameraWindowId
+        }
+        // Every verbose write is serialized with window invalidation. A callback
+        // either appends before the window closes (and is included in its final
+        // flush), or observes the new window token and is discarded.
+        val cameraVerboseRecord: (Context, String) -> Unit = { context, message ->
+            synchronized(cameraWindowStateLock) {
+                if (cameraWindowId == windowId) {
+                    if (experimentOnly) SleepMateLog.addExperimentCameraVerbose(context, message)
+                    else SleepMateLog.addVerbose(context, message)
+                }
+            }
         }
         var analysis: ImageAnalysis? = null
         var provider: ProcessCameraProvider? = null
@@ -2382,10 +2389,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 detectorSessions.retireActive()
             }
             synchronized(cameraWindowStateLock) {
-                if (cameraWindowId == windowId) {
-                    cameraWindowAcceptingFrames = false
-                    cameraWindowId++
-                }
+                if (cameraWindowId == windowId) cameraWindowAcceptingFrames = false
             }
             val coverageMs = if (firstSuccessfulFrameArrivalElapsedMs > 0L) {
                 lastSuccessfulFrameArrivalElapsedMs - firstSuccessfulFrameArrivalElapsedMs
@@ -2533,7 +2537,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 } ?: false
                 if (!activeSessionLeasesDrained) detectorSessions.retireActive()
             }
-            if (experimentOnly) Unit
+            if (experimentOnly) {
+                runCameraCleanupStep("flush experiment camera diagnostics") {
+                    SleepMateLog.flushExperimentCameraBatch(this@ProtectionService)
+                }
+            }
         }
     }
 
@@ -2800,8 +2808,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             else SleepMateLog.record(context, message)
         }
         val cameraVerboseRecord: (Context, String) -> Unit = { context, message ->
-            if (experimentOnly) SleepMateLog.addExperimentCameraVerbose(context, message)
-            else SleepMateLog.addVerbose(context, message)
+            synchronized(cameraWindowStateLock) {
+                if (cameraWindowId == windowId) {
+                    if (experimentOnly) SleepMateLog.addExperimentCameraVerbose(context, message)
+                    else SleepMateLog.addVerbose(context, message)
+                }
+            }
         }
 
         // Analyzer callbacks and display-rotation boundaries share cameraExecutor.
