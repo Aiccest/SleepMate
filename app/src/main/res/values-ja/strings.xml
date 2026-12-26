@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">SleepMate</string>
+    <string name="admin_label">SleepMate 画面ロック管理</string>
+    <string name="admin_description">眠っている可能性があると SleepMate が判断したときに画面をロックできるようにします。</string>
+</resources>
