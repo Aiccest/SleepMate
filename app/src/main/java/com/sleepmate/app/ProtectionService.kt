@@ -1206,7 +1206,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         if (active) {
             if (postSleepReentryGate.isArmed) {
                 updateNotification(ProtectionNotice.AwaitingForegroundReentry)
-                SleepMateLog.add(this, "睡眠处理已完成；所选应用仍只是可见小窗/分屏，等待实际重新进入前台")
+                SleepMateLog.add(this, "睡眠处理后检测保持暂停；等待所选应用离开可见范围或从假1变为真1")
                 return
             }
             // A foreground transition after sleep has been confirmed must
@@ -4093,14 +4093,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 triggered.set(false)
                 postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this))
                 updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
-                SleepMateLog.add(this, "设备管理员未启用或已撤销；本次仅完成返回桌面；保持检测暂停，等待所选应用实际重新进入前台")
+                SleepMateLog.add(this, "HOME-only睡眠处理：未能执行设备管理员锁屏；屏幕仍亮，门闩保持检测暂停，等待所选应用离开可见范围或从假1变为真1")
                 return
             }
             SleepMateLog.add(this, "设备管理员锁屏请求已调用")
             triggered.set(false)
         } catch (e: Exception) {
             Log.e(TAG, "返回桌面诊断：设备管理员锁屏失败", e)
-            SleepMateLog.add(this, "设备管理员锁屏调用失败：${e.javaClass.simpleName}: ${e.message}；本次已返回桌面，保持检测暂停，等待所选应用实际重新进入前台")
+            SleepMateLog.add(this, "HOME-only睡眠处理：设备管理员锁屏调用失败：${e.javaClass.simpleName}: ${e.message}；保持检测暂停，等待所选应用离开可见范围或从假1变为真1")
             triggered.set(false)
             postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this))
             updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
