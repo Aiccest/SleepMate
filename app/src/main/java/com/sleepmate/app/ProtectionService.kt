@@ -188,6 +188,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         // the recovery result with a stale "left selected app" notice.
                         updateNotification(ProtectionNotice.ForegroundStateRecovering)
                         startForegroundMonitor()
+                    }
                 }
                 Intent.ACTION_USER_PRESENT -> {
                     runKeyguardUnlockRecovery(
