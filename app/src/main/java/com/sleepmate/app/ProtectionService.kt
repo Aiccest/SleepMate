@@ -257,9 +257,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     /**
-     * Initialize service runtime dependencies once. Formal protection calls this
-     * after foreground promotion; the visible experiment Activity may also bind
-     * the service without starting a foreground service.
+     * Initialize service runtime dependencies once after foreground promotion.
      */
     private fun initializeRuntimeIfNeeded() {
         if (runtimeInitialized) return
