@@ -43,13 +43,74 @@ object SleepMateLog {
     fun setKeyLogsEnabled(context: Context, enabled: Boolean): Boolean =
         setDiagnosticBoolean(context, KEY_KEY_LOGS_ENABLED, enabled, defaultValue = true)
 
+    internal fun shouldAppendProtectionCriticalLog(
+        protectionEnabled: Boolean,
+        loggingEnabled: Boolean,
+        keyLogsEnabled: Boolean
+    ): Boolean = protectionEnabled && loggingEnabled && keyLogsEnabled
+
+    internal fun shouldAppendProtectionVerboseLog(
+        protectionEnabled: Boolean,
+        loggingEnabled: Boolean,
+        verboseEnabled: Boolean
+    ): Boolean = protectionEnabled && loggingEnabled && verboseEnabled
+
+    internal fun shouldAppendExperimentCriticalLog(
+        loggingEnabled: Boolean,
+        keyLogsEnabled: Boolean
+    ): Boolean = loggingEnabled && keyLogsEnabled
+
+    internal fun shouldAppendExperimentVerboseLog(
+        loggingEnabled: Boolean,
+        verboseEnabled: Boolean
+    ): Boolean = loggingEnabled && verboseEnabled
+
     fun add(context: Context, message: String) {
         try {
             synchronized(stateLock) {
                 val protectionEnabled = context.getSharedPreferences(PROTECTION_PREFS, Context.MODE_PRIVATE)
                     .getBoolean(KEY_PROTECTION_ENABLED, false)
-                if (!protectionEnabled || !isLoggingEnabled(context) || !isKeyLogsEnabled(context)) return
+                if (!shouldAppendProtectionCriticalLog(
+                        protectionEnabled,
+                        isLoggingEnabled(context),
+                        isKeyLogsEnabled(context)
+                    )
+                ) return
                 enqueueEntryLocked(context, message, critical = true)
+            }
+        } catch (error: Exception) {
+            reportAppendFailure(error)
+        }
+    }
+
+    // Experiment diagnostics are allowed while formal protection is disabled.
+    // They still obey the user's diagnostic and key-log switches.
+    fun addExperiment(context: Context, message: String) {
+        try {
+            synchronized(stateLock) {
+                if (!shouldAppendExperimentCriticalLog(
+                        isLoggingEnabled(context),
+                        isKeyLogsEnabled(context)
+                    )
+                ) return
+                enqueueEntryLocked(context, message, critical = true)
+            }
+        } catch (error: Exception) {
+            reportAppendFailure(error)
+        }
+    }
+
+    // Verbose experiment records use the same runtime-diagnostics switch as
+    // formal verbose records, but do not require formal protection to be on.
+    fun addExperimentVerbose(context: Context, message: String) {
+        try {
+            synchronized(stateLock) {
+                if (!shouldAppendExperimentVerboseLog(
+                        isLoggingEnabled(context),
+                        isVerboseRuntimeDiagnosticsEnabled(context)
+                    )
+                ) return
+                enqueueEntryLocked(context, message)
             }
         } catch (error: Exception) {
             reportAppendFailure(error)
@@ -455,11 +516,15 @@ object SleepMateLog {
     fun addVerbose(context: Context, message: String) {
         try {
             synchronized(stateLock) {
-                if (!isLoggingEnabled(context) || !isVerboseRuntimeDiagnosticsEnabled(context)) return
                 val protectionEnabled = context.getSharedPreferences(PROTECTION_PREFS, Context.MODE_PRIVATE)
                     .getBoolean(KEY_PROTECTION_ENABLED, false)
-                if (!protectionEnabled) return
-                        enqueueEntryLocked(context, message)
+                if (!shouldAppendProtectionVerboseLog(
+                        protectionEnabled,
+                        isLoggingEnabled(context),
+                        isVerboseRuntimeDiagnosticsEnabled(context)
+                    )
+                ) return
+                enqueueEntryLocked(context, message)
             }
         } catch (error: Exception) {
             reportAppendFailure(error)
