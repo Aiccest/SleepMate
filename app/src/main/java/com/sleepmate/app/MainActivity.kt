@@ -98,15 +98,18 @@ private object ThemePreferences {
     fun getPalette(context: Context): ThemePalette {
         return try {
             val value = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getString(KEY_THEME_PALETTE, ThemePalette.BLUE_TEAL.name)
-            try {
-                ThemePalette.valueOf(value ?: ThemePalette.BLUE_TEAL.name)
-            } catch (_: IllegalArgumentException) {
-                ThemePalette.BLUE_TEAL
+                .getString(KEY_THEME_PALETTE, ThemePalette.MIST_BLUE.name)
+            when (value) {
+                "BLUE_TEAL", "SOFT_BLUE", null -> ThemePalette.MIST_BLUE
+                else -> try {
+                    ThemePalette.valueOf(value)
+                } catch (_: IllegalArgumentException) {
+                    ThemePalette.MIST_BLUE
+                }
             }
         } catch (error: Exception) {
-            android.util.Log.e("SleepMate", "Unable to read theme palette; using blue teal", error)
-            ThemePalette.BLUE_TEAL
+            android.util.Log.e("SleepMate", "Unable to read theme palette; using mist blue", error)
+            ThemePalette.MIST_BLUE
         }
     }
 
@@ -1559,9 +1562,9 @@ private fun ThemeScreen(
                 )
                 ThemePalette.values().forEach { palette ->
                     val colors = when (palette) {
-                        ThemePalette.BLUE_TEAL -> listOf(Color(0xFF78B6FF), Color(0xFF65D6C1), Color(0xFF10151D))
-                        ThemePalette.CLASSIC_PURPLE -> listOf(Color(0xFFD0BCFF), Color(0xFFCCC2DC), Color(0xFF141218))
-                        ThemePalette.SOFT_BLUE -> listOf(Color(0xFF315FAD), Color(0xFF167F91), Color(0xFFF4F6FC))
+                        ThemePalette.MIST_BLUE -> listOf(Color(0xFF456A96), Color(0xFF536F65), Color(0xFFF3F5F7))
+                        ThemePalette.CLASSIC_PURPLE -> listOf(Color(0xFF6750A4), Color(0xFF625B71), Color(0xFFFFFBFE))
+                        ThemePalette.WARM_STONE -> listOf(Color(0xFF765F4D), Color(0xFF536B5A), Color(0xFFF6F3EE))
                     }
                     Row(
                         Modifier.fillMaxWidth()
