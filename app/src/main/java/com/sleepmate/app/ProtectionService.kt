@@ -2314,7 +2314,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 !sleepCandidateInWindow &&
                 !triggered.get() &&
                 !cameraWindowInvalidated.get() &&
-                (!experimentOnly || isExperimentCameraOwnerActive(cameraLifecycleOwner))
+                (!experimentOnly || (isExperimentCameraOwnerActive(cameraLifecycleOwner) && canRunExperimentCamera(this)))
             ) {
                 delay(50L)
             }
