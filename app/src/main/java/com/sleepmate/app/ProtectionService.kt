@@ -2302,7 +2302,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             activeExposureController = createdExposureController
             if (experimentOnly) experimentCameraStatus.value = "摄像头已启动，等待首帧识别"
             cameraRecord(this, if (experimentOnly) {
-                "experiment camera bound; shared ML Kit recognition active; formal evidence and protection actions disabled"
+                "experiment camera bound; shared ML Kit recognition and awake evidence active; protection actions disabled"
             } else {
                 "front camera bound; exposure capability detection started; analysis started; 5-second maximum timer begins"
             })
@@ -4392,8 +4392,17 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
         }
 
-        internal fun canRunExperimentCamera(context: Context): Boolean =
-            !running.value && !isProtectionDesired(context)
+        internal fun canRunExperimentCamera(context: Context): Boolean {
+            if (running.value) return false
+            val persistedProtectionDesired = try {
+                context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+                    .getBoolean(KEY_PROTECTION_DESIRED, false)
+            } catch (error: Exception) {
+                Log.e(TAG, "Unable to verify persisted protection state; blocking experiment camera", error)
+                return false
+            }
+            return !persistedProtectionDesired
+        }
 
         private fun setProtectionDesired(context: Context, enabled: Boolean) {
             protectionDesired.value = enabled
