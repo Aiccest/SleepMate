@@ -10,15 +10,11 @@
         </intent>
     </queries>
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
-    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -38,10 +34,10 @@
         <service
             android:name=".ProtectionService"
             android:exported="false"
-            android:foregroundServiceType="camera|specialUse">
+            android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="User-enabled sleep protection monitors the selected foreground app and device motion; after sustained stillness it briefly analyzes the front camera on-device, showing an awake-confirmation prompt only when eye state is inconclusive. It keeps a visible notification, can be stopped by the user at any time, and pauses media and locks the device when sleep is confirmed." />
+                android:value="User-enabled sleep protection monitors the selected foreground app and device motion; after sustained stillness it displays a brief awake-confirmation prompt. It keeps a visible notification, can be stopped by the user at any time, and pauses media and locks the device when sleep is confirmed." />
         </service>
         <receiver
             android:name=".ProtectionBootReceiver"
