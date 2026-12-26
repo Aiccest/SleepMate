@@ -556,8 +556,9 @@ private fun SleepMateApp(activity: MainActivity) {
     }
 
     MaterialTheme(colorScheme = if (useDarkTheme) darkColorScheme() else lightColorScheme()) {
+        val statusBarColor = MaterialTheme.colorScheme.background.toArgb()
         SideEffect {
-            activity.window.statusBarColor = MaterialTheme.colorScheme.background.toArgb()
+            activity.window.statusBarColor = statusBarColor
         }
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             when (Screen.entries.firstOrNull { it.name == screen } ?: Screen.HOME) {
