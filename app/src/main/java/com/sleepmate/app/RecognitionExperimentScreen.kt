@@ -196,7 +196,14 @@ internal fun RecognitionExperimentScreen(
     ) {
         PageHeader("识别实验", onBack)
 
-        Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        Card(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            shape = MaterialTheme.shapes.large,
+            colors = androidx.compose.material3.CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
             Column(
                 Modifier.padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -245,7 +252,7 @@ internal fun RecognitionExperimentScreen(
                                     val right = offsetX + face.right * scale
                                     val bottom = offsetY + face.bottom * scale
                                     // Render this frame's detections and highlight the shared selected target.
-                                    val markerColor = if (isTarget) Color.Yellow else Color.LightGray
+                                    val markerColor = if (isTarget) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                     drawRect(
                                         color = markerColor,
                                         topLeft = Offset(left, top),
