@@ -41,6 +41,8 @@ on:
       - feature/camera-version-from-314
       - camera-381
       - camera
+      - feature/i18n-camera
+      - feature/i18n-no-camera
 
 # Builds and artifact uploads need no repository write access.
 permissions:
