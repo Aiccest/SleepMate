@@ -4059,9 +4059,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 val elapsedAfterQueryMs =
                     SystemClock.elapsedRealtime() - homeRequestElapsedAt
                 val freshLauncherEvent = lastForegroundEventTimestamp > homeRequestAt
-                returnedToLauncher = usageQuerySucceeded && freshLauncherEvent &&
-                    lastForegroundPackage == homeHandler.packageName
-                val message = "发出HOME请求后${elapsedAfterQueryMs}毫秒（计划检查点=${checkAtMs}毫秒）：前台=$lastForegroundPackage；默认桌面=${homeHandler.packageName}；UsageStats查询成功=$usageQuerySucceeded；HOME请求后新前台事件=$freshLauncherEvent；已回桌面=$returnedToLauncher；屏幕亮起=$screenInteractive"
+                val latestResumedPackage = latestResumedActivityKey?.substringBefore('\u0000')
+                returnedToLauncher = isHomeLauncherConfirmed(
+                    usageQuerySucceeded = usageQuerySucceeded,
+                    freshResumedEvent = freshLauncherEvent,
+                    latestResumedPackage = latestResumedPackage,
+                    homePackage = homeHandler.packageName
+                )
+                val message = "发出HOME请求后${elapsedAfterQueryMs}毫秒（计划检查点=${checkAtMs}毫秒）：识别的可见应用=$lastForegroundPackage；最新恢复页面=${latestResumedPackage ?: "无"}；默认桌面=${homeHandler.packageName}；UsageStats查询成功=$usageQuerySucceeded；HOME请求后新恢复事件=$freshLauncherEvent；已回桌面=$returnedToLauncher；屏幕亮起=$screenInteractive"
                 Log.i(TAG, "返回桌面诊断：$message")
                 SleepMateLog.add(this, message)
                 if (returnedToLauncher) break
@@ -4686,3 +4691,9 @@ internal fun isCameraAnalysisDetached(
 
 internal fun tryAcquireSleepConfirmation(triggered: AtomicBoolean): Boolean =
     triggered.compareAndSet(false, true)
+internal fun isHomeLauncherConfirmed(
+    usageQuerySucceeded: Boolean,
+    freshResumedEvent: Boolean,
+    latestResumedPackage: String?,
+    homePackage: String
+): Boolean = usageQuerySucceeded && freshResumedEvent && latestResumedPackage == homePackage
