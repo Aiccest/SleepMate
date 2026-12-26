@@ -26,7 +26,7 @@ jobs:
             local runs_json run_id run_json artifacts_json
             local selected=""
 
-            runs_json="$(gh api "repos/Aiccest/SleepMate/actions/workflows/build.yml/runs?branch=$branch&status=success&per_page=100")"
+            runs_json="$(gh api "repos/Aiccest/SleepMate/actions/workflows/build.yml/runs?branch=$branch&status=completed&per_page=100")"
 
             while IFS= read -r run_id; do
               [[ -n "$run_id" ]] || continue
