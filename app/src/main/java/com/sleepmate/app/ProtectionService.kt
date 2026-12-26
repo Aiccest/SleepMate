@@ -343,9 +343,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // Re-delivered reconcile/selection-change requests must not replace
                 // an active detection or sleep-confirmation status with the startup text.
                 val initialNotice = if (running.value) {
-                    lastProtectionNoticeText ?: ProtectionNoticeText.render(ProtectionNotice.WaitingForMonitoringConditions)
+                    lastProtectionNoticeText ?: ProtectionNoticeText.render(this, ProtectionNotice.WaitingForMonitoringConditions)
                 } else {
-                    ProtectionNoticeText.render(ProtectionNotice.WaitingForMonitoringConditions)
+                    ProtectionNoticeText.render(this, ProtectionNotice.WaitingForMonitoringConditions)
                 }
                 startForeground(
                     NOTIFICATION_ID,
@@ -2034,7 +2034,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private fun updateNotification(notice: ProtectionNotice, forceRefresh: Boolean = false) {
-        val message = ProtectionNoticeText.render(notice)
+        val message = ProtectionNoticeText.render(this, notice)
         if (!forceRefresh && lastProtectionNoticeText == message) return
         val instance = System.identityHashCode(this)
         val updateStartedAt = SystemClock.elapsedRealtime()
@@ -2204,7 +2204,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
          * no foreground service owns the persistent notification.
          */
         internal fun notifyRecoveryRequired(context: Context, reason: ProtectionNotice.RecoveryReason) {
-            val message = ProtectionNoticeText.render(ProtectionNotice.RecoveryRequired(reason))
+            val message = ProtectionNoticeText.render(this, ProtectionNotice.RecoveryRequired(reason))
             // Serialize the final state check and notification replacement with
             // startForeground() and explicit stop. A delayed recovery notice must
             // never overwrite a newly promoted foreground-service notification.
