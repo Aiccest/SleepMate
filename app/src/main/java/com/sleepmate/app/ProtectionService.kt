@@ -1530,7 +1530,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private fun cancelExperimentCamera(reason: String) {
         val job = experimentCameraJob ?: return
         if (job.isActive) {
-            SleepMateLog.add(this, "实验摄像头任务取消；reason=$reason")
+            SleepMateLog.addExperiment(this, "实验摄像头任务取消；reason=$reason")
             job.cancel(java.util.concurrent.CancellationException(reason))
         }
     }
@@ -1564,7 +1564,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         // Camera privacy controls or temporary camera-service failures can
                         // interrupt an active window without changing CAMERA permission.
                         // Keep the experiment session alive and retry while its owner remains active.
-                        SleepMateLog.add(this@ProtectionService,
+                        SleepMateLog.addExperiment(this@ProtectionService,
                             "实验摄像头窗口失败，5秒后重试：${error.javaClass.simpleName}: ${error.message ?: "no message"}")
                         experimentRecognition.value = null
                         experimentCameraStatus.value = "摄像头暂不可用，正在等待恢复"
@@ -1579,7 +1579,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                SleepMateLog.add(this@ProtectionService,
+                SleepMateLog.addExperiment(this@ProtectionService,
                     "实验摄像头识别停止：${error.javaClass.simpleName}: ${error.message ?: "no message"}")
                 experimentRecognition.value = null
                 experimentCameraStatus.value = "摄像头启动或识别失败：${error.javaClass.simpleName}"
@@ -1665,11 +1665,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         cameraLifecycleOwner: LifecycleOwner = this
     ): CameraWindowResult = cameraMutex.withLock {
         val cameraRecord: (Context, String) -> Unit = { context, message ->
-            if (experimentOnly) SleepMateLog.add(context, message)
+            if (experimentOnly) SleepMateLog.addExperiment(context, message)
             else SleepMateLog.record(context, message)
         }
         val cameraVerboseRecord: (Context, String) -> Unit = { context, message ->
-            if (experimentOnly) SleepMateLog.addVerbose(context, message)
+            if (experimentOnly) SleepMateLog.addExperimentVerbose(context, message)
             else SleepMateLog.addVerbose(context, message)
         }
         // The previous window closes frame admission before draining. Wait for
@@ -2796,11 +2796,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         exposureControllerRef: AtomicReference<CameraExposureController?>
     ) {
         val cameraRecord: (Context, String) -> Unit = { context, message ->
-            if (experimentOnly) SleepMateLog.add(context, message)
+            if (experimentOnly) SleepMateLog.addExperiment(context, message)
             else SleepMateLog.record(context, message)
         }
         val cameraVerboseRecord: (Context, String) -> Unit = { context, message ->
-            if (experimentOnly) SleepMateLog.addVerbose(context, message)
+            if (experimentOnly) SleepMateLog.addExperimentVerbose(context, message)
             else SleepMateLog.addVerbose(context, message)
         }
 
