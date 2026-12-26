@@ -122,4 +122,12 @@
     <string name="log_clear_confirm">Confirmar borrado</string>
     <string name="cancel">Cancelar</string>
     <string name="back">Volver ›</string>
+    <string name="home_selected_apps">Protección configurada para %1$d aplicaciones seleccionadas</string>
+    <string name="system_operation_tips">Consejos sobre el sistema</string>
+    <string name="oem_background_tip">En dispositivos Xiaomi y Redmi, permite el inicio automático y las ventanas emergentes en segundo plano, y configura la batería como «Sin restricciones».</string>
+    <string name="app_list_limitation">La lista solo muestra aplicaciones instaladas con acceso desde el lanzador. La detección en primer plano requiere el acceso a datos de uso de Android. Algunos dispositivos pueden tardar en reflejar los cambios.</string>
+    <string name="clear">Borrar</string>
+    <string name="monitor_when_selected_visible">La supervisión se inicia mientras una aplicación seleccionada esté visible</string>
+    <string name="selected_count">%1$d seleccionada(s)</string>
+    <string name="no_matching_apps">No se encontraron aplicaciones coincidentes.</string>
 </resources>
