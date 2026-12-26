@@ -701,7 +701,7 @@ internal fun PageHeader(title: String, onBack: () -> Unit, showBrand: Boolean = 
             Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         }
         Spacer(Modifier.weight(1f))
-        TextButton(onClick = onBack) { Text("返回 ›") }
+        TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
     }
 }
 
@@ -743,7 +743,7 @@ private fun HomeScreen(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text("SleepMate", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("让你安心入睡，让手机及时休息。", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodySmall)
             }
             TextButton(onClick = onSettings) { Text(stringResource(R.string.home_settings)) }
         }
@@ -801,7 +801,7 @@ private fun HomeScreen(
                         Text(stringResource(R.string.home_stop), maxLines = 1, softWrap = false)
                     }
                 }
-                Text("已选择 $selectedCount 个应用保护", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.home_selected_apps, selectedCount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (running && !activity.usageAccessGranted) {
                     Text(
                         "尚未获得使用情况访问权限，暂时无法识别前台应用。",
@@ -891,9 +891,9 @@ private fun HomeScreen(
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("系统运行提示", style = MaterialTheme.typography.titleMedium)
-                Text("小米 / Redmi 等系统建议为 SleepMate 开启自启动、允许后台弹出界面，并将电池策略设为无限制。")
-                Text("应用列表只显示具有桌面启动入口的已安装应用；前台识别依赖 Android 使用情况访问权限；部分系统可能延迟更新应用切换状态。", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.system_operation_tips), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.oem_background_tip))
+                Text(stringResource(R.string.app_list_limitation), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -1006,7 +1006,7 @@ private fun MonitorAppsScreen(
                 label = { Text(stringResource(R.string.apps_search)) },
                 singleLine = true,
                 trailingIcon = {
-                    if (query.isNotEmpty()) TextButton(onClick = { query = "" }) { Text("清除") }
+                    if (query.isNotEmpty()) TextButton(onClick = { query = "" }) { Text(stringResource(R.string.clear)) }
                 }
             )
             Row(
@@ -1014,12 +1014,12 @@ private fun MonitorAppsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "所选应用可见时启动监测",
+                    stringResource(R.string.monitor_when_selected_visible),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Text("已选 ${selectedPackages.size} 个", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.selected_count, selectedPackages.size), style = MaterialTheme.typography.labelLarge)
                 TextButton(
                     onClick = { activity.refreshPermissions(refreshAppList = true) },
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
@@ -1036,7 +1036,7 @@ private fun MonitorAppsScreen(
                 }
                 filteredApps.isEmpty() -> {
                     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                        Text(if (allApps.isEmpty()) stringResource(R.string.apps_empty) else "没有找到匹配的应用。")
+                        Text(if (allApps.isEmpty()) stringResource(R.string.apps_empty) else stringResource(R.string.no_matching_apps))
                     }
                 }
                 else -> {
