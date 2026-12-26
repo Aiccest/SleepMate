@@ -643,7 +643,7 @@ class UsageEventDeduplicationTest {
     }
 
     @Test
-    fun completedEmptyVisibleSnapshotMeansSelectedAppIsNotVisible() {
+    fun resolvedEmptyVisibleStateMapsToNotVisible() {
         val state = resolveSelectedAppForegroundState(
             emptySet(),
             null,
