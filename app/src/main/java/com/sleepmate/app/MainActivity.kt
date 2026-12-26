@@ -483,6 +483,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@Suppress("DEPRECATION")
 @Composable
 private fun SleepMateApp(activity: MainActivity) {
     var screen by rememberSaveable { mutableStateOf(Screen.HOME.name) }
@@ -559,15 +560,12 @@ private fun SleepMateApp(activity: MainActivity) {
 
     SleepMateTheme(darkTheme = useDarkTheme) {
         SideEffect {
-            @Suppress("DEPRECATION")
-            run {
-                val systemBarColor = MaterialTheme.colorScheme.background.toArgb()
-                activity.window.statusBarColor = systemBarColor
-                activity.window.navigationBarColor = systemBarColor
-                WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
-                    isAppearanceLightStatusBars = !useDarkTheme
-                    isAppearanceLightNavigationBars = !useDarkTheme
-                }
+            val systemBarColor = MaterialTheme.colorScheme.background.toArgb()
+            activity.window.statusBarColor = systemBarColor
+            activity.window.navigationBarColor = systemBarColor
+            WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
+                isAppearanceLightStatusBars = !useDarkTheme
+                isAppearanceLightNavigationBars = !useDarkTheme
             }
         }
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -940,7 +938,7 @@ private fun PermissionLine(
         )
         Text(
             statusOverride ?: if (granted) "已授权" else "未授权",
-            color = if (granted) Color(0xFF16845B) else MaterialTheme.colorScheme.error,
+            color = if (granted) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium
         )
     }
