@@ -17,4 +17,10 @@
     <string name="notice_recovery_system_rejected">Aguardando o sistema permitir a retomada da proteção.</string>
     <string name="notice_recovery_open_app">Abra o SleepMate para retomar a proteção.</string>
     <string name="notification_channel_protection">Status da proteção do SleepMate</string>
+    <string name="theme_mode_system">Seguir o sistema</string>
+    <string name="theme_mode_light">Claro</string>
+    <string name="theme_mode_dark">Escuro</string>
+    <string name="theme_screen_title">Tema do app</string>
+    <string name="theme_description">Escolha a aparência do SleepMate. “Seguir o sistema” é a opção padrão e acompanha automaticamente o tema claro ou escuro do celular.</string>
+    <string name="theme_default">Padrão</string>
 </resources>
