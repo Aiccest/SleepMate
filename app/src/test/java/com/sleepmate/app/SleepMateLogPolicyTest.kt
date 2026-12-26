@@ -56,6 +56,30 @@ class SleepMateLogPolicyTest {
     }
 
     @Test
+    fun formalCameraVerboseLogsUseTheirOwnSwitchIndependentlyOfRuntimeVerboseSwitch() {
+        assertTrue(SleepMateLog.shouldAppendProtectionCameraVerboseLog(
+            protectionEnabled = true,
+            loggingEnabled = true,
+            cameraVerboseEnabled = true
+        ))
+        assertFalse(SleepMateLog.shouldAppendProtectionCameraVerboseLog(
+            protectionEnabled = false,
+            loggingEnabled = true,
+            cameraVerboseEnabled = true
+        ))
+        assertFalse(SleepMateLog.shouldAppendProtectionCameraVerboseLog(
+            protectionEnabled = true,
+            loggingEnabled = false,
+            cameraVerboseEnabled = true
+        ))
+        assertFalse(SleepMateLog.shouldAppendProtectionCameraVerboseLog(
+            protectionEnabled = true,
+            loggingEnabled = true,
+            cameraVerboseEnabled = false
+        ))
+    }
+
+    @Test
     fun formalLogsStillRespectTheirDiagnosticSwitches() {
         assertFalse(SleepMateLog.shouldAppendProtectionCriticalLog(
             protectionEnabled = true,
