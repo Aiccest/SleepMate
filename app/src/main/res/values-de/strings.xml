@@ -17,4 +17,19 @@
     <string name="notice_recovery_system_rejected">Warte darauf, dass das System die Wiederherstellung zulässt</string>
     <string name="notice_recovery_open_app">Öffne die App, um den Schutz wiederherzustellen</string>
     <string name="notification_channel_protection">SleepMate-Schutzstatus</string>
+    <string name="notice_waiting_conditions">Schutz ist aktiviert und wartet auf die Überwachungsbedingungen</string>
+    <string name="notice_foreground_recovering">Status der ausgewählten App wird wiederhergestellt; die Erkennung bleibt bis zur Bestätigung pausiert</string>
+    <string name="notice_unknown_check_usage">Status der ausgewählten App nicht ermittelbar; bitte den Nutzungszugriff prüfen</string>
+    <string name="notice_unknown_retrying">Status der ausgewählten App noch unklar; neuer Versuch läuft</string>
+    <string name="notice_unknown_waiting_unlock">Bildschirm ist gesperrt; Status der ausgewählten App wird nach dem Entsperren erneut geprüft</string>
+    <string name="notice_target_left">Ausgewählte App verlassen; Schlaferkennung pausiert</string>
+    <string name="notice_awaiting_reentry">Erkennung nach der Schlafaktion pausiert; warte auf eine eindeutige Änderung des App-Status</string>
+    <string name="notice_target_entered">Ausgewählte App geöffnet; Ruheerkennung startet in %1$d Min.</string>
+    <string name="notice_phone_still">Telefon ist ruhig; warte auf etwa 8 Sekunden anhaltende Ruhe</string>
+    <string name="notice_phone_active">Bewegung erkannt; Sensoren gestoppt, erneute Prüfung in %1$d Min.</string>
+    <string name="notice_overlay_permission">Erlaube die Anzeige über anderen Apps, um die Schlafbestätigung einzublenden</string>
+    <string name="notice_awake_confirmed">Wachsein bestätigt; erneute Prüfung in %1$d Min.</string>
+    <string name="notice_recovery_system_rejected">Warte darauf, dass das System die Wiederherstellung zulässt</string>
+    <string name="notice_recovery_open_app">Öffne die App, um den Schutz wiederherzustellen</string>
+    <string name="notification_channel_protection">SleepMate-Schutzstatus</string>
 </resources>
