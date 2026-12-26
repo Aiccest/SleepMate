@@ -17,4 +17,19 @@
     <string name="notice_recovery_system_rejected">Esperando a que el sistema permita la recuperación</string>
     <string name="notice_recovery_open_app">Abre la aplicación para restaurar la protección</string>
     <string name="notification_channel_protection">Estado de protección de SleepMate</string>
+    <string name="notice_waiting_conditions">Protección activada; esperando las condiciones de supervisión</string>
+    <string name="notice_foreground_recovering">Restaurando el estado de la aplicación seleccionada; la detección seguirá en pausa hasta confirmarlo</string>
+    <string name="notice_unknown_check_usage">No se puede confirmar el estado de la aplicación seleccionada; comprueba el permiso de acceso al uso</string>
+    <string name="notice_unknown_retrying">Aún no se puede confirmar el estado de la aplicación seleccionada; reintentando</string>
+    <string name="notice_unknown_waiting_unlock">La pantalla está bloqueada; se comprobará el estado de la aplicación al desbloquear</string>
+    <string name="notice_target_left">Has salido de la aplicación seleccionada; la detección del sueño está en pausa</string>
+    <string name="notice_awaiting_reentry">La detección está en pausa tras el proceso de sueño; esperando un cambio claro en el estado de la aplicación</string>
+    <string name="notice_target_entered">Aplicación seleccionada abierta; la detección de inactividad comenzará en %1$d min</string>
+    <string name="notice_phone_still">El teléfono está quieto; esperando unos 8 segundos de inmovilidad continua</string>
+    <string name="notice_phone_active">Se detectó movimiento; sensores detenidos, nueva comprobación en %1$d min</string>
+    <string name="notice_overlay_permission">Permite mostrar contenido sobre otras aplicaciones para ver la confirmación de sueño</string>
+    <string name="notice_awake_confirmed">Se confirmó que sigues despierto; nueva comprobación en %1$d min</string>
+    <string name="notice_recovery_system_rejected">Esperando a que el sistema permita la recuperación</string>
+    <string name="notice_recovery_open_app">Abre la aplicación para restaurar la protección</string>
+    <string name="notification_channel_protection">Estado de protección de SleepMate</string>
 </resources>
