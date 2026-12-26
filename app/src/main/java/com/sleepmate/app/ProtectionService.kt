@@ -2389,7 +2389,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 detectorSessions.retireActive()
             }
             synchronized(cameraWindowStateLock) {
-                if (cameraWindowId == windowId) cameraWindowAcceptingFrames = false
+                if (cameraWindowId == windowId) {
+                    cameraWindowAcceptingFrames = false
+                    cameraWindowId++
+                }
             }
             val coverageMs = if (firstSuccessfulFrameArrivalElapsedMs > 0L) {
                 lastSuccessfulFrameArrivalElapsedMs - firstSuccessfulFrameArrivalElapsedMs
