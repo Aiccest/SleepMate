@@ -17,4 +17,10 @@
     <string name="notice_recovery_system_rejected">Waiting for the system to allow protection to resume.</string>
     <string name="notice_recovery_open_app">Open SleepMate to resume protection.</string>
     <string name="notification_channel_protection">SleepMate protection status</string>
+    <string name="theme_mode_system">Follow system</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="theme_screen_title">Appearance</string>
+    <string name="theme_description">Choose how SleepMate looks. Follow system is the default and automatically matches your phone’s light or dark mode.</string>
+    <string name="theme_default">Default</string>
 </resources>
