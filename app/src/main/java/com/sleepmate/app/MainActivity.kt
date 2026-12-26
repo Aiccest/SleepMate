@@ -1162,8 +1162,8 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
             }
         }
     }
-    var category by rememberSaveable { mutableStateOf("全部") }
-    var period by rememberSaveable { mutableStateOf("最近15分钟") }
+    var category by rememberSaveable { mutableStateOf("all") }
+    var period by rememberSaveable { mutableStateOf("15m") }
     var periodMenuExpanded by remember { mutableStateOf(false) }
     var loggingEnabled by remember { mutableStateOf(SleepMateLog.isLoggingEnabled(activity)) }
     var keyLogsEnabled by remember { mutableStateOf(SleepMateLog.isKeyLogsEnabled(activity)) }
@@ -1177,10 +1177,10 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
 
     val now = System.currentTimeMillis()
     val cutoff = when (period) {
-        "最近5分钟" -> now - 5L * 60L * 1000L
-        "最近15分钟" -> now - 15L * 60L * 1000L
-        "最近30分钟" -> now - 30L * 60L * 1000L
-        "最近1小时" -> now - 60L * 60L * 1000L
+        "5m" -> now - 5L * 60L * 1000L
+        "15m" -> now - 15L * 60L * 1000L
+        "30m" -> now - 30L * 60L * 1000L
+        "1h" -> now - 60L * 60L * 1000L
         else -> Long.MIN_VALUE
     }
     val timeFormat = remember {
@@ -1221,9 +1221,9 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
         val isException = explicitFailure || failureCount || errorValue || timeoutValue ||
             technicalFailureMarker
         val categoryMatches = when (category) {
-            "运行" -> !isEyeDiagnostic && !isException
-            "眼睛" -> isEyeDiagnostic
-            "异常" -> isException
+            "runtime" -> !isEyeDiagnostic && !isException
+            "eyes" -> isEyeDiagnostic
+            "errors" -> isException
             else -> true
         }
         val timestamp = try {
@@ -1240,7 +1240,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        PageHeader("运行日志", onBack, showBrand = true)
+        PageHeader(stringResource(R.string.logs_screen), onBack, showBrand = true)
         PageContentCard(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
@@ -1256,56 +1256,56 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                             entries = if (nextSelection) SleepMateLog.readExperiment(activity) else SleepMateLog.read(activity)
                         }
                     ) {
-                        Text(if (experimentLogsSelected) "识别实验" else "正式保护")
+                        Text(stringResource(if (experimentLogsSelected) R.string.log_source_experiment else R.string.log_source_protection))
                     }
                     Spacer(Modifier.weight(1f))
-                    Text("总开关", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.log_master_switch), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Switch(
                         checked = loggingEnabled,
                         onCheckedChange = { enabled ->
                             if (SleepMateLog.setLoggingEnabled(activity, enabled)) {
                                 loggingEnabled = enabled
                             } else {
-                                android.widget.Toast.makeText(activity, "日志总开关保存失败，请重试", android.widget.Toast.LENGTH_LONG).show()
+                                android.widget.Toast.makeText(activity, activity.getString(R.string.log_save_failed), android.widget.Toast.LENGTH_LONG).show()
                             }
                         }
                     )
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("关键日志", modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.log_key_switch), modifier = Modifier.weight(1f))
                     Switch(
                         checked = keyLogsEnabled,
                         onCheckedChange = { enabled ->
                             if (SleepMateLog.setKeyLogsEnabled(activity, enabled)) {
                                 keyLogsEnabled = enabled
                             } else {
-                                android.widget.Toast.makeText(activity, "关键日志设置保存失败，请重试", android.widget.Toast.LENGTH_LONG).show()
+                                android.widget.Toast.makeText(activity, activity.getString(R.string.log_key_save_failed), android.widget.Toast.LENGTH_LONG).show()
                             }
                         }
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text("详细诊断")
+                    Text(stringResource(R.string.log_verbose))
                     Switch(
                         checked = verboseRuntimeDiagnostics,
                         onCheckedChange = { enabled ->
                             if (SleepMateLog.setVerboseRuntimeDiagnosticsEnabled(activity, enabled)) {
                                 verboseRuntimeDiagnostics = enabled
                             } else {
-                                android.widget.Toast.makeText(activity, "详细诊断设置保存失败，请重试", android.widget.Toast.LENGTH_LONG).show()
+                                android.widget.Toast.makeText(activity, activity.getString(R.string.log_verbose_save_failed), android.widget.Toast.LENGTH_LONG).show()
                             }
                         }
                     )
                 }
 
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("摄像头逐帧诊断", modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.log_camera_diagnostics), modifier = Modifier.weight(1f))
                     Switch(
                         checked = verboseCameraDiagnostics,
                         onCheckedChange = { enabled ->
                             if (SleepMateLog.setVerboseCameraDiagnosticsEnabled(activity, enabled)) {
                                 verboseCameraDiagnostics = enabled
                             } else {
-                                android.widget.Toast.makeText(activity, "摄像头诊断设置保存失败，请重试", android.widget.Toast.LENGTH_LONG).show()
+                                android.widget.Toast.makeText(activity, activity.getString(R.string.log_camera_save_failed), android.widget.Toast.LENGTH_LONG).show()
                             }
                         }
                     )
@@ -1316,7 +1316,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    listOf("全部", "运行", "眼睛", "异常").forEach { item ->
+                    listOf("all" to R.string.log_category_all, "runtime" to R.string.log_category_runtime, "eyes" to R.string.log_category_eyes, "errors" to R.string.log_category_errors).forEach { (item, labelRes) ->
                         FilterChip(
                             selected = category == item,
                             onClick = {
@@ -1325,7 +1325,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                             },
                             modifier = Modifier.weight(1f),
                             label = {
-                                Text(item, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                Text(stringResource(labelRes), modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                             }
                         )
                     }
@@ -1334,19 +1334,19 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                     Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("时间范围", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.log_time_range), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(12.dp))
                     Box {
                         OutlinedButton(onClick = { periodMenuExpanded = true }) {
-                            Text("$period  ▾")
+                            Text("${stringResource(when (period) { "all" -> R.string.log_period_all; "5m" -> R.string.log_period_5m; "15m" -> R.string.log_period_15m; "30m" -> R.string.log_period_30m; else -> R.string.log_period_1h })}  ▾")
                         }
                         DropdownMenu(
                             expanded = periodMenuExpanded,
                             onDismissRequest = { periodMenuExpanded = false }
                         ) {
-                            listOf("全部时间", "最近5分钟", "最近15分钟", "最近30分钟", "最近1小时").forEach { option ->
+                            listOf("all" to R.string.log_period_all, "5m" to R.string.log_period_5m, "15m" to R.string.log_period_15m, "30m" to R.string.log_period_30m, "1h" to R.string.log_period_1h).forEach { (option, labelRes) ->
                                 DropdownMenuItem(
-                                    text = { Text(option) },
+                                    text = { Text(stringResource(labelRes)) },
                                     onClick = {
                                         period = option
                                         periodMenuExpanded = false
@@ -1368,10 +1368,10 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                             Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("日志记录内容", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.log_entries_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Spacer(Modifier.weight(1f))
                             Text(
-                                "${category} · ${period}",
+                                "${stringResource(when (category) { "runtime" -> R.string.log_category_runtime; "eyes" -> R.string.log_category_eyes; "errors" -> R.string.log_category_errors; else -> R.string.log_category_all })} · ${stringResource(when (period) { "all" -> R.string.log_period_all; "5m" -> R.string.log_period_5m; "15m" -> R.string.log_period_15m; "30m" -> R.string.log_period_30m; else -> R.string.log_period_1h })}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1380,7 +1380,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                         if (filteredEntries.isEmpty()) {
                             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                                 Text(
-                                    "当前分类和时间范围内暂无日志",
+                                    stringResource(R.string.log_empty),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -1411,16 +1411,16 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                             val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                             clipboard.setPrimaryClip(
                                 android.content.ClipData.newPlainText(
-                                    "SleepMate筛选日志",
+                                    activity.getString(R.string.log_copy_title),
                                     filteredEntries.asReversed().joinToString("\n")
                                 )
                             )
-                            android.widget.Toast.makeText(activity, "已复制${filteredEntries.size}条筛选日志", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(activity, activity.getString(R.string.log_copy_count, filteredEntries.size), android.widget.Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.weight(1f),
                         enabled = filteredEntries.isNotEmpty()
-                    ) { Text("复制当前筛选日志") }
-                    OutlinedButton(onClick = { confirmClear = true }) { Text("清空全部") }
+                    ) { Text(stringResource(R.string.log_copy_button)) }
+                    OutlinedButton(onClick = { confirmClear = true }) { Text(stringResource(R.string.log_clear_all)) }
                 }
             }
         }
@@ -1429,17 +1429,17 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text(if (experimentLogsSelected) "清空识别实验日志？" else "清空正式保护日志？") },
-            text = { Text("这只会删除当前选中的日志，不受分类和时间筛选影响。") },
+            title = { Text(stringResource(if (experimentLogsSelected) R.string.log_clear_camera_title else R.string.log_clear_protection_title)) },
+            text = { Text(stringResource(R.string.log_clear_explanation)) },
             confirmButton = {
                 TextButton(onClick = {
                     if (experimentLogsSelected) SleepMateLog.clearExperiment(activity) else SleepMateLog.clear(activity)
                     entries = emptyList()
                     confirmClear = false
-                }) { Text("确认清空") }
+                }) { Text(stringResource(R.string.log_clear_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text("取消") }
+                TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
