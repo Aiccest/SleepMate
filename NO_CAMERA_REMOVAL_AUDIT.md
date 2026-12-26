@@ -15,7 +15,7 @@ This document records the implemented state. It replaces the earlier pre-impleme
 - Recognition-experiment screen/navigation/settings entry and experiment-specific log UI.
 - Camera verbose/experiment logging controls and camera-frame diagnostic logging/storage.
 - Camera state, camera lifecycle and frame-processing paths in `ProtectionService`, including CameraX window/session handling and ML Kit analysis.
-- Camera-only source files, tests, CameraX/ML Kit dependencies, camera manifest permissions/hardware declarations, and camera foreground-service type.
+- Camera-only source files and tests (including the unused `LumaPlaneSampler.kt` image Y-plane utility), CameraX/ML Kit dependencies, camera manifest permissions/hardware declarations, and camera foreground-service type.
 
 The remaining ordinary protection logs and detailed diagnostics are not camera-specific and remain.
 
