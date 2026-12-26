@@ -1,35 +1,20 @@
 <resources>
     <string name="app_name">SleepMate</string>
-    <string name="admin_label">Administration du verrouillage d’écran SleepMate</string>
-    <string name="admin_description">Autorise SleepMate à verrouiller l’écran lorsqu’il détecte que vous vous êtes peut-être endormi.</string>
-    <string name="notice_waiting_conditions">Protection activée, en attente des conditions de surveillance</string>
-    <string name="notice_foreground_recovering">Restauration de l’état de l’application sélectionnée ; détection en pause jusqu’à confirmation</string>
-    <string name="notice_unknown_check_usage">Impossible de confirmer l’état de l’application sélectionnée ; vérifiez l’accès aux données d’utilisation</string>
-    <string name="notice_unknown_retrying">État de l’application sélectionnée non confirmé ; nouvelle tentative en cours</string>
-    <string name="notice_unknown_waiting_unlock">Écran verrouillé ; l’état de l’application sera vérifié après le déverrouillage</string>
-    <string name="notice_target_left">Application sélectionnée quittée ; détection du sommeil en pause</string>
-    <string name="notice_awaiting_reentry">Détection en pause après le traitement du sommeil ; en attente d’un changement clair de l’état de l’application</string>
-    <string name="notice_target_entered">Application sélectionnée ouverte ; détection d’immobilité dans %1$d min</string>
-    <string name="notice_phone_still">Téléphone immobile ; attente d’environ 8 secondes d’immobilité continue</string>
-    <string name="notice_phone_active">Mouvement détecté ; capteurs arrêtés, nouvelle vérification dans %1$d min</string>
-    <string name="notice_overlay_permission">Autorisez l’affichage par-dessus les autres applications pour montrer la confirmation de sommeil</string>
-    <string name="notice_awake_confirmed">État d’éveil confirmé ; nouvelle vérification dans %1$d min</string>
-    <string name="notice_recovery_system_rejected">En attente de l’autorisation du système pour la reprise</string>
-    <string name="notice_recovery_open_app">Ouvrez l’application pour rétablir la protection</string>
-    <string name="notification_channel_protection">État de protection SleepMate</string>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    <string name="admin_label">Gestion du verrouillage de l’écran SleepMate</string>
+    <string name="admin_description">Permet à SleepMate de verrouiller l’écran lorsqu’il détecte que vous vous êtes peut-être endormi.</string>
+    <string name="notice_waiting_conditions">Protection du sommeil activée. En attente des conditions nécessaires à la surveillance.</string>
+    <string name="notice_foreground_recovering">Restauration de l’état de l’application sélectionnée. La détection reste en pause jusqu’à confirmation.</string>
+    <string name="notice_unknown_check_usage">Impossible de vérifier l’état de l’application sélectionnée. Vérifiez l’autorisation d’accès aux données d’utilisation.</string>
+    <string name="notice_unknown_retrying">Impossible de vérifier pour le moment l’état de l’application sélectionnée. Nouvelle tentative en cours.</string>
+    <string name="notice_unknown_waiting_unlock">L’écran est verrouillé. L’état de l’application sélectionnée sera vérifié à nouveau après le déverrouillage.</string>
+    <string name="notice_target_left">Vous avez quitté l’application sélectionnée. La détection du sommeil est en pause.</string>
+    <string name="notice_awaiting_reentry">La détection est en pause après le traitement du sommeil. En attente d’un changement d’état de l’application sélectionnée.</string>
+    <string name="notice_target_entered">Vous utilisez l’application sélectionnée. La détection d’immobilité démarre dans %1$d min.</string>
+    <string name="notice_phone_still">Le téléphone est immobile. En attente d’environ 8 secondes d’immobilité continue.</string>
+    <string name="notice_phone_active">Mouvement détecté. Les capteurs sont arrêtés ; nouvelle vérification dans %1$d min.</string>
+    <string name="notice_overlay_permission">Autorisez SleepMate à s’afficher par-dessus les autres applications pour présenter la confirmation de sommeil.</string>
+    <string name="notice_awake_confirmed">Vous êtes bien éveillé. Nouvelle vérification dans %1$d min.</string>
+    <string name="notice_recovery_system_rejected">En attente de l’autorisation du système pour reprendre la protection.</string>
+    <string name="notice_recovery_open_app">Ouvrez SleepMate pour réactiver la protection.</string>
+    <string name="notification_channel_protection">État de la protection SleepMate</string>
 </resources>
