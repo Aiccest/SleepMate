@@ -32,4 +32,10 @@
 
 
 
+    <string name="theme_mode_system">跟随系统</string>
+    <string name="theme_mode_light">浅色</string>
+    <string name="theme_mode_dark">深色</string>
+    <string name="theme_screen_title">外观主题</string>
+    <string name="theme_description">选择 SleepMate 的显示主题。跟随系统为默认模式，会随手机深色/浅色设置自动切换。</string>
+    <string name="theme_default">默认</string>
 </resources>
