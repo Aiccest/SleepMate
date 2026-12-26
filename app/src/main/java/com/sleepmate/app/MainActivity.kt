@@ -559,8 +559,8 @@ private fun SleepMateApp(activity: MainActivity) {
     }
 
     SleepMateTheme(darkTheme = useDarkTheme) {
+        val systemBarColor = MaterialTheme.colorScheme.background.toArgb()
         SideEffect {
-            val systemBarColor = MaterialTheme.colorScheme.background.toArgb()
             activity.window.statusBarColor = systemBarColor
             activity.window.navigationBarColor = systemBarColor
             WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
