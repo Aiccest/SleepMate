@@ -218,6 +218,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     // Invalidates results whose UsageEvents read overlapped a screen-off or target change.
     private val foregroundRefreshGeneration = AtomicLong(0L)
     private val usageEventsQueryExecutor = ProcessUsageEventsQueryExecutor.instance
+    private val usageEventsSnapshotReader = UsageEventsSnapshotReader(usageEventsQueryExecutor)
     // Owns only the polling coroutine; UsageEvents reconstruction and protection
     // state transitions remain in this Service until they can be extracted intact.
     private val foregroundMonitor = ForegroundMonitor(
@@ -707,48 +708,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     refreshDeadlineElapsedMs - SystemClock.elapsedRealtime() -
                         USAGE_EVENTS_QUERY_RETURN_MARGIN_MS
                     ).coerceAtLeast(1L)
-                val queryOutcome = usageEventsQueryExecutor.execute(remainingQueryTimeoutMs) {
-                    val queryCallStartedAt = SystemClock.elapsedRealtime()
-                    val events = queryManager.queryEvents(startTime, now)
-                    val queryCallElapsedMs = SystemClock.elapsedRealtime() - queryCallStartedAt
-                    if (events == null) return@execute null
-                    val eventReadStartedAt = SystemClock.elapsedRealtime()
-                    val result = ArrayList<UsageEventSnapshot>()
-                    val lifecycleEventSamples = ArrayDeque<String>(USAGE_EVENT_LOG_SAMPLE_LIMIT)
-                    var rawEventCount = 0
-                    var lifecycleEventCount = 0
-                    val event = UsageEvents.Event()
-                    while (events.hasNextEvent()) {
-                        events.getNextEvent(event)
-                        rawEventCount++
-                        val relevantLifecycleEvent =
-                            isUsageActivityResumedEvent(event.eventType, Build.VERSION.SDK_INT) ||
-                                isUsageActivityPausedEvent(event.eventType, Build.VERSION.SDK_INT) ||
-                                isUsageActivityStoppedEvent(event.eventType, Build.VERSION.SDK_INT) ||
-                                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-                                    (event.eventType == UsageEvents.Event.DEVICE_SHUTDOWN ||
-                                        event.eventType == UsageEvents.Event.DEVICE_STARTUP))
-                        if (!relevantLifecycleEvent) continue
-                        lifecycleEventCount++
-                        result += UsageEventSnapshot(event.timeStamp, event.eventType, event.packageName, event.className)
-                        if (lifecycleEventSamples.size == USAGE_EVENT_LOG_SAMPLE_LIMIT) {
-                            lifecycleEventSamples.removeFirst()
-                        }
-                        lifecycleEventSamples.addLast(
-                            "t=${event.timeStamp},type=${event.eventType},package=${event.packageName ?: "null"},class=${event.className ?: "null"}"
-                        )
-                    }
-                    val eventReadElapsedMs = SystemClock.elapsedRealtime() - eventReadStartedAt
-                    if (lifecycleEventCount > 0 ||
-                        queryCallElapsedMs >= 250L ||
-                        eventReadElapsedMs >= 250L
-                    ) {
-                        SleepMateLog.add(
-                            logContext,
-                            "UsageEvents查询摘要：queryStart=$startTime；queryEnd=$now；queryCallMs=$queryCallElapsedMs；eventReadMs=$eventReadElapsedMs；eventCount=$rawEventCount；lifecycleEventCount=$lifecycleEventCount；recentLifecycleEvents=[${lifecycleEventSamples.joinToString(" | ")}]"
-                        )
-                    }
-                    result
+                val queryOutcome = usageEventsSnapshotReader.read(
+                    queryManager = queryManager,
+                    startTime = startTime,
+                    endTime = now,
+                    timeoutMs = remainingQueryTimeoutMs,
+                    sampleLimit = USAGE_EVENT_LOG_SAMPLE_LIMIT
+                ) { summary ->
+                    SleepMateLog.add(logContext, summary)
                 }
                 queryOutcome to remainingQueryTimeoutMs
             }
