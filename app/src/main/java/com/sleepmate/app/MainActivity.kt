@@ -834,7 +834,7 @@ private fun HomeScreen(
                     }
                 }
                 Text(
-                    "此间隔同时用于首次等待和每次正常复查。手机连续静止约8秒后显示睡眠确认叠层；等待响应最多10秒。",
+                    "此间隔用于首次等待和正常复查。连续静止约8秒后显示睡眠确认叠层，等待响应最多10秒。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
