@@ -122,4 +122,12 @@
     <string name="log_clear_confirm">削除する</string>
     <string name="cancel">キャンセル</string>
     <string name="back">戻る ›</string>
+    <string name="home_selected_apps">%1$d 個のアプリを保護対象に選択中</string>
+    <string name="system_operation_tips">システム動作のヒント</string>
+    <string name="oem_background_tip">Xiaomi／Redmi では、自動起動とバックグラウンドでのポップアップ表示を許可し、バッテリー設定を「制限なし」にしてください。</string>
+    <string name="app_list_limitation">一覧にはホーム画面から起動できるアプリのみ表示されます。前面アプリの判定には使用状況へのアクセス権限が必要です。端末によってはアプリ切り替えの反映が遅れる場合があります。</string>
+    <string name="clear">クリア</string>
+    <string name="monitor_when_selected_visible">選択したアプリが表示されている間に監視します</string>
+    <string name="selected_count">%1$d 個選択中</string>
+    <string name="no_matching_apps">一致するアプリがありません。</string>
 </resources>
