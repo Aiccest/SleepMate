@@ -100,7 +100,7 @@
     <string name="log_camera_diagnostics">카메라 프레임별 진단</string>
     <string name="log_camera_save_failed">카메라 진단 설정을 저장하지 못했습니다. 다시 시도하세요.</string>
     <string name="log_category_all">전체</string>
-    <string name="log_category_runtime">일반</string>
+    <string name="log_category_runtime">실행</string>
     <string name="log_category_eyes">눈</string>
     <string name="log_category_errors">오류</string>
     <string name="log_time_range">기간</string>
