@@ -2,34 +2,19 @@
     <string name="app_name">SleepMate</string>
     <string name="admin_label">SleepMate-Bildschirmsperrverwaltung</string>
     <string name="admin_description">Erlaubt SleepMate, den Bildschirm zu sperren, wenn du möglicherweise eingeschlafen bist.</string>
-    <string name="notice_waiting_conditions">Schutz ist aktiviert und wartet auf die Überwachungsbedingungen</string>
-    <string name="notice_foreground_recovering">Status der ausgewählten App wird wiederhergestellt; die Erkennung bleibt bis zur Bestätigung pausiert</string>
-    <string name="notice_unknown_check_usage">Status der ausgewählten App nicht ermittelbar; bitte den Nutzungszugriff prüfen</string>
-    <string name="notice_unknown_retrying">Status der ausgewählten App noch unklar; neuer Versuch läuft</string>
-    <string name="notice_unknown_waiting_unlock">Bildschirm ist gesperrt; Status der ausgewählten App wird nach dem Entsperren erneut geprüft</string>
-    <string name="notice_target_left">Ausgewählte App verlassen; Schlaferkennung pausiert</string>
-    <string name="notice_awaiting_reentry">Erkennung nach der Schlafaktion pausiert; warte auf eine eindeutige Änderung des App-Status</string>
-    <string name="notice_target_entered">Ausgewählte App geöffnet; Ruheerkennung startet in %1$d Min.</string>
-    <string name="notice_phone_still">Telefon ist ruhig; warte auf etwa 8 Sekunden anhaltende Ruhe</string>
-    <string name="notice_phone_active">Bewegung erkannt; Sensoren gestoppt, erneute Prüfung in %1$d Min.</string>
-    <string name="notice_overlay_permission">Erlaube die Anzeige über anderen Apps, um die Schlafbestätigung einzublenden</string>
-    <string name="notice_awake_confirmed">Wachsein bestätigt; erneute Prüfung in %1$d Min.</string>
-    <string name="notice_recovery_system_rejected">Warte darauf, dass das System die Wiederherstellung zulässt</string>
-    <string name="notice_recovery_open_app">Öffne die App, um den Schutz wiederherzustellen</string>
+    <string name="notice_waiting_conditions">Der Schlafschutz ist aktiv und wartet auf die Überwachungsbedingungen.</string>
+    <string name="notice_foreground_recovering">Der Status der ausgewählten App wird wiederhergestellt. Bis zur Bestätigung bleibt die Erkennung pausiert.</string>
+    <string name="notice_unknown_check_usage">Der Status der ausgewählten App kann nicht ermittelt werden. Bitte prüfe den Nutzungszugriff.</string>
+    <string name="notice_unknown_retrying">Der Status der ausgewählten App ist noch unklar. Neuer Versuch läuft.</string>
+    <string name="notice_unknown_waiting_unlock">Der Bildschirm ist gesperrt. Nach dem Entsperren wird der Status der ausgewählten App erneut geprüft.</string>
+    <string name="notice_target_left">Du hast die ausgewählte App verlassen. Die Schlaferkennung ist pausiert.</string>
+    <string name="notice_awaiting_reentry">Die Erkennung ist nach der Schlafaktion pausiert. Es wird auf eine Änderung des Status der ausgewählten App gewartet.</string>
+    <string name="notice_target_entered">Du verwendest die ausgewählte App. Die Ruheerkennung startet in %1$d Min.</string>
+    <string name="notice_phone_still">Das Smartphone ist ruhig. Es wird etwa 8 Sekunden durchgehende Ruhe abgewartet.</string>
+    <string name="notice_phone_active">Bewegung erkannt. Die Sensoren sind ausgeschaltet; erneute Prüfung in %1$d Min.</string>
+    <string name="notice_overlay_permission">Erlaube SleepMate, über anderen Apps angezeigt zu werden, damit die Schlafbestätigung eingeblendet werden kann.</string>
+    <string name="notice_awake_confirmed">Du bist nachweislich wach. Erneute Prüfung in %1$d Min.</string>
+    <string name="notice_recovery_system_rejected">Warte darauf, dass das System den Schutz wieder zulässt.</string>
+    <string name="notice_recovery_open_app">Öffne SleepMate, um den Schutz wieder zu aktivieren.</string>
     <string name="notification_channel_protection">SleepMate-Schutzstatus</string>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 </resources>
