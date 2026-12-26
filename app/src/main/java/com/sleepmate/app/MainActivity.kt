@@ -745,7 +745,7 @@ private fun HomeScreen(
                 Text("SleepMate", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("让你安心入睡，让手机及时休息。", style = MaterialTheme.typography.bodySmall)
             }
-            TextButton(onClick = onSettings) { Text("设置") }
+            TextButton(onClick = onSettings) { Text(stringResource(R.string.home_settings)) }
         }
 
         Card(Modifier.fillMaxWidth()) {
@@ -761,7 +761,7 @@ private fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            "保护状态",
+                            stringResource(R.string.home_protection_status),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
@@ -780,7 +780,7 @@ private fun HomeScreen(
                         enabled = !running,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                     ) {
-                        Text("启用保护", maxLines = 1, softWrap = false)
+                        Text(stringResource(R.string.home_enable), maxLines = 1, softWrap = false)
                     }
                 }
                 Row(
@@ -789,7 +789,7 @@ private fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        if (running) "已启动" else "已停止",
+                        stringResource(if (running) R.string.home_running else R.string.home_stopped),
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyLarge
                     )
@@ -798,7 +798,7 @@ private fun HomeScreen(
                         enabled = running,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                     ) {
-                        Text("停止保护", maxLines = 1, softWrap = false)
+                        Text(stringResource(R.string.home_stop), maxLines = 1, softWrap = false)
                     }
                 }
                 Text("已选择 $selectedCount 个应用保护", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -856,9 +856,9 @@ private fun HomeScreen(
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("权限状态", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.home_permission_status), style = MaterialTheme.typography.titleMedium)
                 PermissionLine(
-                    "运行通知",
+                    stringResource(R.string.home_notifications),
                     activity.notificationsGranted,
                     // Android 13+ may need the runtime permission; older versions
                     // can still have app notifications disabled in system settings.
@@ -866,13 +866,13 @@ private fun HomeScreen(
                         { activity.requestNotificationsIfNeeded() }
                     } else null
                 )
-                PermissionLine("开启使用情况访问", activity.usageAccessGranted) {
+                PermissionLine(stringResource(R.string.home_usage), activity.usageAccessGranted) {
                     activity.openUsageAccess()
                 }
-                PermissionLine("允许显示在其他应用上层", activity.overlayPermissionGranted) {
+                PermissionLine(stringResource(R.string.home_overlay), activity.overlayPermissionGranted) {
                     activity.openOverlayPermission()
                 }
-                PermissionLine("设备管理应用权限", activity.adminActive) {
+                PermissionLine(stringResource(R.string.home_admin), activity.adminActive) {
                     activity.openAdminActivation()
                 }
                 Text(
@@ -885,7 +885,7 @@ private fun HomeScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                TextButton(onClick = { activity.refreshPermissions() }, modifier = Modifier.align(Alignment.End)) { Text("刷新权限状态") }
+                TextButton(onClick = { activity.refreshPermissions() }, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.home_refresh)) }
             }
         }
 
@@ -920,7 +920,7 @@ private fun PermissionLine(
             style = MaterialTheme.typography.bodyLarge
         )
         Text(
-            statusOverride ?: if (granted) "已授权" else "未授权",
+            statusOverride ?: if (granted) stringResource(R.string.home_granted) else stringResource(R.string.home_not_granted),
             color = if (granted) Color(0xFF16845B) else MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium
         )
@@ -938,7 +938,7 @@ private fun SettingsScreen(
     onTestLock: () -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
-        PageHeader("设置", onBack, showBrand = true)
+        PageHeader(stringResource(R.string.home_settings), onBack, showBrand = true)
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -997,13 +997,13 @@ private fun MonitorAppsScreen(
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        PageHeader("监测应用管理", onBack, showBrand = true)
+        PageHeader(stringResource(R.string.apps_title), onBack, showBrand = true)
         PageContentCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("搜索应用名称或包名") },
+                label = { Text(stringResource(R.string.apps_search)) },
                 singleLine = true,
                 trailingIcon = {
                     if (query.isNotEmpty()) TextButton(onClick = { query = "" }) { Text("清除") }
@@ -1023,7 +1023,7 @@ private fun MonitorAppsScreen(
                 TextButton(
                     onClick = { activity.refreshPermissions(refreshAppList = true) },
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                ) { Text("刷新") }
+                ) { Text(stringResource(R.string.apps_refresh)) }
             }
         }
 
@@ -1036,7 +1036,7 @@ private fun MonitorAppsScreen(
                 }
                 filteredApps.isEmpty() -> {
                     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                        Text(if (allApps.isEmpty()) "没有读取到可启动的应用，请刷新。" else "没有找到匹配的应用。")
+                        Text(if (allApps.isEmpty()) stringResource(R.string.apps_empty) else "没有找到匹配的应用。")
                     }
                 }
                 else -> {
@@ -1081,7 +1081,7 @@ private fun MonitorAppsScreen(
         }
         if (selectedPackages.isEmpty()) {
             Text(
-                "当前没有选择任何应用，不会启动睡眠监测。",
+                stringResource(R.string.apps_none_selected),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall
