@@ -38,4 +38,24 @@
     <string name="theme_screen_title">外观主题</string>
     <string name="theme_description">选择 SleepMate 的显示主题。跟随系统为默认模式，会随手机深色/浅色设置自动切换。</string>
     <string name="theme_default">默认</string>
+    <string name="home_settings">设置</string>
+    <string name="home_protection_status">保护状态</string>
+    <string name="home_enable">启用保护</string>
+    <string name="home_running">已启动</string>
+    <string name="home_stopped">已停止</string>
+    <string name="home_stop">停止保护</string>
+    <string name="home_permission_status">权限状态</string>
+    <string name="home_notifications">运行通知</string>
+    <string name="home_camera">授权摄像头</string>
+    <string name="home_usage">开启使用情况访问</string>
+    <string name="home_overlay">允许显示在其他应用上层</string>
+    <string name="home_admin">设备管理应用权限</string>
+    <string name="home_granted">已授权</string>
+    <string name="home_not_granted">未授权</string>
+    <string name="home_refresh">刷新权限状态</string>
+    <string name="apps_title">监测应用管理</string>
+    <string name="apps_search">搜索应用名称或包名</string>
+    <string name="apps_refresh">刷新</string>
+    <string name="apps_empty">没有读取到可启动的应用，请刷新。</string>
+    <string name="apps_none_selected">当前没有选择任何应用，不会启动睡眠监测。</string>
 </resources>
