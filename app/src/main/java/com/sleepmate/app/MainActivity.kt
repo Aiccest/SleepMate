@@ -592,7 +592,7 @@ private fun SleepMateApp(activity: MainActivity) {
                             if (!activity.adminActive) {
                                 android.widget.Toast.makeText(
                                     activity,
-                                    "监测可以启动，但未激活设备管理员，确认入睡后无法自动锁屏。建议先激活自动锁屏权限。",
+                                    "设备管理员用于确认入睡后锁屏。未激活时可启动监测，但会尝试返回桌面，效果受系统限制。",
                                     android.widget.Toast.LENGTH_LONG
                                 ).show()
                             }
