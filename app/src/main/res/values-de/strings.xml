@@ -9,7 +9,7 @@
     <string name="notice_unknown_waiting_unlock">Der Bildschirm ist gesperrt. Nach dem Entsperren wird der Status der ausgewählten App erneut geprüft.</string>
     <string name="notice_target_left">Du hast die ausgewählte App verlassen. Die Schlaferkennung ist pausiert.</string>
     <string name="notice_awaiting_reentry">Die Erkennung ist nach der Schlafaktion pausiert. Es wird auf eine Änderung des Status der ausgewählten App gewartet.</string>
-    <string name="notice_target_entered">Du verwendest die ausgewählte App. Die Ruheerkennung startet in %1$d Min.</string>
+    <string name="notice_target_entered">Du verwendest die ausgewählte App. Die Stillstandserkennung startet in %1$d Min.</string>
     <string name="notice_phone_still">Das Smartphone ist ruhig. Es wird etwa 8 Sekunden durchgehende Ruhe abgewartet.</string>
     <string name="notice_phone_active">Bewegung erkannt. Die Sensoren sind ausgeschaltet; erneute Prüfung in %1$d Min.</string>
     <string name="notice_overlay_permission">Erlaube SleepMate, über anderen Apps angezeigt zu werden, damit die Schlafbestätigung eingeblendet werden kann.</string>
@@ -52,7 +52,7 @@
     <string name="strategy_permissions">Berechtigungen</string>
     <string name="strategy_notification">Benachrichtigungen: zeigen den Hinweis des Schutzdienstes.</string>
     <string name="strategy_camera">Kamera: nutzt kurz die Frontkamera. Bilder werden lokal verarbeitet; Aufnahmen und Gesichtsdaten werden nicht hochgeladen.</string>
-    <string name="strategy_usage">Nutzungszugriff: erkennt ausgewählte Apps im Vordergrund sowie in geteilten oder schwebenden Fenstern.</string>
+    <string name="strategy_usage">Nutzungszugriff: Prüft, ob eine ausgewählte App im Vordergrund oder in geteilter Ansicht bzw. einem schwebenden Fenster sichtbar ist, und steuert damit die Überwachung.</string>
     <string name="strategy_overlay_camera">Overlay: zeigt bei unklarem Kameraergebnis eine Rückfrage.</string>
     <string name="strategy_overlay_no_camera">Overlay: zeigt die Frage „Bist du noch wach?“</string>
     <string name="strategy_admin">Geräteadministrator: Sperrt den Bildschirm, wenn die Schutzbedingungen erfüllt sind. Ohne Aktivierung ist keine automatische Bildschirmsperre möglich.</string>
@@ -75,7 +75,7 @@
     <string name="about_project_status">Projektstatus</string>
     <string name="about_project_status_text">Der Status von Tests, Android Lint und ARM64-Release richtet sich nach den CI-Ergebnissen dieses Branches. Vollständige Gerätetests stehen noch aus.</string>
     <string name="about_privacy">Datenschutz</string>
-    <string name="about_privacy_camera">Die Kamera wird erst bei erfüllten Ruhebedingungen kurz aktiviert. Bilder und Gesichtserkennung werden lokal verarbeitet; nichts wird hochgeladen.</string>
+    <string name="about_privacy_camera">Die Kamera wird erst bei erfüllten Ruhebedingungen kurz aktiviert. Bilder und Gesichtserkennung werden lokal verarbeitet; weder Bildmaterial noch Gesichtsdaten werden hochgeladen.</string>
     <string name="about_privacy_no_camera">Schlafbestätigungen und Überwachungsstatus werden lokal verarbeitet. Persönliche Nutzungs- und Schlafdaten werden nicht hochgeladen.</string>
     <string name="about_learn_more">Mehr über SleepMate</string>
     <string name="unknown">Unbekannt</string>
@@ -100,7 +100,7 @@
     <string name="log_camera_diagnostics">Kamera-Einzelbilddiagnose</string>
     <string name="log_camera_save_failed">Kameradiagnose-Einstellung konnte nicht gespeichert werden.</string>
     <string name="log_category_all">Alle</string>
-    <string name="log_category_runtime">Betrieb</string>
+    <string name="log_category_runtime">Laufzeit</string>
     <string name="log_category_eyes">Augen</string>
     <string name="log_category_errors">Fehler</string>
     <string name="log_time_range">Zeitraum</string>
