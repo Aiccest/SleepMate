@@ -24,7 +24,7 @@ internal object ProtectionNotificationPublisher {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
-                "SleepMate 保护状态",
+                context.getString(R.string.notification_channel_protection),
                 NotificationManager.IMPORTANCE_LOW
             )
             context.getSystemService(NotificationManager::class.java)
