@@ -64,7 +64,7 @@ data class InstalledMonitorApp(
 )
 
 private enum class Screen {
-    HOME, SETTINGS, MONITOR_APPS, STRATEGY, ABOUT, LOGS, THEME, RECOGNITION_EXPERIMENT
+    HOME, SETTINGS, MONITOR_APPS, STRATEGY, ABOUT, LOGS, THEME
 }
 
 private enum class ThemeMode(val label: String) {
@@ -146,7 +146,6 @@ class MainActivity : ComponentActivity() {
     var usageAccessGranted by mutableStateOf(false)
     var overlayPermissionGranted by mutableStateOf(false)
     var notificationsGranted by mutableStateOf(true)
-    var cameraGranted by mutableStateOf(false)
     var installedMonitorApps by mutableStateOf<List<InstalledMonitorApp>>(emptyList())
     var appsLoading by mutableStateOf(false)
     private var appLoadJob: Job? = null
@@ -161,11 +160,6 @@ class MainActivity : ComponentActivity() {
         onSystemHomePressed?.invoke()
     }
 
-    private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        cameraGranted = granted
-        SleepMateLog.record(this, "camera permission result granted=$granted")
-        refreshPermissions()
-    }
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         notificationsGranted = granted
         SleepMateLog.record(
@@ -253,10 +247,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    fun requestCamera() = cameraPermission.launch(android.Manifest.permission.CAMERA)
-
     fun refreshPermissions(refreshAppList: Boolean = false) {
-        cameraGranted = checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
         val previousNotificationsGranted = notificationsGranted
         val appNotificationsEnabled = try {
             androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()
@@ -585,8 +576,7 @@ private fun SleepMateApp(activity: MainActivity) {
                                 "请先选择需要监测的应用。",
                                 android.widget.Toast.LENGTH_LONG
                             ).show()
-                        } else if (!activity.cameraGranted) activity.requestCamera()
-                        else if (!activity.usageAccessGranted) activity.openUsageAccess()
+                        } else if (!activity.usageAccessGranted) activity.openUsageAccess()
                         else if (!activity.overlayPermissionGranted) activity.openOverlayPermission()
                         else {
                             if (!activity.adminActive) {
@@ -646,7 +636,6 @@ private fun SleepMateApp(activity: MainActivity) {
                     onAbout = { screen = Screen.ABOUT.name },
                     onLogs = { screen = Screen.LOGS.name },
                     onTheme = { screen = Screen.THEME.name },
-                    onRecognitionExperiment = { screen = Screen.RECOGNITION_EXPERIMENT.name },
                     onTestLock = {
                         try {
                             activity.refreshPermissions()
@@ -676,12 +665,6 @@ private fun SleepMateApp(activity: MainActivity) {
                 Screen.STRATEGY -> StrategyScreen(onBack = { screen = Screen.SETTINGS.name })
                 Screen.ABOUT -> AboutScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
                 Screen.LOGS -> LogsScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
-                Screen.RECOGNITION_EXPERIMENT -> RecognitionExperimentScreen(
-                    activity = activity,
-                    cameraGranted = activity.cameraGranted,
-                    onRequestCamera = { activity.requestCamera() },
-                    onBack = { screen = Screen.SETTINGS.name }
-                )
                 Screen.THEME -> ThemeScreen(
                     selected = themeMode,
                     onBack = { screen = Screen.SETTINGS.name },
@@ -882,9 +865,6 @@ private fun HomeScreen(
                         { activity.requestNotificationsIfNeeded() }
                     } else null
                 )
-                PermissionLine("授权摄像头", activity.cameraGranted) {
-                    activity.requestCamera()
-                }
                 PermissionLine("开启使用情况访问", activity.usageAccessGranted) {
                     activity.openUsageAccess()
                 }
@@ -954,7 +934,6 @@ private fun SettingsScreen(
     onAbout: () -> Unit,
     onLogs: () -> Unit,
     onTheme: () -> Unit,
-    onRecognitionExperiment: () -> Unit,
     onTestLock: () -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -966,7 +945,6 @@ private fun SettingsScreen(
             SettingsEntry("监测应用管理", "选择需要纳入睡眠保护的应用", onMonitorApps)
             SettingsEntry("低功耗监测策略", "查看监测流程、权限用途与隐私限制", onStrategy)
             SettingsEntry("外观主题", "跟随系统或手动选择浅色、深色", onTheme)
-            SettingsEntry("识别实验", "直接调用正式监测使用的摄像头识别链", onRecognitionExperiment)
             SettingsEntry("运行日志", "查看最近运行记录，方便排查问题", onLogs)
             SettingsEntry("关于 SleepMate", "项目用途、版本状态、隐私说明与项目介绍", onAbout)
             Spacer(Modifier.height(8.dp))
@@ -1146,9 +1124,7 @@ private fun StrategyScreen(onBack: () -> Unit) {
 
 @Composable
 private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
-    var experimentLogsSelected by rememberSaveable { mutableStateOf(false) }
-    fun readSelectedLogs(): List<String> =
-        if (experimentLogsSelected) SleepMateLog.readExperiment(activity) else SleepMateLog.read(activity)
+    fun readSelectedLogs(): List<String> = SleepMateLog.read(activity)
     var entries by remember { mutableStateOf(SleepMateLog.read(activity)) }
     // Refresh while this screen is composed so records written by the foreground
     // service appear without requiring a filter change or leaving the page.
@@ -1168,9 +1144,6 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
     var keyLogsEnabled by remember { mutableStateOf(SleepMateLog.isKeyLogsEnabled(activity)) }
     var verboseRuntimeDiagnostics by remember {
         mutableStateOf(SleepMateLog.isVerboseRuntimeDiagnosticsEnabled(activity))
-    }
-    var verboseCameraDiagnostics by remember {
-        mutableStateOf(SleepMateLog.isVerboseCameraDiagnosticsEnabled(activity))
     }
     var confirmClear by remember { mutableStateOf(false) }
 
@@ -1248,16 +1221,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Button(
-                        onClick = {
-                            val nextSelection = !experimentLogsSelected
-                            experimentLogsSelected = nextSelection
-                            entries = if (nextSelection) SleepMateLog.readExperiment(activity) else SleepMateLog.read(activity)
-                        }
-                    ) {
-                        Text(if (experimentLogsSelected) "识别实验" else "正式保护")
-                    }
-                    Spacer(Modifier.weight(1f))
+                        Spacer(Modifier.weight(1f))
                     Text("总开关", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Switch(
                         checked = loggingEnabled,
@@ -1296,19 +1260,6 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                     )
                 }
 
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("摄像头逐帧诊断", modifier = Modifier.weight(1f))
-                    Switch(
-                        checked = verboseCameraDiagnostics,
-                        onCheckedChange = { enabled ->
-                            if (SleepMateLog.setVerboseCameraDiagnosticsEnabled(activity, enabled)) {
-                                verboseCameraDiagnostics = enabled
-                            } else {
-                                android.widget.Toast.makeText(activity, "摄像头诊断设置保存失败，请重试", android.widget.Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    )
-                }
                 HorizontalDivider(Modifier.padding(vertical = 2.dp))
                 Row(
                     Modifier.fillMaxWidth(),
