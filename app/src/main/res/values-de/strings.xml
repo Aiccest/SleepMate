@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">SleepMate</string>
+    <string name="admin_label">SleepMate-Bildschirmsperrverwaltung</string>
+    <string name="admin_description">Erlaubt SleepMate, den Bildschirm zu sperren, wenn du möglicherweise eingeschlafen bist.</string>
+</resources>
