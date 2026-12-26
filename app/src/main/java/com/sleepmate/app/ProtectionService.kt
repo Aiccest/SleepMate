@@ -1812,7 +1812,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             synchronized(cameraWindowStateLock) {
                 if (cameraWindowId == windowId) {
                     if (experimentOnly) SleepMateLog.addExperimentCameraVerbose(context, message)
-                    else SleepMateLog.addVerbose(context, message)
+                    else SleepMateLog.addCameraVerbose(context, message)
                 }
             }
         }
@@ -2811,7 +2811,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             synchronized(cameraWindowStateLock) {
                 if (cameraWindowId == windowId) {
                     if (experimentOnly) SleepMateLog.addExperimentCameraVerbose(context, message)
-                    else SleepMateLog.addVerbose(context, message)
+                    else SleepMateLog.addCameraVerbose(context, message)
                 }
             }
         }
