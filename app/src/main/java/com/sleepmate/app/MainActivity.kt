@@ -98,18 +98,19 @@ private object ThemePreferences {
     fun getPalette(context: Context): ThemePalette {
         return try {
             val value = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getString(KEY_THEME_PALETTE, ThemePalette.MIST_BLUE.name)
+                .getString(KEY_THEME_PALETTE, ThemePalette.FOREST_SAGE.name)
             when (value) {
-                "BLUE_TEAL", "SOFT_BLUE", null -> ThemePalette.MIST_BLUE
+                "BLUE_TEAL", "SOFT_BLUE" -> ThemePalette.MIST_BLUE
+                null -> ThemePalette.FOREST_SAGE
                 else -> try {
                     ThemePalette.valueOf(value)
                 } catch (_: IllegalArgumentException) {
-                    ThemePalette.MIST_BLUE
+                    ThemePalette.FOREST_SAGE
                 }
             }
         } catch (error: Exception) {
-            android.util.Log.e("SleepMate", "Unable to read theme palette; using mist blue", error)
-            ThemePalette.MIST_BLUE
+            android.util.Log.e("SleepMate", "Unable to read theme palette; using forest sage", error)
+            ThemePalette.FOREST_SAGE
         }
     }
 
@@ -1562,9 +1563,12 @@ private fun ThemeScreen(
                 )
                 ThemePalette.values().forEach { palette ->
                     val colors = when (palette) {
+                        ThemePalette.FOREST_SAGE -> listOf(Color(0xFF426B55), Color(0xFF526B5D), Color(0xFFF3F6F2))
                         ThemePalette.MIST_BLUE -> listOf(Color(0xFF456A96), Color(0xFF536F65), Color(0xFFF3F5F7))
-                        ThemePalette.CLASSIC_PURPLE -> listOf(Color(0xFF6750A4), Color(0xFF625B71), Color(0xFFFFFBFE))
+                        ThemePalette.DUSK_PLUM -> listOf(Color(0xFF705C83), Color(0xFF655F73), Color(0xFFF6F3F7))
                         ThemePalette.WARM_STONE -> listOf(Color(0xFF765F4D), Color(0xFF536B5A), Color(0xFFF6F3EE))
+                        ThemePalette.GRAPHITE -> listOf(Color(0xFF49545F), Color(0xFF58636B), Color(0xFFF3F4F5))
+                        ThemePalette.CLASSIC_PURPLE -> listOf(Color(0xFF6750A4), Color(0xFF625B71), Color(0xFFFFFBFE))
                     }
                     Row(
                         Modifier.fillMaxWidth()
