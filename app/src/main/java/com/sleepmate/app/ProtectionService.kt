@@ -44,91 +44,14 @@ import android.content.pm.PackageManager
 class ProtectionService : LifecycleService(), SensorEventListener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var sensorManager: SensorManager
-        SleepMateLog.isLoggingEnabled(this) && SleepMateLog.isVerboseRuntimeDiagnosticsEnabled(this)
-    @Volatile private var maxInFlightDetectorTasksInWindow = 0
-    @Volatile private var totalRecoveryAttemptsInWindow = 0L
-    @Volatile private var recoveryFramesInWindow = 0
-    @Volatile private var totalMlKitNanosInWindow = 0L
-    @Volatile private var activeImageAnalysis: ImageAnalysis? = null
-    @Volatile private var activeCameraProvider: ProcessCameraProvider? = null
-    @Volatile private var activeExposureController: CameraExposureController? = null
-    @Volatile private var firstSuccessfulFrameArrivalElapsedMs = 0L
-    @Volatile private var firstAcceptedFaceResultElapsedMs = 0L
-    @Volatile private var firstMlKitResultCompletedAtElapsedMs = 0L
-    @Volatile private var lastSuccessfulFrameArrivalElapsedMs = 0L
-    @Volatile private var maxSuccessfulFrameGapMs = 0L
-    @Volatile private var awakeConfirmedInWindow = false
-    @Volatile private var lastTargetEvidenceGenerationInWindow: Long? = null
-    @Volatile private var awakeEvidenceReliableFramesInWindow = 0
-    @Volatile private var awakeEvidenceUnknownFramesInWindow = 0
-    @Volatile private var awakeEvidenceOpenFramesInWindow = 0
-    @Volatile private var awakeEvidenceClosedFramesInWindow = 0
-    @Volatile private var sleepCandidateInWindow = false
-    @Volatile private var firstAwakeEvidenceFrameAtElapsedMs = 0L
-    @Volatile private var lastAwakeEvidenceFrameAtElapsedMs = 0L
-    @Volatile private var faceMissingFramesInWindow = 0
-    @Volatile private var consecutiveNoFaceFramesInWindow = 0
-    @Volatile private var lowLightEnhancementUsedInWindow = false
-    @Volatile private var validationRejectedFramesInWindow = 0
-    @Volatile private var faceCandidatesInWindow = 0
-    @Volatile private var rejectedInvalidFrameDimensionsInWindow = 0
-    @Volatile private var rejectedInvalidFaceBoundsInWindow = 0
-    @Volatile private var rejectedFaceBoundsOutsideImageInWindow = 0
-    @Volatile private var rejectedFaceBoundsExceedImageInWindow = 0
-    @Volatile private var rejectedFaceTooSmallInWindow = 0
-    @Volatile private var reliableEyeFramesInWindow = 0
-    @Volatile private var unknownEyeFramesInWindow = 0
-    @Volatile private var unknownNoFaceFramesInWindow = 0
-    @Volatile private var unknownFaceRejectedFramesInWindow = 0
-    @Volatile private var unknownNoUniqueTargetFramesInWindow = 0
-    @Volatile private var unknownEyeProbabilityInvalidFramesInWindow = 0
-    @Volatile private var unknownOtherFramesInWindow = 0
-    @Volatile private var unknownDiagnosticSamplesInWindow = 0
-    @Volatile private var bothEyesOpenFramesInWindow = 0
-    @Volatile private var closedEyeFramesInWindow = 0
-    @Volatile private var eyeDiagnosticSamplesInWindow = 0
-    @Volatile private var lastLeftEyeProbabilityInWindow: Float? = null
-    @Volatile private var lastRightEyeProbabilityInWindow: Float? = null
-    internal data class ExperimentFaceSnapshot(
-        val left: Float, val top: Float, val right: Float, val bottom: Float,
-        val rightEyeX: Float?, val rightEyeY: Float?, val leftEyeX: Float?, val leftEyeY: Float?
-    )
-    internal data class ExperimentRecognitionSnapshot(
-        val frameWidth: Int, val frameHeight: Int, val faces: List<ExperimentFaceSnapshot>,
-        val targetIndex: Int?, val diagnosticItems: List<Pair<String, String>>, val frameBitmap: Bitmap
-    )
-        val dropReason: String?, val detector: SharedMlKitDetectionCore?, val frameEntryCount: Int,
-        val detectorLease: DetectorSessionPool.Lease<SharedMlKitDetectionCore>? = null,
-        val staleCallbackCount: Long? = null, val activeWindowId: Long? = null,
-        val frameArrivalElapsedMs: Long = 0L, val orientationAdmissionGeneration: Long? = null,
-        val eyeEvidenceEpoch: Long = 0L
-    )
-    @Volatile private var cameraTaskDrainTimedOutInWindow = false
-    @Volatile private var experimentLifecycleOwner: LifecycleOwner? = null
-    @Volatile private var lastExperimentBitmapCaptureAtElapsedMs = 0L
     private var motionDiagnosticWindowStartedAtElapsedMs = 0L
     private var motionDiagnosticSampleCount = 0
     private var motionDiagnosticMotionSampleCount = 0
     private var motionDiagnosticStillSampleCount = 0
     private var motionDiagnosticStateTransitionCount = 0
     private var lastMotionDiagnosticClassification: Boolean? = null
-    @Volatile private var analyzedFrameCount = 0
-    @Volatile private var analyzeFrameEntryCountInWindow = 0
-    @Volatile private var triggeredDropCountInWindow = 0
-    @Volatile private var screenOffDropCountInWindow = 0
-    @Volatile private var targetForegroundDropCountInWindow = 0
-    @Volatile private var detectorUnavailableCountInWindow = 0
-    @Volatile private var orientationResetDropCountInWindow = 0
-    @Volatile private var detectorBusyDropCountInWindow = 0
-    @Volatile private var imageNullCountInWindow = 0
-    @Volatile private var mlKitSubmittedCountInWindow = 0
-    @Volatile private var mlKitSuccessCountInWindow = 0
-    @Volatile private var mlKitFailureCountInWindow = 0
-    @Volatile private var mlKitCompleteCountInWindow = 0
-    @Volatile private var framesWithFaceInWindow = 0
     private var sleepPromptJob: Job? = null
     private var sleepPromptView: android.view.View? = null
-    @Volatile private var cameraWindowId = 0L
     private var screenReceiverRegistered = false
     private var runtimeInitialized = false
 
@@ -1158,7 +1081,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             scheduleDetectionAfterSelectedAppEntry()
         } else {
             detectionJob?.cancel()
-            cameraJob?.cancel()
             dismissSleepPrompt()
             unregisterMotionSensor("离开所选应用", "暂停检测")
             // Once formal protection has been queued, leaving the selected app must not
@@ -1294,7 +1216,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             awakeCheckOverlayController?.isShowing == true
         detectionJob?.cancel()
         detectionJob = null
-        cameraJob?.cancel()
         stillSince = 0L
         if (awakeCheckOverlayController?.isShowing == true) dismissSleepPrompt()
         if (sensorRegistered) {
