@@ -17,19 +17,19 @@
     <string name="notice_recovery_system_rejected">システムによる復元許可を待っています</string>
     <string name="notice_recovery_open_app">保護を復元するにはアプリを開いてください</string>
     <string name="notification_channel_protection">SleepMate 保護状態</string>
-    <string name="notice_waiting_conditions">睡眠保護は有効です。監視条件を待っています</string>
-    <string name="notice_foreground_recovering">選択したアプリの状態を復元中です。確認が終わるまで検出を一時停止します</string>
-    <string name="notice_unknown_check_usage">選択したアプリの状態を確認できません。使用状況へのアクセスを確認してください</string>
-    <string name="notice_unknown_retrying">選択したアプリの状態を確認できません。再試行しています</string>
-    <string name="notice_unknown_waiting_unlock">画面はロック中です。ロック解除後に選択したアプリの状態を再確認します</string>
-    <string name="notice_target_left">選択したアプリを離れたため、睡眠検出を一時停止しました</string>
-    <string name="notice_awaiting_reentry">睡眠処理後、検出を一時停止しています。選択したアプリの状態変化を待っています</string>
-    <string name="notice_target_entered">選択したアプリに入りました。%1$d分後に静止検出を開始します</string>
-    <string name="notice_phone_still">端末が静止しています。約8秒間の連続静止を待っています</string>
-    <string name="notice_phone_active">端末の動きを検出しました。センサーを停止し、%1$d分後に再検出します</string>
-    <string name="notice_overlay_permission">睡眠確認を表示するには、他のアプリの上に表示する権限が必要です</string>
-    <string name="notice_awake_confirmed">起きていることを確認しました。%1$d分後に再確認します</string>
-    <string name="notice_recovery_system_rejected">システムによる復元許可を待っています</string>
-    <string name="notice_recovery_open_app">保護を復元するにはアプリを開いてください</string>
-    <string name="notification_channel_protection">SleepMate 保護状態</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </resources>
