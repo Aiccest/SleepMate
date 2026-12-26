@@ -1121,7 +1121,7 @@ private fun StrategyScreen(onBack: () -> Unit) {
         ) {
             PageContentCard {
                 Text("权限用途说明", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("摄像头权限：用于上述短时前置摄像头识别；图像只在本机处理，不上传摄像头画面或人脸数据。")
+                Text("摄像头权限：用于短时前置摄像头识别；图像只在本机处理，不上传摄像头画面或人脸数据。")
                 Text("使用情况访问：用于识别所选应用是否仍处于前台或在分屏/小窗中可见，以便只在所选应用可见时启动监测。")
                 Text("运行通知：用于显示前台服务运行通知。")
                 Text("悬浮窗：用于摄像头结果无法可靠判断时显示“你还醒着吗？”确认叠层。")
