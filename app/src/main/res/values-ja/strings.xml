@@ -23,4 +23,24 @@
     <string name="theme_screen_title">外観テーマ</string>
     <string name="theme_description">SleepMate の表示テーマを選択します。「システム設定に従う」は初期設定で、端末のライト／ダークモードに合わせて切り替わります。</string>
     <string name="theme_default">デフォルト</string>
+    <string name="home_settings">設定</string>
+    <string name="home_protection_status">保護状態</string>
+    <string name="home_enable">保護を開始</string>
+    <string name="home_running">実行中</string>
+    <string name="home_stopped">停止中</string>
+    <string name="home_stop">保護を停止</string>
+    <string name="home_permission_status">権限の状態</string>
+    <string name="home_notifications">通知</string>
+    <string name="home_camera">カメラへのアクセス</string>
+    <string name="home_usage">使用状況へのアクセス</string>
+    <string name="home_overlay">他のアプリの上に表示</string>
+    <string name="home_admin">デバイス管理者</string>
+    <string name="home_granted">許可済み</string>
+    <string name="home_not_granted">未許可</string>
+    <string name="home_refresh">権限の状態を更新</string>
+    <string name="apps_title">監視するアプリ</string>
+    <string name="apps_search">アプリ名またはパッケージ名で検索</string>
+    <string name="apps_refresh">更新</string>
+    <string name="apps_empty">起動可能なアプリが見つかりません。更新してください。</string>
+    <string name="apps_none_selected">アプリが選択されていないため、睡眠監視を開始できません。</string>
 </resources>
