@@ -1,11 +1,9 @@
 package com.sleepmate.app
 
 import android.content.Context
+import androidx.annotation.StringRes
 
-/**
- * User-visible protection notice derived from a protection event/state.
- * Kept as typed state; localized text is resolved only at the Android boundary.
- */
+/** Typed protection state; localized text is resolved at the Android boundary. */
 internal sealed class ProtectionNotice {
     data object WaitingForMonitoringConditions : ProtectionNotice()
     data object ForegroundStateRecovering : ProtectionNotice()
@@ -18,32 +16,42 @@ internal sealed class ProtectionNotice {
     data class PhoneActive(val intervalMinutes: Int) : ProtectionNotice()
     data object OverlayPermissionRequired : ProtectionNotice()
     data class AwakeConfirmed(val intervalMinutes: Int) : ProtectionNotice()
-
     enum class RecoveryReason { SYSTEM_REJECTED_START, OPEN_APP_TO_RECOVER }
     data class RecoveryRequired(val reason: RecoveryReason) : ProtectionNotice()
 }
 
-/** The single mapping from typed protection notices to localized notification text. */
+/** One pure mapping from typed notice states to Android string resources. */
 internal object ProtectionNoticeText {
-    fun render(context: Context, notice: ProtectionNotice): String = when (notice) {
-        ProtectionNotice.WaitingForMonitoringConditions -> context.getString(R.string.notice_waiting_conditions)
-        ProtectionNotice.ForegroundStateRecovering -> context.getString(R.string.notice_foreground_recovering)
+    @StringRes
+    fun resourceId(notice: ProtectionNotice): Int = when (notice) {
+        ProtectionNotice.WaitingForMonitoringConditions -> R.string.notice_waiting_conditions
+        ProtectionNotice.ForegroundStateRecovering -> R.string.notice_foreground_recovering
         is ProtectionNotice.ForegroundStateUnknown -> when (notice.reason) {
-            ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS -> context.getString(R.string.notice_unknown_check_usage)
-            ProtectionNotice.ForegroundUnknownReason.RETRYING -> context.getString(R.string.notice_unknown_retrying)
-            ProtectionNotice.ForegroundUnknownReason.WAITING_FOR_UNLOCK -> context.getString(R.string.notice_unknown_waiting_unlock)
-            ProtectionNotice.ForegroundUnknownReason.RECOVERING -> context.getString(R.string.notice_foreground_recovering)
+            ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS -> R.string.notice_unknown_check_usage
+            ProtectionNotice.ForegroundUnknownReason.RETRYING -> R.string.notice_unknown_retrying
+            ProtectionNotice.ForegroundUnknownReason.WAITING_FOR_UNLOCK -> R.string.notice_unknown_waiting_unlock
+            ProtectionNotice.ForegroundUnknownReason.RECOVERING -> R.string.notice_foreground_recovering
         }
-        ProtectionNotice.TargetAppLeft -> context.getString(R.string.notice_target_left)
-        ProtectionNotice.AwaitingForegroundReentry -> context.getString(R.string.notice_awaiting_reentry)
-        is ProtectionNotice.TargetAppEntered -> context.getString(R.string.notice_target_entered, notice.intervalMinutes)
-        ProtectionNotice.PhoneStill -> context.getString(R.string.notice_phone_still)
-        is ProtectionNotice.PhoneActive -> context.getString(R.string.notice_phone_active, notice.intervalMinutes)
-        ProtectionNotice.OverlayPermissionRequired -> context.getString(R.string.notice_overlay_permission)
-        is ProtectionNotice.AwakeConfirmed -> context.getString(R.string.notice_awake_confirmed, notice.intervalMinutes)
+        ProtectionNotice.TargetAppLeft -> R.string.notice_target_left
+        ProtectionNotice.AwaitingForegroundReentry -> R.string.notice_awaiting_reentry
+        is ProtectionNotice.TargetAppEntered -> R.string.notice_target_entered
+        ProtectionNotice.PhoneStill -> R.string.notice_phone_still
+        is ProtectionNotice.PhoneActive -> R.string.notice_phone_active
+        ProtectionNotice.OverlayPermissionRequired -> R.string.notice_overlay_permission
+        is ProtectionNotice.AwakeConfirmed -> R.string.notice_awake_confirmed
         is ProtectionNotice.RecoveryRequired -> when (notice.reason) {
-            ProtectionNotice.RecoveryReason.SYSTEM_REJECTED_START -> context.getString(R.string.notice_recovery_system_rejected)
-            ProtectionNotice.RecoveryReason.OPEN_APP_TO_RECOVER -> context.getString(R.string.notice_recovery_open_app)
+            ProtectionNotice.RecoveryReason.SYSTEM_REJECTED_START -> R.string.notice_recovery_system_rejected
+            ProtectionNotice.RecoveryReason.OPEN_APP_TO_RECOVER -> R.string.notice_recovery_open_app
         }
     }
+
+    fun formatArgs(notice: ProtectionNotice): Array<Any> = when (notice) {
+        is ProtectionNotice.TargetAppEntered -> arrayOf(notice.intervalMinutes)
+        is ProtectionNotice.PhoneActive -> arrayOf(notice.intervalMinutes)
+        is ProtectionNotice.AwakeConfirmed -> arrayOf(notice.intervalMinutes)
+        else -> emptyArray()
+    }
+
+    fun render(context: Context, notice: ProtectionNotice): String =
+        context.getString(resourceId(notice), *formatArgs(notice))
 }
