@@ -557,8 +557,18 @@ private fun SleepMateApp(activity: MainActivity) {
 
     MaterialTheme(colorScheme = if (useDarkTheme) darkColorScheme() else lightColorScheme()) {
         val statusBarColor = MaterialTheme.colorScheme.background.toArgb()
+        val useDarkStatusBarIcons = !useDarkTheme
         SideEffect {
             activity.window.statusBarColor = statusBarColor
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                val decorView = activity.window.decorView
+                val currentFlags = decorView.systemUiVisibility
+                decorView.systemUiVisibility = if (useDarkStatusBarIcons) {
+                    currentFlags or android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                } else {
+                    currentFlags and android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+                }
+            }
         }
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             when (Screen.entries.firstOrNull { it.name == screen } ?: Screen.HOME) {
