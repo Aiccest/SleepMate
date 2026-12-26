@@ -19,6 +19,7 @@ class DetectionIntervalPreferencesTest {
         assertEquals(15, DetectionIntervalPreferences.normalizeMinutes(13))
         assertEquals(25, DetectionIntervalPreferences.normalizeMinutes(27))
         assertEquals(30, DetectionIntervalPreferences.normalizeMinutes(28))
+        assertEquals(15, DetectionIntervalPreferences.normalizeMinutes(16))
     }
 
     @Test
