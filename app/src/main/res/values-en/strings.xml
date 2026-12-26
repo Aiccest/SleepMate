@@ -122,4 +122,12 @@
     <string name="log_clear_confirm">Confirm clear</string>
     <string name="cancel">Cancel</string>
     <string name="back">Back ›</string>
+    <string name="home_selected_apps">Sleep protection is set up for %1$d selected apps</string>
+    <string name="system_operation_tips">System behavior tips</string>
+    <string name="oem_background_tip">On Xiaomi and Redmi devices, allow SleepMate to autostart and display pop-ups in the background, and set battery usage to Unrestricted.</string>
+    <string name="app_list_limitation">Only installed apps with a launcher icon are listed. Foreground detection requires Android Usage Access. Some devices may report app switches with a delay.</string>
+    <string name="clear">Clear</string>
+    <string name="monitor_when_selected_visible">Monitoring starts while a selected app is visible</string>
+    <string name="selected_count">%1$d selected</string>
+    <string name="no_matching_apps">No matching apps found.</string>
 </resources>
