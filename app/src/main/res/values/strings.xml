@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">SleepMate</string>
+    <string name="admin_label">SleepMate 锁屏管理</string>
     <string name="admin_description">允许 SleepMate 在检测到用户可能睡着时锁定屏幕。</string>
 </resources>
