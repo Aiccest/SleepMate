@@ -1007,7 +1007,7 @@ private fun MonitorAppsScreen(
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        PageHeader("监测应用管理", onBack)
+        PageHeader("监测应用管理", onBack, showBrand = true)
         PageContentCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             OutlinedTextField(
                 value = query,
@@ -1103,7 +1103,7 @@ private fun MonitorAppsScreen(
 @Composable
 private fun StrategyScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        PageHeader("低功耗监测策略", onBack)
+        PageHeader("低功耗监测策略", onBack, showBrand = true)
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -1231,7 +1231,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        PageHeader("运行日志", onBack)
+        PageHeader("运行日志", onBack, showBrand = true)
         PageContentCard(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
@@ -1443,7 +1443,7 @@ private fun ThemeScreen(
     onSelect: (ThemeMode) -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
-        PageHeader("外观主题", onBack)
+        PageHeader("外观主题", onBack, showBrand = true)
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -1483,7 +1483,7 @@ private fun AboutScreen(activity: MainActivity, onBack: () -> Unit) {
         } catch (_: Exception) { "未知" }
     }
     Column(Modifier.fillMaxSize()) {
-        PageHeader("关于 SleepMate", onBack)
+        PageHeader("关于 SleepMate", onBack, showBrand = true)
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
