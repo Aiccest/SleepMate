@@ -414,4 +414,14 @@
     <string name="diag_event_notification_update_submitted">Solicitação de atualização da notificação enviada</string>
     <string name="diag_event_notification_update_failed">Falha ao atualizar a notificação</string>
     <string name="diag_arg_notice_text">Texto da notificação</string>
+    <string name="diag_event_service_instance_previous_record_found">Foi encontrado um registro de uma instância anterior do serviço</string>
+    <string name="diag_event_service_start_rejected_protection_disabled">Início do serviço recusado porque a proteção está desativada</string>
+    <string name="diag_event_foreground_monitor_stop_requested">Foi solicitada a interrupção ou pausa do ciclo de monitoramento de apps em primeiro plano</string>
+    <string name="diag_event_post_sleep_detection_paused_awaiting_reentry">A detecção continua pausada após a ação de sono; o app selecionado precisa sair da área visível</string>
+    <string name="diag_event_service_foreground_promotion_failed">O serviço de proteção não conseguiu entrar em primeiro plano</string>
+    <string name="diag_event_recovery_notice_requested">Solicitada a notificação de recuperação da proteção</string>
+    <string name="diag_event_recovery_notice_submitted">Solicitação de notificação de recuperação da proteção enviada</string>
+    <string name="diag_event_recovery_notice_failed">Falha ao publicar a notificação de recuperação da proteção</string>
+    <string name="diag_arg_previous_created_elapsed">Tempo decorrido na criação da instância anterior</string>
+    <string name="diag_arg_pid_changed">O ID do processo mudou?</string>
 </resources>

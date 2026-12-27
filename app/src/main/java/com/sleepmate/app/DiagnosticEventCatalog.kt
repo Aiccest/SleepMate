@@ -78,6 +78,14 @@ internal object DiagnosticEventIds {
     const val BOOT_RESTORE_REQUESTED = "boot_restore_requested"
     const val BOOT_RESTORE_FAILED = "boot_restore_failed"
     const val NOTIFICATION_UPDATE_FAILED = "notification_update_failed"
+    const val SERVICE_INSTANCE_PREVIOUS_RECORD_FOUND = "service_instance_previous_record_found"
+    const val SERVICE_START_REJECTED_PROTECTION_DISABLED = "service_start_rejected_protection_disabled"
+    const val FOREGROUND_MONITOR_STOP_REQUESTED = "foreground_monitor_stop_requested"
+    const val POST_SLEEP_DETECTION_PAUSED_AWAITING_REENTRY = "post_sleep_detection_paused_awaiting_reentry"
+    const val SERVICE_FOREGROUND_PROMOTION_FAILED = "service_foreground_promotion_failed"
+    const val RECOVERY_NOTICE_REQUESTED = "recovery_notice_requested"
+    const val RECOVERY_NOTICE_SUBMITTED = "recovery_notice_submitted"
+    const val RECOVERY_NOTICE_FAILED = "recovery_notice_failed"
     const val NOTIFICATION_UPDATE_SUBMITTED = "notification_update_submitted"
     const val NOTIFICATION_REFRESH_REQUESTED = "notification_refresh_requested"
     const val AWAKE_CONFIRMED_BY_USER = "awake_confirmed_by_user"
@@ -186,7 +194,15 @@ internal object DiagnosticEventCatalog {
         DiagnosticEventDefinition(DiagnosticEventIds.AWAKE_CONFIRMED_BY_USER, DiagnosticEventCategories.PROTECTION_EXECUTION),
         DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_REFRESH_REQUESTED, DiagnosticEventCategories.NOTIFICATION),
         DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_UPDATE_SUBMITTED, DiagnosticEventCategories.NOTIFICATION),
-        DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_UPDATE_FAILED, DiagnosticEventCategories.NOTIFICATION)
+        DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_UPDATE_FAILED, DiagnosticEventCategories.NOTIFICATION),
+        DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_INSTANCE_PREVIOUS_RECORD_FOUND, DiagnosticEventCategories.LIFECYCLE),
+        DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_START_REJECTED_PROTECTION_DISABLED, DiagnosticEventCategories.LIFECYCLE),
+        DiagnosticEventDefinition(DiagnosticEventIds.FOREGROUND_MONITOR_STOP_REQUESTED, DiagnosticEventCategories.FOREGROUND_MONITOR),
+        DiagnosticEventDefinition(DiagnosticEventIds.POST_SLEEP_DETECTION_PAUSED_AWAITING_REENTRY, DiagnosticEventCategories.DETECTION_SCHEDULE),
+        DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_FOREGROUND_PROMOTION_FAILED, DiagnosticEventCategories.LIFECYCLE),
+        DiagnosticEventDefinition(DiagnosticEventIds.RECOVERY_NOTICE_REQUESTED, DiagnosticEventCategories.NOTIFICATION),
+        DiagnosticEventDefinition(DiagnosticEventIds.RECOVERY_NOTICE_SUBMITTED, DiagnosticEventCategories.NOTIFICATION),
+        DiagnosticEventDefinition(DiagnosticEventIds.RECOVERY_NOTICE_FAILED, DiagnosticEventCategories.NOTIFICATION)
     )
 
     val byId: Map<String, DiagnosticEventDefinition> = definitions.associateBy { it.id }

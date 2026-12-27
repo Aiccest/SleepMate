@@ -470,7 +470,20 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val previousPid = lifecyclePrefs.getInt("last_service_pid", -1)
             val previousCreatedAt = lifecyclePrefs.getLong("last_service_created_at", 0L)
             if (previousInstanceId != 0) {
-                SleepMateLog.add(this, "检测到上一次服务实例记录；previousInstance=$previousInstanceId；previousPid=$previousPid；previousCreatedElapsed=$previousCreatedAt；currentInstance=$instanceId；currentPid=${Process.myPid()}；pidChanged=${previousPid != Process.myPid()}；说明=记录可确认实例变化，但不能单凭此记录确定系统回收原因")
+                SleepMateLog.addStructured(
+                    this,
+                    eventId = DiagnosticEventIds.SERVICE_INSTANCE_PREVIOUS_RECORD_FOUND,
+                    category = DiagnosticEventCategories.LIFECYCLE,
+                    message = "",
+                    arguments = mapOf(
+                        "previous_instance" to previousInstanceId,
+                        "previous_pid" to previousPid,
+                        "previous_created_elapsed" to previousCreatedAt,
+                        "instance_id" to instanceId,
+                        "pid" to Process.myPid(),
+                        "pid_changed" to (previousPid != Process.myPid())
+                    )
+                )
             }
             lifecyclePrefs.edit()
                 .putInt("last_service_instance", instanceId)
@@ -574,7 +587,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
         } catch (error: Exception) {
             recordServiceCreationDiagnostics()
-            SleepMateLog.addCritical(this, "保护服务未能进入前台；保留用户开启意图并记录恢复状态；异常=${error.javaClass.simpleName}: ${error.message}")
+            SleepMateLog.addStructuredCritical(
+                this,
+                eventId = DiagnosticEventIds.SERVICE_FOREGROUND_PROMOTION_FAILED,
+                category = DiagnosticEventCategories.LIFECYCLE,
+                message = "",
+                arguments = mapOf(
+                    "exception_class" to error.javaClass.simpleName,
+                    "exception_message" to error.message
+                )
+            )
             lifecycleRequests.withLock {
                 // A repeated foreground transition can fail on an already-running
                 // instance (for example after a permission/policy change). Mark it
@@ -597,7 +619,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         if (!foregroundStarted) {
             recordServiceCreationDiagnostics()
-            SleepMateLog.add(this, "收到启动/恢复请求，但用户期望状态为关闭；拒绝启动服务；action=${intent?.action ?: "系统重建（intent=null）"}")
+            SleepMateLog.addStructured(
+                this,
+                eventId = DiagnosticEventIds.SERVICE_START_REJECTED_PROTECTION_DISABLED,
+                category = DiagnosticEventCategories.LIFECYCLE,
+                message = "",
+                arguments = mapOf("action" to (intent?.action ?: "system_recreation"))
+            )
             stopSelf(startId)
             return START_NOT_STICKY
         }
@@ -669,7 +697,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private fun stopForegroundMonitor() {
-        if (foregroundMonitor.hasJob) SleepMateLog.add(this, "前台应用监测循环已请求停止/暂停")
+        if (foregroundMonitor.hasJob) {
+            SleepMateLog.addStructured(
+                this,
+                eventId = DiagnosticEventIds.FOREGROUND_MONITOR_STOP_REQUESTED,
+                category = DiagnosticEventCategories.FOREGROUND_MONITOR,
+                message = ""
+            )
+        }
         foregroundMonitor.stop()
     }
 
@@ -1400,7 +1435,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         if (active) {
             if (postSleepReentryGate.isArmed) {
                 updateNotification(ProtectionNotice.AwaitingForegroundReentry)
-                SleepMateLog.add(this, "睡眠处理后检测保持暂停；等待所选应用离开可见范围或从假1变为真1")
+                SleepMateLog.addStructured(
+                    this,
+                    eventId = DiagnosticEventIds.POST_SLEEP_DETECTION_PAUSED_AWAITING_REENTRY,
+                    category = DiagnosticEventCategories.DETECTION_SCHEDULE,
+                    message = ""
+                )
                 return
             }
             // A foreground transition after sleep has been confirmed must
@@ -4859,9 +4899,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 arguments = mapOf("instance_id" to instance, "notice_text" to message)
             )
         } catch (e: SecurityException) {
-            SleepMateLog.add(
+            SleepMateLog.addStructured(
                 this,
-                "通知更新被系统拒绝；instance=$instance；异常=${e.javaClass.simpleName}: ${e.message}"
+                eventId = DiagnosticEventIds.NOTIFICATION_UPDATE_FAILED,
+                category = DiagnosticEventCategories.NOTIFICATION,
+                message = "",
+                arguments = mapOf(
+                    "instance_id" to instance,
+                    "exception_class" to e.javaClass.simpleName,
+                    "exception_message" to e.message
+                )
             )
             Log.e(TAG, "通知更新被系统拒绝", e)
         } catch (e: Exception) {
@@ -5098,14 +5145,33 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 if (!lifecycleRequests.shouldRestore(isProtectionDesired(context)) || running.value) {
                     return@withLock
                 }
-                SleepMateLog.add(context, "保护恢复未完成；发布E类通知；原因=$message")
+                SleepMateLog.addStructured(
+                    context,
+                    eventId = DiagnosticEventIds.RECOVERY_NOTICE_REQUESTED,
+                    category = DiagnosticEventCategories.NOTIFICATION,
+                    message = "",
+                    arguments = mapOf("notice_text" to message)
+                )
                 try {
                     ProtectionNotificationPublisher.publish(context, message, PROTECTION_NOTIFICATION_CHANNEL_ID, NOTIFICATION_ID)
-                    SleepMateLog.add(context, "保护恢复通知发布请求已提交；内容=$message")
-                } catch (error: Exception) {
-                    SleepMateLog.add(
+                    SleepMateLog.addStructured(
                         context,
-                        "保护恢复通知发布失败；内容=$message；异常=${error.javaClass.simpleName}: ${error.message}"
+                        eventId = DiagnosticEventIds.RECOVERY_NOTICE_SUBMITTED,
+                        category = DiagnosticEventCategories.NOTIFICATION,
+                        message = "",
+                        arguments = mapOf("notice_text" to message)
+                    )
+                } catch (error: Exception) {
+                    SleepMateLog.addStructured(
+                        context,
+                        eventId = DiagnosticEventIds.RECOVERY_NOTICE_FAILED,
+                        category = DiagnosticEventCategories.NOTIFICATION,
+                        message = "",
+                        arguments = mapOf(
+                            "notice_text" to message,
+                            "exception_class" to error.javaClass.simpleName,
+                            "exception_message" to error.message
+                        )
                     )
                     Log.w(TAG, "Unable to publish protection recovery notification", error)
                 }

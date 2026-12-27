@@ -414,4 +414,14 @@
     <string name="diag_event_notification_update_submitted">Aktualisierungsanfrage für die Benachrichtigung übermittelt</string>
     <string name="diag_event_notification_update_failed">Benachrichtigung konnte nicht aktualisiert werden</string>
     <string name="diag_arg_notice_text">Benachrichtigungstext</string>
+    <string name="diag_event_service_instance_previous_record_found">Vorheriger Dienstinstanzeintrag gefunden</string>
+    <string name="diag_event_service_start_rejected_protection_disabled">Dienststart abgelehnt, da der Schutz deaktiviert ist</string>
+    <string name="diag_event_foreground_monitor_stop_requested">Beenden oder Anhalten der Vordergrund-App-Überwachung angefordert</string>
+    <string name="diag_event_post_sleep_detection_paused_awaiting_reentry">Erkennung nach der Schlafaktion weiterhin pausiert; die ausgewählte App muss den sichtbaren Bereich verlassen</string>
+    <string name="diag_event_service_foreground_promotion_failed">Schutzdienst konnte nicht in den Vordergrund wechseln</string>
+    <string name="diag_event_recovery_notice_requested">Wiederherstellungsbenachrichtigung für den Schutz angefordert</string>
+    <string name="diag_event_recovery_notice_submitted">Anfrage für die Schutz-Wiederherstellungsbenachrichtigung übermittelt</string>
+    <string name="diag_event_recovery_notice_failed">Schutz-Wiederherstellungsbenachrichtigung konnte nicht veröffentlicht werden</string>
+    <string name="diag_arg_previous_created_elapsed">Vergangene Zeit bei Erstellung der vorherigen Instanz</string>
+    <string name="diag_arg_pid_changed">Prozess-ID geändert</string>
 </resources>
