@@ -479,4 +479,5 @@
     <string name="diag_value_motion_reason_magnitude">Variation de l’intensité de l’accélération</string>
     <string name="diag_value_motion_reason_orientation">Changement d’orientation de l’appareil</string>
     <string name="diag_value_motion_reason_still">Immobile</string>
+    <string name="diag_arg_reentry_gate_waits_for_visibility_change">La barrière de réentrée attend un changement de visibilité de l’application sélectionnée</string>
 </resources>
