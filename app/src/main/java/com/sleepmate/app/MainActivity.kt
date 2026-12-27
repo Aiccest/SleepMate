@@ -1,0 +1,1442 @@
+package com.sleepmate.app
+
+import android.app.AppOpsManager
+import android.app.NotificationManager
+import android.app.admin.DevicePolicyManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import kotlin.math.roundToInt
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+
+data class InstalledMonitorApp(
+    val packageName: String,
+    val label: String,
+    val icon: Bitmap
+)
+
+private enum class Screen {
+    HOME, SETTINGS, MONITOR_APPS, STRATEGY, ABOUT, LOGS, THEME
+}
+
+private enum class ThemeMode {
+    SYSTEM,
+    LIGHT,
+    DARK
+}
+
+private object ThemePreferences {
+    private const val PREFS = "sleepmate_appearance"
+    private const val KEY_THEME_MODE = "theme_mode"
+
+    fun getMode(context: Context): ThemeMode {
+        return try {
+            val value = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name)
+            try {
+                ThemeMode.valueOf(value ?: ThemeMode.SYSTEM.name)
+            } catch (_: IllegalArgumentException) {
+                ThemeMode.SYSTEM
+            }
+        } catch (error: Exception) {
+            android.util.Log.e("SleepMate", "Unable to read theme preference; using system theme", error)
+            ThemeMode.SYSTEM
+        }
+    }
+
+    fun saveMode(context: Context, mode: ThemeMode): Boolean {
+        val preferences = try {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        } catch (error: Exception) {
+            android.util.Log.e("SleepMate", "Unable to open theme preferences", error)
+            return false
+        }
+        val hadStoredValue = try {
+            preferences.contains(KEY_THEME_MODE)
+        } catch (error: Exception) {
+            android.util.Log.e("SleepMate", "Unable to inspect theme preference", error)
+            return false
+        }
+        val previousValue = try {
+            preferences.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name)
+        } catch (error: Exception) {
+            // Permit an explicit theme choice to replace a wrong-typed/corrupt value.
+            android.util.Log.w("SleepMate", "Previous theme preference is invalid; rollback baseline uses system theme", error)
+            ThemeMode.SYSTEM.name
+        }
+
+        fun restorePreviousValue() {
+            try {
+                val rollback = preferences.edit()
+                if (hadStoredValue) rollback.putString(KEY_THEME_MODE, previousValue)
+                else rollback.remove(KEY_THEME_MODE)
+                rollback.apply()
+            } catch (_: Exception) {
+                // Preserve the original persistence failure.
+            }
+        }
+
+        return try {
+            val committed = preferences.edit()
+                .putString(KEY_THEME_MODE, mode.name)
+                .commit()
+            if (committed) true else {
+                restorePreviousValue()
+                android.util.Log.e("SleepMate", "Unable to commit theme preference")
+                false
+            }
+        } catch (error: Exception) {
+            restorePreviousValue()
+            android.util.Log.e("SleepMate", "Unable to save theme preference", error)
+            false
+        }
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    var adminActive by mutableStateOf(false)
+    var usageAccessGranted by mutableStateOf(false)
+    var overlayPermissionGranted by mutableStateOf(false)
+    var notificationsGranted by mutableStateOf(true)
+    var installedMonitorApps by mutableStateOf<List<InstalledMonitorApp>>(emptyList())
+    var appsLoading by mutableStateOf(false)
+    private var appLoadJob: Job? = null
+    private val appListRefreshRequests = AppListRefreshRequests()
+    // Icons removed from the published app list stay owned until Activity teardown,
+    // avoiding recycling a Bitmap that Compose may still be drawing from the previous frame.
+    private val retiredAppIconBitmaps = ArrayList<Bitmap>()
+    var onSystemHomePressed: (() -> Unit)? = null
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        onSystemHomePressed?.invoke()
+    }
+
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notificationsGranted = granted
+        SleepMateLog.record(
+            this,
+            "notification permission result granted=$granted sdk=${Build.VERSION.SDK_INT} rationale=${shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS)}"
+        )
+        refreshPermissions()
+    }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Submit recovery before synchronous permission/system-service snapshots.
+        // The service owns its own runtime permission checks; UI refresh is not a
+        // prerequisite for restoring the user's already-enabled protection.
+        restoreProtectionSafely("Activity创建")
+        refreshPermissions()
+        setContent { SleepMateApp(this) }
+    }
+
+    private fun restoreProtectionSafely(reason: String) {
+        try {
+            ProtectionService.restoreIfEnabled(this)
+        } catch (error: Exception) {
+            // Automatic recovery is best-effort. A platform/OEM rejection must
+            // not crash the UI or overwrite the user's persisted desired state.
+            SleepMateLog.add(
+                this,
+                "${reason}时自动恢复保护失败；保留原保护开启状态，等待后续重试：" +
+                    "${error.javaClass.simpleName}: ${error.message ?: "no_message"}"
+            )
+            android.util.Log.w("SleepMate", "$reason automatic protection recovery failed", error)
+            ProtectionService.notifyRecoveryRequired(this, ProtectionNotice.RecoveryReason.SYSTEM_REJECTED_START)
+        }
+    }
+
+    override fun onDestroy() {
+        appListRefreshRequests.clear()
+        appLoadJob?.cancel()
+        appLoadJob = null
+        try {
+            super.onDestroy()
+        } finally {
+            // Compose has been disposed with the Activity. Release both currently
+            // published icons and icons retired by earlier app-list refreshes.
+            retiredAppIconBitmaps.forEach { bitmap ->
+                try {
+                    bitmap.takeIf { !it.isRecycled }?.recycle()
+                } catch (_: Exception) {
+                    // Continue releasing the remaining launcher icons.
+                }
+            }
+            installedMonitorApps.forEach { app ->
+                try {
+                    app.icon.takeIf { !it.isRecycled }?.recycle()
+                } catch (_: Exception) {
+                    // Continue releasing the remaining launcher icons.
+                }
+            }
+            retiredAppIconBitmaps.clear()
+            installedMonitorApps = emptyList()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Reconcile protection first so permission and package-list refresh work
+        // cannot postpone a missing foreground service's restart request.
+        restoreProtectionSafely("Activity恢复前台")
+        // Package/icon enumeration is needed on return from external settings,
+        // not during the initial permission snapshot or every protection start.
+        refreshPermissions(refreshAppList = true)
+    }
+
+    private fun isProtectionNotificationChannelEnabled(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
+        return try {
+            val channel = getSystemService(NotificationManager::class.java)
+                .getNotificationChannel(ProtectionService.PROTECTION_NOTIFICATION_CHANNEL_ID)
+            channel == null || channel.importance != NotificationManager.IMPORTANCE_NONE
+        } catch (error: Exception) {
+            SleepMateLog.record(
+                this,
+                "notification channel state query FAILED error=${error.javaClass.simpleName}:${error.message ?: "no_message"}"
+            )
+            false
+        }
+    }
+
+    fun refreshPermissions(refreshAppList: Boolean = false) {
+        val previousNotificationsGranted = notificationsGranted
+        val appNotificationsEnabled = try {
+            androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()
+        } catch (e: Exception) {
+            SleepMateLog.record(this, "notification enabled-state query FAILED error=${e.javaClass.simpleName}:${e.message ?: "no_message"}")
+            false
+        }
+        val postNotificationsPermissionGranted = Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        val protectionChannelEnabled = isProtectionNotificationChannelEnabled()
+        notificationsGranted = appNotificationsEnabled &&
+            postNotificationsPermissionGranted &&
+            protectionChannelEnabled
+        if (previousNotificationsGranted != notificationsGranted) {
+            SleepMateLog.record(this, "notification availability state changed $previousNotificationsGranted -> $notificationsGranted sdk=${Build.VERSION.SDK_INT}")
+        }
+        SleepMateLog.record(
+            this,
+            "permission snapshot notification sdk=${Build.VERSION.SDK_INT} postNotificationsPermission=$postNotificationsPermissionGranted appNotificationsEnabled=$appNotificationsEnabled protectionChannelEnabled=$protectionChannelEnabled displayedGranted=$notificationsGranted"
+        )
+        val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+        adminActive = dpm.isAdminActive(ComponentName(this, SleepGuardAdminReceiver::class.java))
+        val ops = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        usageAccessGranted = try {
+            ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), packageName) == AppOpsManager.MODE_ALLOWED
+        } catch (_: Exception) { false }
+        overlayPermissionGranted = Settings.canDrawOverlays(this)
+        if (refreshAppList) loadLaunchableApps()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun loadLaunchableApps() {
+        if (appsLoading) {
+            // Preserve refresh requests received during a slow package/icon query.
+            // Repeated requests coalesce into one follow-up query after publication.
+            appListRefreshRequests.markPending()
+            return
+        }
+        appLoadJob?.cancel()
+        appLoadJob = lifecycleScope.launch {
+            appsLoading = true
+            // Keep ownership until the completed list is published to Activity state.
+            // withContext can finish its IO block and still report cancellation before
+            // returning the result to this coroutine.
+            var pendingApps: List<InstalledMonitorApp>? = null
+            try {
+                val apps = withContext(Dispatchers.IO) {
+                    val ownedApps = ArrayList<InstalledMonitorApp>()
+                    try {
+                        val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                        packageManager.queryIntentActivities(launcherIntent, 0)
+                            // Keep one launcher Activity per package before allocating native icon bitmaps.
+                            .distinctBy { it.activityInfo?.packageName }
+                            .forEach { info ->
+                                // Package/icon loading is synchronous inside this IO block.
+                                // Observe cancellation between packages instead of finishing
+                                // an obsolete full scan after Activity recreation.
+                                currentCoroutineContext().ensureActive()
+                                val appPackage = info.activityInfo?.packageName ?: return@forEach
+                                if (appPackage == packageName) return@forEach
+                                var ownedBitmap: Bitmap? = null
+                                try {
+                                    val drawable = info.loadIcon(packageManager)
+                                    val width = 96
+                                    val bitmap = Bitmap.createBitmap(width, width, Bitmap.Config.ARGB_8888)
+                                    ownedBitmap = bitmap
+                                    val canvas = Canvas(bitmap)
+                                    drawable.setBounds(0, 0, width, width)
+                                    drawable.draw(canvas)
+                                    val appLabel = info.loadLabel(packageManager)?.toString()?.ifBlank { appPackage } ?: appPackage
+                                    ownedApps += InstalledMonitorApp(
+                                        packageName = appPackage,
+                                        label = appLabel,
+                                        icon = bitmap
+                                    )
+                                    ownedBitmap = null
+                                } catch (error: Throwable) {
+                                    try {
+                                        ownedBitmap?.takeIf { !it.isRecycled }?.recycle()
+                                    } catch (_: Exception) {
+                                        // Preserve the original icon-loading failure.
+                                    }
+                                    if (error is CancellationException || error is Error) throw error
+                                }
+                            }
+                        val sortedApps = ownedApps.sortedBy { it.label.lowercase() }
+                        pendingApps = sortedApps
+                        // Ownership has moved to pendingApps; the outer finally block
+                        // now handles cancellation before publication to Compose state.
+                        ownedApps.clear()
+                        sortedApps
+                    } catch (error: Throwable) {
+                        ownedApps.forEach { app ->
+                            try {
+                                app.icon.takeIf { !it.isRecycled }?.recycle()
+                            } catch (_: Exception) {
+                                // Continue releasing the remaining icons.
+                            }
+                        }
+                        throw error
+                    }
+                }
+                // Reuse existing icons for packages that remain in the list. A refresh
+                // must not orphan the previous list's native Bitmaps or replace every
+                // icon with a second allocation for the same installed application.
+                val previousByPackage = installedMonitorApps.associateBy { it.packageName }.toMutableMap()
+                val publishedApps = ArrayList<InstalledMonitorApp>(apps.size)
+                apps.forEach { loadedApp ->
+                    val previousApp = previousByPackage.remove(loadedApp.packageName)
+                    if (previousApp != null) {
+                        try {
+                            loadedApp.icon.takeIf { !it.isRecycled }?.recycle()
+                        } catch (_: Exception) {
+                            // Reusing the previous icon is still safe if this redundant
+                            // newly loaded bitmap cannot be recycled.
+                        }
+                        publishedApps += loadedApp.copy(icon = previousApp.icon)
+                    } else {
+                        publishedApps += loadedApp
+                    }
+                }
+                // Removed-package icons are no longer displayed, but retain ownership
+                // until Activity teardown so an already-recorded Compose draw cannot
+                // race with Bitmap.recycle().
+                previousByPackage.values.forEach { retiredAppIconBitmaps += it.icon }
+                installedMonitorApps = publishedApps
+                // Transfer Bitmap ownership only after the new list is published.
+                // If state publication fails, pendingApps still owns every new icon
+                // and the finally block can release them.
+                pendingApps = null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                SleepMateLog.record(this@MainActivity, "launchable app loading FAILED error=${e.javaClass.simpleName}:${e.message ?: "no_message"}")
+            } finally {
+                pendingApps?.forEach { app ->
+                    try {
+                        app.icon.takeIf { !it.isRecycled }?.recycle()
+                    } catch (_: Exception) {
+                        // One failed recycle must not prevent releasing other icons.
+                    }
+                }
+                appsLoading = false
+                if (appListRefreshRequests.consumePending() &&
+                    !isFinishing && !isDestroyed && !isChangingConfigurations
+                ) {
+                    loadLaunchableApps()
+                }
+            }
+        }
+    }
+
+    fun requestNotificationsIfNeeded() {
+        val runtimePermissionGranted = Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        SleepMateLog.record(
+            this,
+            "notification settings entry sdk=${Build.VERSION.SDK_INT} runtimePermissionGranted=$runtimePermissionGranted notificationsAvailable=$notificationsGranted"
+        )
+        if (Build.VERSION.SDK_INT >= 33 && !runtimePermissionGranted) {
+            SleepMateLog.record(this, "notification runtime permission request launch")
+            try {
+                notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            } catch (e: Exception) {
+                SleepMateLog.record(this, "notification permission request launch FAILED error=${e.javaClass.simpleName}:${e.message ?: "no_message"}")
+                throw e
+            }
+            return
+        }
+
+        // The app-wide notification switch and the protection channel can be
+        // disabled independently on Android 8+. Route to the exact setting that
+        // is blocking the foreground/recovery notification.
+        val appNotificationsEnabled =
+            androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()
+        val protectionChannelEnabled = isProtectionNotificationChannelEnabled()
+        val notificationSettingsIntent = when {
+            !appNotificationsEnabled && Build.VERSION.SDK_INT >= 26 ->
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            !appNotificationsEnabled ->
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+            !protectionChannelEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ->
+                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                    .putExtra(Settings.EXTRA_CHANNEL_ID, ProtectionService.PROTECTION_NOTIFICATION_CHANNEL_ID)
+            else -> null
+        }
+        if (notificationSettingsIntent != null) {
+            openSystemSettings(notificationSettingsIntent, getString(R.string.settings_app_notifications))
+        } else {
+            SleepMateLog.record(this, "notification settings request skipped reason=notifications_already_available")
+        }
+    }
+    private fun openSystemSettings(intent: Intent, failureLabel: String) {
+        try {
+            startActivity(intent)
+        } catch (error: Exception) {
+            android.widget.Toast.makeText(
+                this,
+                getString(R.string.settings_open_failed, failureLabel, error.javaClass.simpleName),
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    fun openUsageAccess() =
+        openSystemSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS), getString(R.string.settings_usage_access))
+
+    fun openOverlayPermission() {
+        val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+        openSystemSettings(intent, getString(R.string.settings_overlay_permission))
+    }
+
+    fun openAdminActivation() {
+        val component = ComponentName(this, SleepGuardAdminReceiver::class.java)
+        val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+            putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, component)
+            putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_description))
+        }
+        openSystemSettings(intent, getString(R.string.settings_device_admin))
+    }
+}
+
+@Composable
+private fun SleepMateApp(activity: MainActivity) {
+    var screen by rememberSaveable { mutableStateOf(Screen.HOME.name) }
+    fun navigateBackOneLevel() {
+        screen = when (Screen.valueOf(screen)) {
+            Screen.SETTINGS -> Screen.HOME.name
+            else -> Screen.SETTINGS.name
+        }
+    }
+    DisposableEffect(activity) {
+        activity.onSystemHomePressed = { screen = Screen.HOME.name }
+        onDispose { activity.onSystemHomePressed = null }
+    }
+    BackHandler(enabled = Screen.valueOf(screen) != Screen.HOME) {
+        navigateBackOneLevel()
+    }
+    var themeMode by remember { mutableStateOf(ThemePreferences.getMode(activity)) }
+    val systemDark = isSystemInDarkTheme()
+    val useDarkTheme = when (themeMode) {
+        ThemeMode.SYSTEM -> systemDark
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+    val running by ProtectionService.running.collectAsState()
+    var selectedPackages by remember {
+        mutableStateOf(
+            try {
+                MediaAppPreferences.getSelectedPackages(activity)
+            } catch (error: Exception) {
+                SleepMateLog.add(
+                    activity,
+                    "监测应用选择配置无法读取；界面暂以空选择显示，正式检测保持暂停，等待用户重新保存选择：${error.javaClass.simpleName}: ${error.message}"
+                )
+                emptySet()
+            }
+        )
+    }
+
+    fun updateSelection(updated: Set<String>) {
+        try {
+            MediaAppPreferences.saveSelectedPackages(activity, updated)
+        } catch (error: Exception) {
+            SleepMateLog.add(
+                activity,
+                "保存监测应用选择失败；保留界面原有选择，未向保护服务发布未持久化的配置：${error.javaClass.simpleName}: ${error.message}"
+            )
+            android.util.Log.e("SleepMate", "Unable to save selected media apps", error)
+            android.widget.Toast.makeText(
+                activity,
+                activity.getString(R.string.toast_selection_save_failed),
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+        selectedPackages = updated
+        if (ProtectionService.running.value) {
+            // Invalidate a refresh that captured the previous selection before
+            // ACTION_SELECTION_CHANGED is queued to the service.
+            ProtectionService.invalidateForegroundRefreshForSelectionChange()
+            try {
+                activity.startService(
+                    Intent(activity, ProtectionService::class.java)
+                        .setAction(ProtectionService.ACTION_SELECTION_CHANGED)
+                )
+            } catch (error: Exception) {
+                SleepMateLog.add(
+                    activity,
+                    "监测应用选择已保存，但立即通知保护服务失败；服务后续前台轮询会重新读取配置：${error.javaClass.simpleName}: ${error.message}"
+                )
+                android.util.Log.w("SleepMate", "Unable to notify protection service about selected apps", error)
+            }
+        }
+    }
+
+    MaterialTheme(colorScheme = if (useDarkTheme) darkColorScheme() else lightColorScheme()) {
+        val statusBarColor = MaterialTheme.colorScheme.background.toArgb()
+        val useDarkStatusBarIcons = !useDarkTheme
+        SideEffect {
+            activity.window.statusBarColor = statusBarColor
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                val decorView = activity.window.decorView
+                val currentFlags = decorView.systemUiVisibility
+                decorView.systemUiVisibility = if (useDarkStatusBarIcons) {
+                    currentFlags or android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                } else {
+                    currentFlags and android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+                }
+            }
+        }
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            when (Screen.entries.firstOrNull { it.name == screen } ?: Screen.HOME) {
+                Screen.HOME -> HomeScreen(
+                    activity = activity,
+                    running = running,
+                    selectedCount = selectedPackages.size,
+                    onSettings = { screen = Screen.SETTINGS.name },
+                    onStart = {
+                        activity.refreshPermissions()
+                        if (selectedPackages.isEmpty()) {
+                            android.widget.Toast.makeText(
+                                activity,
+                                activity.getString(R.string.toast_select_apps_first),
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        } else if (!activity.usageAccessGranted) activity.openUsageAccess()
+                        else if (!activity.overlayPermissionGranted) activity.openOverlayPermission()
+                        else {
+                            if (!activity.adminActive) {
+                                android.widget.Toast.makeText(
+                                    activity,
+                                    activity.getString(R.string.toast_admin_inactive_warning),
+                                    android.widget.Toast.LENGTH_LONG
+                                ).show()
+                            }
+                            try {
+                                ProtectionService.start(activity)
+                            } catch (error: Exception) {
+                                SleepMateLog.add(
+                                    activity,
+                                    "保护启动失败；未确认开启状态已持久化：${error.javaClass.simpleName}: ${error.message}"
+                                )
+                                android.util.Log.e("SleepMate", "Unable to start protection service", error)
+                                // Publish only if the explicit start intent remains
+                                // enabled and no service actually reached foreground.
+                                ProtectionService.notifyRecoveryRequired(activity, ProtectionNotice.RecoveryReason.SYSTEM_REJECTED_START)
+                                android.widget.Toast.makeText(
+                                    activity,
+                                    activity.getString(R.string.toast_protection_start_failed),
+                                    android.widget.Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
+                    },
+                    onStop = {
+                        try {
+                            val desiredStatePersisted = ProtectionService.stop(activity)
+                            if (!desiredStatePersisted) {
+                                android.widget.Toast.makeText(
+                                    activity,
+                                    activity.getString(R.string.toast_stop_state_not_saved),
+                                    android.widget.Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        } catch (error: Exception) {
+                            SleepMateLog.add(
+                                activity,
+                                "停止保护服务请求失败：${error.javaClass.simpleName}: ${error.message}"
+                            )
+                            android.util.Log.e("SleepMate", "Unable to stop protection service", error)
+                            android.widget.Toast.makeText(
+                                activity,
+                                activity.getString(R.string.toast_protection_stop_failed),
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                )
+                Screen.SETTINGS -> SettingsScreen(
+                    onBack = { screen = Screen.HOME.name },
+                    onMonitorApps = { screen = Screen.MONITOR_APPS.name },
+                    onStrategy = { screen = Screen.STRATEGY.name },
+                    onAbout = { screen = Screen.ABOUT.name },
+                    onLogs = { screen = Screen.LOGS.name },
+                    onTheme = { screen = Screen.THEME.name },
+                    onTestLock = {
+                        try {
+                            activity.refreshPermissions()
+                            if (activity.adminActive) {
+                                val devicePolicyManager =
+                                    activity.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+                                        ?: throw IllegalStateException(activity.getString(R.string.toast_device_policy_unavailable))
+                                devicePolicyManager.lockNow()
+                            } else {
+                                activity.openAdminActivation()
+                            }
+                        } catch (error: Exception) {
+                            android.widget.Toast.makeText(
+                                activity,
+                                activity.getString(R.string.toast_lock_test_failed, error.javaClass.simpleName, error.message ?: activity.getString(R.string.unknown_error)),
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                )
+                Screen.MONITOR_APPS -> MonitorAppsScreen(
+                    activity = activity,
+                    selectedPackages = selectedPackages,
+                    onBack = { screen = Screen.SETTINGS.name },
+                    onSelectionChanged = ::updateSelection
+                )
+                Screen.STRATEGY -> StrategyScreen(onBack = { screen = Screen.SETTINGS.name })
+                Screen.ABOUT -> AboutScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
+                Screen.LOGS -> LogsScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
+                Screen.THEME -> ThemeScreen(
+                    selected = themeMode,
+                    onBack = { screen = Screen.SETTINGS.name },
+                    onSelect = {
+                        if (ThemePreferences.saveMode(activity, it)) {
+                            themeMode = it
+                        } else {
+                            android.widget.Toast.makeText(
+                                activity,
+                                activity.getString(R.string.toast_theme_save_failed),
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun PageHeader(title: String, onBack: () -> Unit, showBrand: Boolean = false) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (showBrand) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("SLEEPMATE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            }
+        } else {
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        }
+        Spacer(Modifier.weight(1f))
+        TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
+    }
+}
+
+@Composable
+private fun PageContentCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(modifier = modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            content = content
+        )
+    }
+}
+
+@Composable
+private fun HomeScreen(
+    activity: MainActivity,
+    running: Boolean,
+    selectedCount: Int,
+    onSettings: () -> Unit,
+    onStart: () -> Unit,
+    onStop: () -> Unit
+) {
+    var intervalMinutes by rememberSaveable { mutableStateOf(DetectionIntervalPreferences.getMinutes(activity)) }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                painter = painterResource(R.drawable.ic_sleepmate_content),
+                contentDescription = stringResource(R.string.content_description_app_icon),
+                modifier = Modifier.size(52.dp),
+                contentScale = ContentScale.Fit
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("SleepMate", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodySmall)
+            }
+            TextButton(onClick = onSettings) { Text(stringResource(R.string.home_settings)) }
+        }
+
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            stringResource(R.string.home_protection_status),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                        Text(
+                            stringResource(R.string.home_interval_minutes, intervalMinutes),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                    Button(
+                        onClick = onStart,
+                        enabled = !running,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                    ) {
+                        Text(stringResource(R.string.home_enable), maxLines = 1, softWrap = false)
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        stringResource(if (running) R.string.home_running else R.string.home_stopped),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    OutlinedButton(
+                        onClick = onStop,
+                        enabled = running,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                    ) {
+                        Text(stringResource(R.string.home_stop), maxLines = 1, softWrap = false)
+                    }
+                }
+                Text(stringResource(R.string.home_selected_apps, selectedCount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (running && !activity.usageAccessGranted) {
+                    Text(
+                        stringResource(R.string.home_usage_access_missing),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                Slider(
+                    value = intervalMinutes.toFloat(),
+                    onValueChange = { value ->
+                        intervalMinutes = (value / 5f).roundToInt() * 5
+                    },
+                    valueRange = 5f..30f,
+                    steps = 4,
+                    enabled = !running,
+                    onValueChangeFinished = {
+                        if (DetectionIntervalPreferences.saveMinutes(activity, intervalMinutes)) {
+                            SleepMateLog.record(activity, "detection interval preference saved minutes=$intervalMinutes")
+                        } else {
+                            intervalMinutes = DetectionIntervalPreferences.getMinutes(activity)
+                            SleepMateLog.add(
+                                activity,
+                                "检测间隔配置保存失败；界面已恢复为当前可读取的配置值"
+                            )
+                            android.widget.Toast.makeText(
+                                activity,
+                                activity.getString(R.string.toast_interval_save_failed),
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    listOf(5, 10, 15, 20, 25, 30).forEach { minute ->
+                        Text("$minute", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Text(
+                    stringResource(R.string.home_interval_description_no_camera),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (running) {
+                    Text(
+                        stringResource(R.string.home_interval_running_warning),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        }
+
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.home_permission_status), style = MaterialTheme.typography.titleMedium)
+                PermissionLine(
+                    stringResource(R.string.home_notifications),
+                    activity.notificationsGranted,
+                    statusOverride = stringResource(
+                        if (activity.notificationsGranted) R.string.home_notifications_available
+                        else R.string.home_notifications_unavailable
+                    ),
+                    // Android 13+ may need the runtime permission; older versions
+                    // can still have app notifications disabled in system settings.
+                    onClick = if (!activity.notificationsGranted) {
+                        { activity.requestNotificationsIfNeeded() }
+                    } else null
+                )
+                PermissionLine(stringResource(R.string.home_usage), activity.usageAccessGranted) {
+                    activity.openUsageAccess()
+                }
+                PermissionLine(stringResource(R.string.home_overlay), activity.overlayPermissionGranted) {
+                    activity.openOverlayPermission()
+                }
+                PermissionLine(stringResource(R.string.home_admin), activity.adminActive) {
+                    activity.openAdminActivation()
+                }
+                Text(
+                    stringResource(R.string.home_admin_permission_help),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (activity.adminActive) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
+                )
+                Text(
+                    stringResource(R.string.home_overlay_permission_help),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TextButton(onClick = { activity.refreshPermissions() }, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.home_refresh)) }
+            }
+        }
+
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.system_operation_tips), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.oem_background_tip))
+                Text(stringResource(R.string.app_list_limitation), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PermissionLine(
+    label: String,
+    granted: Boolean,
+    statusOverride: String? = null,
+    onClick: (() -> Unit)? = null
+) {
+    val rowModifier = Modifier.fillMaxWidth()
+        .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+        .padding(vertical = 7.dp, horizontal = 2.dp)
+    Row(
+        rowModifier,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            label,
+            modifier = Modifier.weight(1f),
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Text(
+            statusOverride ?: if (granted) stringResource(R.string.home_granted) else stringResource(R.string.home_not_granted),
+            color = if (granted) Color(0xFF16845B) else MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
+}
+
+@Composable
+private fun SettingsScreen(
+    onBack: () -> Unit,
+    onMonitorApps: () -> Unit,
+    onStrategy: () -> Unit,
+    onAbout: () -> Unit,
+    onLogs: () -> Unit,
+    onTheme: () -> Unit,
+    onTestLock: () -> Unit
+) {
+    Column(Modifier.fillMaxSize()) {
+        PageHeader(stringResource(R.string.home_settings), onBack, showBrand = true)
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            SettingsEntry(stringResource(R.string.apps_title), stringResource(R.string.apps_subtitle), onMonitorApps)
+            SettingsEntry(stringResource(R.string.strategy_title), stringResource(R.string.strategy_subtitle), onStrategy)
+            SettingsEntry(stringResource(R.string.theme_screen_title), stringResource(R.string.theme_entry_subtitle), onTheme)
+            SettingsEntry(stringResource(R.string.logs), stringResource(R.string.logs_subtitle), onLogs)
+            SettingsEntry(stringResource(R.string.about), stringResource(R.string.about_subtitle), onAbout)
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.accessibility), style = MaterialTheme.typography.titleMedium)
+            OutlinedButton(onClick = onTestLock, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.test_screen_lock)) }
+            Text(stringResource(R.string.test_lock_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun SettingsEntry(title: String, subtitle: String, onClick: () -> Unit) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text("›", style = MaterialTheme.typography.headlineMedium)
+        }
+    }
+}
+
+@Composable
+private fun MonitorAppsScreen(
+    activity: MainActivity,
+    selectedPackages: Set<String>,
+    onBack: () -> Unit,
+    onSelectionChanged: (Set<String>) -> Unit
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val allApps = activity.installedMonitorApps
+    val sortedApps = remember(allApps, selectedPackages) {
+        allApps.sortedWith(
+            compareByDescending<InstalledMonitorApp> { it.packageName in selectedPackages }
+                .thenBy { it.label.lowercase() }
+        )
+    }
+    val listState = rememberLazyListState()
+    val filteredApps = remember(sortedApps, query) {
+        if (query.isBlank()) sortedApps
+        else sortedApps.filter {
+            it.label.contains(query.trim(), ignoreCase = true) ||
+                it.packageName.contains(query.trim(), ignoreCase = true)
+        }
+    }
+
+    Column(
+        Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        PageHeader(stringResource(R.string.apps_title), onBack, showBrand = true)
+        PageContentCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.apps_search)) },
+                singleLine = true,
+                trailingIcon = {
+                    if (query.isNotEmpty()) TextButton(onClick = { query = "" }) { Text(stringResource(R.string.clear)) }
+                }
+            )
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(R.string.monitor_when_selected_visible),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(stringResource(R.string.selected_count, selectedPackages.size), style = MaterialTheme.typography.labelLarge)
+                TextButton(
+                    onClick = { activity.refreshPermissions(refreshAppList = true) },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                ) { Text(stringResource(R.string.apps_refresh)) }
+            }
+        }
+
+        Card(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp)) {
+            when {
+                activity.appsLoading -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                }
+                filteredApps.isEmpty() -> {
+                    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                        Text(if (allApps.isEmpty()) stringResource(R.string.apps_empty) else stringResource(R.string.no_matching_apps))
+                    }
+                }
+                else -> {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        items(filteredApps, key = { it.packageName }) { app ->
+                            val selected = app.packageName in selectedPackages
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .clickable {
+                                        val viewportIndex = listState.firstVisibleItemIndex
+                                        val viewportOffset = listState.firstVisibleItemScrollOffset
+                                        val updated = selectedPackages.toMutableSet()
+                                        if (selected) updated.remove(app.packageName) else updated.add(app.packageName)
+                                        listState.requestScrollToItem(viewportIndex, viewportOffset)
+                                        onSelectionChanged(updated)
+                                    }
+                                    .padding(vertical = 9.dp, horizontal = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Image(
+                                    bitmap = app.icon.asImageBitmap(),
+                                    contentDescription = stringResource(R.string.app_icon_content_description, app.label),
+                                    modifier = Modifier.size(42.dp),
+                                    contentScale = ContentScale.Fit
+                                )
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(app.label, style = MaterialTheme.typography.bodyLarge)
+                                    Text(app.packageName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Checkbox(checked = selected, onCheckedChange = null)
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+        if (selectedPackages.isEmpty()) {
+            Text(
+                stringResource(R.string.apps_none_selected),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
+@Composable
+private fun StrategyScreen(onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        PageHeader(stringResource(R.string.strategy_title), onBack, showBrand = true)
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            PageContentCard {
+                Text(stringResource(R.string.strategy_permissions), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.strategy_notification))
+                Text(stringResource(R.string.strategy_usage))
+                Text(stringResource(R.string.strategy_overlay_no_camera))
+                Text(stringResource(R.string.strategy_admin))
+            }
+            PageContentCard {
+                Text(stringResource(R.string.strategy_workflow), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.strategy_step1))
+                Text(stringResource(R.string.strategy_step2_no_camera))
+                Text(stringResource(R.string.strategy_step3_no_camera))
+                Text(stringResource(R.string.strategy_step4_no_camera))
+            }
+            PageContentCard {
+                Text(stringResource(R.string.strategy_privacy), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.strategy_privacy_no_camera))
+                Text(stringResource(R.string.strategy_interval_limit))
+                Text(stringResource(R.string.strategy_system_limit))
+            }
+        }
+    }
+}
+
+@Composable
+private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
+    fun readSelectedLogs(): List<DiagnosticLogRecord> = SleepMateLog.readRecords(activity)
+    var entries by remember { mutableStateOf(SleepMateLog.readRecords(activity)) }
+    // Refresh while this screen is composed so records written by the foreground
+    // service appear without requiring a filter change or leaving the page.
+    LaunchedEffect(activity) {
+        activity.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            while (true) {
+                delay(1_500L)
+                val latestEntries = readSelectedLogs()
+                if (latestEntries != entries) entries = latestEntries
+            }
+        }
+    }
+    var category by rememberSaveable { mutableStateOf("all") }
+    var period by rememberSaveable { mutableStateOf("15m") }
+    var periodMenuExpanded by remember { mutableStateOf(false) }
+    var loggingEnabled by remember { mutableStateOf(SleepMateLog.isLoggingEnabled(activity)) }
+    var keyLogsEnabled by remember { mutableStateOf(SleepMateLog.isKeyLogsEnabled(activity)) }
+    var verboseRuntimeDiagnostics by remember {
+        mutableStateOf(SleepMateLog.isVerboseRuntimeDiagnosticsEnabled(activity))
+    }
+    var confirmClear by remember { mutableStateOf(false) }
+
+    val now = System.currentTimeMillis()
+    val cutoff = when (period) {
+        "5m" -> now - 5L * 60L * 1000L
+        "15m" -> now - 15L * 60L * 1000L
+        "30m" -> now - 30L * 60L * 1000L
+        "1h" -> now - 60L * 60L * 1000L
+        else -> Long.MIN_VALUE
+    }
+    val filteredEntries = DiagnosticLogPresentation.filter(entries, category, cutoff)
+
+    Column(Modifier.fillMaxSize()) {
+        PageHeader(stringResource(R.string.logs_screen), onBack, showBrand = true)
+        PageContentCard(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 4.dp)
+        ) {
+            Column(
+                Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Spacer(Modifier.weight(1f))
+                    Text(stringResource(R.string.log_master_switch), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Switch(
+                        checked = loggingEnabled,
+                        onCheckedChange = { enabled ->
+                            if (SleepMateLog.setLoggingEnabled(activity, enabled)) {
+                                loggingEnabled = enabled
+                            } else {
+                                android.widget.Toast.makeText(activity, activity.getString(R.string.log_save_failed), android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    )
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.log_key_switch), modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = keyLogsEnabled,
+                        onCheckedChange = { enabled ->
+                            if (SleepMateLog.setKeyLogsEnabled(activity, enabled)) {
+                                keyLogsEnabled = enabled
+                            } else {
+                                android.widget.Toast.makeText(activity, activity.getString(R.string.log_key_save_failed), android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.log_verbose))
+                    Switch(
+                        checked = verboseRuntimeDiagnostics,
+                        onCheckedChange = { enabled ->
+                            if (SleepMateLog.setVerboseRuntimeDiagnosticsEnabled(activity, enabled)) {
+                                verboseRuntimeDiagnostics = enabled
+                            } else {
+                                android.widget.Toast.makeText(activity, activity.getString(R.string.log_verbose_save_failed), android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    )
+                }
+
+                HorizontalDivider(Modifier.padding(vertical = 2.dp))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    listOf("all" to R.string.log_category_all, "runtime" to R.string.log_category_runtime, "errors" to R.string.log_category_errors).forEach { (item, labelRes) ->
+                        FilterChip(
+                            selected = category == item,
+                            onClick = {
+                                category = item
+                                entries = readSelectedLogs()
+                            },
+                            modifier = Modifier.weight(1f),
+                            label = {
+                                Text(stringResource(labelRes), modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            }
+                        )
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(stringResource(R.string.log_time_range), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(12.dp))
+                    Box {
+                        OutlinedButton(onClick = { periodMenuExpanded = true }) {
+                            Text("${stringResource(when (period) { "all" -> R.string.log_period_all; "5m" -> R.string.log_period_5m; "15m" -> R.string.log_period_15m; "30m" -> R.string.log_period_30m; else -> R.string.log_period_1h })}  ▾")
+                        }
+                        DropdownMenu(
+                            expanded = periodMenuExpanded,
+                            onDismissRequest = { periodMenuExpanded = false }
+                        ) {
+                            listOf("all" to R.string.log_period_all, "5m" to R.string.log_period_5m, "15m" to R.string.log_period_15m, "30m" to R.string.log_period_30m, "1h" to R.string.log_period_1h).forEach { (option, labelRes) ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(labelRes)) },
+                                    onClick = {
+                                        period = option
+                                        periodMenuExpanded = false
+                                        entries = readSelectedLogs()
+                                    }
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                }
+
+                OutlinedCard(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(Modifier.fillMaxSize().padding(12.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(stringResource(R.string.log_entries_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                "${stringResource(when (category) { "runtime" -> R.string.log_category_runtime; "eyes" -> R.string.log_category_eyes; "errors" -> R.string.log_category_errors; else -> R.string.log_category_all })} · ${stringResource(when (period) { "all" -> R.string.log_period_all; "5m" -> R.string.log_period_5m; "15m" -> R.string.log_period_15m; "30m" -> R.string.log_period_30m; else -> R.string.log_period_1h })}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        HorizontalDivider(Modifier.padding(vertical = 10.dp))
+                        if (filteredEntries.isEmpty()) {
+                            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                Text(
+                                    stringResource(R.string.log_empty),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        } else {
+                            LazyColumn(
+                                Modifier.weight(1f).fillMaxWidth(),
+                                contentPadding = PaddingValues(vertical = 4.dp)
+                            ) {
+                                items(filteredEntries.reversed()) { record ->
+                                    Text(
+                                        DiagnosticLogPresentation.displayText(activity, record),
+                                        Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = {
+                            val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            clipboard.setPrimaryClip(
+                                android.content.ClipData.newPlainText(
+                                    activity.getString(R.string.log_copy_title),
+                                    filteredEntries.asReversed().joinToString("\n") { DiagnosticLogPresentation.displayText(activity, it) }
+                                )
+                            )
+                            android.widget.Toast.makeText(activity, activity.getString(R.string.log_copy_count, filteredEntries.size), android.widget.Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.weight(1f),
+                        enabled = filteredEntries.isNotEmpty()
+                    ) { Text(stringResource(R.string.log_copy_button)) }
+                    OutlinedButton(onClick = { confirmClear = true }) { Text(stringResource(R.string.log_clear_all)) }
+                }
+            }
+        }
+    }
+
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(stringResource(R.string.log_clear_no_camera_title)) },
+            text = { Text(stringResource(R.string.log_clear_explanation)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    SleepMateLog.clear(activity)
+                    entries = emptyList()
+                    confirmClear = false
+                }) { Text(stringResource(R.string.log_clear_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun ThemeScreen(
+    selected: ThemeMode,
+    onBack: () -> Unit,
+    onSelect: (ThemeMode) -> Unit
+) {
+    Column(Modifier.fillMaxSize()) {
+        PageHeader(stringResource(R.string.theme_screen_title), onBack, showBrand = true)
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            PageContentCard {
+                Text(
+                    stringResource(R.string.theme_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                ThemeMode.values().forEach { mode ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { onSelect(mode) }.padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(when (mode) { ThemeMode.SYSTEM -> R.string.theme_mode_system; ThemeMode.LIGHT -> R.string.theme_mode_light; ThemeMode.DARK -> R.string.theme_mode_dark }), style = MaterialTheme.typography.bodyLarge)
+                            if (mode == ThemeMode.SYSTEM) {
+                                Text(stringResource(R.string.theme_default), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                        RadioButton(selected = selected == mode, onClick = { onSelect(mode) })
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AboutScreen(activity: MainActivity, onBack: () -> Unit) {
+    val unknownVersion = stringResource(R.string.unknown)
+    val versionName = remember(unknownVersion) {
+        try {
+            @Suppress("DEPRECATION")
+            activity.packageManager.getPackageInfo(activity.packageName, 0).versionName ?: unknownVersion
+        } catch (_: Exception) { unknownVersion }
+    }
+    Column(Modifier.fillMaxSize()) {
+        PageHeader(stringResource(R.string.about), onBack, showBrand = true)
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            PageContentCard {
+                Column(
+                    Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_sleepmate_content),
+                        contentDescription = stringResource(R.string.content_description_app_icon),
+                        modifier = Modifier.size(68.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                    Text("SleepMate", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyMedium)
+                }
+                HorizontalDivider()
+                AboutLine(stringResource(R.string.about_purpose), stringResource(R.string.about_purpose_text))
+                AboutLine(stringResource(R.string.about_version), versionName)
+                AboutLine(stringResource(R.string.about_project_status), stringResource(R.string.about_project_status_text))
+                AboutLine(stringResource(R.string.about_privacy), stringResource(R.string.about_privacy_no_camera))
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.about_learn_more),
+                    modifier = Modifier.fillMaxWidth().clickable {
+                        activity.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse("https://aiccest.github.io/SleepMate/"))
+                        )
+                    },
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AboutLine(title: String, value: String) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Text(value, style = MaterialTheme.typography.bodyMedium)
+    }
+}
