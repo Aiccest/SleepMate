@@ -446,4 +446,11 @@
     <string name="diag_arg_detection_paused">감지 일시 중지됨</string>
     <string name="diag_arg_last_query_timestamp_ms">이전 조회 시각</string>
     <string name="diag_arg_query_start_timestamp_ms">조회 시작 시각</string>
+    <string name="diag_event_usage_events_query_summary">UsageEvents 쿼리 요약</string>
+    <string name="diag_arg_query_end_timestamp_ms">쿼리 종료 타임스탬프</string>
+    <string name="diag_arg_query_call_elapsed_ms">쿼리 호출 소요 시간</string>
+    <string name="diag_arg_event_read_elapsed_ms">이벤트 읽기 소요 시간</string>
+    <string name="diag_arg_raw_event_count">전체 이벤트 수</string>
+    <string name="diag_arg_lifecycle_event_count">수명 주기 이벤트 수</string>
+    <string name="diag_arg_recent_lifecycle_events">최근 수명 주기 이벤트 샘플</string>
 </resources>
