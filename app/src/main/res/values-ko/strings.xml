@@ -497,4 +497,11 @@
     <string name="diag_value_sensor_unregistration_sleep_confirmed">수면 확인됨; 미디어를 일시 중지하고 홈 화면으로 이동</string>
     <string name="diag_value_sensor_unregistration_service_destroyed">보호 서비스가 종료됨; 서비스 중지</string>
     <string name="diag_value_sensor_unregistration_service_cleanup">보호 서비스 종료 중 두 번째 정리 수행; 서비스 중지</string>
+    <string name="diag_value_experiment_cancel_screen_off">화면 꺼짐</string>
+    <string name="diag_value_experiment_cancel_protection_takeover">정식 보호 기능이 카메라 소유권을 인계함</string>
+    <string name="diag_value_experiment_cancel_observer_replaced">실험 페이지 관찰자가 새 페이지로 교체됨</string>
+    <string name="diag_value_experiment_cancel_observer_stopped">실험 페이지가 중지되거나 바인딩 해제됨</string>
+    <string name="diag_experiment_camera_task_cancelled">실험 카메라 작업 취소됨; 이유: %1$s</string>
+    <string name="diag_experiment_camera_window_failed_retry">실험 카메라 창 실패; 5초 후 재시도: %1$s: %2$s</string>
+    <string name="diag_experiment_camera_recognition_stopped">실험 카메라 인식 중지됨: %1$s: %2$s</string>
 </resources>
