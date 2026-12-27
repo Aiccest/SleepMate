@@ -497,4 +497,11 @@
     <string name="diag_value_sensor_unregistration_sleep_confirmed">睡眠を確認；メディアを一時停止してホーム画面に戻る</string>
     <string name="diag_value_sensor_unregistration_service_destroyed">保護サービスが破棄された；サービスを停止</string>
     <string name="diag_value_sensor_unregistration_service_cleanup">保護サービスの破棄中に2回目のクリーンアップを実行；サービスを停止</string>
+    <string name="diag_value_experiment_cancel_screen_off">画面オフ</string>
+    <string name="diag_value_experiment_cancel_protection_takeover">正式な保護機能がカメラの使用を引き継いだ</string>
+    <string name="diag_value_experiment_cancel_observer_replaced">実験ページのオブザーバーが新しいページに置き換えられた</string>
+    <string name="diag_value_experiment_cancel_observer_stopped">実験ページが停止またはバインド解除された</string>
+    <string name="diag_experiment_camera_task_cancelled">実験カメラタスクをキャンセル；理由：%1$s</string>
+    <string name="diag_experiment_camera_window_failed_retry">実験カメラウィンドウに失敗；5 秒後に再試行：%1$s：%2$s</string>
+    <string name="diag_experiment_camera_recognition_stopped">実験カメラ認識を停止：%1$s：%2$s</string>
 </resources>
