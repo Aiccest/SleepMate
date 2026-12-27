@@ -512,4 +512,11 @@
     <string name="diag_value_sensor_unregistration_sleep_confirmed">已确认睡眠；暂停媒体并返回桌面</string>
     <string name="diag_value_sensor_unregistration_service_destroyed">保护服务销毁；停止服务</string>
     <string name="diag_value_sensor_unregistration_service_cleanup">保护服务销毁时执行第二次清理；停止服务</string>
+    <string name="diag_value_experiment_cancel_screen_off">屏幕关闭</string>
+    <string name="diag_value_experiment_cancel_protection_takeover">正式保护接管摄像头</string>
+    <string name="diag_value_experiment_cancel_observer_replaced">实验页观察者被新页面替换</string>
+    <string name="diag_value_experiment_cancel_observer_stopped">实验页停止或解绑</string>
+    <string name="diag_experiment_camera_task_cancelled">实验摄像头任务已取消；原因：%1$s</string>
+    <string name="diag_experiment_camera_window_failed_retry">实验摄像头窗口失败，5 秒后重试：%1$s：%2$s</string>
+    <string name="diag_experiment_camera_recognition_stopped">实验摄像头识别已停止：%1$s：%2$s</string>
 </resources>
