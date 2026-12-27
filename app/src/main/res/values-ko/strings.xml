@@ -465,4 +465,11 @@
     <string name="diag_value_selected_state_unknown">알 수 없음</string>
     <string name="diag_value_none_or_unknown">없음/알 수 없음</string>
     <string name="diag_value_selected_app_snapshot">%1$s (%2$s)</string>
+    <string name="diag_value_foreground_reason_monitor_loop_failed">포그라운드 모니터링 루프 오류: %1$s</string>
+    <string name="diag_value_foreground_reason_unlock_recheck">잠금 해제 후 선택한 앱 상태 다시 확인</string>
+    <string name="diag_value_foreground_reason_device_locked">기기가 아직 잠겨 있음</string>
+    <string name="diag_value_foreground_reason_history_retry_wait">포그라운드 기록 복구가 아직 재시도 간격 내에 있음</string>
+    <string name="diag_value_foreground_reason_history_no_active_page">포그라운드 기록 재생 후 확인 가능한 활성 Activity가 없음</string>
+    <string name="diag_value_foreground_reason_no_visible_activity">확인 가능한 표시 중 Activity가 없음(%1$s)</string>
+    <string name="diag_value_foreground_reason_preserve_event_state">; 이벤트 상태와 쿼리 기준점 유지</string>
 </resources>
