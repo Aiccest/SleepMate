@@ -4454,7 +4454,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.PROTECTION_EXECUTION_CANCELLED_BEFORE_MEDIA_PAUSE,
                 category = DiagnosticEventCategories.PROTECTION_EXECUTION,
-                message = "暂停媒体前检测到用户停止保护或执行任务已取消"
+                message = ""
             )
             return
         }
@@ -4621,8 +4621,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this,
                     eventId = DiagnosticEventIds.DEVICE_LOCK_NOT_REQUESTED,
                     category = DiagnosticEventCategories.PROTECTION_EXECUTION,
-                    message = "HOME-only睡眠处理：未能执行设备管理员锁屏；屏幕仍亮，门闩保持检测暂停，等待所选应用离开可见范围或从假1变为真1",
-                    arguments = mapOf("lock_request_allowed" to false, "screen_interactive" to screenInteractive, "reentry_gate_armed" to true)
+                    message = "",
+                    arguments = mapOf("lock_request_allowed" to false, "screen_interactive" to screenInteractive, "reentry_gate_armed" to true, "reentry_gate_waits_for_visibility_change" to true)
                 )
                 return
             }
