@@ -4371,7 +4371,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // release the latch and resume only through the normal configured
                 // detection interval when monitoring is still eligible.
                 triggered.set(false)
-                val failure = "${e.javaClass.simpleName}: ${e.message ?: "no message"}"
                 try {
                     SleepMateLog.addStructuredCritical(
                         this@ProtectionService,
