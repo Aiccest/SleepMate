@@ -480,4 +480,21 @@
     <string name="diag_value_motion_reason_orientation">端末の向きが変化</string>
     <string name="diag_value_motion_reason_still">静止</string>
     <string name="diag_arg_reentry_gate_waits_for_visibility_change">再入場ゲートは選択したアプリの表示状態の変化を待機</string>
+    <string name="diag_arg_context">コンテキスト</string>
+    <string name="diag_value_sensor_unregistration_screen_off">画面オフ；すべての検出を一時停止</string>
+    <string name="diag_value_sensor_unregistration_foreground_unknown">フォアグラウンド状態不明；新しい検出を一時停止</string>
+    <string name="diag_value_sensor_unregistration_selected_app_left">選択したアプリを離れた；検出を一時停止</string>
+    <string name="diag_value_sensor_unregistration_replace_listener">新しいリスナーを登録する前に古いリスナーを解除</string>
+    <string name="diag_value_sensor_unregistration_keyguard_locked">端末がロック中；ロック解除を待機</string>
+    <string name="diag_value_sensor_unregistration_phone_activity">端末の動きを検出；さらに %1$d 分待機</string>
+    <string name="diag_value_sensor_unregistration_camera_finished">カメラ検出終了；結果に基づいて次のラウンドをスケジュール</string>
+    <string name="diag_value_sensor_unregistration_interval_incomplete">検出間隔がまだ完了していない；残り時間を待機</string>
+    <string name="diag_value_sensor_unregistration_sample_invalid">モーションセンサーのデータが無効；設定した間隔後に再試行</string>
+    <string name="diag_value_sensor_unregistration_overlay_permission">オーバーレイ権限が利用できない；設定した間隔後に再試行</string>
+    <string name="diag_value_sensor_unregistration_user_awake">ユーザーがまだ起きていることを確認；設定した間隔を再度待機</string>
+    <string name="diag_value_sensor_unregistration_overlay_failed">睡眠確認オーバーレイの表示に失敗；設定した間隔後に再試行</string>
+    <string name="diag_value_sensor_unregistration_overlay_shown">睡眠確認オーバーレイを表示；ユーザーの応答を待機</string>
+    <string name="diag_value_sensor_unregistration_sleep_confirmed">睡眠を確認；メディアを一時停止してホーム画面に戻る</string>
+    <string name="diag_value_sensor_unregistration_service_destroyed">保護サービスが破棄された；サービスを停止</string>
+    <string name="diag_value_sensor_unregistration_service_cleanup">保護サービスの破棄中に2回目のクリーンアップを実行；サービスを停止</string>
 </resources>
