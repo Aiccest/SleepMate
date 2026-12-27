@@ -457,4 +457,12 @@
     <string name="diag_value_monitor_reason_app_reopened">App reopened</string>
     <string name="diag_value_monitor_reason_service_recovery">Service recovery or app selection changed</string>
     <string name="diag_value_monitor_reason_task_removed">App removed from recent tasks</string>
+    <string name="diag_value_monitor_action_restart">Restart foreground monitoring</string>
+    <string name="diag_value_monitor_action_start_missing_monitor">Start missing foreground monitor</string>
+    <string name="diag_value_selected_state_foreground">Foreground</string>
+    <string name="diag_value_selected_state_visible_not_foreground">Visible, not foreground</string>
+    <string name="diag_value_selected_state_not_visible">Not visible</string>
+    <string name="diag_value_selected_state_unknown">Unknown</string>
+    <string name="diag_value_none_or_unknown">None/unknown</string>
+    <string name="diag_value_selected_app_snapshot">%1$s (%2$s)</string>
 </resources>
