@@ -1095,7 +1095,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         else -> item.eventType.toString()
                     }
                     if (item.packageName in selected) {
-                        SleepMateLog.addStructuredVerbose(this, eventId = DiagnosticEventIds.USAGE_EVENTS_DUPLICATE_SKIPPED, category = DiagnosticEventCategories.FOREGROUND_QUERY, message = "", arguments = mapOf("event_timestamp_ms" to item.timestamp, "event_type" to duplicateEventType, "package_name" to item.packageName, "activity_class" to (className ?: "<null>"), "query_start_timestamp_ms" to deduplicationWindowStart))
+                        SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.USAGE_EVENTS_DUPLICATE_SKIPPED, category = DiagnosticEventCategories.FOREGROUND_QUERY, message = "", arguments = mapOf("event_timestamp_ms" to item.timestamp, "event_type" to duplicateEventType, "package_name" to item.packageName, "activity_class" to (className ?: "<null>"), "query_start_timestamp_ms" to deduplicationWindowStart))
                     }
                     continue
                 }
