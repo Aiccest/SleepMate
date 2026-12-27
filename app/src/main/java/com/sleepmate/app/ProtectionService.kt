@@ -4050,7 +4050,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         "registration_age_ms" to sensorRegistrationAgeMs,
                         "last_sensor_event_elapsed_ms" to lastSensorEventAtElapsedMs,
                         "sensor_registered_at_elapsed_ms" to sensorRegisteredAtElapsedMs,
-                        "sensor_check_timestamp_ms" to now,
+                        "sensor_check_timestamp_ms" to sensorCheckNow,
                         "retry_interval_ms" to retryIntervalMs
                     )
                 )
