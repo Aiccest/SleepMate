@@ -472,4 +472,7 @@
     <string name="diag_value_foreground_reason_history_no_active_page">Nach der Wiedergabe des Vordergrundverlaufs ist keine bestätigbare aktive Activity vorhanden</string>
     <string name="diag_value_foreground_reason_no_visible_activity">Keine bestätigbare sichtbare Activity (%1$s)</string>
     <string name="diag_value_foreground_reason_preserve_event_state">; Ereignisstatus und Abfrageanker bleiben erhalten</string>
+    <string name="diag_value_stopped_window_match">Treffer des Stoppfensters: Stoppschlüssel=%1$s, Stopp-Ereigniszeit=%2$d, Differenz=%3$d ms</string>
+    <string name="diag_value_stopped_event_details">Details zum Stoppereignis: Activity-Schlüssel=%1$s; Stopp-Ereigniszeit=%2$d; Snapshot pausierter sichtbarer Aktivitäten=%3$s; aktives Fenster ersetzt=%4$s</string>
+    <string name="diag_value_correlation_event_details">Korrelationsdetails: Treffer der Stoppfenster=[%1$s]; korreliertes Ereignis=%2$s; korrelierter Typ=%3$s</string>
 </resources>
