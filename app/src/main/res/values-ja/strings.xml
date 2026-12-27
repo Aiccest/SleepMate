@@ -446,4 +446,11 @@
     <string name="diag_arg_detection_paused">検出を一時停止</string>
     <string name="diag_arg_last_query_timestamp_ms">前回のクエリ時刻</string>
     <string name="diag_arg_query_start_timestamp_ms">クエリ開始時刻</string>
+    <string name="diag_event_usage_events_query_summary">UsageEventsクエリの概要</string>
+    <string name="diag_arg_query_end_timestamp_ms">クエリ終了タイムスタンプ</string>
+    <string name="diag_arg_query_call_elapsed_ms">クエリ呼び出し時間</string>
+    <string name="diag_arg_event_read_elapsed_ms">イベント読み取り時間</string>
+    <string name="diag_arg_raw_event_count">生イベント数</string>
+    <string name="diag_arg_lifecycle_event_count">ライフサイクルイベント数</string>
+    <string name="diag_arg_recent_lifecycle_events">最近のライフサイクルイベントサンプル</string>
 </resources>

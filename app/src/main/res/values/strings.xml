@@ -461,4 +461,11 @@
     <string name="diag_arg_detection_paused">检测已暂停</string>
     <string name="diag_arg_last_query_timestamp_ms">上次查询时间</string>
     <string name="diag_arg_query_start_timestamp_ms">查询开始时间</string>
+    <string name="diag_event_usage_events_query_summary">UsageEvents 查询摘要</string>
+    <string name="diag_arg_query_end_timestamp_ms">查询结束时间戳</string>
+    <string name="diag_arg_query_call_elapsed_ms">查询调用耗时</string>
+    <string name="diag_arg_event_read_elapsed_ms">事件读取耗时</string>
+    <string name="diag_arg_raw_event_count">原始事件数量</string>
+    <string name="diag_arg_lifecycle_event_count">生命周期事件数量</string>
+    <string name="diag_arg_recent_lifecycle_events">最近的生命周期事件样本</string>
 </resources>

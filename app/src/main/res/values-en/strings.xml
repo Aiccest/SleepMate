@@ -446,4 +446,11 @@
     <string name="diag_arg_detection_paused">Detection paused</string>
     <string name="diag_arg_last_query_timestamp_ms">Previous query timestamp</string>
     <string name="diag_arg_query_start_timestamp_ms">Query start timestamp</string>
+    <string name="diag_event_usage_events_query_summary">UsageEvents query summary</string>
+    <string name="diag_arg_query_end_timestamp_ms">Query end timestamp</string>
+    <string name="diag_arg_query_call_elapsed_ms">Query call duration</string>
+    <string name="diag_arg_event_read_elapsed_ms">Event-reading duration</string>
+    <string name="diag_arg_raw_event_count">Raw event count</string>
+    <string name="diag_arg_lifecycle_event_count">Lifecycle event count</string>
+    <string name="diag_arg_recent_lifecycle_events">Recent lifecycle event samples</string>
 </resources>
