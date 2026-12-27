@@ -504,4 +504,6 @@
     <string name="diag_experiment_camera_task_cancelled">実験カメラタスクをキャンセル；理由：%1$s</string>
     <string name="diag_experiment_camera_window_failed_retry">実験カメラウィンドウに失敗；5 秒後に再試行：%1$s：%2$s</string>
     <string name="diag_experiment_camera_recognition_stopped">実験カメラ認識を停止：%1$s：%2$s</string>
+    <string name="diag_arg_idle_duration_ms">静止時間</string>
+    <string name="diag_arg_sensor_check_timestamp_ms">センサー確認タイムスタンプ</string>
 </resources>
