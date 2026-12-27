@@ -426,4 +426,11 @@
     <string name="diag_arg_pid_changed">프로세스 ID 변경 여부</string>
     <string name="diag_arg_previous_instance">이전 서비스 인스턴스 ID</string>
     <string name="diag_arg_previous_pid">이전 프로세스 ID</string>
+    <string name="diag_event_service_task_removed">SleepMate가 최근 앱 목록에서 제거됨</string>
+    <string name="diag_event_service_task_removal_recovery_requested">최근 앱 목록에서 제거된 후 보호 서비스 복구 요청됨</string>
+    <string name="diag_event_service_task_removal_recovery_failed">최근 앱 목록에서 제거된 후 보호 서비스 복구 시작 실패</string>
+    <string name="diag_event_service_bound">보호 서비스 바인딩됨</string>
+    <string name="diag_event_service_unbound">보호 서비스 바인딩 해제됨</string>
+    <string name="diag_event_protection_execution_unhandled_failure">보호 실행 중 처리되지 않은 예외 발생</string>
+    <string name="diag_arg_root_action">루트 Intent 동작</string>
 </resources>

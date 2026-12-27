@@ -426,4 +426,11 @@
     <string name="diag_arg_pid_changed">¿Cambió el ID del proceso?</string>
     <string name="diag_arg_previous_instance">ID de la instancia anterior del servicio</string>
     <string name="diag_arg_previous_pid">ID del proceso anterior</string>
+    <string name="diag_event_service_task_removed">SleepMate se eliminó de la lista de tareas recientes</string>
+    <string name="diag_event_service_task_removal_recovery_requested">Se solicitó recuperar el servicio de protección tras quitarlo de las tareas recientes</string>
+    <string name="diag_event_service_task_removal_recovery_failed">Falló el inicio de recuperación del servicio de protección tras quitarlo de las tareas recientes</string>
+    <string name="diag_event_service_bound">Servicio de protección enlazado</string>
+    <string name="diag_event_service_unbound">Se desvinculó el servicio de protección</string>
+    <string name="diag_event_protection_execution_unhandled_failure">Excepción no controlada durante la ejecución de la protección</string>
+    <string name="diag_arg_root_action">Acción del intent raíz</string>
 </resources>

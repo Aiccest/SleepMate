@@ -86,6 +86,12 @@ internal object DiagnosticEventIds {
     const val RECOVERY_NOTICE_REQUESTED = "recovery_notice_requested"
     const val RECOVERY_NOTICE_SUBMITTED = "recovery_notice_submitted"
     const val RECOVERY_NOTICE_FAILED = "recovery_notice_failed"
+    const val SERVICE_TASK_REMOVED = "service_task_removed"
+    const val SERVICE_TASK_REMOVAL_RECOVERY_REQUESTED = "service_task_removal_recovery_requested"
+    const val SERVICE_TASK_REMOVAL_RECOVERY_FAILED = "service_task_removal_recovery_failed"
+    const val SERVICE_BOUND = "service_bound"
+    const val SERVICE_UNBOUND = "service_unbound"
+    const val PROTECTION_EXECUTION_UNHANDLED_FAILURE = "protection_execution_unhandled_failure"
     const val NOTIFICATION_UPDATE_SUBMITTED = "notification_update_submitted"
     const val NOTIFICATION_REFRESH_REQUESTED = "notification_refresh_requested"
     const val AWAKE_CONFIRMED_BY_USER = "awake_confirmed_by_user"
@@ -202,7 +208,13 @@ internal object DiagnosticEventCatalog {
         DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_FOREGROUND_PROMOTION_FAILED, DiagnosticEventCategories.LIFECYCLE),
         DiagnosticEventDefinition(DiagnosticEventIds.RECOVERY_NOTICE_REQUESTED, DiagnosticEventCategories.NOTIFICATION),
         DiagnosticEventDefinition(DiagnosticEventIds.RECOVERY_NOTICE_SUBMITTED, DiagnosticEventCategories.NOTIFICATION),
-        DiagnosticEventDefinition(DiagnosticEventIds.RECOVERY_NOTICE_FAILED, DiagnosticEventCategories.NOTIFICATION)
+        DiagnosticEventDefinition(DiagnosticEventIds.RECOVERY_NOTICE_FAILED, DiagnosticEventCategories.NOTIFICATION),
+        DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_TASK_REMOVED, DiagnosticEventCategories.LIFECYCLE),
+        DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_TASK_REMOVAL_RECOVERY_REQUESTED, DiagnosticEventCategories.LIFECYCLE),
+        DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_TASK_REMOVAL_RECOVERY_FAILED, DiagnosticEventCategories.LIFECYCLE),
+        DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_BOUND, DiagnosticEventCategories.LIFECYCLE),
+        DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_UNBOUND, DiagnosticEventCategories.LIFECYCLE),
+        DiagnosticEventDefinition(DiagnosticEventIds.PROTECTION_EXECUTION_UNHANDLED_FAILURE, DiagnosticEventCategories.PROTECTION_EXECUTION)
     )
 
     val byId: Map<String, DiagnosticEventDefinition> = definitions.associateBy { it.id }

@@ -426,4 +426,11 @@
     <string name="diag_arg_pid_changed">プロセスIDが変わったか</string>
     <string name="diag_arg_previous_instance">前回のサービスインスタンスID</string>
     <string name="diag_arg_previous_pid">前回のプロセスID</string>
+    <string name="diag_event_service_task_removed">SleepMateが最近のタスク一覧から削除されました</string>
+    <string name="diag_event_service_task_removal_recovery_requested">最近のタスクから削除された後、保護サービスの復旧を要求</string>
+    <string name="diag_event_service_task_removal_recovery_failed">最近のタスクから削除された後、保護サービスの復旧起動に失敗</string>
+    <string name="diag_event_service_bound">保護サービスがバインドされました</string>
+    <string name="diag_event_service_unbound">保護サービスのバインドが解除されました</string>
+    <string name="diag_event_protection_execution_unhandled_failure">保護処理中に未処理の例外が発生</string>
+    <string name="diag_arg_root_action">ルートIntentのアクション</string>
 </resources>
