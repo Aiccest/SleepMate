@@ -521,4 +521,11 @@
     <string name="diag_experiment_camera_recognition_stopped">实验摄像头识别已停止：%1$s：%2$s</string>
     <string name="diag_arg_idle_duration_ms">已静止时长</string>
     <string name="diag_arg_sensor_check_timestamp_ms">传感器检查时间戳</string>
+    <string name="diag_log_camera_round_started">摄像头检测轮次已开始；最长分析时长：%1$d 毫秒</string>
+    <string name="diag_log_camera_round_technical_failure">摄像头分析窗口发生技术故障：%1$s</string>
+    <string name="diag_log_camera_sleep_confirmed">摄像头证据已确认睡眠：双眼均有可靠的闭眼证据</string>
+    <string name="diag_log_camera_awake_confirmed">已确认双眼同时睁开；%1$d 分钟后重新检测</string>
+    <string name="diag_log_camera_decision_unresolved">摄像头结果无法可靠判定；显示无相机确认提示。原因：%1$s</string>
+    <string name="diag_log_sleep_prompt_skipped_screen_off">屏幕关闭；跳过睡眠确认提示</string>
+    <string name="diag_log_phone_still_showing_prompt">手机已静止 %1$d 毫秒；显示睡眠确认提示</string>
 </resources>
