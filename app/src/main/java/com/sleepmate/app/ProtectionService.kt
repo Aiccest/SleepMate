@@ -1935,7 +1935,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         cameraJob = scope.launch {
             updateNotification(ProtectionNotice.WaitingForMonitoringConditions)
-            SleepMateLog.record(this@ProtectionService, "camera round started; maximumAnalysisMs=$CAMERA_WINDOW_MS")
+            SleepMateLog.record(this@ProtectionService, getString(R.string.diag_log_camera_round_started, CAMERA_WINDOW_MS))
             var roundResult: CameraWindowResult? = null
             var failureReason: String? = null
             try {
@@ -1946,7 +1946,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 failureReason = e.javaClass.simpleName + ": " + (e.message ?: "no message")
                 SleepMateLog.record(
                     this@ProtectionService,
-                    "camera round technical failure: $failureReason"
+                    getString(R.string.diag_log_camera_round_technical_failure, failureReason ?: "")
                 )
             } finally {
                 if (!triggered.get()) unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_camera_finished))
@@ -1963,7 +1963,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val result = roundResult
             when {
                 result != null && result.analysisWindowValid && result.sleepCandidate -> {
-                    SleepMateLog.record(this@ProtectionService, "camera decision: reliable bilateral closed-eye evidence")
+                    SleepMateLog.record(this@ProtectionService, getString(R.string.diag_log_camera_sleep_confirmed))
                     onSleepConfirmed("reliable_bilateral_closed_eye_evidence")
                 }
 
@@ -1971,7 +1971,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     val minutes = DetectionIntervalPreferences.getMinutes(this@ProtectionService)
                     SleepMateLog.record(
                         this@ProtectionService,
-                        "camera decision: both eyes simultaneously open; next recheck in " + minutes + " minutes"
+                        getString(R.string.diag_log_camera_awake_confirmed, minutes)
                     )
                     updateNotification(ProtectionNotice.AwakeConfirmed(minutes))
                     scheduleDetection(retryIntervalMs)
@@ -1983,7 +1983,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         !result.analysisWindowValid -> "invalid_analysis_window"
                         else -> "eye_state_not_reliably_classified"
                     }
-                    SleepMateLog.record(this@ProtectionService, "camera decision unresolved; showing no-camera confirmation; reason=$reason")
+                    SleepMateLog.record(this@ProtectionService, getString(R.string.diag_log_camera_decision_unresolved, reason))
                     showSleepPrompt()
                 }
             }
@@ -4067,10 +4067,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
             val power = getSystemService(Context.POWER_SERVICE) as PowerManager
             if (!power.isInteractive || !screenInteractive) {
-                SleepMateLog.record(this@ProtectionService, "sleep prompt skipped: screen is off")
+                SleepMateLog.record(this@ProtectionService, getString(R.string.diag_log_sleep_prompt_skipped_screen_off))
                 return@launch
             }
-            SleepMateLog.record(this@ProtectionService, "phone still for ${stillFor}ms; showing sleep prompt")
+            SleepMateLog.record(this@ProtectionService, getString(R.string.diag_log_phone_still_showing_prompt, stillFor))
             startCameraCheck()
         }
     }
