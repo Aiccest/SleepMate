@@ -497,4 +497,11 @@
     <string name="diag_value_sensor_unregistration_sleep_confirmed">Schlaf bestätigt; Medien pausieren und zum Startbildschirm zurückkehren</string>
     <string name="diag_value_sensor_unregistration_service_destroyed">Schutzdienst zerstört; Dienst beenden</string>
     <string name="diag_value_sensor_unregistration_service_cleanup">Zweite Bereinigung während der Zerstörung des Schutzdienstes; Dienst beenden</string>
+    <string name="diag_value_experiment_cancel_screen_off">Bildschirm ausgeschaltet</string>
+    <string name="diag_value_experiment_cancel_protection_takeover">Der reguläre Schutz hat die Kameranutzung übernommen</string>
+    <string name="diag_value_experiment_cancel_observer_replaced">Beobachter der Experimentseite durch eine neue Seite ersetzt</string>
+    <string name="diag_value_experiment_cancel_observer_stopped">Experimentseite gestoppt oder Verbindung aufgehoben</string>
+    <string name="diag_experiment_camera_task_cancelled">Experiment-Kameraaufgabe abgebrochen; Grund: %1$s</string>
+    <string name="diag_experiment_camera_window_failed_retry">Experiment-Kamerafenster fehlgeschlagen; neuer Versuch in 5 Sekunden: %1$s: %2$s</string>
+    <string name="diag_experiment_camera_recognition_stopped">Experiment-Kameraerkennung gestoppt: %1$s: %2$s</string>
 </resources>
