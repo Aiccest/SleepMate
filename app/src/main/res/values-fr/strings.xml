@@ -480,4 +480,21 @@
     <string name="diag_value_motion_reason_orientation">Changement d’orientation de l’appareil</string>
     <string name="diag_value_motion_reason_still">Immobile</string>
     <string name="diag_arg_reentry_gate_waits_for_visibility_change">La barrière de réentrée attend un changement de visibilité de l’application sélectionnée</string>
+    <string name="diag_arg_context">Contexte</string>
+    <string name="diag_value_sensor_unregistration_screen_off">Écran éteint ; suspendre toute détection</string>
+    <string name="diag_value_sensor_unregistration_foreground_unknown">État au premier plan inconnu ; suspendre les nouvelles détections</string>
+    <string name="diag_value_sensor_unregistration_selected_app_left">Application sélectionnée quittée ; suspendre la détection</string>
+    <string name="diag_value_sensor_unregistration_replace_listener">Supprimer l’ancien écouteur avant d’enregistrer le nouveau</string>
+    <string name="diag_value_sensor_unregistration_keyguard_locked">Appareil verrouillé ; attendre le déverrouillage</string>
+    <string name="diag_value_sensor_unregistration_phone_activity">Activité de l’appareil détectée ; attendre encore %1$d minutes</string>
+    <string name="diag_value_sensor_unregistration_camera_finished">Vérification par caméra terminée ; planifier le prochain cycle selon le résultat</string>
+    <string name="diag_value_sensor_unregistration_interval_incomplete">L’intervalle complet de détection n’est pas encore écoulé ; continuer à attendre</string>
+    <string name="diag_value_sensor_unregistration_sample_invalid">Données du capteur de mouvement invalides ; réessayer après l’intervalle configuré</string>
+    <string name="diag_value_sensor_unregistration_overlay_permission">Autorisation de superposition indisponible ; réessayer après l’intervalle configuré</string>
+    <string name="diag_value_sensor_unregistration_user_awake">L’utilisateur a confirmé être toujours éveillé ; attendre à nouveau l’intervalle configuré</string>
+    <string name="diag_value_sensor_unregistration_overlay_failed">Échec de l’affichage de la superposition de confirmation du sommeil ; réessayer après l’intervalle configuré</string>
+    <string name="diag_value_sensor_unregistration_overlay_shown">Superposition de confirmation du sommeil affichée ; attendre la réponse de l’utilisateur</string>
+    <string name="diag_value_sensor_unregistration_sleep_confirmed">Sommeil confirmé ; mettre le média en pause et revenir à l’écran d’accueil</string>
+    <string name="diag_value_sensor_unregistration_service_destroyed">Service de protection détruit ; arrêter le service</string>
+    <string name="diag_value_sensor_unregistration_service_cleanup">Effectuer un second nettoyage pendant la destruction du service de protection ; arrêter le service</string>
 </resources>
