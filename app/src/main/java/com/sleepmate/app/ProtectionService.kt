@@ -833,7 +833,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             this,
                             eventId = DiagnosticEventIds.USAGE_EVENTS_QUERY_RETURNED_NULL,
                             category = DiagnosticEventCategories.FOREGROUND_QUERY,
-                            message = "UsageStats前台事件查询返回null；本轮状态转为未知并稍后重试"
+                            message = ""
                         )
                         markForegroundStateUnknown("UsageEvents查询返回null")
                     }
@@ -845,7 +845,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             this,
                             eventId = DiagnosticEventIds.USAGE_EVENTS_QUERY_TIMED_OUT,
                             category = DiagnosticEventCategories.FOREGROUND_QUERY,
-                            message = "UsageEvents查询超过" + queryTimeoutMs + "毫秒；前台状态转为未知，暂停检测；等待当前系统查询实际结束后再重试",
+                            message = "",
                             arguments = mapOf("query_timeout_ms" to queryTimeoutMs)
                         )
                         markForegroundStateUnknown(
@@ -866,7 +866,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                 this,
                                 eventId = DiagnosticEventIds.USAGE_EVENTS_QUERY_WORKER_RECOVERED,
                                 category = DiagnosticEventCategories.FOREGROUND_QUERY,
-                                message = "UsageEvents查询持续占用超过${USAGE_EVENTS_STUCK_RECOVERY_MS}毫秒；已隔离旧查询并启用替代查询线程",
+                                message = "",
                                 arguments = mapOf("stuck_recovery_threshold_ms" to USAGE_EVENTS_STUCK_RECOVERY_MS)
                             )
                         } else {
@@ -874,7 +874,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                 this,
                                 eventId = DiagnosticEventIds.USAGE_EVENTS_QUERY_STILL_RUNNING,
                                 category = DiagnosticEventCategories.FOREGROUND_QUERY,
-                                message = "上一条UsageEvents查询仍未实际结束；本轮不启动并行查询，前台状态保持未知"
+                                message = ""
                             )
                         }
                         markForegroundStateUnknown(
@@ -892,7 +892,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         this,
                         eventId = DiagnosticEventIds.USAGE_EVENTS_QUERY_FAILED,
                         category = DiagnosticEventCategories.FOREGROUND_QUERY,
-                        message = "UsageStats前台事件查询/读取失败：" + error.javaClass.simpleName + ": " + error.message + "；状态转为未知，暂停检测并稍后重试",
+                        message = "",
                         arguments = mapOf(
                             "exception_class" to error.javaClass.simpleName,
                             "exception_message" to (error.message ?: "")
@@ -1007,7 +1007,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this,
                     eventId = DiagnosticEventIds.FOREGROUND_HISTORY_REPLAY_UNKNOWN,
                     category = DiagnosticEventCategories.FOREGROUND_STATE,
-                    message = "最近1小时历史回放仍无法明确前台状态；保持未知，不将未知状态判定为离开目标应用",
+                    message = "",
                     arguments = mapOf(
                         "replay_window_ms" to windowMs,
                         "event_count" to candidate.size,
@@ -1032,7 +1032,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this,
                     eventId = DiagnosticEventIds.FOREGROUND_HISTORY_CHECKPOINT_ESTABLISHED,
                     category = DiagnosticEventCategories.FOREGROUND_STATE,
-                    message = "前台历史回放已建立增量续接点；后续仅查询新事件及5秒重叠区，不重复回放完整历史",
+                    message = "",
                     arguments = mapOf(
                         "latest_resumed_timestamp" to (recovered.latestResumedTimestamp ?: 0L),
                         "overlap_window_ms" to USAGE_EVENT_OVERLAP_MS,
@@ -1050,7 +1050,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.FOREGROUND_HISTORY_RECOVERED,
                 category = DiagnosticEventCategories.FOREGROUND_STATE,
-                message = "前台历史恢复已明确；回放窗口=${windowMs / 60_000L}分钟；事件数=${candidate.size}；最新页面=${candidateLatest?.substringBefore('\u0000') ?: "无"}；最新活动页面=${candidateLatest?.replace('\u0000', '/') ?: "无"}；全部恢复页面=[$activePageSummary]；当前可见页面=[$recoveredVisiblePages]；事件时间倒序相邻对=${recovered.outOfOrderAdjacentPairs}；最近10条事件=[$replayEventTail]",
+                message = "",
                 arguments = mapOf(
                     "replay_window_ms" to windowMs,
                     "event_count" to candidate.size,
@@ -1198,7 +1198,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         this,
                         eventId = DiagnosticEventIds.SELECTED_APP_VISIBILITY_EVENT,
                         category = DiagnosticEventCategories.FOREGROUND_STATE,
-                        message = "所选应用可见性取证：t=${item.timestamp}；type=$eventTypeName；event=${eventPackage}/${className ?: "<null>"}；resumedSelectedKeys=$resumedSelectedKeys；pausedVisibleSelectedKeys=$pausedVisibleSelectedKeys；visibleHasSelected=$selectedVisibleAfter；latestResumed=${latestResumedPackage ?: "无"}$stoppedDiagnostic$correlationDiagnostic",
+                        message = "",
                         arguments = mapOf(
                             "event_timestamp_ms" to item.timestamp,
                             "event_type" to eventTypeName,
@@ -1276,7 +1276,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.SELECTED_APP_FOREGROUND_STATE_CHANGED,
                 category = DiagnosticEventCategories.FOREGROUND_STATE,
-                message = "前台应用识别变化：${lastLoggedForegroundSnapshot ?: "无/未知"} → $foregroundSnapshot",
+                message = "",
                 arguments = mapOf(
                     "previous_snapshot" to (lastLoggedForegroundSnapshot ?: ""),
                     "current_snapshot" to foregroundSnapshot,
@@ -1332,15 +1332,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             this,
             eventId = DiagnosticEventIds.SELECTED_FOREGROUND_SNAPSHOT,
             category = DiagnosticEventCategories.FOREGROUND_STATE,
-            message = "fgSnapshot phase=$phase; selectedVisibleKeys=$selectedVisibleKeys; " +
-                "selectedResumedKeys=$selectedResumedKeys; " +
-                "selectedPausedVisibleKeys=$selectedPausedVisibleKeys; " +
-                "latestResumed=$latestResumed; selectedAppState=${when (selectedForegroundState) {
-                    SelectedAppForegroundState.FOREGROUND -> "1"
-                    SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> "假1"
-                    SelectedAppForegroundState.NOT_VISIBLE -> "0"
-                    SelectedAppForegroundState.UNKNOWN -> "未知"
-                }}; targetAppForeground=$targetAppForeground; stoppedDiagnostics=[$stoppedDiagnosticSnapshot]",
+            message = "",
             arguments = mapOf(
                 "phase" to phase,
                 "selected_visible_activity_keys" to selectedVisibleKeys.joinToString("|"),
@@ -1391,7 +1383,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             this,
             eventId = DiagnosticEventIds.SELECTED_APP_FOREGROUND_STATE_UNKNOWN,
             category = DiagnosticEventCategories.FOREGROUND_STATE,
-            message = "所选应用前台状态变为未知：$reason；暂停检测但不判定为用户离开应用",
+            message = "",
             arguments = mapOf("reason" to reason)
         )
         detectionJob?.cancel()
