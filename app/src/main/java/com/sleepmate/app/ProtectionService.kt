@@ -234,7 +234,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.FOREGROUND_MONITOR_FAILED,
                 category = DiagnosticEventCategories.FOREGROUND_MONITOR,
-                message = "前台监测循环异常；前台状态转为未知并暂停检测，稍后重试：${error.javaClass.simpleName}: ${error.message}",
+                message = "",
                 arguments = mapOf(
                     "exception_class" to error.javaClass.simpleName,
                     "exception_message" to (error.message ?: "")
@@ -255,7 +255,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.FOREGROUND_MONITOR_HEARTBEAT,
                 category = DiagnosticEventCategories.FOREGROUND_MONITOR,
-                message = "前台监测循环心跳（仅表示协程仍在运行）；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；心跳回调已触发；屏幕亮起=$screenInteractive；前台状态已确认=${targetAppForeground != null}；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage",
+                message = "",
                 arguments = mapOf(
                     "instance_id" to System.identityHashCode(this),
                     "process_id" to Process.myPid(),
@@ -271,7 +271,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.FOREGROUND_MONITOR_STARTED,
                 category = DiagnosticEventCategories.FOREGROUND_MONITOR,
-                message = "前台应用监测循环已启动；心跳日志间隔=${MONITOR_HEARTBEAT_LOG_INTERVAL_MS / 60_000L}分钟；屏幕亮起=$screenInteractive",
+                message = "",
                 arguments = mapOf(
                     "heartbeat_interval_ms" to MONITOR_HEARTBEAT_LOG_INTERVAL_MS,
                     "screen_interactive" to screenInteractive
@@ -283,7 +283,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.FOREGROUND_MONITOR_NOT_STARTED_SCREEN_OFF,
                 category = DiagnosticEventCategories.FOREGROUND_MONITOR,
-                message = "未启动前台监测循环：屏幕处于关闭状态",
+                message = "",
                 arguments = mapOf("screen_interactive" to screenInteractive)
             )
         },
