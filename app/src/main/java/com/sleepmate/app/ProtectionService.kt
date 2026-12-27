@@ -674,9 +674,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // immediate fresh poll by cancelling the active loop.
             if (!restartIfActive) return
             foregroundMonitor.stop()
-            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.FOREGROUND_MONITOR_RECONCILIATION, category = DiagnosticEventCategories.FOREGROUND_MONITOR, message = "", arguments = mapOf("action" to "restart", "reason" to reason, "instance_id" to System.identityHashCode(this)))
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.FOREGROUND_MONITOR_RECONCILIATION, category = DiagnosticEventCategories.FOREGROUND_MONITOR, message = "", arguments = mapOf("action" to getString(R.string.diag_value_monitor_action_restart), "reason" to reason, "instance_id" to System.identityHashCode(this)))
         } else {
-            SleepMateLog.addStructuredCritical(this, eventId = DiagnosticEventIds.FOREGROUND_MONITOR_RECONCILIATION, category = DiagnosticEventCategories.FOREGROUND_MONITOR, message = "", arguments = mapOf("action" to "start_missing_monitor", "reason" to reason, "instance_id" to System.identityHashCode(this)))
+            SleepMateLog.addStructuredCritical(this, eventId = DiagnosticEventIds.FOREGROUND_MONITOR_RECONCILIATION, category = DiagnosticEventCategories.FOREGROUND_MONITOR, message = "", arguments = mapOf("action" to getString(R.string.diag_value_monitor_action_start_missing_monitor), "reason" to reason, "instance_id" to System.identityHashCode(this)))
         }
         startForegroundMonitor()
     }
@@ -1265,12 +1265,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         lastForegroundPackage = foreground
 
         val selectedForegroundLabel = when (selectedForegroundState) {
-            SelectedAppForegroundState.FOREGROUND -> "1"
-            SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> "假1"
-            SelectedAppForegroundState.NOT_VISIBLE -> "0"
-            SelectedAppForegroundState.UNKNOWN -> "未知"
+            SelectedAppForegroundState.FOREGROUND -> getString(R.string.diag_value_selected_state_foreground)
+            SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> getString(R.string.diag_value_selected_state_visible_not_foreground)
+            SelectedAppForegroundState.NOT_VISIBLE -> getString(R.string.diag_value_selected_state_not_visible)
+            SelectedAppForegroundState.UNKNOWN -> getString(R.string.diag_value_selected_state_unknown)
         }
-        val foregroundSnapshot = "${foreground ?: "无/未知"}($selectedForegroundLabel)"
+        val foregroundSnapshot = getString(\n            R.string.diag_value_selected_app_snapshot,\n            foreground ?: getString(R.string.diag_value_none_or_unknown),\n            selectedForegroundLabel\n        )
         if (lastLoggedForegroundSnapshot != foregroundSnapshot) {
             SleepMateLog.addStructured(
                 this,
@@ -1281,10 +1281,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     "previous_snapshot" to (lastLoggedForegroundSnapshot ?: ""),
                     "current_snapshot" to foregroundSnapshot,
                     "selected_foreground_state" to when (selectedForegroundState) {
-                        SelectedAppForegroundState.FOREGROUND -> "foreground"
-                        SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> "visible_not_foreground"
-                        SelectedAppForegroundState.NOT_VISIBLE -> "not_visible"
-                        SelectedAppForegroundState.UNKNOWN -> "unknown"
+                        SelectedAppForegroundState.FOREGROUND -> getString(R.string.diag_value_selected_state_foreground)
+                        SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> getString(R.string.diag_value_selected_state_visible_not_foreground)
+                        SelectedAppForegroundState.NOT_VISIBLE -> getString(R.string.diag_value_selected_state_not_visible)
+                        SelectedAppForegroundState.UNKNOWN -> getString(R.string.diag_value_selected_state_unknown)
                     },
                     "foreground_package" to (foreground ?: "")
                 )
@@ -1340,10 +1340,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 "selected_paused_visible_activity_keys" to selectedPausedVisibleKeys.joinToString("|"),
                 "latest_resumed_activity_key" to latestResumed,
                 "selected_foreground_state" to when (selectedForegroundState) {
-                    SelectedAppForegroundState.FOREGROUND -> "foreground"
-                    SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> "visible_not_foreground"
-                    SelectedAppForegroundState.NOT_VISIBLE -> "not_visible"
-                    SelectedAppForegroundState.UNKNOWN -> "unknown"
+                    SelectedAppForegroundState.FOREGROUND -> getString(R.string.diag_value_selected_state_foreground)
+                    SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> getString(R.string.diag_value_selected_state_visible_not_foreground)
+                    SelectedAppForegroundState.NOT_VISIBLE -> getString(R.string.diag_value_selected_state_not_visible)
+                    SelectedAppForegroundState.UNKNOWN -> getString(R.string.diag_value_selected_state_unknown)
                 },
                 "target_app_visible" to (targetAppForeground?.toString() ?: "unknown"),
                 "stopped_event_diagnostic_windows" to stoppedDiagnosticSnapshot
