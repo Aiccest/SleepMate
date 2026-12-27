@@ -261,7 +261,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     "process_id" to Process.myPid(),
                     "screen_interactive" to screenInteractive,
                     "foreground_state_confirmed" to (targetAppForeground != null),
-                    "target_app_visible" to (targetAppForeground?.toString() ?: "unknown"),
+                    "target_app_visible" to targetAppForeground,
                     "last_foreground_package" to (lastForegroundPackage ?: "")
                 )
             )
@@ -3939,7 +3939,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             this,
             eventId = DiagnosticEventIds.DETECTION_SCHEDULED,
             category = DiagnosticEventCategories.DETECTION_SCHEDULE,
-            message = "detection scheduled delayMs=${delayMs.coerceAtLeast(0L)} requireIdle=$requireIdle foreground=$targetAppForeground screenOn=$screenInteractive",
+            message = "",
             arguments = mapOf(
                 "delay_ms" to delayMs.coerceAtLeast(0L),
                 "require_idle" to requireIdle,
@@ -3993,7 +3993,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this@ProtectionService,
                     eventId = DiagnosticEventIds.DETECTION_INTERVAL_ELAPSED_SENSOR_CHECK,
                     category = DiagnosticEventCategories.MOTION_SENSOR,
-                    message = "检测间隔已结束；正在检查运动传感器状态",
+                    message = "",
                     arguments = mapOf(
                         "sensor_registered" to sensorRegistered,
                         "sensor_registered_at_elapsed_ms" to sensorRegisteredAtElapsedMs
@@ -4013,7 +4013,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         this@ProtectionService,
                         eventId = DiagnosticEventIds.MOTION_SENSOR_UNAVAILABLE_RETRY_SCHEDULED,
                         category = DiagnosticEventCategories.MOTION_SENSOR,
-                        message = "运动传感器暂不可用；按设定间隔重新检测",
+                        message = "",
                         arguments = mapOf("retry_interval_ms" to retryIntervalMs)
                     )
                     scheduleDetection(retryIntervalMs)
@@ -4044,7 +4044,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         this@ProtectionService,
                         eventId = DiagnosticEventIds.WAITING_FOR_FIRST_MOTION_SAMPLE,
                         category = DiagnosticEventCategories.MOTION_SENSOR,
-                        message = "正在等待首个有效运动传感器数据",
+                        message = "",
                         arguments = mapOf(
                             "registration_age_ms" to sensorRegistrationAgeMs,
                             "remaining_wait_ms" to remainingSampleWaitMs
@@ -4068,7 +4068,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this@ProtectionService,
                     eventId = DiagnosticEventIds.MOTION_SENSOR_SAMPLE_INVALID_RETRY_SCHEDULED,
                     category = DiagnosticEventCategories.MOTION_SENSOR,
-                    message = "运动传感器数据无效；按设定间隔重新检测",
+                    message = "",
                     arguments = mapOf(
                         "sensor_sample_fresh" to sensorSampleIsFresh,
                         "registration_age_ms" to sensorRegistrationAgeMs,
@@ -4111,7 +4111,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.SLEEP_CONFIRMATION_OVERLAY_PERMISSION_MISSING,
                 category = DiagnosticEventCategories.SLEEP_CONFIRMATION,
-                message = "睡眠确认提示未显示：悬浮窗权限未授予"
+                message = ""
             )
             unregisterMotionSensor("悬浮窗权限不可用", "按设定间隔重试")
             scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this))
@@ -4307,14 +4307,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this@ProtectionService,
                     eventId = DiagnosticEventIds.SLEEP_CONFIRMATION_OVERLAY_FAILED,
                     category = DiagnosticEventCategories.SLEEP_CONFIRMATION,
-                    message = "睡眠确认提示未能保持显示：${error.javaClass.simpleName}: ${error.message}",
+                    message = "",
                     arguments = mapOf("exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: ""))
                 )
                 SleepMateLog.addStructured(
                     this@ProtectionService,
                     eventId = DiagnosticEventIds.SLEEP_CONFIRMATION_OVERLAY_RETRY_SCHEDULED,
                     category = DiagnosticEventCategories.SLEEP_CONFIRMATION,
-                    message = "睡眠确认提示未能保持显示；将按设定间隔重试",
+                    message = "",
                     arguments = mapOf("retry_interval_ms" to DetectionIntervalPreferences.getIntervalMs(this@ProtectionService))
                 )
                 unregisterMotionSensor("睡眠确认叠层显示失败", "按设定间隔重试")
@@ -4326,14 +4326,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             this,
             eventId = DiagnosticEventIds.SLEEP_CONFIRMATION_OVERLAY_WAITING,
             category = DiagnosticEventCategories.SLEEP_CONFIRMATION,
-            message = "正在等待睡眠确认提示响应（最多10秒）",
+            message = "",
             arguments = mapOf("timeout_ms" to 10_000L)
         )
         SleepMateLog.addStructured(
             this,
             eventId = DiagnosticEventIds.SLEEP_CONFIRMATION_OVERLAY_SHOWN,
             category = DiagnosticEventCategories.SLEEP_CONFIRMATION,
-            message = "已显示全屏睡眠确认叠层；style=deep_graphite；timeoutMs=10000",
+            message = "",
             arguments = mapOf("overlay_style" to "deep_graphite", "timeout_ms" to 10_000L)
         )
         unregisterMotionSensor("睡眠确认叠层已显示", "等待用户响应")
