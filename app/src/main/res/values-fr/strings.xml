@@ -504,4 +504,6 @@
     <string name="diag_experiment_camera_task_cancelled">Tâche de caméra expérimentale annulée ; motif : %1$s</string>
     <string name="diag_experiment_camera_window_failed_retry">Échec de la fenêtre de caméra expérimentale ; nouvelle tentative dans 5 secondes : %1$s : %2$s</string>
     <string name="diag_experiment_camera_recognition_stopped">Reconnaissance par caméra expérimentale arrêtée : %1$s : %2$s</string>
+    <string name="diag_arg_idle_duration_ms">Durée d’inactivité</string>
+    <string name="diag_arg_sensor_check_timestamp_ms">Horodatage de vérification du capteur</string>
 </resources>
