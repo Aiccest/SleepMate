@@ -472,4 +472,12 @@
     <string name="diag_value_monitor_reason_app_reopened">重新打开应用</string>
     <string name="diag_value_monitor_reason_service_recovery">服务恢复或应用列表变更</string>
     <string name="diag_value_monitor_reason_task_removed">最近任务移除</string>
+    <string name="diag_value_monitor_action_restart">重新启动前台监测</string>
+    <string name="diag_value_monitor_action_start_missing_monitor">启动缺失的前台监测</string>
+    <string name="diag_value_selected_state_foreground">前台</string>
+    <string name="diag_value_selected_state_visible_not_foreground">可见但非前台</string>
+    <string name="diag_value_selected_state_not_visible">不可见</string>
+    <string name="diag_value_selected_state_unknown">未知</string>
+    <string name="diag_value_none_or_unknown">无/未知</string>
+    <string name="diag_value_selected_app_snapshot">%1$s（%2$s）</string>
 </resources>
