@@ -506,4 +506,11 @@
     <string name="diag_experiment_camera_recognition_stopped">Experiment-Kameraerkennung gestoppt: %1$s: %2$s</string>
     <string name="diag_arg_idle_duration_ms">Dauer der Inaktivität</string>
     <string name="diag_arg_sensor_check_timestamp_ms">Zeitstempel der Sensorsprüfung</string>
+    <string name="diag_log_camera_round_started">Kameraprüfrunde gestartet; maximale Analysedauer: %1$d ms</string>
+    <string name="diag_log_camera_round_technical_failure">Technischer Fehler im Kameraanalysefenster: %1$s</string>
+    <string name="diag_log_camera_sleep_confirmed">Kameradaten bestätigen Schlaf: zuverlässige beidseitige Hinweise auf geschlossene Augen</string>
+    <string name="diag_log_camera_awake_confirmed">Beide Augen sind nachweislich geöffnet; nächste Prüfung in %1$d Minuten</string>
+    <string name="diag_log_camera_decision_unresolved">Kameradaten konnten nicht zuverlässig klassifiziert werden; Bestätigungsdialog ohne Kamera wird angezeigt. Grund: %1$s</string>
+    <string name="diag_log_sleep_prompt_skipped_screen_off">Bildschirm ist ausgeschaltet; Schlafbestätigungsdialog übersprungen</string>
+    <string name="diag_log_phone_still_showing_prompt">Telefon war %1$d ms ruhig; Schlafbestätigungsdialog wird angezeigt</string>
 </resources>
