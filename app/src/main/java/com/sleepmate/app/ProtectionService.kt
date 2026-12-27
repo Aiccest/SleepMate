@@ -1349,7 +1349,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     SelectedAppForegroundState.NOT_VISIBLE -> getString(R.string.diag_value_selected_state_not_visible)
                     SelectedAppForegroundState.UNKNOWN -> getString(R.string.diag_value_selected_state_unknown)
                 },
-                "target_app_visible" to (targetAppForeground?.toString() ?: "unknown"),
+                "target_app_visible" to targetAppForeground,
                 "stopped_event_diagnostic_windows" to stoppedDiagnosticSnapshot
             )
         )
@@ -3943,7 +3943,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             arguments = mapOf(
                 "delay_ms" to delayMs.coerceAtLeast(0L),
                 "require_idle" to requireIdle,
-                "target_app_visible" to (targetAppForeground?.toString() ?: "unknown"),
+                "target_app_visible" to targetAppForeground,
                 "screen_interactive" to screenInteractive
             )
         )
@@ -4463,7 +4463,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         delay(MEDIA_PAUSE_SETTLE_MS)
         val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         Log.i(TAG, "返回桌面诊断：已确认睡眠；当前前台=$lastForegroundPackage；目标应用在前台=$targetAppForeground")
-        SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.PROTECTION_EXECUTION_STARTED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "确认睡眠；当前前台=$lastForegroundPackage；目标应用前台=$targetAppForeground", arguments = mapOf("last_foreground_package" to (lastForegroundPackage ?: ""), "target_app_visible" to (targetAppForeground?.toString() ?: "unknown")))
+        SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.PROTECTION_EXECUTION_STARTED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("last_foreground_package" to (lastForegroundPackage ?: ""), "target_app_visible" to targetAppForeground))
 
         val homeIntent = Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_HOME)
