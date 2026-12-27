@@ -465,4 +465,11 @@
     <string name="diag_value_selected_state_unknown">不明</string>
     <string name="diag_value_none_or_unknown">なし／不明</string>
     <string name="diag_value_selected_app_snapshot">%1$s（%2$s）</string>
+    <string name="diag_value_foreground_reason_monitor_loop_failed">フォアグラウンド監視ループのエラー：%1$s</string>
+    <string name="diag_value_foreground_reason_unlock_recheck">ロック解除後に選択したアプリの状態を再確認</string>
+    <string name="diag_value_foreground_reason_device_locked">端末はまだロックされています</string>
+    <string name="diag_value_foreground_reason_history_retry_wait">フォアグラウンド履歴の復元はまだ再試行間隔内です</string>
+    <string name="diag_value_foreground_reason_history_no_active_page">フォアグラウンド履歴の再生後、確認可能なアクティブ Activity がありません</string>
+    <string name="diag_value_foreground_reason_no_visible_activity">確認可能な表示中 Activity がありません（%1$s）</string>
+    <string name="diag_value_foreground_reason_preserve_event_state">；イベント状態とクエリアンカーを保持</string>
 </resources>
