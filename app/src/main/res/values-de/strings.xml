@@ -465,4 +465,11 @@
     <string name="diag_value_selected_state_unknown">Unbekannt</string>
     <string name="diag_value_none_or_unknown">Keine/Unbekannt</string>
     <string name="diag_value_selected_app_snapshot">%1$s (%2$s)</string>
+    <string name="diag_value_foreground_reason_monitor_loop_failed">Fehler in der Vordergrundüberwachungsschleife: %1$s</string>
+    <string name="diag_value_foreground_reason_unlock_recheck">Status der ausgewählten App nach dem Entsperren erneut prüfen</string>
+    <string name="diag_value_foreground_reason_device_locked">Gerät ist weiterhin gesperrt</string>
+    <string name="diag_value_foreground_reason_history_retry_wait">Die Wiederherstellung des Vordergrundverlaufs befindet sich noch im Wiederholungsintervall</string>
+    <string name="diag_value_foreground_reason_history_no_active_page">Nach der Wiedergabe des Vordergrundverlaufs ist keine bestätigbare aktive Activity vorhanden</string>
+    <string name="diag_value_foreground_reason_no_visible_activity">Keine bestätigbare sichtbare Activity (%1$s)</string>
+    <string name="diag_value_foreground_reason_preserve_event_state">; Ereignisstatus und Abfrageanker bleiben erhalten</string>
 </resources>
