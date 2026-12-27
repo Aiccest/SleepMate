@@ -479,4 +479,5 @@
     <string name="diag_value_motion_reason_magnitude">加速度の大きさが変化</string>
     <string name="diag_value_motion_reason_orientation">端末の向きが変化</string>
     <string name="diag_value_motion_reason_still">静止</string>
+    <string name="diag_arg_reentry_gate_waits_for_visibility_change">再入場ゲートは選択したアプリの表示状態の変化を待機</string>
 </resources>
