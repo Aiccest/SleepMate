@@ -4676,7 +4676,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             this,
             eventId = DiagnosticEventIds.MOTION_SENSOR_ACCURACY_CHANGED,
             category = DiagnosticEventCategories.MOTION_SENSOR,
-            message = "motion sensor accuracy changed reliable=$reliable status=$accuracy; stillness continuity reset",
+            message = "",
             arguments = mapOf(
                 "reliable" to reliable,
                 "accuracy_status" to accuracy,
