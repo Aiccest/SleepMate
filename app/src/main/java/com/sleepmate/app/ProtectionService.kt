@@ -3973,11 +3973,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         eventId = DiagnosticEventIds.WAITING_FOR_FULL_DETECTION_INTERVAL,
                         category = DiagnosticEventCategories.DETECTION_SCHEDULE,
                         message = "",
-                        arguments = mapOf("remaining_wait_ms" to remainingMs)
-                    )
-                    SleepMateLog.addVerbose(
-                        this@ProtectionService,
-                        "full idle interval not reached; idleForMs=$idleFor remainingMs=$remainingMs; sensor registration deferred"
+                        arguments = mapOf("remaining_wait_ms" to remainingMs, "idle_duration_ms" to idleFor)
                     )
                     scheduleDetection(remainingMs, requireIdle = true)
                     return@launch
@@ -3999,14 +3995,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 )
             }
             if (!isMotionSensorRegistrationUsable(sensorRegistered, sensorRegisteredAtElapsedMs)) {
-                SleepMateLog.record(this@ProtectionService, "完整检测间隔已满足；开始注册运动传感器")
                 registerMotionSensor()
                 if (!isMotionSensorRegistrationUsable(sensorRegistered, sensorRegisteredAtElapsedMs)) {
                     val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
-                    SleepMateLog.record(
-                        this@ProtectionService,
-                        "motion sensor registration unavailable; retrying after configured interval=" + retryIntervalMs + "ms"
-                    )
                     SleepMateLog.addStructured(
                         this@ProtectionService,
                         eventId = DiagnosticEventIds.MOTION_SENSOR_UNAVAILABLE_RETRY_SCHEDULED,
@@ -4034,10 +4025,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (!sensorSampleIsFresh) {
                 if (lastSensorEventAtElapsedMs == 0L && sensorRegistrationAgeMs <= SENSOR_INITIAL_SAMPLE_TIMEOUT_MS) {
                     val remainingSampleWaitMs = SENSOR_INITIAL_SAMPLE_TIMEOUT_MS - sensorRegistrationAgeMs
-                    SleepMateLog.record(
-                        this@ProtectionService,
-                        "waiting for first accelerometer sample; registrationAgeMs=$sensorRegistrationAgeMs remainingMs=$remainingSampleWaitMs"
-                    )
                     SleepMateLog.addStructured(
                         this@ProtectionService,
                         eventId = DiagnosticEventIds.WAITING_FOR_FIRST_MOTION_SAMPLE,
@@ -4051,17 +4038,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     scheduleDetection(remainingSampleWaitMs.coerceAtLeast(250L), requireIdle)
                     return@launch
                 }
-                SleepMateLog.record(
-                    this@ProtectionService,
-                    "motion sensor sampling invalid; fresh=$sensorSampleIsFresh registrationAgeMs=$sensorRegistrationAgeMs " +
-                        "registeredAt=$sensorRegisteredAtElapsedMs lastEventAt=$lastSensorEventAtElapsedMs now=$now"
-                )
                 val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
                 unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_sample_invalid))
-                SleepMateLog.record(
-                    this@ProtectionService,
-                    "motion sensor sampling invalid; retrying after configured interval=" + retryIntervalMs + "ms"
-                )
                 SleepMateLog.addStructured(
                     this@ProtectionService,
                     eventId = DiagnosticEventIds.MOTION_SENSOR_SAMPLE_INVALID_RETRY_SCHEDULED,
@@ -4071,6 +4049,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         "sensor_sample_fresh" to sensorSampleIsFresh,
                         "registration_age_ms" to sensorRegistrationAgeMs,
                         "last_sensor_event_elapsed_ms" to lastSensorEventAtElapsedMs,
+                        "sensor_registered_at_elapsed_ms" to sensorRegisteredAtElapsedMs,
+                        "sensor_check_timestamp_ms" to now,
                         "retry_interval_ms" to retryIntervalMs
                     )
                 )
