@@ -457,4 +457,12 @@
     <string name="diag_value_monitor_reason_app_reopened">アプリを再度開いた</string>
     <string name="diag_value_monitor_reason_service_recovery">サービスの復旧またはアプリ選択の変更</string>
     <string name="diag_value_monitor_reason_task_removed">最近使ったアプリからアプリを削除</string>
+    <string name="diag_value_monitor_action_restart">フォアグラウンド監視を再起動</string>
+    <string name="diag_value_monitor_action_start_missing_monitor">停止中のフォアグラウンド監視を開始</string>
+    <string name="diag_value_selected_state_foreground">フォアグラウンド</string>
+    <string name="diag_value_selected_state_visible_not_foreground">表示中・非フォアグラウンド</string>
+    <string name="diag_value_selected_state_not_visible">非表示</string>
+    <string name="diag_value_selected_state_unknown">不明</string>
+    <string name="diag_value_none_or_unknown">なし／不明</string>
+    <string name="diag_value_selected_app_snapshot">%1$s（%2$s）</string>
 </resources>
