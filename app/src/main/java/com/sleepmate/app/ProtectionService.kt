@@ -1250,7 +1250,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 .joinToString(",")
             val reason = getString(R.string.diag_value_foreground_reason_no_visible_activity, resumedPackages) + getString(R.string.diag_value_foreground_reason_preserve_event_state)
             markForegroundStateUnknown(
-                reason = "$reason；保留事件状态与查询锚点",
+                reason = reason,
                 notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING,
                 preserveUsageEventState = true
             )
