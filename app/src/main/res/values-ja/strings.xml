@@ -424,4 +424,6 @@
     <string name="diag_event_recovery_notice_failed">保護の復旧通知を公開できませんでした</string>
     <string name="diag_arg_previous_created_elapsed">前回のインスタンス作成時の経過時間</string>
     <string name="diag_arg_pid_changed">プロセスIDが変わったか</string>
+    <string name="diag_arg_previous_instance">前回のサービスインスタンスID</string>
+    <string name="diag_arg_previous_pid">前回のプロセスID</string>
 </resources>

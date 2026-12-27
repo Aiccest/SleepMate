@@ -424,4 +424,6 @@
     <string name="diag_event_recovery_notice_failed">Failed to publish the protection recovery notification</string>
     <string name="diag_arg_previous_created_elapsed">Previous instance creation elapsed time</string>
     <string name="diag_arg_pid_changed">Process ID changed</string>
+    <string name="diag_arg_previous_instance">Previous service instance ID</string>
+    <string name="diag_arg_previous_pid">Previous process ID</string>
 </resources>

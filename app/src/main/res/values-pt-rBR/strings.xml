@@ -424,4 +424,6 @@
     <string name="diag_event_recovery_notice_failed">Falha ao publicar a notificação de recuperação da proteção</string>
     <string name="diag_arg_previous_created_elapsed">Tempo decorrido na criação da instância anterior</string>
     <string name="diag_arg_pid_changed">O ID do processo mudou?</string>
+    <string name="diag_arg_previous_instance">ID da instância anterior do serviço</string>
+    <string name="diag_arg_previous_pid">ID do processo anterior</string>
 </resources>

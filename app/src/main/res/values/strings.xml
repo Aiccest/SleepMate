@@ -439,4 +439,6 @@
     <string name="diag_event_recovery_notice_failed">保护恢复通知发布失败</string>
     <string name="diag_arg_previous_created_elapsed">上一个服务实例创建时的系统运行时长</string>
     <string name="diag_arg_pid_changed">进程编号是否变化</string>
+    <string name="diag_arg_previous_instance">上一个服务实例编号</string>
+    <string name="diag_arg_previous_pid">上一个进程编号</string>
 </resources>
