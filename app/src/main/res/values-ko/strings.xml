@@ -479,4 +479,5 @@
     <string name="diag_value_motion_reason_magnitude">가속도 크기 변경</string>
     <string name="diag_value_motion_reason_orientation">기기 방향 변경</string>
     <string name="diag_value_motion_reason_still">정지 상태</string>
+    <string name="diag_arg_reentry_gate_waits_for_visibility_change">재진입 게이트가 선택한 앱의 표시 상태 변경을 기다림</string>
 </resources>
