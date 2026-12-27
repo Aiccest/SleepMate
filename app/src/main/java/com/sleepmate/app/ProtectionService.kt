@@ -245,7 +245,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // package is no longer authoritative. Never keep sensor work
             // running on the basis of that stale snapshot.
             markForegroundStateUnknown(
-                reason = "前台监测循环异常：${error.javaClass.simpleName}",
+                reason = getString(R.string.diag_value_foreground_reason_monitor_loop_failed, error.javaClass.simpleName),
                 notificationReason = ProtectionNotice.ForegroundUnknownReason.RETRYING
             )
         },
@@ -379,7 +379,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         },
                         markForegroundUnknown = {
                             markForegroundStateUnknown(
-                                reason = "用户解锁后重新确认所选应用状态",
+                                reason = getString(R.string.diag_value_foreground_reason_unlock_recheck),
                                 preserveUsageEventState = true
                             )
                         },
@@ -753,7 +753,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         if (isKeyguardLockedSafely()) {
             markForegroundStateUnknown(
-                reason = "设备仍处于锁屏状态",
+                reason = getString(R.string.diag_value_foreground_reason_device_locked),
                 resetRecoveryThrottle = true,
                 notificationReason = ProtectionNotice.ForegroundUnknownReason.WAITING_FOR_UNLOCK
             )
@@ -934,7 +934,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 nowElapsedMs - lastInitialUsageRecoveryAttemptElapsedMs < INITIAL_USAGE_RECOVERY_RETRY_MS
             ) {
                 markForegroundStateUnknown(
-                    reason = "前台历史恢复仍处于重试间隔内",
+                    reason = getString(R.string.diag_value_foreground_reason_history_retry_wait),
                     notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING
                 )
                 return false
@@ -1015,7 +1015,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     )
                 )
                 markForegroundStateUnknown(
-                    reason = "前台历史回放后仍没有可确认的活动页面",
+                    reason = getString(R.string.diag_value_foreground_reason_history_no_active_page),
                     notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING
                 )
                 // The successful replay is a valid continuation point even when it
@@ -1248,7 +1248,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 .distinct()
                 .sorted()
                 .joinToString(",")
-            val reason = "当前没有可确认的可见Activity（$resumedPackages）"
+            val reason = getString(R.string.diag_value_foreground_reason_no_visible_activity, resumedPackages) + getString(R.string.diag_value_foreground_reason_preserve_event_state)
             markForegroundStateUnknown(
                 reason = "$reason；保留事件状态与查询锚点",
                 notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING,
