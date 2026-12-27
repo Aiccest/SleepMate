@@ -441,4 +441,11 @@
     <string name="diag_arg_pid_changed">进程编号是否变化</string>
     <string name="diag_arg_previous_instance">上一个服务实例编号</string>
     <string name="diag_arg_previous_pid">上一个进程编号</string>
+    <string name="diag_event_service_task_removed">SleepMate 从最近任务列表中被移除</string>
+    <string name="diag_event_service_task_removal_recovery_requested">最近任务移除后已请求恢复保护服务</string>
+    <string name="diag_event_service_task_removal_recovery_failed">最近任务移除后保护服务恢复启动失败</string>
+    <string name="diag_event_service_bound">保护服务已绑定</string>
+    <string name="diag_event_service_unbound">保护服务已解除绑定</string>
+    <string name="diag_event_protection_execution_unhandled_failure">保护执行发生未处理异常</string>
+    <string name="diag_arg_root_action">任务根 Intent 动作</string>
 </resources>

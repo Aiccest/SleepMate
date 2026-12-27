@@ -4373,9 +4373,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 triggered.set(false)
                 val failure = "${e.javaClass.simpleName}: ${e.message ?: "no message"}"
                 try {
-                    SleepMateLog.addCritical(
+                    SleepMateLog.addStructuredCritical(
                         this@ProtectionService,
-                        "保护执行发生未处理异常；已解除睡眠省电执行状态；failure=$failure"
+                        eventId = DiagnosticEventIds.PROTECTION_EXECUTION_UNHANDLED_FAILURE,
+                        category = DiagnosticEventCategories.PROTECTION_EXECUTION,
+                        message = "",
+                        arguments = mapOf(
+                            "exception_class" to e.javaClass.simpleName,
+                            "exception_message" to e.message
+                        )
                     )
                     Log.e(TAG, "保护流程发生未处理异常；将按正常检测间隔恢复", e)
                 } catch (_: Exception) {
@@ -4697,9 +4703,24 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     override fun onTaskRemoved(rootIntent: Intent?) {
         val protectionDesired = isProtectionDesired(this)
         val serviceRunning = running.value
-        SleepMateLog.addCritical(
+        SleepMateLog.addStructuredCritical(
             this,
-            "SleepMate最近任务被划掉；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；startAction=$lastStartAction；startId=$lastStartId；期望保持开启=$protectionDesired；服务运行中=$serviceRunning；监测循环活动=${foregroundMonitor.isActive}；屏幕亮起=$screenInteractive；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage；rootAction=${rootIntent?.action}"
+            eventId = DiagnosticEventIds.SERVICE_TASK_REMOVED,
+            category = DiagnosticEventCategories.LIFECYCLE,
+            message = "",
+            arguments = mapOf(
+                "instance_id" to System.identityHashCode(this),
+                "pid" to Process.myPid(),
+                "action" to lastStartAction,
+                "start_id" to lastStartId,
+                "protection_desired" to protectionDesired,
+                "running" to serviceRunning,
+                "monitor_active" to foregroundMonitor.isActive,
+                "screen_interactive" to screenInteractive,
+                "target_app_visible" to targetAppForeground,
+                "last_foreground_package" to lastForegroundPackage,
+                "root_action" to rootIntent?.action
+            )
         )
         if (protectionDesired && serviceRunning && screenInteractive) {
             reconcileForegroundMonitor("最近任务移除")
@@ -4710,14 +4731,28 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // instance. Submit a real start request here instead of relying only
                 // on that instance's delayed onCreate fallback.
                 requestServiceStart(this, ACTION_RECOVER)
-                SleepMateLog.addCritical(
+                SleepMateLog.addStructuredCritical(
                     this,
-                    "最近任务移除后已提交保护服务恢复启动；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；action=$ACTION_RECOVER"
+                    eventId = DiagnosticEventIds.SERVICE_TASK_REMOVAL_RECOVERY_REQUESTED,
+                    category = DiagnosticEventCategories.LIFECYCLE,
+                    message = "",
+                    arguments = mapOf(
+                        "instance_id" to System.identityHashCode(this),
+                        "pid" to Process.myPid(),
+                        "action" to ACTION_RECOVER
+                    )
                 )
             } catch (error: Exception) {
-                SleepMateLog.addCritical(
+                SleepMateLog.addStructuredCritical(
                     this,
-                    "最近任务移除后保护服务恢复启动失败；instance=${System.identityHashCode(this)}；异常=${error.javaClass.simpleName}:${error.message}"
+                    eventId = DiagnosticEventIds.SERVICE_TASK_REMOVAL_RECOVERY_FAILED,
+                    category = DiagnosticEventCategories.LIFECYCLE,
+                    message = "",
+                    arguments = mapOf(
+                        "instance_id" to System.identityHashCode(this),
+                        "exception_class" to error.javaClass.simpleName,
+                        "exception_message" to error.message
+                    )
                 )
                 // If Android rejects the background FGS start, keep a normal
                 // recovery notice visible instead of silently losing all status.
@@ -4957,18 +4992,36 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     override fun onBind(intent: Intent): IBinder? {
         super.onBind(intent)
         if (!runtimeInitialized) initializeRuntimeIfNeeded()
-        SleepMateLog.addCritical(
+        SleepMateLog.addStructuredCritical(
             this,
-            "保护服务 onBind；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；action=${intent.action}；实例创建后=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；已有启动命令=$lastStartId"
+            eventId = DiagnosticEventIds.SERVICE_BOUND,
+            category = DiagnosticEventCategories.LIFECYCLE,
+            message = "",
+            arguments = mapOf(
+                "instance_id" to System.identityHashCode(this),
+                "pid" to Process.myPid(),
+                "action" to intent.action,
+                "elapsed_realtime_ms" to SystemClock.elapsedRealtime() - serviceCreatedAtElapsed,
+                "start_id" to lastStartId
+            )
         )
         return experimentBinder
     }
 
     override fun onUnbind(intent: Intent): Boolean {
         experimentLifecycleOwner?.let(experimentBinder::detachObserver)
-        SleepMateLog.addCritical(
+        SleepMateLog.addStructuredCritical(
             this,
-            "保护服务 onUnbind；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；action=${intent.action}；实例创建后=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；已有启动命令=$lastStartId"
+            eventId = DiagnosticEventIds.SERVICE_UNBOUND,
+            category = DiagnosticEventCategories.LIFECYCLE,
+            message = "",
+            arguments = mapOf(
+                "instance_id" to System.identityHashCode(this),
+                "pid" to Process.myPid(),
+                "action" to intent.action,
+                "elapsed_realtime_ms" to SystemClock.elapsedRealtime() - serviceCreatedAtElapsed,
+                "start_id" to lastStartId
+            )
         )
         return super.onUnbind(intent)
     }

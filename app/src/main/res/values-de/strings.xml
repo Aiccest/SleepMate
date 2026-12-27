@@ -426,4 +426,11 @@
     <string name="diag_arg_pid_changed">Prozess-ID geändert</string>
     <string name="diag_arg_previous_instance">ID der vorherigen Dienstinstanz</string>
     <string name="diag_arg_previous_pid">Vorherige Prozess-ID</string>
+    <string name="diag_event_service_task_removed">SleepMate wurde aus der Liste der zuletzt verwendeten Apps entfernt</string>
+    <string name="diag_event_service_task_removal_recovery_requested">Wiederherstellung des Schutzdienstes nach Entfernen aus den zuletzt verwendeten Apps angefordert</string>
+    <string name="diag_event_service_task_removal_recovery_failed">Wiederherstellungsstart des Schutzdienstes nach Entfernen aus den zuletzt verwendeten Apps fehlgeschlagen</string>
+    <string name="diag_event_service_bound">Schutzdienst gebunden</string>
+    <string name="diag_event_service_unbound">Bindung des Schutzdienstes aufgehoben</string>
+    <string name="diag_event_protection_execution_unhandled_failure">Unbehandelte Ausnahme während der Schutzausführung</string>
+    <string name="diag_arg_root_action">Aktion des Root-Intents</string>
 </resources>
