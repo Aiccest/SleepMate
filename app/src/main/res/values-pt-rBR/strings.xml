@@ -433,4 +433,17 @@
     <string name="diag_event_service_unbound">Serviço de proteção desvinculado</string>
     <string name="diag_event_protection_execution_unhandled_failure">Exceção não tratada durante a execução da proteção</string>
     <string name="diag_arg_root_action">Ação do intent raiz</string>
+    <string name="diag_event_service_start_recovery_request_reissued">Solicitação de início da recuperação reenviada</string>
+    <string name="diag_event_service_start_recovery_request_failed">Falha ao reenviar a solicitação de início da recuperação</string>
+    <string name="diag_event_service_start_command_completed">Comando de início do serviço concluído</string>
+    <string name="diag_event_foreground_monitor_reconciliation">Reconciliação do ciclo de monitoramento em primeiro plano</string>
+    <string name="diag_event_selected_app_configuration_read_failed">Falha ao ler a configuração dos apps selecionados</string>
+    <string name="diag_event_usage_events_clock_rollback">O retrocesso do relógio do sistema invalidou a janela de consulta de eventos</string>
+    <string name="diag_event_usage_events_duplicate_skipped">Evento de uso duplicado ignorado</string>
+    <string name="diag_arg_service_recreation">Recriação do serviço</string>
+    <string name="diag_arg_foreground_promotion_duration_ms">Duração da promoção para primeiro plano</string>
+    <string name="diag_arg_service_creation_elapsed_ms">Tempo decorrido desde a criação do serviço</string>
+    <string name="diag_arg_detection_paused">Detecção pausada</string>
+    <string name="diag_arg_last_query_timestamp_ms">Data e hora da consulta anterior</string>
+    <string name="diag_arg_query_start_timestamp_ms">Data e hora de início da consulta</string>
 </resources>

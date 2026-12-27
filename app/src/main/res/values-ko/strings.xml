@@ -433,4 +433,17 @@
     <string name="diag_event_service_unbound">보호 서비스 바인딩 해제됨</string>
     <string name="diag_event_protection_execution_unhandled_failure">보호 실행 중 처리되지 않은 예외 발생</string>
     <string name="diag_arg_root_action">루트 Intent 동작</string>
+    <string name="diag_event_service_start_recovery_request_reissued">서비스 복구 시작 요청 재전송됨</string>
+    <string name="diag_event_service_start_recovery_request_failed">서비스 복구 시작 요청 실패</string>
+    <string name="diag_event_service_start_command_completed">서비스 시작 명령 처리 완료</string>
+    <string name="diag_event_foreground_monitor_reconciliation">포그라운드 모니터링 루프 조정</string>
+    <string name="diag_event_selected_app_configuration_read_failed">선택한 앱 설정 읽기 실패</string>
+    <string name="diag_event_usage_events_clock_rollback">시스템 시각이 뒤로 이동해 이벤트 조회 구간이 무효화됨</string>
+    <string name="diag_event_usage_events_duplicate_skipped">중복된 사용 기록 이벤트 건너뜀</string>
+    <string name="diag_arg_service_recreation">서비스 재생성</string>
+    <string name="diag_arg_foreground_promotion_duration_ms">포그라운드 승격 소요 시간</string>
+    <string name="diag_arg_service_creation_elapsed_ms">서비스 생성 후 경과 시간</string>
+    <string name="diag_arg_detection_paused">감지 일시 중지됨</string>
+    <string name="diag_arg_last_query_timestamp_ms">이전 조회 시각</string>
+    <string name="diag_arg_query_start_timestamp_ms">조회 시작 시각</string>
 </resources>

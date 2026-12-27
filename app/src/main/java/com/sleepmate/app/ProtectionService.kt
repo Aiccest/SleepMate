@@ -421,17 +421,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     isProtectionDesired(this) &&
                     !running.value
                 ) {
-                    SleepMateLog.addCritical(
-                        this,
-                        "服务实例创建250毫秒后仍未收到启动命令；期望保持开启=true；补发RECOVER请求"
-                    )
+                    SleepMateLog.addStructuredCritical(this, eventId = DiagnosticEventIds.SERVICE_START_RECOVERY_REQUEST_REISSUED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("elapsed_realtime_ms" to 250L, "protection_desired" to true, "start_id" to lastStartId))
                     try {
                         requestServiceStart(this, ACTION_RECOVER)
                     } catch (error: Exception) {
-                        SleepMateLog.addCritical(
-                            this,
-                            "实例创建后的RECOVER补发失败：${error.javaClass.simpleName}: ${error.message}"
-                        )
+                        SleepMateLog.addStructuredCritical(this, eventId = DiagnosticEventIds.SERVICE_START_RECOVERY_REQUEST_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
                         Log.e(TAG, "延迟服务恢复请求失败", error)
                     }
                 }
@@ -645,10 +639,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         scope.launch(Dispatchers.IO) {
             recordServiceCreationDiagnostics()
-            SleepMateLog.add(
-                this@ProtectionService,
-                "onStartCommand已完成前台提升；instance=${System.identityHashCode(this@ProtectionService)}；pid=${Process.myPid()}；startId=$startId；action=$lastStartAction；服务重建=$isServiceRecreation；onStartCommand到startForeground耗时=${foregroundPromotionElapsedMs}毫秒；服务实例创建后耗时=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；监测循环活动=${foregroundMonitor.isActive}"
-            )
+            SleepMateLog.addStructured(this@ProtectionService, eventId = DiagnosticEventIds.SERVICE_START_COMMAND_COMPLETED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("instance_id" to System.identityHashCode(this@ProtectionService), "pid" to Process.myPid(), "start_id" to startId, "action" to lastStartAction, "service_recreation" to isServiceRecreation, "foreground_promotion_duration_ms" to foregroundPromotionElapsedMs, "service_creation_elapsed_ms" to (SystemClock.elapsedRealtime() - serviceCreatedAtElapsed), "monitor_active" to foregroundMonitor.isActive))
         }
         return START_STICKY
     }
@@ -683,15 +674,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // immediate fresh poll by cancelling the active loop.
             if (!restartIfActive) return
             foregroundMonitor.stop()
-            SleepMateLog.add(
-                this,
-                "生命周期恢复请求触发前台监测重新刷新；原因=$reason；instance=${System.identityHashCode(this)}"
-            )
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.FOREGROUND_MONITOR_RECONCILIATION, category = DiagnosticEventCategories.FOREGROUND_MONITOR, message = "", arguments = mapOf("action" to "restart", "reason" to reason, "instance_id" to System.identityHashCode(this)))
         } else {
-            SleepMateLog.addCritical(
-                this,
-                "服务仍在前台但监测循环未运行；重新启动监测；原因=$reason；instance=${System.identityHashCode(this)}"
-            )
+            SleepMateLog.addStructuredCritical(this, eventId = DiagnosticEventIds.FOREGROUND_MONITOR_RECONCILIATION, category = DiagnosticEventCategories.FOREGROUND_MONITOR, message = "", arguments = mapOf("action" to "start_missing_monitor", "reason" to reason, "instance_id" to System.identityHashCode(this)))
         }
         startForegroundMonitor()
     }
@@ -747,10 +732,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val selected = try {
             MediaAppPreferences.getSelectedPackages(this)
         } catch (error: Exception) {
-            SleepMateLog.add(
-                this,
-                "所选应用配置读取失败：${error.javaClass.simpleName}: ${error.message}；前台状态转为未知，暂停检测并稍后重试"
-            )
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.SELECTED_APP_CONFIGURATION_READ_FAILED, category = DiagnosticEventCategories.FOREGROUND_STATE, message = "", arguments = mapOf("exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: ""), "selected_foreground_state" to "UNKNOWN", "detection_paused" to true))
             Log.e(TAG, "读取所选监测应用配置失败", error)
             markForegroundStateUnknown("所选应用配置读取异常")
             return false
@@ -800,10 +782,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 USAGE_EVENT_OVERLAP_MS
             )
         ) {
-            SleepMateLog.add(
-                this,
-                "检测到系统时间回拨导致UsageEvents查询窗口失效；前台状态转为未知并重新恢复历史"
-            )
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.USAGE_EVENTS_CLOCK_ROLLBACK, category = DiagnosticEventCategories.FOREGROUND_QUERY, message = "", arguments = mapOf("last_query_timestamp_ms" to lastUsageEventQueryAt, "overlap_window_ms" to USAGE_EVENT_OVERLAP_MS, "selected_foreground_state" to "UNKNOWN"))
             markForegroundStateUnknown("系统时间回拨导致UsageEvents时间线中断")
             return false
         }
@@ -1116,10 +1095,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         else -> item.eventType.toString()
                     }
                     if (item.packageName in selected) {
-                        SleepMateLog.add(
-                            this,
-                            "UsageEvents重叠去重跳过：t=${item.timestamp}；type=$duplicateEventType；event=${item.packageName}/${className ?: "<null>"}；queryStart=$deduplicationWindowStart"
-                        )
+                        SleepMateLog.addStructuredVerbose(this, eventId = DiagnosticEventIds.USAGE_EVENTS_DUPLICATE_SKIPPED, category = DiagnosticEventCategories.FOREGROUND_QUERY, message = "", arguments = mapOf("event_timestamp_ms" to item.timestamp, "event_type" to duplicateEventType, "package_name" to item.packageName, "activity_class" to (className ?: "<null>"), "query_start_timestamp_ms" to deduplicationWindowStart))
                     }
                     continue
                 }
