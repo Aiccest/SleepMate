@@ -475,4 +475,8 @@
     <string name="diag_value_stopped_window_match">停止ウィンドウの一致：停止キー=%1$s、停止イベント時刻=%2$d、差分=%3$d ms</string>
     <string name="diag_value_stopped_event_details">停止イベントの詳細：Activity キー=%1$s、停止イベント時刻=%2$d、一時停止中の表示状態=%3$s、アクティブウィンドウの置換=%4$s</string>
     <string name="diag_value_correlation_event_details">関連付けの詳細：停止ウィンドウの一致=[%1$s]、関連イベント=%2$s、関連タイプ=%3$s</string>
+    <string name="diag_value_motion_reason_baseline">基準を設定中</string>
+    <string name="diag_value_motion_reason_magnitude">加速度の大きさが変化</string>
+    <string name="diag_value_motion_reason_orientation">端末の向きが変化</string>
+    <string name="diag_value_motion_reason_still">静止</string>
 </resources>
