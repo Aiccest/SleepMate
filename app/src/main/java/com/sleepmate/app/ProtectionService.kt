@@ -1150,7 +1150,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 )
             }
             val diagnosticCorrelation = diagnosticMatches.joinToString(" | ") { (stopKey, window) ->
-                "stopKey=${stopKey.replace('\u0000', '/')},stopT=${window.eventTimeMs},deltaMs=${item.timestamp - window.eventTimeMs}"
+                getString(R.string.diag_value_stopped_window_match, stopKey.replace('\u0000', '/'), window.eventTimeMs, item.timestamp - window.eventTimeMs)
             }
             val selectedVisibleBefore = usageActivityState.visibleActivityKeys.any {
                 it.substringBefore('\u0000') in selected
@@ -1185,12 +1185,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         .filter { it.substringBefore('\u0000') in selected }
                     val latestResumedPackage = latestResumedActivityKey?.substringBefore('\u0000')
                     val stoppedDiagnostic = if (eventTypeName == "STOPPED") {
-                        "；stoppedActivityKey=${activityKey.replace('\u0000', '/')}；stopEventTime=${item.timestamp}；pausedVisibleSnapshot=$pausedVisibleAtStopped；replacedActiveWindow=$replacedStopWindow"
+                        getString(R.string.diag_value_stopped_event_details, activityKey.replace('\u0000', '/'), item.timestamp, pausedVisibleAtStopped, replacedStopWindow)
                     } else {
                         ""
                     }
                     val correlationDiagnostic = if (diagnosticCorrelation.isNotEmpty()) {
-                        "；stoppedWindowMatches=[$diagnosticCorrelation]；correlatedEvent=${item.packageName}/${className ?: "<null>"}；correlatedType=$eventTypeName"
+                        getString(R.string.diag_value_correlation_event_details, diagnosticCorrelation, "${item.packageName}/${className ?: "<null>"}", eventTypeName)
                     } else {
                         ""
                     }
