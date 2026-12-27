@@ -322,7 +322,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     detectionJob?.cancel()
                     detectionJob = null
                     cameraJob?.cancel()
-                    cancelExperimentCamera("屏幕关闭")
+                    cancelExperimentCamera(getString(R.string.diag_value_experiment_cancel_screen_off))
                     experimentRecognition.value = null
                     experimentCameraStatus.value = "摄像头已暂停"
                     synchronized(cameraWindowStateLock) { cameraWindowAcceptingFrames = false; cameraWindowId++ }
@@ -573,7 +573,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // transition. If startForeground throws, callers must not see a live service.
                 running.value = true
                 if (experimentLifecycleOwner != null) {
-                    cancelExperimentCamera("正式保护接管摄像头")
+                    cancelExperimentCamera(getString(R.string.diag_value_experiment_cancel_protection_takeover))
                     experimentCameraJob = null
                     experimentRecognition.value = null
                     experimentCameraStatus.value = "正式保护已启动"
@@ -1861,7 +1861,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private fun cancelExperimentCamera(reason: String) {
         val job = experimentCameraJob ?: return
         if (job.isActive) {
-            SleepMateLog.addExperiment(this, "实验摄像头任务取消；reason=$reason")
+            SleepMateLog.addExperiment(this, getString(R.string.diag_experiment_camera_task_cancelled, reason))
             job.cancel(java.util.concurrent.CancellationException(reason))
         }
     }
@@ -1896,7 +1896,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         // interrupt an active window without changing CAMERA permission.
                         // Keep the experiment session alive and retry while its owner remains active.
                         SleepMateLog.addExperiment(this@ProtectionService,
-                            "实验摄像头窗口失败，5秒后重试：${error.javaClass.simpleName}: ${error.message ?: "no message"}")
+                            getString(R.string.diag_experiment_camera_window_failed_retry, error.javaClass.simpleName, error.message ?: "no message"))
                         experimentRecognition.value = null
                         experimentCameraStatus.value = "摄像头暂不可用，正在等待恢复"
                         delay(5_000L)
@@ -1911,7 +1911,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 throw cancelled
             } catch (error: Exception) {
                 SleepMateLog.addExperiment(this@ProtectionService,
-                    "实验摄像头识别停止：${error.javaClass.simpleName}: ${error.message ?: "no message"}")
+                    getString(R.string.diag_experiment_camera_recognition_stopped, error.javaClass.simpleName, error.message ?: "no message"))
                 experimentRecognition.value = null
                 experimentCameraStatus.value = "摄像头启动或识别失败：${error.javaClass.simpleName}"
             } finally {
@@ -4951,7 +4951,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         fun service(): ProtectionService = this@ProtectionService
         fun attachObserver(owner: LifecycleOwner) {
             if (experimentLifecycleOwner !== owner) {
-                cancelExperimentCamera("实验页观察者被新页面替换")
+                cancelExperimentCamera(getString(R.string.diag_value_experiment_cancel_observer_replaced))
                 experimentCameraJob = null
                 synchronized(cameraWindowStateLock) { cameraWindowAcceptingFrames = false; cameraWindowId++ }
             }
@@ -4965,7 +4965,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (experimentLifecycleOwner !== owner) return
             synchronized(cameraWindowStateLock) { cameraWindowAcceptingFrames = false; cameraWindowId++ }
             experimentLifecycleOwner = null
-            cancelExperimentCamera("实验页停止或解绑")
+            cancelExperimentCamera(getString(R.string.diag_value_experiment_cancel_observer_stopped))
             experimentCameraJob = null
             experimentRecognition.value = null
             experimentCameraStatus.value = "未连接"
