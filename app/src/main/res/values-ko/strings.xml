@@ -504,4 +504,6 @@
     <string name="diag_experiment_camera_task_cancelled">실험 카메라 작업 취소됨; 이유: %1$s</string>
     <string name="diag_experiment_camera_window_failed_retry">실험 카메라 창 실패; 5초 후 재시도: %1$s: %2$s</string>
     <string name="diag_experiment_camera_recognition_stopped">실험 카메라 인식 중지됨: %1$s: %2$s</string>
+    <string name="diag_arg_idle_duration_ms">비활성 지속 시간</string>
+    <string name="diag_arg_sensor_check_timestamp_ms">센서 확인 타임스탬프</string>
 </resources>
