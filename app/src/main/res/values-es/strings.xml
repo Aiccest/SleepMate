@@ -453,4 +453,8 @@
     <string name="diag_arg_raw_event_count">Cantidad de eventos sin procesar</string>
     <string name="diag_arg_lifecycle_event_count">Cantidad de eventos del ciclo de vida</string>
     <string name="diag_arg_recent_lifecycle_events">Muestras recientes de eventos del ciclo de vida</string>
+    <string name="diag_value_monitor_reason_unlock">Volver a comprobar las aplicaciones seleccionadas tras desbloquear el dispositivo</string>
+    <string name="diag_value_monitor_reason_app_reopened">Aplicación abierta de nuevo</string>
+    <string name="diag_value_monitor_reason_service_recovery">Recuperación del servicio o cambio en la selección de aplicaciones</string>
+    <string name="diag_value_monitor_reason_task_removed">Aplicación eliminada de las tareas recientes</string>
 </resources>
