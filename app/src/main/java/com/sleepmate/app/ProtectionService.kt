@@ -403,7 +403,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             this,
             eventId = DiagnosticEventIds.SERVICE_INSTANCE_CREATED,
             category = DiagnosticEventCategories.LIFECYCLE,
-            message = "保护服务 onCreate；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；elapsedRealtime=$serviceCreatedAtElapsed；thread=${Thread.currentThread().name}；说明=单独记录创建时刻，用于区分绑定创建与启动命令交付延迟",
+            message = "",
             arguments = mapOf(
                 "instance_id" to System.identityHashCode(this),
                 "pid" to Process.myPid(),
@@ -512,7 +512,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             this,
             eventId = DiagnosticEventIds.SERVICE_START_COMMAND_RECEIVED,
             category = DiagnosticEventCategories.LIFECYCLE,
-            message = "保护服务 onStartCommand 入口；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；startId=$startId；action=$lastStartAction；flags=$flags；实例创建至命令入口耗时=$creationToStartElapsedMs毫秒；thread=${Thread.currentThread().name}",
+            message = "",
             arguments = mapOf(
                 "instance_id" to System.identityHashCode(this),
                 "pid" to Process.myPid(),
@@ -4756,7 +4756,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.SERVICE_INSTANCE_DESTROYED,
                 category = DiagnosticEventCategories.LIFECYCLE,
-                message = "保护服务 onDestroy；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；服务实例存活=$serviceLifetimeMs毫秒；lastStartAction=$lastStartAction；lastStartId=$lastStartId；期望保持开启=${isProtectionDesired(this)}；监测循环活动=${foregroundMonitor.isActive}；说明=onDestroy本身无法区分系统回收、用户停止或其他销毁原因",
+                message = "",
                 arguments = mapOf(
                     "instance_id" to System.identityHashCode(this),
                     "pid" to Process.myPid(),
