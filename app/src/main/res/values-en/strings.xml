@@ -465,4 +465,11 @@
     <string name="diag_value_selected_state_unknown">Unknown</string>
     <string name="diag_value_none_or_unknown">None/unknown</string>
     <string name="diag_value_selected_app_snapshot">%1$s (%2$s)</string>
+    <string name="diag_value_foreground_reason_monitor_loop_failed">Foreground monitoring loop failed: %1$s</string>
+    <string name="diag_value_foreground_reason_unlock_recheck">Recheck selected app state after device unlock</string>
+    <string name="diag_value_foreground_reason_device_locked">Device is still locked</string>
+    <string name="diag_value_foreground_reason_history_retry_wait">Foreground history recovery is still within the retry interval</string>
+    <string name="diag_value_foreground_reason_history_no_active_page">No confirmable active Activity after foreground history replay</string>
+    <string name="diag_value_foreground_reason_no_visible_activity">No confirmable visible Activity (%1$s)</string>
+    <string name="diag_value_foreground_reason_preserve_event_state">; retaining event state and query anchor</string>
 </resources>
