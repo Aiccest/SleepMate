@@ -385,7 +385,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         },
                         reconcileForeground = {
                             reconcileForegroundMonitor(
-                                reason = "用户解锁后重新确认所选应用",
+                                reason = getString(R.string.diag_value_monitor_reason_unlock),
                                 restartIfActive = true
                             )
                         }
@@ -633,7 +633,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             intent.action == ACTION_SELECTION_CHANGED
         if (requiresImmediateForegroundRefresh) {
             foregroundRefreshGeneration.incrementAndGet()
-            reconcileForegroundMonitor("服务恢复/应用列表变更")
+            reconcileForegroundMonitor(getString(R.string.diag_value_monitor_reason_service_recovery))
         } else {
             startForegroundMonitor()
         }
@@ -4712,7 +4712,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             )
         )
         if (protectionDesired && serviceRunning && screenInteractive) {
-            reconcileForegroundMonitor("最近任务移除")
+            reconcileForegroundMonitor(getString(R.string.diag_value_monitor_reason_task_removed))
         }
         if (shouldRequestTaskRemovalRecovery(protectionDesired, serviceRunning)) {
             try {
@@ -5230,7 +5230,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // again; otherwise request a normal Service recovery.
                 if (running.value) {
                     activeInstance?.reconcileForegroundMonitor(
-                        reason = "重新打开应用",
+                        reason = context.getString(R.string.diag_value_monitor_reason_app_reopened),
                         restartIfActive = false
                     )
                 } else {
