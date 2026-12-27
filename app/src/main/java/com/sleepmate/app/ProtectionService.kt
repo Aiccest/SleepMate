@@ -806,7 +806,21 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     timeoutMs = remainingQueryTimeoutMs,
                     sampleLimit = USAGE_EVENT_LOG_SAMPLE_LIMIT
                 ) { summary ->
-                    SleepMateLog.add(logContext, summary)
+                    SleepMateLog.addStructured(
+                        logContext,
+                        eventId = DiagnosticEventIds.USAGE_EVENTS_QUERY_SUMMARY,
+                        category = DiagnosticEventCategories.FOREGROUND_QUERY,
+                        message = "",
+                        arguments = mapOf(
+                            "query_start_timestamp_ms" to summary.queryStartTimestampMs,
+                            "query_end_timestamp_ms" to summary.queryEndTimestampMs,
+                            "query_call_elapsed_ms" to summary.queryCallElapsedMs,
+                            "event_read_elapsed_ms" to summary.eventReadElapsedMs,
+                            "raw_event_count" to summary.rawEventCount,
+                            "lifecycle_event_count" to summary.lifecycleEventCount,
+                            "recent_lifecycle_events" to summary.recentLifecycleEvents
+                        )
+                    )
                 }
                 queryOutcome to remainingQueryTimeoutMs
             }

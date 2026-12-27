@@ -22,6 +22,7 @@ internal object DiagnosticEventIds {
     const val FOREGROUND_MONITOR_RECONCILIATION = "foreground_monitor_reconciliation"
     const val SELECTED_APP_CONFIGURATION_READ_FAILED = "selected_app_configuration_read_failed"
     const val USAGE_EVENTS_CLOCK_ROLLBACK = "usage_events_clock_rollback"
+    const val USAGE_EVENTS_QUERY_SUMMARY = "usage_events_query_summary"
     const val USAGE_EVENTS_DUPLICATE_SKIPPED = "usage_events_duplicate_skipped"
     const val USAGE_EVENTS_QUERY_RETURNED_NULL = "usage_events_query_returned_null"
     const val USAGE_EVENTS_QUERY_TIMED_OUT = "usage_events_query_timed_out"
@@ -140,6 +141,7 @@ internal object DiagnosticEventCatalog {
         DiagnosticEventDefinition(DiagnosticEventIds.SCREEN_TURNED_ON, DiagnosticEventCategories.SCREEN_STATE),
         DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_INSTANCE_CREATED, DiagnosticEventCategories.LIFECYCLE),
         DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_START_COMMAND_RECEIVED, DiagnosticEventCategories.LIFECYCLE),
+        DiagnosticEventDefinition(DiagnosticEventIds.USAGE_EVENTS_QUERY_SUMMARY, DiagnosticEventCategories.FOREGROUND_QUERY),
         DiagnosticEventDefinition(DiagnosticEventIds.USAGE_EVENTS_QUERY_RETURNED_NULL, DiagnosticEventCategories.FOREGROUND_QUERY),
         DiagnosticEventDefinition(DiagnosticEventIds.USAGE_EVENTS_QUERY_TIMED_OUT, DiagnosticEventCategories.FOREGROUND_QUERY),
         DiagnosticEventDefinition(DiagnosticEventIds.USAGE_EVENTS_QUERY_WORKER_RECOVERED, DiagnosticEventCategories.FOREGROUND_QUERY),
