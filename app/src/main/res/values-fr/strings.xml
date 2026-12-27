@@ -457,4 +457,12 @@
     <string name="diag_value_monitor_reason_app_reopened">Application rouverte</string>
     <string name="diag_value_monitor_reason_service_recovery">Récupération du service ou modification de la sélection d’applications</string>
     <string name="diag_value_monitor_reason_task_removed">Application retirée des tâches récentes</string>
+    <string name="diag_value_monitor_action_restart">Redémarrer la surveillance au premier plan</string>
+    <string name="diag_value_monitor_action_start_missing_monitor">Démarrer la surveillance au premier plan manquante</string>
+    <string name="diag_value_selected_state_foreground">Au premier plan</string>
+    <string name="diag_value_selected_state_visible_not_foreground">Visible, mais pas au premier plan</string>
+    <string name="diag_value_selected_state_not_visible">Non visible</string>
+    <string name="diag_value_selected_state_unknown">Inconnu</string>
+    <string name="diag_value_none_or_unknown">Aucun/inconnu</string>
+    <string name="diag_value_selected_app_snapshot">%1$s (%2$s)</string>
 </resources>
