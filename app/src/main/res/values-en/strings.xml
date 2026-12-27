@@ -475,4 +475,8 @@
     <string name="diag_value_stopped_window_match">Stopped-window match: stop key=%1$s, stop event time=%2$d, delta=%3$d ms</string>
     <string name="diag_value_stopped_event_details">Stopped-event details: Activity key=%1$s; stop event time=%2$d; paused-visible snapshot=%3$s; replaced active window=%4$s</string>
     <string name="diag_value_correlation_event_details">Correlation details: stopped-window matches=[%1$s]; correlated event=%2$s; correlated type=%3$s</string>
+    <string name="diag_value_motion_reason_baseline">Establishing baseline</string>
+    <string name="diag_value_motion_reason_magnitude">Acceleration magnitude changed</string>
+    <string name="diag_value_motion_reason_orientation">Device orientation changed</string>
+    <string name="diag_value_motion_reason_still">Still</string>
 </resources>
