@@ -480,4 +480,21 @@
     <string name="diag_value_motion_reason_orientation">Änderung der Geräteausrichtung</string>
     <string name="diag_value_motion_reason_still">Stillstand</string>
     <string name="diag_arg_reentry_gate_waits_for_visibility_change">Wiedereintrittssperre wartet auf eine Änderung der Sichtbarkeit der ausgewählten App</string>
+    <string name="diag_arg_context">Kontext</string>
+    <string name="diag_value_sensor_unregistration_screen_off">Bildschirm ausgeschaltet; alle Erkennungen pausieren</string>
+    <string name="diag_value_sensor_unregistration_foreground_unknown">Vordergrundstatus unbekannt; neue Erkennung pausieren</string>
+    <string name="diag_value_sensor_unregistration_selected_app_left">Ausgewählte App verlassen; Erkennung pausieren</string>
+    <string name="diag_value_sensor_unregistration_replace_listener">Alten Listener vor der Registrierung eines neuen entfernen</string>
+    <string name="diag_value_sensor_unregistration_keyguard_locked">Gerät ist gesperrt; auf Entsperren warten</string>
+    <string name="diag_value_sensor_unregistration_phone_activity">Gerätebewegung erkannt; weitere %1$d Minuten warten</string>
+    <string name="diag_value_sensor_unregistration_camera_finished">Kameraprüfung beendet; nächste Runde anhand des Ergebnisses planen</string>
+    <string name="diag_value_sensor_unregistration_interval_incomplete">Vollständiges Erkennungsintervall noch nicht erreicht; weiter warten</string>
+    <string name="diag_value_sensor_unregistration_sample_invalid">Bewegungssensordaten ungültig; nach dem konfigurierten Intervall erneut versuchen</string>
+    <string name="diag_value_sensor_unregistration_overlay_permission">Overlay-Berechtigung nicht verfügbar; nach dem konfigurierten Intervall erneut versuchen</string>
+    <string name="diag_value_sensor_unregistration_user_awake">Benutzer hat bestätigt, noch wach zu sein; konfiguriertes Intervall erneut abwarten</string>
+    <string name="diag_value_sensor_unregistration_overlay_failed">Schlafbestätigungs-Overlay konnte nicht angezeigt werden; nach dem konfigurierten Intervall erneut versuchen</string>
+    <string name="diag_value_sensor_unregistration_overlay_shown">Schlafbestätigungs-Overlay angezeigt; auf Benutzerreaktion warten</string>
+    <string name="diag_value_sensor_unregistration_sleep_confirmed">Schlaf bestätigt; Medien pausieren und zum Startbildschirm zurückkehren</string>
+    <string name="diag_value_sensor_unregistration_service_destroyed">Schutzdienst zerstört; Dienst beenden</string>
+    <string name="diag_value_sensor_unregistration_service_cleanup">Zweite Bereinigung während der Zerstörung des Schutzdienstes; Dienst beenden</string>
 </resources>
