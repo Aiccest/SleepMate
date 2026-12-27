@@ -506,4 +506,11 @@
     <string name="diag_experiment_camera_recognition_stopped">実験カメラ認識を停止：%1$s：%2$s</string>
     <string name="diag_arg_idle_duration_ms">静止時間</string>
     <string name="diag_arg_sensor_check_timestamp_ms">センサー確認タイムスタンプ</string>
+    <string name="diag_log_camera_round_started">カメラ分析ラウンドを開始；最大分析時間：%1$d ms</string>
+    <string name="diag_log_camera_round_technical_failure">カメラ分析ウィンドウで技術的なエラーが発生：%1$s</string>
+    <string name="diag_log_camera_sleep_confirmed">カメラの証拠で睡眠を確認：両目が確実に閉じている証拠あり</string>
+    <string name="diag_log_camera_awake_confirmed">両目が開いていることを確認；%1$d 分後に再確認</string>
+    <string name="diag_log_camera_decision_unresolved">カメラ結果を確実に分類できないため、カメラなし確認画面を表示。理由：%1$s</string>
+    <string name="diag_log_sleep_prompt_skipped_screen_off">画面オフのため睡眠確認画面をスキップ</string>
+    <string name="diag_log_phone_still_showing_prompt">端末が %1$d ms 静止；睡眠確認画面を表示</string>
 </resources>
