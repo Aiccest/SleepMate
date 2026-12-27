@@ -504,4 +504,6 @@
     <string name="diag_experiment_camera_task_cancelled">Tarefa da câmera experimental cancelada; motivo: %1$s</string>
     <string name="diag_experiment_camera_window_failed_retry">Falha na janela da câmera experimental; nova tentativa em 5 segundos: %1$s: %2$s</string>
     <string name="diag_experiment_camera_recognition_stopped">Reconhecimento da câmera experimental interrompido: %1$s: %2$s</string>
+    <string name="diag_arg_idle_duration_ms">Duração de inatividade</string>
+    <string name="diag_arg_sensor_check_timestamp_ms">Carimbo de data/hora da verificação do sensor</string>
 </resources>
