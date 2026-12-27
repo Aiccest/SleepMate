@@ -480,4 +480,11 @@
     <string name="diag_value_selected_state_unknown">未知</string>
     <string name="diag_value_none_or_unknown">无/未知</string>
     <string name="diag_value_selected_app_snapshot">%1$s（%2$s）</string>
+    <string name="diag_value_foreground_reason_monitor_loop_failed">前台监测循环异常：%1$s</string>
+    <string name="diag_value_foreground_reason_unlock_recheck">用户解锁后重新确认所选应用状态</string>
+    <string name="diag_value_foreground_reason_device_locked">设备仍处于锁屏状态</string>
+    <string name="diag_value_foreground_reason_history_retry_wait">前台历史恢复仍处于重试间隔内</string>
+    <string name="diag_value_foreground_reason_history_no_active_page">前台历史回放后仍没有可确认的活动页面</string>
+    <string name="diag_value_foreground_reason_no_visible_activity">当前没有可确认的可见 Activity（%1$s）</string>
+    <string name="diag_value_foreground_reason_preserve_event_state">；保留事件状态与查询锚点</string>
 </resources>
