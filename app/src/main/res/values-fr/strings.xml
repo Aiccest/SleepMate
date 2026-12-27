@@ -465,4 +465,11 @@
     <string name="diag_value_selected_state_unknown">Inconnu</string>
     <string name="diag_value_none_or_unknown">Aucun/inconnu</string>
     <string name="diag_value_selected_app_snapshot">%1$s (%2$s)</string>
+    <string name="diag_value_foreground_reason_monitor_loop_failed">Erreur dans la boucle de surveillance au premier plan : %1$s</string>
+    <string name="diag_value_foreground_reason_unlock_recheck">Revérifier l’état des applications sélectionnées après le déverrouillage</string>
+    <string name="diag_value_foreground_reason_device_locked">L’appareil est toujours verrouillé</string>
+    <string name="diag_value_foreground_reason_history_retry_wait">La récupération de l’historique au premier plan est toujours dans l’intervalle de nouvelle tentative</string>
+    <string name="diag_value_foreground_reason_history_no_active_page">Aucune Activity active confirmable après la relecture de l’historique au premier plan</string>
+    <string name="diag_value_foreground_reason_no_visible_activity">Aucune Activity visible confirmable (%1$s)</string>
+    <string name="diag_value_foreground_reason_preserve_event_state"> ; conservation de l’état des événements et du point d’ancrage de la requête</string>
 </resources>
