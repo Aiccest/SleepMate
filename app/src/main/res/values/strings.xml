@@ -487,4 +487,7 @@
     <string name="diag_value_foreground_reason_history_no_active_page">前台历史回放后仍没有可确认的活动页面</string>
     <string name="diag_value_foreground_reason_no_visible_activity">当前没有可确认的可见 Activity（%1$s）</string>
     <string name="diag_value_foreground_reason_preserve_event_state">；保留事件状态与查询锚点</string>
+    <string name="diag_value_stopped_window_match">停止窗口匹配：停止键=%1$s，停止事件时间=%2$d，时间差=%3$d 毫秒</string>
+    <string name="diag_value_stopped_event_details">停止事件详情：Activity 键=%1$s；停止事件时间=%2$d；暂停可见快照=%3$s；替换活动窗口=%4$s</string>
+    <string name="diag_value_correlation_event_details">关联诊断：停止窗口匹配=[%1$s]；关联事件=%2$s；关联类型=%3$s</string>
 </resources>
