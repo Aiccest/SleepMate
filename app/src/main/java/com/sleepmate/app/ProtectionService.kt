@@ -4404,16 +4404,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // Camera evidence and overlay timeout can converge here. Commit the
         // decision exactly once before creating a protection job.
         if (!tryAcquireSleepConfirmation(triggered)) {
-            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.SLEEP_CONFIRMATION_DUPLICATE_IGNORED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "睡眠确认已处理；忽略重复触发 reason=$reason", arguments = mapOf("reason" to reason))
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.SLEEP_CONFIRMATION_DUPLICATE_IGNORED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("reason" to reason))
             return
         }
-        SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.SLEEP_CONFIRMED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "sleep confirmed reason=$reason", arguments = mapOf("reason" to reason))
+        SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.SLEEP_CONFIRMED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("reason" to reason))
         if (!launchProtectionExecution()) {
             // A previous execution can still be in its final completion window
             // after releasing the trigger (for example, HOME-only handling).
             // Do not leave a newly acquired trigger latched without a new job.
             triggered.compareAndSet(true, false)
-            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.SLEEP_CONFIRMATION_IGNORED_EXECUTION_FINISHING, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "保护任务仍在结束；忽略本次重复睡眠确认 reason=$reason", arguments = mapOf("reason" to reason))
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.SLEEP_CONFIRMATION_IGNORED_EXECUTION_FINISHING, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("reason" to reason))
         }
     }
 
@@ -4442,7 +4442,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             this,
                             eventId = DiagnosticEventIds.MEDIA_PAUSE_ATTEMPT_FAILED,
                             category = DiagnosticEventCategories.PROTECTION_EXECUTION,
-                            message = "主动暂停媒体尝试失败：${e.javaClass.simpleName}: ${e.message}；继续返回桌面和锁屏",
+                            message = "",
                             arguments = mapOf("exception_class" to e.javaClass.simpleName, "exception_message" to (e.message ?: ""), "home_and_lock_continue" to true)
                         )
                     }
@@ -4474,7 +4474,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             this,
             eventId = DiagnosticEventIds.HOME_HANDLER_RESOLVED,
             category = DiagnosticEventCategories.PROTECTION_EXECUTION,
-            message = "解析到的默认桌面=$homeHandler",
+            message = "",
             arguments = mapOf("home_component" to (homeHandler?.flattenToString() ?: ""))
         )
 
@@ -4504,13 +4504,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this,
                     eventId = DiagnosticEventIds.HOME_LAUNCH_CANCELLED_BEFORE_REQUEST,
                     category = DiagnosticEventCategories.PROTECTION_EXECUTION,
-                    message = "HOME请求前检测到用户停止保护或执行任务已取消；结束本轮流程",
+                    message = "",
                     arguments = mapOf("home_launch_requested" to false)
                 )
                 return
             }
             Log.i(TAG, "返回桌面诊断：已调用默认桌面跳转且未发生异常")
-            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.HOME_LAUNCH_REQUESTED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "已向默认桌面发送明确组件跳转请求；等待确认前台切换", arguments = mapOf("home_component" to homeHandler.flattenToString()))
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.HOME_LAUNCH_REQUESTED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("home_component" to homeHandler.flattenToString()))
 
             var attemptedConfirmationQuery = false
             for (checkAtMs in listOf(500L, 1_000L)) {
@@ -4547,7 +4547,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this,
                     eventId = DiagnosticEventIds.HOME_CONFIRMATION_CHECK,
                     category = DiagnosticEventCategories.PROTECTION_EXECUTION,
-                    message = message,
+                    message = "",
                     arguments = mapOf(
                         "elapsed_since_home_request_ms" to elapsedAfterQueryMs,
                         "scheduled_checkpoint_ms" to checkAtMs,
@@ -4566,7 +4566,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "返回桌面诊断：返回桌面尝试失败；仍将检查锁屏条件", e)
-            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.HOME_LAUNCH_FAILED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "返回桌面尝试失败：${e.javaClass.simpleName}: ${e.message}；继续检查锁屏条件", arguments = mapOf("exception_class" to e.javaClass.simpleName, "exception_message" to (e.message ?: ""), "lock_check_continues" to true))
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.HOME_LAUNCH_FAILED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("exception_class" to e.javaClass.simpleName, "exception_message" to (e.message ?: ""), "lock_check_continues" to true))
         }
 
         if (!returnedToLauncher) {
@@ -4574,7 +4574,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.HOME_NOT_CONFIRMED_LOCK_CHECK_CONTINUES,
                 category = DiagnosticEventCategories.PROTECTION_EXECUTION,
-                message = "未确认返回桌面；仍按设计继续执行自动锁屏",
+                message = "",
                 arguments = mapOf("home_confirmed" to false, "lock_check_continues" to true)
             )
         } else {
@@ -4582,7 +4582,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.HOME_CONFIRMED,
                 category = DiagnosticEventCategories.PROTECTION_EXECUTION,
-                message = "已确认返回桌面",
+                message = "",
                 arguments = mapOf("home_confirmed" to true)
             )
         }
@@ -4609,7 +4609,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         this,
                         eventId = DiagnosticEventIds.DEVICE_LOCK_CANCELLED_BEFORE_REQUEST,
                         category = DiagnosticEventCategories.PROTECTION_EXECUTION,
-                        message = "最终锁屏前检测到用户停止保护或执行任务已取消；结束本轮流程",
+                        message = "",
                         arguments = mapOf("lock_now_invoked" to false)
                     )
                     return
@@ -4626,11 +4626,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 )
                 return
             }
-            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.DEVICE_LOCK_REQUESTED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "设备管理员锁屏请求已调用", arguments = mapOf("lock_now_invoked" to true))
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.DEVICE_LOCK_REQUESTED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("lock_now_invoked" to true))
             triggered.set(false)
         } catch (e: Exception) {
             Log.e(TAG, "返回桌面诊断：设备管理员锁屏失败", e)
-            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.DEVICE_LOCK_FAILED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "HOME-only睡眠处理：设备管理员锁屏调用失败：${e.javaClass.simpleName}: ${e.message}；保持检测暂停，等待所选应用离开可见范围或从假1变为真1", arguments = mapOf("exception_class" to e.javaClass.simpleName, "exception_message" to (e.message ?: ""), "reentry_gate_armed" to true))
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.DEVICE_LOCK_FAILED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("exception_class" to e.javaClass.simpleName, "exception_message" to (e.message ?: ""), "reentry_gate_armed" to true))
             triggered.set(false)
             postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this))
             updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
@@ -4646,7 +4646,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.MEDIA_PAUSE_KEY_DISPATCHED,
                 category = DiagnosticEventCategories.PROTECTION_EXECUTION,
-                message = "已向Android系统分发MEDIA_PAUSE按键DOWN/UP；是否暂停由系统选中的媒体会话决定",
+                message = "",
                 arguments = mapOf("media_pause_key_down_dispatched" to true, "media_pause_key_up_dispatched" to true, "playback_pause_confirmed" to false)
             )
         } catch (error: Exception) {
@@ -4654,7 +4654,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.MEDIA_PAUSE_DISPATCH_FAILED,
                 category = DiagnosticEventCategories.PROTECTION_EXECUTION,
-                message = "AudioManager媒体暂停请求失败：${error.javaClass.simpleName}: ${error.message ?: "no message"}",
+                message = "",
                 arguments = mapOf("exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: ""))
             )
         }
