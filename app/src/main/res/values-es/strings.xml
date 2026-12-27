@@ -457,4 +457,12 @@
     <string name="diag_value_monitor_reason_app_reopened">Aplicación abierta de nuevo</string>
     <string name="diag_value_monitor_reason_service_recovery">Recuperación del servicio o cambio en la selección de aplicaciones</string>
     <string name="diag_value_monitor_reason_task_removed">Aplicación eliminada de las tareas recientes</string>
+    <string name="diag_value_monitor_action_restart">Reiniciar la supervisión en primer plano</string>
+    <string name="diag_value_monitor_action_start_missing_monitor">Iniciar la supervisión en primer plano que falta</string>
+    <string name="diag_value_selected_state_foreground">En primer plano</string>
+    <string name="diag_value_selected_state_visible_not_foreground">Visible, no está en primer plano</string>
+    <string name="diag_value_selected_state_not_visible">No visible</string>
+    <string name="diag_value_selected_state_unknown">Desconocido</string>
+    <string name="diag_value_none_or_unknown">Ninguno/desconocido</string>
+    <string name="diag_value_selected_app_snapshot">%1$s (%2$s)</string>
 </resources>
