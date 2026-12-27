@@ -433,4 +433,17 @@
     <string name="diag_event_service_unbound">保護サービスのバインドが解除されました</string>
     <string name="diag_event_protection_execution_unhandled_failure">保護処理中に未処理の例外が発生</string>
     <string name="diag_arg_root_action">ルートIntentのアクション</string>
+    <string name="diag_event_service_start_recovery_request_reissued">サービス復旧の起動要求を再送信</string>
+    <string name="diag_event_service_start_recovery_request_failed">サービス復旧の起動要求に失敗</string>
+    <string name="diag_event_service_start_command_completed">サービス起動コマンドの処理完了</string>
+    <string name="diag_event_foreground_monitor_reconciliation">前面監視ループの調整</string>
+    <string name="diag_event_selected_app_configuration_read_failed">選択アプリ設定の読み取り失敗</string>
+    <string name="diag_event_usage_events_clock_rollback">システム時刻の巻き戻りによりイベント照会期間が無効化</string>
+    <string name="diag_event_usage_events_duplicate_skipped">重複した使用状況イベントをスキップ</string>
+    <string name="diag_arg_service_recreation">サービス再作成</string>
+    <string name="diag_arg_foreground_promotion_duration_ms">フォアグラウンド昇格所要時間</string>
+    <string name="diag_arg_service_creation_elapsed_ms">サービス作成後の経過時間</string>
+    <string name="diag_arg_detection_paused">検出を一時停止</string>
+    <string name="diag_arg_last_query_timestamp_ms">前回のクエリ時刻</string>
+    <string name="diag_arg_query_start_timestamp_ms">クエリ開始時刻</string>
 </resources>

@@ -433,4 +433,17 @@
     <string name="diag_event_service_unbound">Service de protection délié</string>
     <string name="diag_event_protection_execution_unhandled_failure">Exception non gérée pendant l’exécution de la protection</string>
     <string name="diag_arg_root_action">Action de l’intent racine</string>
+    <string name="diag_event_service_start_recovery_request_reissued">Demande de redémarrage de récupération renvoyée</string>
+    <string name="diag_event_service_start_recovery_request_failed">Échec de la demande de redémarrage de récupération</string>
+    <string name="diag_event_service_start_command_completed">Commande de démarrage du service terminée</string>
+    <string name="diag_event_foreground_monitor_reconciliation">Réconciliation de la surveillance au premier plan</string>
+    <string name="diag_event_selected_app_configuration_read_failed">Échec de lecture de la configuration des applications sélectionnées</string>
+    <string name="diag_event_usage_events_clock_rollback">Le recul de l’horloge système a invalidé la fenêtre de requête des événements</string>
+    <string name="diag_event_usage_events_duplicate_skipped">Événement d’utilisation en double ignoré</string>
+    <string name="diag_arg_service_recreation">Redémarrage du service</string>
+    <string name="diag_arg_foreground_promotion_duration_ms">Durée de passage au premier plan</string>
+    <string name="diag_arg_service_creation_elapsed_ms">Temps écoulé depuis la création du service</string>
+    <string name="diag_arg_detection_paused">Détection suspendue</string>
+    <string name="diag_arg_last_query_timestamp_ms">Horodatage de la requête précédente</string>
+    <string name="diag_arg_query_start_timestamp_ms">Horodatage de début de la requête</string>
 </resources>

@@ -433,4 +433,17 @@
     <string name="diag_event_service_unbound">Protection service unbound</string>
     <string name="diag_event_protection_execution_unhandled_failure">Unhandled exception during protection execution</string>
     <string name="diag_arg_root_action">Root intent action</string>
+    <string name="diag_event_service_start_recovery_request_reissued">Service recovery start request reissued</string>
+    <string name="diag_event_service_start_recovery_request_failed">Service recovery start request failed</string>
+    <string name="diag_event_service_start_command_completed">Service start command completed</string>
+    <string name="diag_event_foreground_monitor_reconciliation">Foreground monitor reconciliation</string>
+    <string name="diag_event_selected_app_configuration_read_failed">Selected app configuration read failed</string>
+    <string name="diag_event_usage_events_clock_rollback">System clock rollback invalidated the event query window</string>
+    <string name="diag_event_usage_events_duplicate_skipped">Duplicate usage event skipped</string>
+    <string name="diag_arg_service_recreation">Service recreation</string>
+    <string name="diag_arg_foreground_promotion_duration_ms">Foreground promotion duration</string>
+    <string name="diag_arg_service_creation_elapsed_ms">Time since service creation</string>
+    <string name="diag_arg_detection_paused">Detection paused</string>
+    <string name="diag_arg_last_query_timestamp_ms">Previous query timestamp</string>
+    <string name="diag_arg_query_start_timestamp_ms">Query start timestamp</string>
 </resources>

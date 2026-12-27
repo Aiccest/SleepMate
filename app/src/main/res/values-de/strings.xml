@@ -433,4 +433,17 @@
     <string name="diag_event_service_unbound">Bindung des Schutzdienstes aufgehoben</string>
     <string name="diag_event_protection_execution_unhandled_failure">Unbehandelte Ausnahme während der Schutzausführung</string>
     <string name="diag_arg_root_action">Aktion des Root-Intents</string>
+    <string name="diag_event_service_start_recovery_request_reissued">Wiederherstellungs-Startanforderung erneut gesendet</string>
+    <string name="diag_event_service_start_recovery_request_failed">Wiederherstellungs-Startanforderung fehlgeschlagen</string>
+    <string name="diag_event_service_start_command_completed">Dienststartbefehl abgeschlossen</string>
+    <string name="diag_event_foreground_monitor_reconciliation">Abstimmung der Vordergrundüberwachung</string>
+    <string name="diag_event_selected_app_configuration_read_failed">Lesen der ausgewählten App-Konfiguration fehlgeschlagen</string>
+    <string name="diag_event_usage_events_clock_rollback">Durch eine zurückgestellte Systemuhr wurde das Ereignisabfragefenster ungültig</string>
+    <string name="diag_event_usage_events_duplicate_skipped">Doppeltes Nutzungsereignis übersprungen</string>
+    <string name="diag_arg_service_recreation">Dienstneustart</string>
+    <string name="diag_arg_foreground_promotion_duration_ms">Dauer der Vordergrundaktivierung</string>
+    <string name="diag_arg_service_creation_elapsed_ms">Zeit seit Diensterstellung</string>
+    <string name="diag_arg_detection_paused">Erkennung pausiert</string>
+    <string name="diag_arg_last_query_timestamp_ms">Zeitpunkt der vorherigen Abfrage</string>
+    <string name="diag_arg_query_start_timestamp_ms">Startzeitpunkt der Abfrage</string>
 </resources>

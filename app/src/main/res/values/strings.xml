@@ -448,4 +448,17 @@
     <string name="diag_event_service_unbound">保护服务已解除绑定</string>
     <string name="diag_event_protection_execution_unhandled_failure">保护执行发生未处理异常</string>
     <string name="diag_arg_root_action">任务根 Intent 动作</string>
+    <string name="diag_event_service_start_recovery_request_reissued">服务启动恢复请求已补发</string>
+    <string name="diag_event_service_start_recovery_request_failed">服务启动恢复请求失败</string>
+    <string name="diag_event_service_start_command_completed">服务启动命令处理完成</string>
+    <string name="diag_event_foreground_monitor_reconciliation">前台监测循环协调</string>
+    <string name="diag_event_selected_app_configuration_read_failed">所选应用配置读取失败</string>
+    <string name="diag_event_usage_events_clock_rollback">系统时间回拨导致事件查询窗口失效</string>
+    <string name="diag_event_usage_events_duplicate_skipped">重复的使用情况事件已跳过</string>
+    <string name="diag_arg_service_recreation">是否为服务重建</string>
+    <string name="diag_arg_foreground_promotion_duration_ms">前台服务提升耗时</string>
+    <string name="diag_arg_service_creation_elapsed_ms">服务创建后的经过时间</string>
+    <string name="diag_arg_detection_paused">检测已暂停</string>
+    <string name="diag_arg_last_query_timestamp_ms">上次查询时间</string>
+    <string name="diag_arg_query_start_timestamp_ms">查询开始时间</string>
 </resources>
