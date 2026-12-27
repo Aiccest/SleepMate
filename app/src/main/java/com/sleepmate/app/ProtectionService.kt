@@ -1270,7 +1270,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             SelectedAppForegroundState.NOT_VISIBLE -> getString(R.string.diag_value_selected_state_not_visible)
             SelectedAppForegroundState.UNKNOWN -> getString(R.string.diag_value_selected_state_unknown)
         }
-        val foregroundSnapshot = getString(\n            R.string.diag_value_selected_app_snapshot,\n            foreground ?: getString(R.string.diag_value_none_or_unknown),\n            selectedForegroundLabel\n        )
+        val foregroundSnapshot = getString(
+            R.string.diag_value_selected_app_snapshot,
+            foreground ?: getString(R.string.diag_value_none_or_unknown),
+            selectedForegroundLabel
+        )
         if (lastLoggedForegroundSnapshot != foregroundSnapshot) {
             SleepMateLog.addStructured(
                 this,
