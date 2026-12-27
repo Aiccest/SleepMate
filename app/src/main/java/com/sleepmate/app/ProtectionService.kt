@@ -328,7 +328,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     synchronized(cameraWindowStateLock) { cameraWindowAcceptingFrames = false; cameraWindowId++ }
                     dismissSleepPrompt()
                     stillSince = 0L
-                    unregisterMotionSensor("屏幕关闭", "暂停全部检测")
+                    unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_screen_off))
                     SleepMateLog.addStructured(
                         this@ProtectionService,
                         eventId = DiagnosticEventIds.SCREEN_OFF_DETECTION_PAUSED,
@@ -1396,7 +1396,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // Unknown is not proof that the user left the selected app; dismiss any prompt until foreground state is known again.
         dismissSleepPrompt()
         if (sensorRegistered) {
-            unregisterMotionSensor("前台状态未知", "暂停新检测")
+            unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_foreground_unknown))
         }
         updateNotification(ProtectionNotice.ForegroundStateUnknown(notificationReason))
     }
@@ -1445,7 +1445,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             detectionJob?.cancel()
             cameraJob?.cancel()
             dismissSleepPrompt()
-            unregisterMotionSensor("离开所选应用", "暂停检测")
+            unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_selected_app_left))
             // Once formal protection has been queued, leaving the selected app must not
             // clear its triggered state or cancel the HOME/lock sequence.
             if (protectionJob?.isCompleted != false) {
@@ -1481,7 +1481,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // Its callback admission has already been closed by clearing the registration
         // timestamp, so retry detachment before attempting to register a fresh listener.
         if (sensorRegistered) {
-            unregisterMotionSensor("重新注册前清理旧监听", "注册新监听")
+            unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_replace_listener))
             if (sensorRegistered) {
                 SleepMateLog.addStructured(
                     this,
@@ -1562,7 +1562,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         )
     }
 
-    private fun unregisterMotionSensor(reason: String, nextStage: String) {
+    private fun unregisterMotionSensor(context: String) {
         val wasRegistered = sensorRegistered
         val registeredDurationMs = if (sensorRegisteredAtElapsedMs > 0L) {
             (SystemClock.elapsedRealtime() - sensorRegisteredAtElapsedMs).coerceAtLeast(0L)
@@ -1575,11 +1575,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this,
                     eventId = DiagnosticEventIds.MOTION_SENSOR_UNREGISTRATION_SKIPPED,
                     category = DiagnosticEventCategories.MOTION_SENSOR,
-                    message = "运动传感器注销跳过；原因=$reason；注销前已注册=false；下一阶段=$nextStage",
+                    message = "",
                     arguments = mapOf(
-                        "reason" to reason,
-                        "was_registered" to false,
-                        "next_stage" to nextStage
+                        "context" to context,
+                        "was_registered" to false
                     )
                 )
             } catch (_: Exception) {
@@ -1615,13 +1614,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.MOTION_SENSOR_UNREGISTRATION_RESULT,
                 category = DiagnosticEventCategories.MOTION_SENSOR,
-                message = "运动传感器已请求注销；原因=$reason；注销前已注册=true；注销调用成功=$unregisterSucceeded；本轮注册时长=${registeredDurationMs}ms；下一阶段=$nextStage",
+                message = "",
                 arguments = mapOf(
-                    "reason" to reason,
+                    "context" to context,
                     "was_registered" to true,
                     "unregister_succeeded" to unregisterSucceeded,
-                    "registration_duration_ms" to registeredDurationMs,
-                    "next_stage" to nextStage
+                    "registration_duration_ms" to registeredDurationMs
                 )
             )
         } catch (_: Exception) {
@@ -1641,7 +1639,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         stillSince = 0L
         if (awakeCheckOverlayController?.isShowing == true) dismissSleepPrompt()
         if (sensorRegistered) {
-            unregisterMotionSensor("锁屏状态", "等待用户解锁")
+            unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_keyguard_locked))
         }
         if (hadDetectionWork) {
             SleepMateLog.addStructured(
@@ -1828,7 +1826,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // End this sensor round immediately. The next round starts only after
             // the full user-configured waiting interval has elapsed.
             val minutes = DetectionIntervalPreferences.getMinutes(this)
-            unregisterMotionSensor("检测到手机活动", "重新等待${minutes}分钟")
+            unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_phone_activity, minutes))
             updateNotification(ProtectionNotice.PhoneActive(minutes), forceRefresh = true)
             scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this), requireIdle = true)
         } else if (stillSince == 0L) {
@@ -1951,7 +1949,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     "camera round technical failure: $failureReason"
                 )
             } finally {
-                if (!triggered.get()) unregisterMotionSensor("摄像头检测结束", "根据检测结果安排下一轮")
+                if (!triggered.get()) unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_camera_finished))
             }
 
             if (!isActive || !screenInteractive || targetAppForeground == null ||
@@ -3968,7 +3966,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     val remainingMs = requiredIntervalMs - idleFor
                     // A stale/overlapping schedule must never leave the accelerometer
                     // active while the configured full waiting interval is incomplete.
-                    unregisterMotionSensor("完整检测间隔尚未满足", "继续等待剩余时间")
+                    unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_interval_incomplete))
                     val remainingMinutes = ((remainingMs + 59_999L) / 60_000L).coerceAtLeast(1L)
                     SleepMateLog.addStructured(
                         this@ProtectionService,
@@ -4059,7 +4057,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         "registeredAt=$sensorRegisteredAtElapsedMs lastEventAt=$lastSensorEventAtElapsedMs now=$now"
                 )
                 val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
-                unregisterMotionSensor("传感器数据无效", "按设定间隔重试")
+                unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_sample_invalid))
                 SleepMateLog.record(
                     this@ProtectionService,
                     "motion sensor sampling invalid; retrying after configured interval=" + retryIntervalMs + "ms"
@@ -4113,7 +4111,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 category = DiagnosticEventCategories.SLEEP_CONFIRMATION,
                 message = ""
             )
-            unregisterMotionSensor("悬浮窗权限不可用", "按设定间隔重试")
+            unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_overlay_permission))
             scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this))
             return
         }
@@ -4258,7 +4256,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             awakeCheckOverlayController?.dismiss()
             if (!isProtectionDesired(this) || !screenInteractive || targetAppForeground != true || isKeyguardLockedSafely()) return@setOnClickListener
             triggered.set(false); lastActivityAt = SystemClock.elapsedRealtime(); stillSince = 0L
-            unregisterMotionSensor("用户确认仍然清醒", "按设定间隔重新等待")
+            unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_user_awake))
             val interval = DetectionIntervalPreferences.getIntervalMs(this)
             updateNotification(ProtectionNotice.AwakeConfirmed(DetectionIntervalPreferences.getMinutes(this)), forceRefresh = true)
             SleepMateLog.addStructured(
@@ -4317,7 +4315,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     message = "",
                     arguments = mapOf("retry_interval_ms" to DetectionIntervalPreferences.getIntervalMs(this@ProtectionService))
                 )
-                unregisterMotionSensor("睡眠确认叠层显示失败", "按设定间隔重试")
+                unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_overlay_failed))
                 scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this@ProtectionService))
             }
         )
@@ -4336,7 +4334,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             message = "",
             arguments = mapOf("overlay_style" to "deep_graphite", "timeout_ms" to 10_000L)
         )
-        unregisterMotionSensor("睡眠确认叠层已显示", "等待用户响应")
+        unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_overlay_shown))
     }
 
     private fun dismissSleepPrompt() {
@@ -4422,7 +4420,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // The prompt timeout commits the sleep-protection sequence. Only an
         // explicit stop or cancellation of this execution may interrupt it.
         detectionJob?.cancel()
-        unregisterMotionSensor("已判定睡着", "执行媒体暂停与返回桌面流程")
+        unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_sleep_confirmed))
 
         // Serialize the media side effect with explicit stop. A stop that wins
         // this lock must prevent a late pause command from reaching the player.
@@ -4775,10 +4773,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // Every service job is a child of this scope; cancel them in one place.
         scope.cancel()
         dismissSleepPrompt()
-        unregisterMotionSensor("保护服务销毁", "服务停止")
+        unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_service_destroyed))
         if (sensorRegistered) {
             // One bounded retry for a transient platform unregister failure.
-            unregisterMotionSensor("保护服务销毁（二次清理）", "服务停止")
+            unregisterMotionSensor(getString(R.string.diag_value_sensor_unregistration_service_cleanup))
         }
         if (screenReceiverRegistered) {
             try {
