@@ -506,4 +506,11 @@
     <string name="diag_experiment_camera_recognition_stopped">실험 카메라 인식 중지됨: %1$s: %2$s</string>
     <string name="diag_arg_idle_duration_ms">비활성 지속 시간</string>
     <string name="diag_arg_sensor_check_timestamp_ms">센서 확인 타임스탬프</string>
+    <string name="diag_log_camera_round_started">카메라 분석 라운드 시작; 최대 분석 시간: %1$dms</string>
+    <string name="diag_log_camera_round_technical_failure">카메라 분석 창에서 기술적 오류 발생: %1$s</string>
+    <string name="diag_log_camera_sleep_confirmed">카메라 증거로 수면 확인: 양쪽 눈이 확실히 감긴 증거</string>
+    <string name="diag_log_camera_awake_confirmed">양쪽 눈이 모두 떠 있음을 확인; %1$d분 후 다시 확인</string>
+    <string name="diag_log_camera_decision_unresolved">카메라 결과를 신뢰성 있게 분류할 수 없어 카메라 없는 확인 화면을 표시함. 이유: %1$s</string>
+    <string name="diag_log_sleep_prompt_skipped_screen_off">화면이 꺼져 수면 확인 화면을 건너뜀</string>
+    <string name="diag_log_phone_still_showing_prompt">휴대전화가 %1$dms 동안 정지 상태; 수면 확인 화면 표시</string>
 </resources>
