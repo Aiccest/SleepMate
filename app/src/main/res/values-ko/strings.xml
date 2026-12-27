@@ -480,4 +480,21 @@
     <string name="diag_value_motion_reason_orientation">기기 방향 변경</string>
     <string name="diag_value_motion_reason_still">정지 상태</string>
     <string name="diag_arg_reentry_gate_waits_for_visibility_change">재진입 게이트가 선택한 앱의 표시 상태 변경을 기다림</string>
+    <string name="diag_arg_context">컨텍스트</string>
+    <string name="diag_value_sensor_unregistration_screen_off">화면 꺼짐; 모든 감지 일시 중지</string>
+    <string name="diag_value_sensor_unregistration_foreground_unknown">포그라운드 상태를 알 수 없음; 새 감지 일시 중지</string>
+    <string name="diag_value_sensor_unregistration_selected_app_left">선택한 앱을 벗어남; 감지 일시 중지</string>
+    <string name="diag_value_sensor_unregistration_replace_listener">새 리스너를 등록하기 전에 이전 리스너 정리</string>
+    <string name="diag_value_sensor_unregistration_keyguard_locked">기기가 잠김; 잠금 해제 대기</string>
+    <string name="diag_value_sensor_unregistration_phone_activity">휴대전화 움직임 감지; %1$d분 더 대기</string>
+    <string name="diag_value_sensor_unregistration_camera_finished">카메라 감지 종료; 결과에 따라 다음 라운드 예약</string>
+    <string name="diag_value_sensor_unregistration_interval_incomplete">전체 감지 간격이 아직 지나지 않음; 남은 시간 대기</string>
+    <string name="diag_value_sensor_unregistration_sample_invalid">모션 센서 데이터가 유효하지 않음; 설정된 간격 후 재시도</string>
+    <string name="diag_value_sensor_unregistration_overlay_permission">오버레이 권한을 사용할 수 없음; 설정된 간격 후 재시도</string>
+    <string name="diag_value_sensor_unregistration_user_awake">사용자가 아직 깨어 있음을 확인함; 설정된 간격을 다시 대기</string>
+    <string name="diag_value_sensor_unregistration_overlay_failed">수면 확인 오버레이 표시 실패; 설정된 간격 후 재시도</string>
+    <string name="diag_value_sensor_unregistration_overlay_shown">수면 확인 오버레이 표시됨; 사용자 응답 대기</string>
+    <string name="diag_value_sensor_unregistration_sleep_confirmed">수면 확인됨; 미디어를 일시 중지하고 홈 화면으로 이동</string>
+    <string name="diag_value_sensor_unregistration_service_destroyed">보호 서비스가 종료됨; 서비스 중지</string>
+    <string name="diag_value_sensor_unregistration_service_cleanup">보호 서비스 종료 중 두 번째 정리 수행; 서비스 중지</string>
 </resources>
