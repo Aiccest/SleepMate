@@ -457,4 +457,12 @@
     <string name="diag_value_monitor_reason_app_reopened">앱 다시 열기</string>
     <string name="diag_value_monitor_reason_service_recovery">서비스 복구 또는 앱 선택 변경</string>
     <string name="diag_value_monitor_reason_task_removed">최근 앱에서 앱 제거</string>
+    <string name="diag_value_monitor_action_restart">포그라운드 모니터링 다시 시작</string>
+    <string name="diag_value_monitor_action_start_missing_monitor">누락된 포그라운드 모니터링 시작</string>
+    <string name="diag_value_selected_state_foreground">포그라운드</string>
+    <string name="diag_value_selected_state_visible_not_foreground">표시 중, 포그라운드 아님</string>
+    <string name="diag_value_selected_state_not_visible">표시되지 않음</string>
+    <string name="diag_value_selected_state_unknown">알 수 없음</string>
+    <string name="diag_value_none_or_unknown">없음/알 수 없음</string>
+    <string name="diag_value_selected_app_snapshot">%1$s (%2$s)</string>
 </resources>
