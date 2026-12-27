@@ -453,4 +453,8 @@
     <string name="diag_arg_raw_event_count">生イベント数</string>
     <string name="diag_arg_lifecycle_event_count">ライフサイクルイベント数</string>
     <string name="diag_arg_recent_lifecycle_events">最近のライフサイクルイベントサンプル</string>
+    <string name="diag_value_monitor_reason_unlock">ロック解除後に選択したアプリを再確認</string>
+    <string name="diag_value_monitor_reason_app_reopened">アプリを再度開いた</string>
+    <string name="diag_value_monitor_reason_service_recovery">サービスの復旧またはアプリ選択の変更</string>
+    <string name="diag_value_monitor_reason_task_removed">最近使ったアプリからアプリを削除</string>
 </resources>
