@@ -457,4 +457,12 @@
     <string name="diag_value_monitor_reason_app_reopened">App aberto novamente</string>
     <string name="diag_value_monitor_reason_service_recovery">Recuperação do serviço ou alteração dos apps selecionados</string>
     <string name="diag_value_monitor_reason_task_removed">App removido dos apps recentes</string>
+    <string name="diag_value_monitor_action_restart">Reiniciar o monitoramento em primeiro plano</string>
+    <string name="diag_value_monitor_action_start_missing_monitor">Iniciar o monitoramento em primeiro plano ausente</string>
+    <string name="diag_value_selected_state_foreground">Em primeiro plano</string>
+    <string name="diag_value_selected_state_visible_not_foreground">Visível, mas não em primeiro plano</string>
+    <string name="diag_value_selected_state_not_visible">Não visível</string>
+    <string name="diag_value_selected_state_unknown">Desconhecido</string>
+    <string name="diag_value_none_or_unknown">Nenhum/desconhecido</string>
+    <string name="diag_value_selected_app_snapshot">%1$s (%2$s)</string>
 </resources>
