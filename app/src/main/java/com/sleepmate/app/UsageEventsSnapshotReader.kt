@@ -5,6 +5,17 @@ import android.app.usage.UsageStatsManager
 import android.os.Build
 import android.os.SystemClock
 
+/** Immutable measurements from one completed UsageEvents query. */
+internal data class UsageEventsQuerySummary(
+    val queryStartTimestampMs: Long,
+    val queryEndTimestampMs: Long,
+    val queryCallElapsedMs: Long,
+    val eventReadElapsedMs: Long,
+    val rawEventCount: Int,
+    val lifecycleEventCount: Int,
+    val recentLifecycleEvents: String
+)
+
 /**
  * Reads the public UsageEvents stream and converts it to immutable snapshots.
  *
@@ -20,7 +31,7 @@ internal class UsageEventsSnapshotReader(
         endTime: Long,
         timeoutMs: Long,
         sampleLimit: Int,
-        onQuerySummary: (String) -> Unit
+        onQuerySummary: (UsageEventsQuerySummary) -> Unit
     ): UsageEventsQueryExecutor.Outcome<List<UsageEventSnapshot>?> =
         queryExecutor.execute(timeoutMs) {
             val queryCallStartedAt = SystemClock.elapsedRealtime()
@@ -53,20 +64,23 @@ internal class UsageEventsSnapshotReader(
                     event.packageName,
                     event.className
                 )
-                if (lifecycleEventSamples.size == sampleLimit) {
-                    lifecycleEventSamples.removeFirst()
-                }
+                if (lifecycleEventSamples.size == sampleLimit) lifecycleEventSamples.removeFirst()
                 lifecycleEventSamples.addLast(
                     "t=${event.timeStamp},type=${event.eventType},package=${event.packageName ?: "null"},class=${event.className ?: "null"}"
                 )
             }
             val eventReadElapsedMs = SystemClock.elapsedRealtime() - eventReadStartedAt
-            if (lifecycleEventCount > 0 ||
-                queryCallElapsedMs >= 250L ||
-                eventReadElapsedMs >= 250L
-            ) {
+            if (lifecycleEventCount > 0 || queryCallElapsedMs >= 250L || eventReadElapsedMs >= 250L) {
                 onQuerySummary(
-                    "UsageEvents查询摘要：queryStart=$startTime；queryEnd=$endTime；queryCallMs=$queryCallElapsedMs；eventReadMs=$eventReadElapsedMs；eventCount=$rawEventCount；lifecycleEventCount=$lifecycleEventCount；recentLifecycleEvents=[${lifecycleEventSamples.joinToString(" | ")}]"
+                    UsageEventsQuerySummary(
+                        queryStartTimestampMs = startTime,
+                        queryEndTimestampMs = endTime,
+                        queryCallElapsedMs = queryCallElapsedMs,
+                        eventReadElapsedMs = eventReadElapsedMs,
+                        rawEventCount = rawEventCount,
+                        lifecycleEventCount = lifecycleEventCount,
+                        recentLifecycleEvents = lifecycleEventSamples.joinToString(" | ")
+                    )
                 )
             }
             snapshots
