@@ -446,4 +446,11 @@
     <string name="diag_arg_detection_paused">Erkennung pausiert</string>
     <string name="diag_arg_last_query_timestamp_ms">Zeitpunkt der vorherigen Abfrage</string>
     <string name="diag_arg_query_start_timestamp_ms">Startzeitpunkt der Abfrage</string>
+    <string name="diag_event_usage_events_query_summary">Zusammenfassung der UsageEvents-Abfrage</string>
+    <string name="diag_arg_query_end_timestamp_ms">Zeitstempel des Abfrageendes</string>
+    <string name="diag_arg_query_call_elapsed_ms">Dauer des Abfrageaufrufs</string>
+    <string name="diag_arg_event_read_elapsed_ms">Dauer des Ereignislesens</string>
+    <string name="diag_arg_raw_event_count">Anzahl der Rohereignisse</string>
+    <string name="diag_arg_lifecycle_event_count">Anzahl der Lebenszyklusereignisse</string>
+    <string name="diag_arg_recent_lifecycle_events">Neueste Stichproben von Lebenszyklusereignissen</string>
 </resources>

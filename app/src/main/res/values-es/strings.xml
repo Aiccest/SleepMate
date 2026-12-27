@@ -446,4 +446,11 @@
     <string name="diag_arg_detection_paused">Detección pausada</string>
     <string name="diag_arg_last_query_timestamp_ms">Marca de tiempo de la consulta anterior</string>
     <string name="diag_arg_query_start_timestamp_ms">Marca de tiempo de inicio de la consulta</string>
+    <string name="diag_event_usage_events_query_summary">Resumen de la consulta UsageEvents</string>
+    <string name="diag_arg_query_end_timestamp_ms">Marca de tiempo final de la consulta</string>
+    <string name="diag_arg_query_call_elapsed_ms">Duración de la llamada de consulta</string>
+    <string name="diag_arg_event_read_elapsed_ms">Duración de lectura de eventos</string>
+    <string name="diag_arg_raw_event_count">Cantidad de eventos sin procesar</string>
+    <string name="diag_arg_lifecycle_event_count">Cantidad de eventos del ciclo de vida</string>
+    <string name="diag_arg_recent_lifecycle_events">Muestras recientes de eventos del ciclo de vida</string>
 </resources>
