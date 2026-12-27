@@ -495,4 +495,21 @@
     <string name="diag_value_motion_reason_orientation">设备方向变化</string>
     <string name="diag_value_motion_reason_still">保持静止</string>
     <string name="diag_arg_reentry_gate_waits_for_visibility_change">门闩等待所选应用可见状态变化</string>
+    <string name="diag_arg_context">上下文</string>
+    <string name="diag_value_sensor_unregistration_screen_off">屏幕关闭；暂停全部检测</string>
+    <string name="diag_value_sensor_unregistration_foreground_unknown">前台状态未知；暂停新的检测</string>
+    <string name="diag_value_sensor_unregistration_selected_app_left">已离开所选应用；暂停检测</string>
+    <string name="diag_value_sensor_unregistration_replace_listener">注册新监听前清理旧监听</string>
+    <string name="diag_value_sensor_unregistration_keyguard_locked">设备处于锁屏状态；等待用户解锁</string>
+    <string name="diag_value_sensor_unregistration_phone_activity">检测到手机活动；再等待 %1$d 分钟</string>
+    <string name="diag_value_sensor_unregistration_camera_finished">摄像头检测结束；根据结果安排下一轮</string>
+    <string name="diag_value_sensor_unregistration_interval_incomplete">完整检测间隔尚未满足；继续等待剩余时间</string>
+    <string name="diag_value_sensor_unregistration_sample_invalid">运动传感器数据无效；按设定间隔重试</string>
+    <string name="diag_value_sensor_unregistration_overlay_permission">悬浮窗权限不可用；按设定间隔重试</string>
+    <string name="diag_value_sensor_unregistration_user_awake">用户确认仍然清醒；按设定间隔重新等待</string>
+    <string name="diag_value_sensor_unregistration_overlay_failed">睡眠确认叠层显示失败；按设定间隔重试</string>
+    <string name="diag_value_sensor_unregistration_overlay_shown">睡眠确认叠层已显示；等待用户响应</string>
+    <string name="diag_value_sensor_unregistration_sleep_confirmed">已确认睡眠；暂停媒体并返回桌面</string>
+    <string name="diag_value_sensor_unregistration_service_destroyed">保护服务销毁；停止服务</string>
+    <string name="diag_value_sensor_unregistration_service_cleanup">保护服务销毁时执行第二次清理；停止服务</string>
 </resources>
