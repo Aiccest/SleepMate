@@ -453,4 +453,8 @@
     <string name="diag_arg_raw_event_count">Raw event count</string>
     <string name="diag_arg_lifecycle_event_count">Lifecycle event count</string>
     <string name="diag_arg_recent_lifecycle_events">Recent lifecycle event samples</string>
+    <string name="diag_value_monitor_reason_unlock">Recheck selected apps after device unlock</string>
+    <string name="diag_value_monitor_reason_app_reopened">App reopened</string>
+    <string name="diag_value_monitor_reason_service_recovery">Service recovery or app selection changed</string>
+    <string name="diag_value_monitor_reason_task_removed">App removed from recent tasks</string>
 </resources>
