@@ -468,4 +468,8 @@
     <string name="diag_arg_raw_event_count">原始事件数量</string>
     <string name="diag_arg_lifecycle_event_count">生命周期事件数量</string>
     <string name="diag_arg_recent_lifecycle_events">最近的生命周期事件样本</string>
+    <string name="diag_value_monitor_reason_unlock">用户解锁后重新确认所选应用</string>
+    <string name="diag_value_monitor_reason_app_reopened">重新打开应用</string>
+    <string name="diag_value_monitor_reason_service_recovery">服务恢复或应用列表变更</string>
+    <string name="diag_value_monitor_reason_task_removed">最近任务移除</string>
 </resources>
