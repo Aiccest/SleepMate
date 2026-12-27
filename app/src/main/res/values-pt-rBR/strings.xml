@@ -479,4 +479,5 @@
     <string name="diag_value_motion_reason_magnitude">Alteração na magnitude da aceleração</string>
     <string name="diag_value_motion_reason_orientation">Alteração na orientação do dispositivo</string>
     <string name="diag_value_motion_reason_still">Parado</string>
+    <string name="diag_arg_reentry_gate_waits_for_visibility_change">A barreira de reentrada aguarda uma alteração na visibilidade do app selecionado</string>
 </resources>
