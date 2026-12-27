@@ -299,7 +299,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         this@ProtectionService,
                         eventId = DiagnosticEventIds.SCREEN_TURNED_OFF,
                         category = DiagnosticEventCategories.SCREEN_STATE,
-                        message = "屏幕关闭广播；暂停前台应用监测",
+                        message = "",
                         arguments = mapOf("screen_interactive" to false)
                     )
                     foregroundRefreshGeneration.incrementAndGet()
@@ -333,7 +333,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         this@ProtectionService,
                         eventId = DiagnosticEventIds.SCREEN_OFF_DETECTION_PAUSED,
                         category = DiagnosticEventCategories.SCREEN_STATE,
-                        message = "屏幕已关闭；睡眠检测已暂停",
+                        message = "",
                         arguments = mapOf("screen_interactive" to false)
                     )
                 }
@@ -343,7 +343,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         this@ProtectionService,
                         eventId = DiagnosticEventIds.SCREEN_TURNED_ON,
                         category = DiagnosticEventCategories.SCREEN_STATE,
-                        message = "屏幕亮起广播；检查并恢复前台应用监测",
+                        message = "",
                         arguments = mapOf("screen_interactive" to true)
                     )
                     // Keep permission reconciliation alive even when Usage
@@ -1648,7 +1648,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.KEYGUARD_STILL_SHOWING,
                 category = DiagnosticEventCategories.SCREEN_STATE,
-                message = "锁屏仍处于显示状态；检测已停止，等待用户解锁",
+                message = "",
                 arguments = mapOf("screen_interactive" to screenInteractive)
             )
         }
