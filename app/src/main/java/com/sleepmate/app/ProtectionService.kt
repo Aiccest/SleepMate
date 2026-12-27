@@ -1487,7 +1487,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this,
                     eventId = DiagnosticEventIds.MOTION_SENSOR_REREGISTRATION_SKIPPED,
                     category = DiagnosticEventCategories.MOTION_SENSOR,
-                    message = "运动传感器重新注册跳过：旧监听注销仍失败；避免重复注册或保留失效监听",
+                    message = "",
                     arguments = mapOf("listener_still_registered" to sensorRegistered)
                 )
                 return
@@ -1502,7 +1502,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.MOTION_SENSOR_LOOKUP_FAILED,
                 category = DiagnosticEventCategories.MOTION_SENSOR,
-                message = "motion sensor lookup FAILED error=${e.javaClass.simpleName}:${e.message ?: "no message"}",
+                message = "",
                 arguments = mapOf(
                     "exception_class" to e.javaClass.simpleName,
                     "exception_message" to (e.message ?: "")
@@ -1514,7 +1514,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.MOTION_SENSOR_UNAVAILABLE,
                 category = DiagnosticEventCategories.MOTION_SENSOR,
-                message = "motion sensor unavailable: accelerometer not found",
+                message = "",
                 arguments = mapOf("sensor_type" to Sensor.TYPE_ACCELEROMETER)
             )
             return
@@ -1534,7 +1534,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.MOTION_SENSOR_REGISTRATION_FAILED,
                 category = DiagnosticEventCategories.MOTION_SENSOR,
-                message = "motion sensor registration FAILED error=${e.javaClass.simpleName}:${e.message ?: "no message"}",
+                message = "",
                 arguments = mapOf(
                     "exception_class" to e.javaClass.simpleName,
                     "exception_message" to (e.message ?: "")
@@ -1552,7 +1552,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             this,
             eventId = DiagnosticEventIds.MOTION_SENSOR_REGISTRATION_RESULT,
             category = DiagnosticEventCategories.MOTION_SENSOR,
-            message = "motion sensor register result=$sensorRegistered",
+            message = "",
             arguments = mapOf(
                 "registered" to sensorRegistered,
                 "registration_timestamp_ms" to sensorRegisteredAtElapsedMs,
@@ -1713,7 +1713,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this,
                     eventId = DiagnosticEventIds.MOTION_SENSOR_SAMPLE_INVALID,
                     category = DiagnosticEventCategories.MOTION_SENSOR,
-                    message = "motion sensor sample invalid: expected 3 finite accelerometer axes; stillness continuity reset",
+                    message = "",
                     arguments = mapOf(
                         "axis_count" to values.size,
                         "stillness_continuity_reset" to true
@@ -1729,7 +1729,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.MOTION_SENSOR_FIRST_VALID_SAMPLE,
                 category = DiagnosticEventCategories.MOTION_SENSOR,
-                message = "motion sensor first valid sample received; registrationToSampleMs=$registrationToSampleMs",
+                message = "",
                 arguments = mapOf("registration_to_sample_ms" to registrationToSampleMs)
             )
         }
@@ -1783,7 +1783,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.MOTION_SENSOR_SAMPLE_DIAGNOSTIC,
                 category = DiagnosticEventCategories.MOTION_SENSOR,
-                message = "运动样本诊断：本轮序号=$sampleIndex；XYZ=(${values[0]},${values[1]},${values[2]})；合量=$magnitude；重力偏差=$gravityDelta；参考方向=${reference?.let { "(${it.x},${it.y},${it.z})" } ?: "尚未建立"}；方向变化量=${vectorDelta ?: "未比较"}；合量阈值=$MOVEMENT_THRESHOLD；方向阈值=$ORIENTATION_MOVEMENT_THRESHOLD；判定=$isMotion；原因=$motionReason",
+                message = "",
                 arguments = mapOf(
                     "sample_index" to sampleIndex,
                     "x" to values[0],
@@ -1798,7 +1798,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     "magnitude_threshold" to MOVEMENT_THRESHOLD,
                     "orientation_delta_threshold" to ORIENTATION_MOVEMENT_THRESHOLD,
                     "is_motion" to isMotion,
-                    "motion_reason" to motionReason
+                    "motion_reason" to getString(when (motionReason) { "baseline" -> R.string.diag_value_motion_reason_baseline; "magnitude" -> R.string.diag_value_motion_reason_magnitude; "orientation" -> R.string.diag_value_motion_reason_orientation; else -> R.string.diag_value_motion_reason_still })
                 )
             )
         }
@@ -1815,7 +1815,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this,
                     eventId = DiagnosticEventIds.MOTION_DETECTED,
                     category = DiagnosticEventCategories.MOTION_SENSOR,
-                    message = "motion detected; sleep prompt cancelled and detection interval restarted",
+                    message = "",
                     arguments = mapOf(
                         "previously_still" to wasStill,
                         "sleep_prompt_was_showing" to (awakeCheckOverlayController?.isShowing == true)
@@ -1837,7 +1837,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 this,
                 eventId = DiagnosticEventIds.PHONE_BECAME_STILL,
                 category = DiagnosticEventCategories.MOTION_SENSOR,
-                message = "phone became still; 8-second stillness timer started",
+                message = "",
                 arguments = mapOf(
                     "still_since_elapsed_ms" to stillSince,
                     "required_stillness_ms" to PHONE_STILL_REQUIRED_MS
