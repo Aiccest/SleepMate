@@ -480,4 +480,21 @@
     <string name="diag_value_motion_reason_orientation">Device orientation changed</string>
     <string name="diag_value_motion_reason_still">Still</string>
     <string name="diag_arg_reentry_gate_waits_for_visibility_change">Reentry gate waits for selected-app visibility change</string>
+    <string name="diag_arg_context">Context</string>
+    <string name="diag_value_sensor_unregistration_screen_off">Screen turned off; pause all detection</string>
+    <string name="diag_value_sensor_unregistration_foreground_unknown">Foreground state unknown; pause new detection</string>
+    <string name="diag_value_sensor_unregistration_selected_app_left">Selected app left; pause detection</string>
+    <string name="diag_value_sensor_unregistration_replace_listener">Clear the old listener before registering a new one</string>
+    <string name="diag_value_sensor_unregistration_keyguard_locked">Device is locked; wait for unlock</string>
+    <string name="diag_value_sensor_unregistration_phone_activity">Phone activity detected; wait another %1$d minutes</string>
+    <string name="diag_value_sensor_unregistration_camera_finished">Camera check finished; schedule the next round based on its result</string>
+    <string name="diag_value_sensor_unregistration_interval_incomplete">Full detection interval not reached; continue waiting</string>
+    <string name="diag_value_sensor_unregistration_sample_invalid">Motion sensor data invalid; retry after the configured interval</string>
+    <string name="diag_value_sensor_unregistration_overlay_permission">Overlay permission unavailable; retry after the configured interval</string>
+    <string name="diag_value_sensor_unregistration_user_awake">User confirmed still awake; wait for the configured interval again</string>
+    <string name="diag_value_sensor_unregistration_overlay_failed">Sleep confirmation overlay failed to display; retry after the configured interval</string>
+    <string name="diag_value_sensor_unregistration_overlay_shown">Sleep confirmation overlay displayed; wait for user response</string>
+    <string name="diag_value_sensor_unregistration_sleep_confirmed">Sleep confirmed; pause media and return to the home screen</string>
+    <string name="diag_value_sensor_unregistration_service_destroyed">Protection service destroyed; stop service</string>
+    <string name="diag_value_sensor_unregistration_service_cleanup">Perform second cleanup during service destruction; stop service</string>
 </resources>
