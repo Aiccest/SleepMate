@@ -429,4 +429,14 @@
     <string name="diag_event_notification_update_submitted">通知更新请求已提交</string>
     <string name="diag_event_notification_update_failed">通知更新失败</string>
     <string name="diag_arg_notice_text">通知内容</string>
+    <string name="diag_event_service_instance_previous_record_found">检测到上一次服务实例记录</string>
+    <string name="diag_event_service_start_rejected_protection_disabled">保护已关闭；拒绝启动服务</string>
+    <string name="diag_event_foreground_monitor_stop_requested">已请求停止或暂停前台应用监测循环</string>
+    <string name="diag_event_post_sleep_detection_paused_awaiting_reentry">睡眠处理后检测保持暂停；等待所选应用离开可见范围</string>
+    <string name="diag_event_service_foreground_promotion_failed">保护服务未能进入前台</string>
+    <string name="diag_event_recovery_notice_requested">已请求发布保护恢复通知</string>
+    <string name="diag_event_recovery_notice_submitted">保护恢复通知发布请求已提交</string>
+    <string name="diag_event_recovery_notice_failed">保护恢复通知发布失败</string>
+    <string name="diag_arg_previous_created_elapsed">上一个服务实例创建时的系统运行时长</string>
+    <string name="diag_arg_pid_changed">进程编号是否变化</string>
 </resources>

@@ -31,7 +31,9 @@ internal object DiagnosticLogPresentation {
         DiagnosticEventIds.DEVICE_LOCK_FAILED,
         DiagnosticEventIds.MEDIA_PAUSE_DISPATCH_FAILED,
         DiagnosticEventIds.BOOT_RESTORE_FAILED,
-        DiagnosticEventIds.NOTIFICATION_UPDATE_FAILED
+        DiagnosticEventIds.NOTIFICATION_UPDATE_FAILED,
+        DiagnosticEventIds.SERVICE_FOREGROUND_PROMOTION_FAILED,
+        DiagnosticEventIds.RECOVERY_NOTICE_FAILED
     )
 
     fun isEyeDiagnostic(record: DiagnosticLogRecord): Boolean {

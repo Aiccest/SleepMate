@@ -414,4 +414,14 @@
     <string name="diag_event_notification_update_submitted">通知更新リクエストを送信</string>
     <string name="diag_event_notification_update_failed">通知の更新に失敗</string>
     <string name="diag_arg_notice_text">通知の内容</string>
+    <string name="diag_event_service_instance_previous_record_found">前回のサービスインスタンス記録を検出</string>
+    <string name="diag_event_service_start_rejected_protection_disabled">保護が無効のため、サービスの起動を拒否</string>
+    <string name="diag_event_foreground_monitor_stop_requested">前景アプリ監視ループの停止または一時停止を要求</string>
+    <string name="diag_event_post_sleep_detection_paused_awaiting_reentry">睡眠処理後も検出を一時停止中。選択したアプリが表示範囲外になるのを待機</string>
+    <string name="diag_event_service_foreground_promotion_failed">保護サービスをフォアグラウンドに移行できませんでした</string>
+    <string name="diag_event_recovery_notice_requested">保護の復旧通知を要求</string>
+    <string name="diag_event_recovery_notice_submitted">保護の復旧通知リクエストを送信</string>
+    <string name="diag_event_recovery_notice_failed">保護の復旧通知を公開できませんでした</string>
+    <string name="diag_arg_previous_created_elapsed">前回のインスタンス作成時の経過時間</string>
+    <string name="diag_arg_pid_changed">プロセスIDが変わったか</string>
 </resources>

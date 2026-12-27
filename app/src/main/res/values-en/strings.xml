@@ -414,4 +414,14 @@
     <string name="diag_event_notification_update_submitted">Notification update request submitted</string>
     <string name="diag_event_notification_update_failed">Notification update failed</string>
     <string name="diag_arg_notice_text">Notification text</string>
+    <string name="diag_event_service_instance_previous_record_found">Previous service-instance record found</string>
+    <string name="diag_event_service_start_rejected_protection_disabled">Service start rejected because protection is disabled</string>
+    <string name="diag_event_foreground_monitor_stop_requested">Foreground-app monitoring loop stop or pause requested</string>
+    <string name="diag_event_post_sleep_detection_paused_awaiting_reentry">Detection remains paused after sleep handling; waiting for the selected app to leave the visible range</string>
+    <string name="diag_event_service_foreground_promotion_failed">Protection service failed to enter the foreground</string>
+    <string name="diag_event_recovery_notice_requested">Protection recovery notification requested</string>
+    <string name="diag_event_recovery_notice_submitted">Protection recovery notification request submitted</string>
+    <string name="diag_event_recovery_notice_failed">Failed to publish the protection recovery notification</string>
+    <string name="diag_arg_previous_created_elapsed">Previous instance creation elapsed time</string>
+    <string name="diag_arg_pid_changed">Process ID changed</string>
 </resources>
