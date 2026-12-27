@@ -497,4 +497,11 @@
     <string name="diag_value_sensor_unregistration_sleep_confirmed">Sommeil confirmé ; mettre le média en pause et revenir à l’écran d’accueil</string>
     <string name="diag_value_sensor_unregistration_service_destroyed">Service de protection détruit ; arrêter le service</string>
     <string name="diag_value_sensor_unregistration_service_cleanup">Effectuer un second nettoyage pendant la destruction du service de protection ; arrêter le service</string>
+    <string name="diag_value_experiment_cancel_screen_off">Écran éteint</string>
+    <string name="diag_value_experiment_cancel_protection_takeover">La protection officielle a pris le contrôle de la caméra</string>
+    <string name="diag_value_experiment_cancel_observer_replaced">L’observateur de la page d’expérimentation a été remplacé par une nouvelle page</string>
+    <string name="diag_value_experiment_cancel_observer_stopped">Page d’expérimentation arrêtée ou détachée</string>
+    <string name="diag_experiment_camera_task_cancelled">Tâche de caméra expérimentale annulée ; motif : %1$s</string>
+    <string name="diag_experiment_camera_window_failed_retry">Échec de la fenêtre de caméra expérimentale ; nouvelle tentative dans 5 secondes : %1$s : %2$s</string>
+    <string name="diag_experiment_camera_recognition_stopped">Reconnaissance par caméra expérimentale arrêtée : %1$s : %2$s</string>
 </resources>
