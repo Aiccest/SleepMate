@@ -752,4 +752,16 @@
     <string name="diag_event_camera_analysis_ended">摄像头分析窗口结束</string>
     <string name="diag_event_experiment_camera_session_ended">实验摄像头会话结束</string>
     <string name="diag_event_camera_window_cancelled">摄像头窗口已取消</string>
+    <string name="diag_arg_camera_mode">摄像头模式</string>
+    <string name="diag_arg_verbose_enabled">详细诊断已启用</string>
+    <string name="diag_arg_remaining_ms">剩余毫秒</string>
+    <string name="diag_arg_front_camera_available">前置摄像头可用</string>
+    <string name="diag_arg_detector_reset_ms">检测器重置耗时毫秒</string>
+    <string name="diag_arg_provider_wait_ms">服务等待耗时毫秒</string>
+    <string name="diag_arg_bind_wait_ms">绑定前等待毫秒</string>
+    <string name="diag_arg_bind_duration_ms">绑定耗时毫秒</string>
+    <string name="diag_arg_startup_total_ms">启动总耗时毫秒</string>
+    <string name="diag_arg_still_delay_ms">静止等待耗时毫秒</string>
+    <string name="diag_arg_duration_ms">持续时间毫秒</string>
+    <string name="diag_arg_end_reason">结束原因</string>
 </resources>
