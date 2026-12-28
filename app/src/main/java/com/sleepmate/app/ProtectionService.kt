@@ -2155,8 +2155,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         )
         unregisterMotionSensor("overlay_shown")
     }
-        unregisterMotionSensor("睡眠确认叠层已显示", "等待用户响应")
-    }
 
     private fun dismissSleepPrompt() {
         awakeCheckOverlayController?.dismiss()
