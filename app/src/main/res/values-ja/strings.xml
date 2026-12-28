@@ -552,4 +552,14 @@
     <string name="diag_value_camera_mode_formal">正式監視</string>
     <string name="diag_value_camera_rotation_source_display">画面の回転</string>
     <string name="diag_value_camera_rotation_source_physical">端末の物理的な向き</string>
+    <string name="diag_log_camera_orientation_reset_submission_failed">カメラの %1$s 回転後に ML Kit 方向リセットを送信できませんでした：%2$s：%3$s</string>
+    <string name="diag_log_camera_orientation_reset_failed">カメラの %1$s 回転後の ML Kit 方向リセットに失敗（%2$d ms）：%3$s：%4$s</string>
+    <string name="diag_log_camera_display_rotation_update_skipped">カメラウィンドウ #%1$d のディスプレイ回転更新をスキップ；カメラ実行器が終了中</string>
+    <string name="diag_log_camera_display_rotation_listener_registration_failed">ディスプレイ回転リスナーの登録に失敗；バインド時のターゲット回転を維持：%1$s：%2$s</string>
+    <string name="diag_log_camera_physical_orientation_update_skipped">カメラウィンドウ #%1$d の物理方向更新をスキップ；カメラ実行器が終了中</string>
+    <string name="diag_log_camera_physical_orientation_listener_enabled">カメラウィンドウ #%1$d の端末物理方向リスナーを有効化</string>
+    <string name="diag_log_camera_physical_orientation_listener_unavailable">端末物理方向リスナーを利用できません；ディスプレイ回転リスナーは引き続き有効</string>
+    <string name="diag_log_camera_physical_orientation_listener_registration_failed">端末物理方向リスナーの登録に失敗：%1$s：%2$s</string>
+    <string name="diag_log_camera_startup_timing">カメラ起動時間：検出器リセット=%1$d ms；プロバイダー要求から準備完了=%2$d ms；準備完了からバインド開始=%3$d ms；バインド=%4$d ms；要求からバインド=%5$d ms；静止から要求=%6$d ms</string>
+    <string name="diag_log_camera_exposure_initialization_failed">露出補助の初期化に失敗；CameraX の既定自動露出にフォールバック；正式な ML Kit 検出は継続：%1$s：%2$s</string>
 </resources>
