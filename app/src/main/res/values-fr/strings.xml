@@ -466,7 +466,7 @@
     <string name="diag_value_none_or_unknown">Aucun/inconnu</string>
     <string name="diag_value_selected_app_snapshot">%1$s (%2$s)</string>
     <string name="diag_value_foreground_reason_monitor_loop_failed">Erreur dans la boucle de surveillance au premier plan : %1$s</string>
-    <string name="diag_value_foreground_reason_unlock_recheck">Revérifier l’état des applications sélectionnées après le déverrouillage</string>
+    <string name="diag_value_foreground_reason_unlock_recheck">Revérifier l’état de l’application sélectionnée après le déverrouillage</string>
     <string name="diag_value_foreground_reason_device_locked">L’appareil est toujours verrouillé</string>
     <string name="diag_value_foreground_reason_history_retry_wait">La récupération de l’historique au premier plan est toujours dans l’intervalle de nouvelle tentative</string>
     <string name="diag_value_foreground_reason_history_no_active_page">Aucune Activity active confirmable après la relecture de l’historique au premier plan</string>
@@ -498,7 +498,7 @@
     <string name="diag_value_sensor_unregistration_service_destroyed">Service de protection détruit ; arrêter le service</string>
     <string name="diag_value_sensor_unregistration_service_cleanup">Effectuer un second nettoyage pendant la destruction du service de protection ; arrêter le service</string>
     <string name="diag_value_experiment_cancel_screen_off">Écran éteint</string>
-    <string name="diag_value_experiment_cancel_protection_takeover">La protection officielle a pris le contrôle de la caméra</string>
+    <string name="diag_value_experiment_cancel_protection_takeover">La protection normale a pris le contrôle de la caméra</string>
     <string name="diag_value_experiment_cancel_observer_replaced">L’observateur de la page d’expérimentation a été remplacé par une nouvelle page</string>
     <string name="diag_value_experiment_cancel_observer_stopped">Page d’expérimentation arrêtée ou détachée</string>
     <string name="diag_experiment_camera_task_cancelled">Tâche de caméra expérimentale annulée ; motif : %1$s</string>
