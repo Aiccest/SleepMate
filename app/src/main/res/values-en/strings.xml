@@ -708,4 +708,5 @@
     <string name="diag_event_experiment_camera_task_cancelled">Experiment camera task cancelled</string>
     <string name="diag_event_experiment_camera_window_failed_retry">Experiment camera window failed; retrying</string>
     <string name="diag_event_experiment_camera_recognition_stopped">Experiment camera recognition stopped</string>
+    <string name="diag_event_experiment_camera_operation_failed">Experiment camera operation failed</string>
 </resources>
