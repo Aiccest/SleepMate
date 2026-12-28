@@ -795,4 +795,13 @@
     <string name="diag_arg_decision">判断结果</string>
     <string name="diag_value_decision_awake_confirmed">确认清醒</string>
     <string name="diag_value_decision_sleep_candidate">睡眠候选</string>
+    <string name="diag_value_drop_reason_stale_window">过期窗口</string>
+    <string name="diag_value_drop_reason_window_closed">窗口已关闭</string>
+    <string name="diag_value_drop_reason_orientation_reset">方向重置中</string>
+    <string name="diag_value_drop_reason_protection_triggered">保护流程已触发</string>
+    <string name="diag_value_drop_reason_screen_off">屏幕已关闭</string>
+    <string name="diag_value_drop_reason_experiment_owner_inactive">实验摄像头所有者未激活</string>
+    <string name="diag_value_drop_reason_target_not_foreground">目标应用不在前台</string>
+    <string name="diag_value_drop_reason_detector_busy">检测器忙碌</string>
+    <string name="diag_value_drop_reason_detector_unavailable_or_closing">检测器不可用或正在关闭</string>
 </resources>
