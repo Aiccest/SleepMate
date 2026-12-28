@@ -318,7 +318,7 @@
     <string name="diag_arg_previous_snapshot">前のスナップショット</string>
     <string name="diag_arg_previous_visible_state">前の表示状態</string>
     <string name="diag_arg_process_id">プロセスID</string>
-    <string name="diag_arg_protection_desired">保護が有効</string>
+    <string name="diag_arg_protection_desired">保護の目標状態</string>
     <string name="diag_arg_reason">理由</string>
     <string name="diag_arg_registered">登録済み</string>
     <string name="diag_arg_registration_age_ms">登録経過時間</string>
