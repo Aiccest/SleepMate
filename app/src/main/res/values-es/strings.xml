@@ -711,4 +711,5 @@
     <string name="diag_event_experiment_camera_operation_failed">Error en la operación de la cámara experimental</string>
     <string name="diag_arg_window_id">ID de ventana</string>
     <string name="diag_value_operation_orientation_reset_not_submitted">Restablecimiento de orientación no enviado</string>
+    <string name="diag_arg_camera_rotation_source">Origen de la rotación</string>
 </resources>
