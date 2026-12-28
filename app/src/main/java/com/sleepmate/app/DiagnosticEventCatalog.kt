@@ -136,6 +136,17 @@ internal object DiagnosticEventIds {
     const val CAMERA_MLKIT_DETECTOR_CONFIG = "camera_mlkit_detector_config"
     const val CAMERA_EXPOSURE_WINDOW_SUMMARY = "camera_exposure_window_summary"
     const val CAMERA_EXPOSURE_DIAGNOSTIC = "camera_exposure_diagnostic"
+    const val CAMERA_ANALYZER_STALE_CALLBACK = "camera_analyzer_stale_callback"
+    const val CAMERA_ANALYZER_FRAME_DROPPED = "camera_analyzer_frame_dropped"
+    const val CAMERA_ANALYZER_FRAME_REJECTED = "camera_analyzer_frame_rejected"
+    const val CAMERA_INPUT_DIAGNOSTIC = "camera_input_diagnostic"
+    const val CAMERA_INPUT_IMAGE_NULL = "camera_input_image_null"
+    const val CAMERA_FRAME_ENHANCEMENT = "camera_frame_enhancement"
+    const val MLKIT_FACE_RESULT = "mlkit_face_result"
+    const val CAMERA_FACE_BOX = "camera_face_box"
+    const val CAMERA_UNKNOWN_EYE_CAUSE = "camera_unknown_eye_cause"
+    const val CAMERA_EYE_FRAME_DIAGNOSTIC = "camera_eye_frame_diagnostic"
+    const val CAMERA_EYE_DECISION_EVIDENCE = "camera_eye_decision_evidence"
 }
 
 internal object DiagnosticEventCategories {
@@ -150,6 +161,7 @@ internal object DiagnosticEventCategories {
     const val PROTECTION_EXECUTION = "protection_execution"
     const val NOTIFICATION = "notification"
     const val CAMERA_EXPERIMENT = "camera_experiment"
+    const val EYES = "eyes"
 }
 
 internal data class DiagnosticEventDefinition(
@@ -259,6 +271,17 @@ internal object DiagnosticEventCatalog {
         DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_MLKIT_DETECTOR_CONFIG, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_EXPOSURE_WINDOW_SUMMARY, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_EXPOSURE_DIAGNOSTIC, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_ANALYZER_STALE_CALLBACK, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_ANALYZER_FRAME_DROPPED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_ANALYZER_FRAME_REJECTED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_INPUT_DIAGNOSTIC, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_INPUT_IMAGE_NULL, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_FRAME_ENHANCEMENT, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.MLKIT_FACE_RESULT, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_FACE_BOX, DiagnosticEventCategories.EYES),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_UNKNOWN_EYE_CAUSE, DiagnosticEventCategories.EYES),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_EYE_FRAME_DIAGNOSTIC, DiagnosticEventCategories.EYES),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_EYE_DECISION_EVIDENCE, DiagnosticEventCategories.EYES),
         DiagnosticEventDefinition(DiagnosticEventIds.SELECTED_APP_REENTERED_DURING_PROTECTION_EXECUTION, DiagnosticEventCategories.PROTECTION_EXECUTION),
         DiagnosticEventDefinition(DiagnosticEventIds.WAITING_FOR_FULL_DETECTION_INTERVAL, DiagnosticEventCategories.DETECTION_SCHEDULE),
         DiagnosticEventDefinition(DiagnosticEventIds.AWAKE_CONFIRMED_BY_USER, DiagnosticEventCategories.PROTECTION_EXECUTION),
