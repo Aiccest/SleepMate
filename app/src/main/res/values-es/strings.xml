@@ -513,4 +513,8 @@
     <string name="diag_log_camera_decision_unresolved">El resultado de la cámara no se pudo clasificar de forma fiable; se muestra la confirmación sin cámara. Motivo: %1$s</string>
     <string name="diag_log_sleep_prompt_skipped_screen_off">La pantalla está apagada; se omite la confirmación de sueño</string>
     <string name="diag_log_phone_still_showing_prompt">El teléfono ha estado quieto durante %1$d ms; se muestra la confirmación de sueño</string>
+    <string name="diag_arg_x">Eje X</string>
+    <string name="diag_arg_y">Eje Y</string>
+    <string name="diag_arg_z">Eje Z</string>
+    <string name="diag_arg_running">Servicio en ejecución</string>
 </resources>
