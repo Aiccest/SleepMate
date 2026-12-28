@@ -2,6 +2,7 @@ package com.sleepmate.app
 
 import android.app.AppOpsManager
 import android.app.NotificationManager
+import android.app.LocaleManager
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
@@ -12,6 +13,7 @@ import android.graphics.Canvas
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.LocaleList
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -55,6 +57,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 data class InstalledMonitorApp(
     val packageName: String,
@@ -63,7 +66,7 @@ data class InstalledMonitorApp(
 )
 
 private enum class Screen {
-    HOME, SETTINGS, MONITOR_APPS, STRATEGY, ABOUT, LOGS, THEME
+    HOME, SETTINGS, MONITOR_APPS, STRATEGY, ABOUT, LOGS, THEME, LANGUAGE
 }
 
 private enum class ThemeMode {
@@ -140,7 +143,89 @@ private object ThemePreferences {
     }
 }
 
+private object AppLanguagePreferences {
+    private const val PREFS = "sleepmate_language"
+    private const val KEY_LANGUAGE_TAG = "application_language"
+
+    fun getLanguage(context: Context): String {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.getSystemService(LocaleManager::class.java)
+                    ?.applicationLocales
+                    ?.toLanguageTags()
+                    .orEmpty()
+            } else {
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .getString(KEY_LANGUAGE_TAG, "")
+                    .orEmpty()
+            }
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    fun setLanguage(context: Context, languageTag: String): Boolean {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val manager = context.getSystemService(LocaleManager::class.java) ?: return false
+                manager.applicationLocales = LocaleList.forLanguageTags(languageTag)
+                true
+            } else {
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(KEY_LANGUAGE_TAG, languageTag)
+                    .commit()
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun wrapContext(base: Context): Context {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
+        val languageTag = getLanguage(base)
+        if (languageTag.isBlank()) return base
+
+        val locale = Locale.forLanguageTag(languageTag)
+        Locale.setDefault(locale)
+        val configuration = android.content.res.Configuration(base.resources.configuration)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            configuration.setLocales(LocaleList(locale))
+        } else {
+            @Suppress("DEPRECATION")
+            configuration.locale = locale
+        }
+        return base.createConfigurationContext(configuration)
+    }
+}
+
+private data class AppLanguageOption(val tag: String, val label: String?)
+
+private val appLanguageOptions = listOf(
+    AppLanguageOption("", null),
+    AppLanguageOption("zh-CN", "简体中文"),
+    AppLanguageOption("en", "English"),
+    AppLanguageOption("ja", "日本語"),
+    AppLanguageOption("ko", "한국어"),
+    AppLanguageOption("de", "Deutsch"),
+    AppLanguageOption("fr", "Français"),
+    AppLanguageOption("es", "Español"),
+    AppLanguageOption("pt-BR", "Português (Brasil)")
+)
+
+private class LanguageScreenState
+
+private class SleepMateApplication : android.app.Application() {
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLanguagePreferences.wrapContext(base))
+    }
+}
+
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguagePreferences.wrapContext(newBase))
+    }
+
     var adminActive by mutableStateOf(false)
     var usageAccessGranted by mutableStateOf(false)
     var overlayPermissionGranted by mutableStateOf(false)
@@ -598,6 +683,7 @@ private fun SleepMateApp(activity: MainActivity) {
                     onAbout = { screen = Screen.ABOUT.name },
                     onLogs = { screen = Screen.LOGS.name },
                     onTheme = { screen = Screen.THEME.name },
+                    onLanguage = { screen = Screen.LANGUAGE.name },
                     onTestLock = {
                         try {
                             activity.refreshPermissions()
@@ -627,6 +713,23 @@ private fun SleepMateApp(activity: MainActivity) {
                 Screen.STRATEGY -> StrategyScreen(onBack = { screen = Screen.SETTINGS.name })
                 Screen.ABOUT -> AboutScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
                 Screen.LOGS -> LogsScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
+                Screen.LANGUAGE -> LanguageScreen(
+                    selectedTag = AppLanguagePreferences.getLanguage(activity),
+                    onBack = { screen = Screen.SETTINGS.name },
+                    onSelect = { languageTag ->
+                        if (AppLanguagePreferences.setLanguage(activity, languageTag)) {
+                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                activity.recreate()
+                            }
+                        } else {
+                            android.widget.Toast.makeText(
+                                activity,
+                                activity.getString(R.string.toast_language_save_failed),
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                )
                 Screen.THEME -> ThemeScreen(
                     selected = themeMode,
                     onBack = { screen = Screen.SETTINGS.name },
@@ -895,6 +998,7 @@ private fun SettingsScreen(
     onAbout: () -> Unit,
     onLogs: () -> Unit,
     onTheme: () -> Unit,
+    onLanguage: () -> Unit,
     onTestLock: () -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -905,6 +1009,7 @@ private fun SettingsScreen(
         ) {
             SettingsEntry(stringResource(R.string.apps_title), stringResource(R.string.apps_subtitle), onMonitorApps)
             SettingsEntry(stringResource(R.string.strategy_title), stringResource(R.string.strategy_subtitle), onStrategy)
+            SettingsEntry(stringResource(R.string.app_language_title), stringResource(R.string.app_language_subtitle), onLanguage)
             SettingsEntry(stringResource(R.string.theme_screen_title), stringResource(R.string.theme_entry_subtitle), onTheme)
             SettingsEntry(stringResource(R.string.logs), stringResource(R.string.logs_subtitle), onLogs)
             SettingsEntry(stringResource(R.string.about), stringResource(R.string.about_subtitle), onAbout)
@@ -1331,6 +1436,46 @@ private fun ThemeScreen(
                             }
                         }
                         RadioButton(selected = selected == mode, onClick = { onSelect(mode) })
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageScreen(
+    selectedTag: String,
+    onBack: () -> Unit,
+    onSelect: (String) -> Unit
+) {
+    Column(Modifier.fillMaxSize()) {
+        PageHeader(stringResource(R.string.app_language_title), onBack, showBrand = true)
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            PageContentCard {
+                Text(
+                    stringResource(R.string.app_language_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                appLanguageOptions.forEach { option ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { onSelect(option.tag) }.padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            option.label ?: stringResource(R.string.language_follow_system),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        RadioButton(
+                            selected = selectedTag.equals(option.tag, ignoreCase = true),
+                            onClick = { onSelect(option.tag) }
+                        )
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
                 }
