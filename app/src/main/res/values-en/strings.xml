@@ -352,7 +352,7 @@
     <string name="diag_arg_home_and_lock_continue">Continue home and lock sequence</string>
     <string name="diag_arg_home_launch_requested">Home launch requested</string>
     <string name="diag_arg_is_motion">Motion detected</string>
-    <string name="diag_arg_last_sensor_event_elapsed_ms">Time of last sensor event</string>
+    <string name="diag_arg_last_sensor_event_elapsed_ms">Last sensor event timestamp (elapsed realtime)</string>
     <string name="diag_arg_last_start_action">Last start action</string>
     <string name="diag_arg_last_start_id">Last start ID</string>
     <string name="diag_arg_latest_activity_key">Latest Activity key</string>
