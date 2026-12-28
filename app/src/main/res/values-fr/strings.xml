@@ -579,4 +579,12 @@
     <string name="diag_value_camera_end_reason_timeout">expiration de la fenêtre ou protection</string>
     <string name="diag_log_camera_awake_confirmed_evidence">Éveil confirmé dans la fenêtre #%1$d ; règle=%2$s ; images yeux ouverts=%3$d ; valides=%4$d ; inconnues=%5$d ; ratio ouvert=%6$s%% ; ratio inconnu=%7$s%% ; preuves de décision (ouvertes/valides/inconnues)=%8$d/%9$d/%10$d ; observation=%11$d ms</string>
     <string name="diag_log_camera_sleep_candidate_evidence">Candidat de sommeil dans la fenêtre #%1$d ; règle=%2$s ; images yeux fermés=%3$d ; valides=%4$d ; inconnues=%5$d ; ratio fermé=%6$s%% ; ratio inconnu=%7$s%% ; preuves de décision (fermées/valides/inconnues)=%8$d/%9$d/%10$d ; observation=%11$d ms</string>
+    <string name="diag_log_camera_exposure_capture_feedback_failed">Échec du retour de capture de l’exposition ; la détection caméra continue : %1$s : %2$s</string>
+    <string name="diag_log_camera_exposure_busy_frame_sampling_failed">Échec de l’échantillonnage de l’exposition sur une image avec détecteur occupé : %1$s : %2$s</string>
+    <string name="diag_log_camera_analyzer_stale_callback">Rappel obsolète de l’analyseur caméra ; fenêtre du rappel=%1$d ; fenêtre active=%2$d ; total=%3$d</string>
+    <string name="diag_log_camera_analyzer_frame_dropped">Image rejetée par l’analyseur caméra ; fenêtre=%1$d ; image=%2$d ; motif=%3$s</string>
+    <string name="diag_log_camera_analyzer_frame_rejected">Image refusée par l’analyseur caméra ; fenêtre=%1$d ; motif=%2$s</string>
+    <string name="diag_log_camera_input_diagnostic_failed">Échec du diagnostic d’entrée caméra : %1$s : %2$s</string>
+    <string name="diag_log_camera_exposure_frame_feedback_failed">Échec de l’échantillonnage/retour de l’exposition ; la détection ML Kit formelle continue pour cette image : %1$s : %2$s</string>
+    <string name="diag_log_camera_input_image_null">Diagnostic d’entrée caméra : ImageProxy.image est nul ; taille=%1$d×%2$d ; format=%3$d ; rotation=%4$d ; plans=%5$d</string>
 </resources>
