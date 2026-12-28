@@ -752,18 +752,29 @@ private fun SleepMateApp(activity: MainActivity) {
 internal fun PageHeader(title: String, onBack: () -> Unit, showBrand: Boolean = false) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (showBrand) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
                 Text("SLEEPMATE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             }
         } else {
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(
+                title,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold
+            )
         }
-        Spacer(Modifier.weight(1f))
-        TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
+        TextButton(
+            onClick = onBack,
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+        ) { Text(stringResource(R.string.back)) }
     }
 }
 
@@ -817,24 +828,19 @@ private fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(
+                    Column(
                         Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
                             stringResource(R.string.home_protection_status),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            softWrap = false
+                            fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             stringResource(R.string.home_interval_minutes, intervalMinutes),
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            softWrap = false
+                            fontWeight = FontWeight.Bold
                         )
                     }
                     Button(
@@ -842,7 +848,7 @@ private fun HomeScreen(
                         enabled = !running,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                     ) {
-                        Text(stringResource(R.string.home_enable), maxLines = 1, softWrap = false)
+                        Text(stringResource(R.string.home_enable), softWrap = true)
                     }
                 }
                 Row(
@@ -860,7 +866,7 @@ private fun HomeScreen(
                         enabled = running,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                     ) {
-                        Text(stringResource(R.string.home_stop), maxLines = 1, softWrap = false)
+                        Text(stringResource(R.string.home_stop), softWrap = true)
                     }
                 }
                 Text(stringResource(R.string.home_selected_apps, selectedCount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -982,6 +988,8 @@ private fun PermissionLine(
         )
         Text(
             statusOverride ?: if (granted) stringResource(R.string.home_granted) else stringResource(R.string.home_not_granted),
+            modifier = Modifier.weight(1f),
+            textAlign = androidx.compose.ui.text.style.TextAlign.End,
             color = if (granted) Color(0xFF16845B) else MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium
         )
