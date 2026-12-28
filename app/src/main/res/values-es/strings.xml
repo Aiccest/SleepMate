@@ -422,7 +422,7 @@
     <string name="diag_event_recovery_notice_requested">Se solicitó la notificación de recuperación de la protección</string>
     <string name="diag_event_recovery_notice_submitted">Se envió la solicitud de notificación de recuperación de la protección</string>
     <string name="diag_event_recovery_notice_failed">No se pudo publicar la notificación de recuperación de la protección</string>
-    <string name="diag_arg_previous_created_elapsed">Tiempo transcurrido al crear la instancia anterior</string>
+    <string name="diag_arg_previous_created_elapsed">Marca de tiempo de creación de la instancia de servicio anterior (tiempo transcurrido)</string>
     <string name="diag_arg_pid_changed">¿Cambió el ID del proceso?</string>
     <string name="diag_arg_previous_instance">ID de la instancia anterior del servicio</string>
     <string name="diag_arg_previous_pid">ID del proceso anterior</string>
