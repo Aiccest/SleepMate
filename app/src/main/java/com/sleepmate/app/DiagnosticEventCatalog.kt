@@ -235,6 +235,13 @@ internal object DiagnosticEventCatalog {
         DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_TASK_REMOVAL_RECOVERY_FAILED, DiagnosticEventCategories.LIFECYCLE),
         DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_BOUND, DiagnosticEventCategories.LIFECYCLE),
         DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_UNBOUND, DiagnosticEventCategories.LIFECYCLE),
+        DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_START_RECOVERY_REQUEST_REISSUED, DiagnosticEventCategories.LIFECYCLE),
+        DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_START_RECOVERY_REQUEST_FAILED, DiagnosticEventCategories.LIFECYCLE),
+        DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_START_COMMAND_COMPLETED, DiagnosticEventCategories.LIFECYCLE),
+        DiagnosticEventDefinition(DiagnosticEventIds.FOREGROUND_MONITOR_RECONCILIATION, DiagnosticEventCategories.FOREGROUND_MONITOR),
+        DiagnosticEventDefinition(DiagnosticEventIds.SELECTED_APP_CONFIGURATION_READ_FAILED, DiagnosticEventCategories.FOREGROUND_STATE),
+        DiagnosticEventDefinition(DiagnosticEventIds.USAGE_EVENTS_CLOCK_ROLLBACK, DiagnosticEventCategories.FOREGROUND_QUERY),
+        DiagnosticEventDefinition(DiagnosticEventIds.USAGE_EVENTS_DUPLICATE_SKIPPED, DiagnosticEventCategories.FOREGROUND_QUERY),
         DiagnosticEventDefinition(DiagnosticEventIds.PROTECTION_EXECUTION_UNHANDLED_FAILURE, DiagnosticEventCategories.PROTECTION_EXECUTION)
     )
 
