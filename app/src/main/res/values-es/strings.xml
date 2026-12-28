@@ -642,4 +642,24 @@
     <string name="diag_value_foreground_reason_usage_events_query_executor_closed">UsageEvents query executor is closed</string>
     <string name="diag_value_reason_reliable_bilateral_closed_eye_evidence">Reliable bilateral closed-eye evidence obtained</string>
     <string name="diag_value_reason_overlay_prompt_timeout">Sleep-confirmation prompt timed out</string>
+    <string name="diag_value_reason_monitor_loop_failed">Foreground monitor loop failed</string>
+    <string name="diag_value_reason_unlock_recheck">Recheck foreground state after unlock</string>
+    <string name="diag_value_reason_unlock">Device unlocked</string>
+    <string name="diag_value_reason_refresh_timeout">Foreground-state refresh timed out</string>
+    <string name="diag_value_reason_selected_app_configuration_read_failed">Failed to read selected-app configuration</string>
+    <string name="diag_value_reason_device_locked">Device is locked</string>
+    <string name="diag_value_reason_usage_access_unavailable">Usage Access is unavailable</string>
+    <string name="diag_value_reason_usage_events_clock_rollback">System clock moved backward, interrupting the UsageEvents timeline</string>
+    <string name="diag_value_reason_usage_events_query_returned_null">UsageEvents query returned null</string>
+    <string name="diag_value_reason_usage_events_query_timed_out">UsageEvents query timed out</string>
+    <string name="diag_value_reason_usage_events_query_still_running">UsageEvents query is still running</string>
+    <string name="diag_value_reason_usage_events_query_failed">UsageEvents query failed</string>
+    <string name="diag_value_reason_usage_events_query_executor_closed">UsageEvents query executor is closed</string>
+    <string name="diag_value_reason_history_retry_wait">Waiting for the initial history retry interval</string>
+    <string name="diag_value_reason_history_no_active_page">No active page could be confirmed from history</string>
+    <string name="diag_value_reason_no_visible_activity">No visible Activity could be confirmed</string>
+    <string name="diag_value_reason_app_reopened">App reopened</string>
+    <string name="diag_value_action_restart">Restart foreground monitor</string>
+    <string name="diag_value_action_start_missing_monitor">Start missing foreground monitor</string>
+    <string name="diag_arg_detail">Additional detail</string>
 </resources>
