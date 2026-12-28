@@ -2625,11 +2625,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             exposureControllerRef.set(createdExposureController)
             activeExposureController = createdExposureController
             if (experimentOnly) experimentCameraStatus.value = "摄像头已启动，等待首帧识别"
-            cameraRecord(this, if (experimentOnly) {
-                "experiment camera bound; shared ML Kit recognition and awake evidence active; protection actions disabled"
-            } else {
-                "front camera bound; exposure capability detection started; analysis started; 5-second maximum timer begins"
-            })
+            cameraRecord(this, getString(if (experimentOnly) R.string.diag_log_camera_experiment_bound else R.string.diag_log_camera_formal_bound))
 
             val windowStartedAtElapsedMs = SystemClock.elapsedRealtime()
             while (
@@ -2653,13 +2649,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val endedEarlyForSleepCandidate = sleepCandidateInWindow
             cameraRecord(
                 this,
-                "camera analysis ended; reason=${when {
-                    experimentOnly -> "experiment_session_ended"
-                    endedEarlyForAwake -> "awake_confirmed"
-                    endedEarlyForSleepCandidate -> "reliable_bilateral_closed_eye_evidence"
-                    else -> "window_timeout_or_protection"
-                }} " +
-                    "elapsedMs=${windowEndedAtElapsedMs - windowStartedAtElapsedMs}; detaching analysis"
+                getString(
+                    R.string.diag_log_camera_analysis_ended,
+                    getString(when {
+                        experimentOnly -> R.string.diag_value_camera_end_reason_experiment
+                        endedEarlyForAwake -> R.string.diag_value_camera_end_reason_awake
+                        endedEarlyForSleepCandidate -> R.string.diag_value_camera_end_reason_sleep
+                        else -> R.string.diag_value_camera_end_reason_timeout
+                    }),
+                    windowEndedAtElapsedMs - windowStartedAtElapsedMs
+                )
             )
             // Stop new frames first, then wait boundedly for leases on the active
             // detector session. Retired sessions may still finish independently;
@@ -2735,8 +2734,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (experimentOnly) {
                 cameraRecord(
                     this,
-                    "experiment camera session #$windowId ended; elapsedMs=${windowEndedAtElapsedMs - windowStartedAtElapsedMs}; " +
-                        "shared target/eye evidence was evaluated; window decision discarded; no protection actions were executed"
+                    getString(R.string.diag_log_experiment_camera_session_ended, windowId, windowEndedAtElapsedMs - windowStartedAtElapsedMs)
                 )
             } else if (shouldCollectVerboseCameraDiagnostics()) {
                 cameraRecord(
@@ -2781,10 +2779,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 sleepCandidate = sleepCandidateInWindow
             )
         } catch (cancelled: CancellationException) {
-            cameraRecord(this, "camera window #$windowId cancelled: ${cancelled.message ?: "no cancellation reason"}")
+            cameraRecord(this, getString(R.string.diag_log_camera_window_cancelled, windowId, cancelled.message ?: ""))
             throw cancelled
         } catch (e: Exception) {
-            cameraRecord(this, "camera window #$windowId failed: ${e.javaClass.simpleName}: ${e.message ?: "no message"}")
+            cameraRecord(this, getString(R.string.diag_log_camera_window_failed, windowId, e.javaClass.simpleName, e.message ?: ""))
             throw e
         } finally {
             // Close frame admission and invalidate the window before unregistering.
@@ -3242,10 +3240,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             if (error is Error) throw error
             try {
-                cameraRecord(
-                    this@ProtectionService,
-                    "Camera frame admission failed: ${error.javaClass.simpleName}: ${error.message ?: "no message"}"
-                )
+                cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_frame_admission_failed, error.javaClass.simpleName, error.message ?: ""))
             } catch (_: Exception) {}
             return
         }
@@ -3847,10 +3842,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             // Failure accounting must not block task completion cleanup.
                         }
                         try {
-                            cameraRecord(
-                                this@ProtectionService,
-                                "ML Kit success callback processing failed: ${error.javaClass.simpleName}: ${error.message ?: "no message"}"
-                            )
+                            cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_success_callback_failed, error.javaClass.simpleName, error.message ?: ""))
                         } catch (_: Exception) {
                             // Diagnostics must not block the completion listener.
                         }
@@ -3864,7 +3856,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 .addOnFailureListener(cameraExecutor) { e ->
                     if (!frameResultHandled.compareAndSet(false, true)) return@addOnFailureListener
                     recordDetectorFailure()
-                    cameraRecord(this@ProtectionService, "ML Kit frame failed: ${e.javaClass.simpleName}: ${e.message ?: "no message"}")
+                    cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_mlkit_frame_failed, e.javaClass.simpleName, e.message ?: ""))
                 }
                 // The completion signal itself must not depend on cameraExecutor:
                 // that executor may be shutting down while the ML Kit Task completes.
@@ -3890,10 +3882,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (submittedTask != null) {
                 deferFrameCleanupUntilTaskCompletes(submittedTask, fatalError)
                 try {
-                    cameraRecord(
-                        this@ProtectionService,
-                        "ML Kit analyzer failed after task submission: ${error.javaClass.simpleName}: ${error.message ?: "no message"}"
-                    )
+                    cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_analyzer_failed_after_submission, error.javaClass.simpleName, error.message ?: ""))
                 } catch (_: Exception) { }
                 return
             }
@@ -3908,10 +3897,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
             }
             try {
-                cameraRecord(
-                    this@ProtectionService,
-                    "ML Kit analyzer failed before task submission: ${error.javaClass.simpleName}: ${error.message ?: "no message"}"
-                )
+                cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_analyzer_failed_before_submission, error.javaClass.simpleName, error.message ?: ""))
             } catch (_: Exception) { }
         }
     }
