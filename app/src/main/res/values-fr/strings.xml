@@ -789,4 +789,9 @@
     <string name="diag_value_drop_reason_target_not_foreground">Application cible non au premier plan</string>
     <string name="diag_value_drop_reason_detector_busy">Détecteur occupé</string>
     <string name="diag_value_drop_reason_detector_unavailable_or_closing">Détecteur indisponible ou en cours de fermeture</string>
+    <string name="app_language_title">Langue de l’application</string>
+    <string name="app_language_subtitle">Choisissez la langue d’affichage de SleepMate</string>
+    <string name="app_language_description">Par défaut, SleepMate suit la langue du système. Si vous choisissez une langue manuellement, l’application utilisera celle-ci.</string>
+    <string name="language_follow_system">Suivre le système</string>
+    <string name="toast_language_save_failed">Impossible d’enregistrer la langue de l’application.</string>
 </resources>
