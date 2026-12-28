@@ -715,7 +715,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             return false
         }
         foregroundRefreshGeneration.incrementAndGet()
-        markForegroundStateUnknown("前台状态查询执行超时")
+        markForegroundStateUnknown(getString(R.string.diag_value_foreground_reason_refresh_timeout))
         return false
     }
 
@@ -730,7 +730,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             MediaAppPreferences.getSelectedPackages(this)
         } catch (error: Exception) {
             SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.SELECTED_APP_CONFIGURATION_READ_FAILED, category = DiagnosticEventCategories.FOREGROUND_STATE, message = "", arguments = mapOf("exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: ""), "selected_foreground_state" to "UNKNOWN", "detection_paused" to true))
-            markForegroundStateUnknown("所选应用配置读取异常")
+            markForegroundStateUnknown(getString(R.string.diag_value_foreground_reason_selected_app_configuration_read_failed))
             return false
         }
         // With no selected targets there is nothing to monitor. Avoid checking
@@ -757,7 +757,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         if (!hasUsageAccess()) {
             markForegroundStateUnknown(
-                "使用情况访问权限不可用",
+                getString(R.string.diag_value_foreground_reason_usage_access_unavailable),
                 resetRecoveryThrottle = true,
                 notificationReason = ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
             )
@@ -779,7 +779,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             )
         ) {
             SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.USAGE_EVENTS_CLOCK_ROLLBACK, category = DiagnosticEventCategories.FOREGROUND_QUERY, message = "", arguments = mapOf("last_query_timestamp_ms" to lastUsageEventQueryAt, "overlap_window_ms" to USAGE_EVENT_OVERLAP_MS, "selected_foreground_state" to "UNKNOWN"))
-            markForegroundStateUnknown("系统时间回拨导致UsageEvents时间线中断")
+            markForegroundStateUnknown(getString(R.string.diag_value_foreground_reason_usage_events_clock_rollback))
             return false
         }
 
@@ -831,7 +831,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             category = DiagnosticEventCategories.FOREGROUND_QUERY,
                             message = ""
                         )
-                        markForegroundStateUnknown("UsageEvents查询返回null")
+                        markForegroundStateUnknown(getString(R.string.diag_value_foreground_reason_usage_events_query_returned_null))
                     }
                     return snapshots
                 }
@@ -845,7 +845,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             arguments = mapOf("query_timeout_ms" to queryTimeoutMs)
                         )
                         markForegroundStateUnknown(
-                            "UsageEvents查询超时",
+                            getString(R.string.diag_value_foreground_reason_usage_events_query_timed_out),
                             notificationReason = foregroundQueryFailureNotice(outcome)?.reason
                                 ?: ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
                         )
@@ -874,7 +874,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             )
                         }
                         markForegroundStateUnknown(
-                            "UsageEvents查询仍在执行",
+                            getString(R.string.diag_value_foreground_reason_usage_events_query_still_running),
                             notificationReason = foregroundQueryFailureNotice(outcome)?.reason
                                 ?: ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
                         )
@@ -895,7 +895,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         )
                     )
                     markForegroundStateUnknown(
-                        "UsageEvents查询或读取异常",
+                        getString(R.string.diag_value_foreground_reason_usage_events_query_failed),
                         notificationReason = foregroundQueryFailureNotice(outcome)?.reason
                             ?: ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
                     )
@@ -904,7 +904,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 UsageEventsQueryExecutor.Outcome.Closed -> {
                     if (screenInteractive && refreshGeneration == foregroundRefreshGeneration.get()) {
                         markForegroundStateUnknown(
-                            "UsageEvents查询执行器已关闭",
+                            getString(R.string.diag_value_foreground_reason_usage_events_query_executor_closed),
                             notificationReason = foregroundQueryFailureNotice(outcome)?.reason
                                 ?: ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
                         )
@@ -1955,7 +1955,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             when {
                 result != null && result.analysisWindowValid && result.sleepCandidate -> {
                     SleepMateLog.record(this@ProtectionService, getString(R.string.diag_log_camera_sleep_confirmed))
-                    onSleepConfirmed("reliable_bilateral_closed_eye_evidence")
+                    onSleepConfirmed(getString(R.string.diag_value_reason_reliable_bilateral_closed_eye_evidence))
                 }
 
                 result != null && result.analysisWindowValid && result.awakeConfirmed -> {
@@ -4273,7 +4273,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             params = params,
             onProgress = { fraction -> countdown.remainingFraction = fraction },
             onTimeout = {
-                onSleepConfirmed("overlay_prompt_timeout")
+                onSleepConfirmed(getString(R.string.diag_value_reason_overlay_prompt_timeout))
             },
             onFailure = { error ->
                 SleepMateLog.addStructured(
