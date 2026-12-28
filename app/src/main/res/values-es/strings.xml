@@ -281,7 +281,7 @@
     <string name="diag_event_home_handler_resolved">Se identificó la aplicación de inicio predeterminada</string>
     <string name="diag_event_home_launch_cancelled_before_request">Inicio de la pantalla principal cancelado antes de la solicitud</string>
     <string name="diag_event_home_confirmation_check">Comprobando si se volvió a la pantalla principal</string>
-    <string name="diag_event_home_not_confirmed_lock_check_continues">No se confirmó el inicio; continúa la comprobación del bloqueo</string>
+    <string name="diag_event_home_not_confirmed_lock_check_continues">No se confirmó el regreso a la pantalla de inicio; continúa la comprobación del bloqueo</string>
     <string name="diag_event_device_lock_cancelled_before_request">Bloqueo cancelado antes de la solicitud</string>
     <string name="diag_event_device_lock_not_requested">No se solicitó el bloqueo del dispositivo</string>
     <string name="diag_event_media_pause_key_dispatched">Se envió la tecla de pausa multimedia</string>
