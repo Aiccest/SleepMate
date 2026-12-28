@@ -590,4 +590,5 @@
     <string name="diag_log_camera_mlkit_detector_config">ML-Kit-Gesichtsdetektorkonfiguration: gemeinsamer MlKitFaceDetector; Leistung=FAST; Landmarken=ALLE; Klassifizierung=ALLE; Konturen=KEINE; Eingabe=CameraX MediaImage oder begrenztes Low-Light-NV21; Rotationsmetadaten und evidenzgesteuerte Vierteldrehungswiederherstellung</string>
     <string name="diag_log_camera_exposure_window_summary">Kamera-Belichtungsfenster-Zusammenfassung: %1$s</string>
     <string name="diag_log_camera_frame_enhancement">Frame-Verbesserung: Fenster=%1$d; Frame=%2$d; Diagnose=%3$s; Modus=%4$s; Vorbereitung=%5$s ms; Abtastung=%6$s ms; Gamma/CLAHE=%7$s ms; NV21-Packen=%8$s ms</string>
+    <string name="diag_value_unavailable">Nicht verfügbar</string>
 </resources>
