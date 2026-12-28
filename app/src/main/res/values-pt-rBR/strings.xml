@@ -473,7 +473,7 @@
     <string name="diag_value_foreground_reason_no_visible_activity">Nenhuma Activity visível confirmável (%1$s)</string>
     <string name="diag_value_foreground_reason_preserve_event_state">; mantendo o estado dos eventos e a âncora da consulta</string>
     <string name="diag_value_stopped_window_match">Correspondência da janela de parada: chave=%1$s, horário do evento=%2$d, diferença=%3$d ms</string>
-    <string name="diag_value_stopped_event_details">Detalhes do evento de parada: chave da Activity=%1$s; horário do evento=%2$d; instantâneo de itens visíveis pausados=%3$s; janela ativa substituída=%4$s</string>
+    <string name="diag_value_stopped_event_details">Detalhes do evento de parada: chave da Activity=%1$s; horário do evento=%2$d; instantâneo de itens visíveis pausados=%3$s; janela ativa substituída=%4$b</string>
     <string name="diag_value_correlation_event_details">Detalhes da correlação: correspondências das janelas de parada=[%1$s]; evento correlacionado=%2$s; tipo correlacionado=%3$s</string>
     <string name="diag_value_motion_reason_baseline">Estabelecendo a referência</string>
     <string name="diag_value_motion_reason_magnitude">Alteração na magnitude da aceleração</string>
