@@ -3645,10 +3645,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 cameraInputDiagnosticFramesLoggedInWindow.getAndIncrement() == 0
             ) {
                 try {
+                    val inputDiagnostic = buildCameraInputDiagnostic(proxy)
                     cameraVerboseEvent(
                         DiagnosticEventIds.CAMERA_INPUT_DIAGNOSTIC,
-                        mapOf("detail" to buildCameraInputDiagnostic(proxy)),
-                        buildCameraInputDiagnostic(proxy)
+                        mapOf("detail" to inputDiagnostic),
+                        inputDiagnostic
                     )
                 } catch (diagnosticError: Exception) {
                     recordCameraExperimentFailure(
