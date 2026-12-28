@@ -535,4 +535,9 @@
     <string name="diag_value_context_service_destroyed">Servicio de protección destruido</string>
     <string name="diag_value_context_service_cleanup">Limpieza del servicio de protección</string>
     <string name="diag_arg_interval_minutes">Intervalo (minutos)</string>
+    <string name="app_language_title">Idioma de la aplicación</string>
+    <string name="app_language_subtitle">Elige el idioma de SleepMate</string>
+    <string name="app_language_description">De forma predeterminada, SleepMate sigue el idioma del sistema. Si eliges uno manualmente, la aplicación usará ese idioma.</string>
+    <string name="language_follow_system">Seguir el sistema</string>
+    <string name="toast_language_save_failed">No se pudo guardar el idioma de la aplicación.</string>
 </resources>
