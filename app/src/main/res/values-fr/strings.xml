@@ -662,4 +662,21 @@
     <string name="diag_value_action_restart">Redémarrer la surveillance au premier plan</string>
     <string name="diag_value_action_start_missing_monitor">Démarrer le moniteur au premier plan manquant</string>
     <string name="diag_arg_detail">Informations complémentaires</string>
+    <string name="diag_value_context_screen_off">Écran éteint</string>
+    <string name="diag_value_context_foreground_unknown">État au premier plan de l’application sélectionnée inconnu</string>
+    <string name="diag_value_context_selected_app_left">L’application sélectionnée a quitté le premier plan</string>
+    <string name="diag_value_context_replace_listener">Remplacement de l’écouteur du capteur</string>
+    <string name="diag_value_context_keyguard_locked">Appareil verrouillé</string>
+    <string name="diag_value_context_phone_activity">Activité du téléphone détectée</string>
+    <string name="diag_value_context_camera_finished">Vérification de la caméra terminée</string>
+    <string name="diag_value_context_interval_incomplete">L’intervalle d’attente n’est pas encore terminé</string>
+    <string name="diag_value_context_sample_invalid">Échantillon du capteur invalide</string>
+    <string name="diag_value_context_overlay_permission">Autorisation de superposition manquante</string>
+    <string name="diag_value_context_user_awake">L’utilisateur a confirmé être toujours éveillé</string>
+    <string name="diag_value_context_overlay_failed">Échec de la superposition de confirmation du sommeil</string>
+    <string name="diag_value_context_overlay_shown">Superposition de confirmation du sommeil affichée</string>
+    <string name="diag_value_context_sleep_confirmed">Sommeil confirmé</string>
+    <string name="diag_value_context_service_destroyed">Service de protection détruit</string>
+    <string name="diag_value_context_service_cleanup">Nettoyage du service de protection</string>
+    <string name="diag_arg_interval_minutes">Intervalle (minutes)</string>
 </resources>
