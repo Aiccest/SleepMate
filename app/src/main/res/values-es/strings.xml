@@ -466,7 +466,7 @@
     <string name="diag_value_none_or_unknown">Ninguno/desconocido</string>
     <string name="diag_value_selected_app_snapshot">%1$s (%2$s)</string>
     <string name="diag_value_foreground_reason_monitor_loop_failed">Error en el ciclo de supervisión en primer plano: %1$s</string>
-    <string name="diag_value_foreground_reason_unlock_recheck">Volver a comprobar el estado de las aplicaciones seleccionadas tras desbloquear el dispositivo</string>
+    <string name="diag_value_foreground_reason_unlock_recheck">Volver a comprobar el estado de la aplicación seleccionada tras desbloquear el dispositivo</string>
     <string name="diag_value_foreground_reason_device_locked">El dispositivo sigue bloqueado</string>
     <string name="diag_value_foreground_reason_history_retry_wait">La recuperación del historial en primer plano sigue dentro del intervalo de reintento</string>
     <string name="diag_value_foreground_reason_history_no_active_page">No hay ninguna Activity activa confirmable tras reproducir el historial en primer plano</string>
@@ -498,7 +498,7 @@
     <string name="diag_value_sensor_unregistration_service_destroyed">Servicio de protección destruido; detener el servicio</string>
     <string name="diag_value_sensor_unregistration_service_cleanup">Realizar una segunda limpieza durante la destrucción del servicio de protección; detener el servicio</string>
     <string name="diag_value_experiment_cancel_screen_off">Pantalla apagada</string>
-    <string name="diag_value_experiment_cancel_protection_takeover">La protección formal tomó el control de la cámara</string>
+    <string name="diag_value_experiment_cancel_protection_takeover">La protección habitual tomó el control de la cámara</string>
     <string name="diag_value_experiment_cancel_observer_replaced">El observador de la página de experimentos fue sustituido por una página nueva</string>
     <string name="diag_value_experiment_cancel_observer_stopped">La página de experimentos se detuvo o se desvinculó</string>
     <string name="diag_experiment_camera_task_cancelled">Tarea de cámara experimental cancelada; motivo: %1$s</string>
