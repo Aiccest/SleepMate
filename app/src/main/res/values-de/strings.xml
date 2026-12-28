@@ -12,7 +12,7 @@
     <string name="notice_target_entered">Die ausgewählte App ist sichtbar. Die Bewegungslosigkeitserkennung startet in %1$d Min.</string>
     <string name="notice_phone_still">Das Smartphone bewegt sich nicht. Es wird etwa 8 Sekunden durchgehende Bewegungslosigkeit abgewartet.</string>
     <string name="notice_phone_active">Bewegung erkannt. Die Sensorerfassung wurde gestoppt; erneute Prüfung in %1$d Min.</string>
-    <string name="notice_overlay_permission">Erlaube SleepMate, über anderen Apps angezeigt zu werden. Diese Berechtigung ist erforderlich, um den Schlafschutz zu starten und die Schlafbestätigung einzublenden.</string>
+    <string name="notice_overlay_permission">Erlaube SleepMate, über anderen Apps angezeigt zu werden, damit die Schlafbestätigung eingeblendet werden kann. Der Schlafschutz funktioniert auch ohne diese Berechtigung, die Rückfrage kann dann jedoch nicht angezeigt werden.</string>
     <string name="notice_awake_confirmed">Du bist weiterhin wach. Erneute Prüfung in %1$d Min.</string>
     <string name="notice_recovery_system_rejected">Warten darauf, dass das System die Fortsetzung des Schutzes erlaubt.</string>
     <string name="notice_recovery_open_app">Öffne SleepMate, um den Schutz fortzusetzen.</string>
@@ -153,7 +153,7 @@
     <string name="home_interval_description_no_camera">Dieses Intervall gilt für die anfängliche Wartezeit und regelmäßige Prüfungen. Nach etwa 8 Sekunden durchgehender Bewegungslosigkeit erscheint die Schlafbestätigung und wartet höchstens 10 Sekunden auf eine Reaktion.</string>
     <string name="home_interval_running_warning">Das Intervall kann während des laufenden Schutzes nicht geändert werden. Beende den Schutz, bevor du es anpasst.</string>
     <string name="home_admin_permission_help">Die Geräteadministratorberechtigung ermöglicht das Sperren des Bildschirms im Rahmen des Schlafschutzes. Die Überwachung funktioniert auch ohne sie. Wird der Schutz ausgelöst, versucht SleepMate weiterhin, die Medienwiedergabe zu pausieren und zum Startbildschirm zurückzukehren; den Bildschirm kann es jedoch nicht automatisch sperren.</string>
-    <string name="home_overlay_permission_help">Zum Starten des Schlafschutzes und zum Anzeigen der Schlafbestätigung ist die Overlay-Berechtigung erforderlich. Wird sie während des Betriebs entzogen, kann die Rückfrage nicht angezeigt werden; die Erkennung wird im eingestellten Intervall erneut versucht.</string>
+    <string name="home_overlay_permission_help">Die Overlay-Berechtigung wird benötigt, um die Schlafbestätigung anzuzeigen, nicht jedoch zum Starten des Schlafschutzes. Wird sie während des Betriebs entzogen, kann die Rückfrage nicht angezeigt werden; die Erkennung wird im eingestellten Intervall erneut versucht.</string>
     <string name="app_icon_content_description">Symbol von %1$s</string>
     <string name="recognition_experiment_protection_active">Der reguläre Schlafschutz läuft. Der Erkennungstest ist vorübergehend nicht verfügbar.</string>
     <string name="recognition_experiment_camera_permission_title">Kameraberechtigung erforderlich</string>
