@@ -577,7 +577,7 @@
     <string name="diag_value_camera_end_reason_awake">vigilia confirmada</string>
     <string name="diag_value_camera_end_reason_sleep">evidencia fiable de cierre bilateral de ojos</string>
     <string name="diag_value_camera_end_reason_timeout">tiempo de espera de la ventana o protección</string>
-    <string name="diag_log_camera_awake_confirmed_evidence">Vigilia confirmada en la ventana #%1$d; regla=%2$s; fotogramas abiertos=%3$d; válidos=%4$d; desconocidos=%5$d; proporción abierta=%6$s%%; proporción desconocida=%7$s%%; evidencia de decisión (abiertos/válidos/desconocidos)=%8$d/%9$d/%10$d; observación=%11$d ms</string>
+    <string name="diag_log_camera_awake_confirmed_evidence">Vigilia confirmada en la ventana #%1$d; regla=%2$s; fotogramas abiertos=%3$d; válidos=%4$d; desconocidos=%5$d; proporción de fotogramas con los ojos abiertos=%6$s%%; proporción de fotogramas desconocidos=%7$s%%; evidencia de decisión (abiertos/válidos/desconocidos)=%8$d/%9$d/%10$d; observación=%11$d ms</string>
     <string name="diag_log_camera_sleep_candidate_evidence">Candidato de sueño en la ventana #%1$d; regla=%2$s; fotogramas con los ojos cerrados=%3$d; fotogramas válidos=%4$d; fotogramas desconocidos=%5$d; proporción de fotogramas con los ojos cerrados=%6$s%%; proporción de fotogramas desconocidos=%7$s%%; evidencia de decisión (cerrados/válidos/desconocidos)=%8$d/%9$d/%10$d; duración de la observación=%11$d ms</string>
     <string name="diag_log_camera_exposure_capture_feedback_failed">Falló la retroalimentación de captura de exposición; continúa la detección de cámara: %1$s: %2$s</string>
     <string name="diag_log_camera_exposure_busy_frame_sampling_failed">Falló el muestreo de exposición en un fotograma con el detector ocupado: %1$s: %2$s</string>
