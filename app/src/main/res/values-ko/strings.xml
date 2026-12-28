@@ -662,4 +662,21 @@
     <string name="diag_value_action_restart">포그라운드 모니터 다시 시작</string>
     <string name="diag_value_action_start_missing_monitor">누락된 포그라운드 모니터 시작</string>
     <string name="diag_arg_detail">추가 세부정보</string>
+    <string name="diag_value_context_screen_off">화면 꺼짐</string>
+    <string name="diag_value_context_foreground_unknown">선택한 앱의 포그라운드 상태 알 수 없음</string>
+    <string name="diag_value_context_selected_app_left">선택한 앱이 포그라운드에서 벗어남</string>
+    <string name="diag_value_context_replace_listener">센서 리스너 교체</string>
+    <string name="diag_value_context_keyguard_locked">기기 잠김</string>
+    <string name="diag_value_context_phone_activity">휴대전화 움직임 감지</string>
+    <string name="diag_value_context_camera_finished">카메라 확인 완료</string>
+    <string name="diag_value_context_interval_incomplete">대기 간격이 아직 끝나지 않음</string>
+    <string name="diag_value_context_sample_invalid">센서 샘플이 잘못됨</string>
+    <string name="diag_value_context_overlay_permission">오버레이 권한 없음</string>
+    <string name="diag_value_context_user_awake">사용자가 아직 깨어 있다고 확인함</string>
+    <string name="diag_value_context_overlay_failed">수면 확인 오버레이 실패</string>
+    <string name="diag_value_context_overlay_shown">수면 확인 오버레이 표시됨</string>
+    <string name="diag_value_context_sleep_confirmed">수면 확인됨</string>
+    <string name="diag_value_context_service_destroyed">보호 서비스 종료</string>
+    <string name="diag_value_context_service_cleanup">보호 서비스 정리</string>
+    <string name="diag_arg_interval_minutes">간격(분)</string>
 </resources>
