@@ -2440,10 +2440,24 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         // healthy session. Never reopen admission without a completed reset.
                         invalidateOrientationWindow(updatedRotation, resetTicket)
                         try {
-                            cameraRecord(
-                                this@ProtectionService,
-                                getString(R.string.diag_log_camera_orientation_reset_not_submitted, getString(if (source == "physical device orientation") R.string.diag_value_camera_rotation_source_physical else R.string.diag_value_camera_rotation_source_display))
-                            )
+                            if (experimentOnly) {
+                                SleepMateLog.addExperimentStructured(
+                                    this@ProtectionService,
+                                    eventId = DiagnosticEventIds.EXPERIMENT_CAMERA_OPERATION_FAILED,
+                                    category = DiagnosticEventCategories.CAMERA_EXPERIMENT,
+                                    severity = "error",
+                                    arguments = mapOf(
+                                        "operation" to "orientation_reset_not_submitted",
+                                        "window_id" to windowId,
+                                        "rotation_source" to if (source == "physical device orientation") "physical" else "display"
+                                    )
+                                )
+                            } else {
+                                cameraRecord(
+                                    this@ProtectionService,
+                                    getString(R.string.diag_log_camera_orientation_reset_not_submitted, getString(if (source == "physical device orientation") R.string.diag_value_camera_rotation_source_physical else R.string.diag_value_camera_rotation_source_display))
+                                )
+                            }
                         } catch (_: Exception) {
                             // Diagnostics must not interrupt camera analysis.
                         }
