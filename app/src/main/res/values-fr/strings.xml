@@ -233,7 +233,7 @@
     <string name="diag_event_motion_sensor_unavailable">Capteur de mouvement indisponible</string>
     <string name="diag_event_motion_sensor_registration_failed">Échec de l’enregistrement du capteur de mouvement</string>
     <string name="diag_event_motion_detected">Mouvement détecté</string>
-    <string name="diag_event_phone_became_still">Le téléphone est devenu immobile</string>
+    <string name="diag_event_phone_became_still">Le téléphone s’est immobilisé</string>
     <string name="diag_event_sleep_confirmation_overlay_permission_missing">Autorisation de superposition de confirmation du sommeil manquante</string>
     <string name="diag_event_sleep_confirmation_overlay_failed">Échec de la superposition de confirmation du sommeil</string>
     <string name="diag_event_sleep_confirmed">Sommeil confirmé</string>
