@@ -2146,7 +2146,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         var frameAdmissionForCleanup: OrientationFrameAdmission? = null
         cameraRecord(
             this,
-            "camera window #$windowId opening; mode=${if (experimentOnly) "experiment_${CAMERA_WINDOW_MS}ms" else "formal_${CAMERA_WINDOW_MS}ms"}; selector=DEFAULT_FRONT_CAMERA; verboseCameraDiagnostics=${shouldCollectVerboseCameraDiagnostics()}"
+            getString(
+                R.string.diag_log_camera_window_opening,
+                windowId,
+                getString(if (experimentOnly) R.string.diag_value_camera_mode_experiment else R.string.diag_value_camera_mode_formal),
+                getString(if (shouldCollectVerboseCameraDiagnostics()) R.string.diag_value_yes else R.string.diag_value_no)
+            )
         )
         try {
             cameraRecord(this, getString(R.string.diag_log_camera_permission_granted))
@@ -2161,11 +2166,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 CAMERA_PROVIDER_TIMEOUT_MS -
                     (SystemClock.elapsedRealtime() - providerRequestAtElapsedMs)
                 ).coerceAtLeast(0L)
-            cameraRecord(
-                this,
-                "waiting for ProcessCameraProvider; totalTimeout=${CAMERA_PROVIDER_TIMEOUT_MS}ms " +
-                    "remainingMs=$providerWaitRemainingMs"
-            )
+            cameraRecord(this, getString(R.string.diag_log_camera_provider_waiting, CAMERA_PROVIDER_TIMEOUT_MS, providerWaitRemainingMs))
             val resolvedProvider = if (future.isDone) {
                 // The provider may have finished while the independent ML Kit reset
                 // was running. Accept that completed result even if the reset itself
@@ -2424,8 +2425,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                             try {
                                                 cameraRecord(
                                                     this@ProtectionService,
-                                                    "camera $source rotation reset reached REOPENED; frame admission resumed for window #$windowId; " +
-                                                        "resetElapsedMs=${SystemClock.elapsedRealtime() - orientationResetRequestedAtElapsedMs}"
+                                                    getString(
+                                                        R.string.diag_log_camera_orientation_reset_reopened,
+                                                        getString(if (source == "physical device orientation") R.string.diag_value_camera_rotation_source_physical else R.string.diag_value_camera_rotation_source_display),
+                                                        windowId,
+                                                        SystemClock.elapsedRealtime() - orientationResetRequestedAtElapsedMs
+                                                    )
                                                 )
                                             } catch (_: Exception) {
                                                 // Diagnostics must not interrupt camera analysis.
