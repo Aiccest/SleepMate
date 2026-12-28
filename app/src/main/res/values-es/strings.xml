@@ -762,4 +762,15 @@
     <string name="diag_event_camera_exposure_window_summary">Resumen de exposición de la ventana de cámara</string>
     <string name="diag_arg_exposure_summary">Resumen de exposición</string>
     <string name="diag_event_camera_exposure_diagnostic">Detalle del diagnóstico de exposición de la cámara</string>
+    <string name="diag_event_camera_analyzer_stale_callback">El analizador de cámara recibió una devolución obsoleta</string>
+    <string name="diag_event_camera_analyzer_frame_dropped">Fotograma de cámara descartado</string>
+    <string name="diag_event_camera_analyzer_frame_rejected">Fotograma de cámara rechazado</string>
+    <string name="diag_event_camera_input_diagnostic">Diagnóstico de entrada de cámara</string>
+    <string name="diag_event_camera_input_image_null">La imagen de entrada de la cámara es nula</string>
+    <string name="diag_event_camera_frame_enhancement">Diagnóstico de mejora del fotograma</string>
+    <string name="diag_event_mlkit_face_result">Resultado de detección facial de ML Kit</string>
+    <string name="diag_event_camera_face_box">Diagnóstico de posición de rostro y ojos</string>
+    <string name="diag_event_camera_unknown_eye_cause">Causa desconocida del estado ocular</string>
+    <string name="diag_event_camera_eye_frame_diagnostic">Diagnóstico del fotograma ocular</string>
+    <string name="diag_event_camera_eye_decision_evidence">Evidencia de decisión del estado ocular</string>
 </resources>
