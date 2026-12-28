@@ -538,4 +538,16 @@
     <string name="diag_event_service_operation_failed">保護サービスの操作に失敗</string>
     <string name="diag_arg_step">手順</string>
     <string name="diag_arg_fallback_minutes">フォールバック分数</string>
+    <string name="diag_log_camera_window_opening">カメラウィンドウ #%1$d を開始；モード=%2$s；前面カメラ；詳細診断=%3$s</string>
+    <string name="diag_log_camera_permission_granted">カメラ権限が許可されました</string>
+    <string name="diag_log_camera_provider_waiting">ProcessCameraProvider を待機中；合計タイムアウト=%1$d ms、残り=%2$d ms</string>
+    <string name="diag_log_camera_provider_ready">カメラプロバイダー準備完了；前面カメラ利用可能=%1$s</string>
+    <string name="diag_log_camera_window_invalidated_orientation_reset">方向リセットが完了しなかったため、カメラウィンドウ #%1$d を無効化</string>
+    <string name="diag_log_camera_orientation_reset_not_submitted">%1$s 回転後の ML Kit 方向リセットを送信できません：検出器を利用できません</string>
+    <string name="diag_log_camera_orientation_reset_timed_out">ML Kit 方向リセットが %1$d ms でタイムアウト；検出器セッションを破棄</string>
+    <string name="diag_log_camera_orientation_reset_reopened">カメラの %1$s 方向リセットが再開；ウィンドウ #%2$d のフレーム受付を再開；リセット時間=%3$d ms</string>
+    <string name="diag_log_camera_rotation_updated">ウィンドウ #%2$d 中にカメラの %1$s 方向を %3$d に更新；ML Kit の方向と対象証拠のリセット完了までフレーム受付を一時停止</string>
+    <string name="diag_log_camera_binding_front_camera">選択されたライフサイクル所有者に前面カメラをバインド中</string>
+    <string name="diag_value_camera_mode_experiment">実験</string>
+    <string name="diag_value_camera_mode_formal">正式監視</string>
 </resources>
