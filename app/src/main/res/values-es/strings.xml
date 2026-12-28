@@ -712,4 +712,20 @@
     <string name="diag_arg_window_id">ID de ventana</string>
     <string name="diag_value_operation_orientation_reset_not_submitted">Restablecimiento de orientación no enviado</string>
     <string name="diag_arg_camera_rotation_source">Origen de la rotación</string>
+    <string name="diag_value_operation_exposure_capture_feedback">Respuesta de captura de exposición</string>
+    <string name="diag_value_operation_orientation_reset_submission">Envío del restablecimiento de orientación</string>
+    <string name="diag_value_operation_orientation_reset_timeout">Tiempo de espera del restablecimiento de orientación</string>
+    <string name="diag_value_operation_orientation_reset">Restablecimiento de orientación</string>
+    <string name="diag_value_operation_display_rotation_listener_registration">Registro del listener de rotación de pantalla</string>
+    <string name="diag_value_operation_physical_orientation_listener_registration">Registro del listener de orientación física</string>
+    <string name="diag_value_operation_exposure_initialization">Inicialización de la exposición</string>
+    <string name="diag_value_operation_camera_window">Ventana de cámara</string>
+    <string name="diag_value_operation_frame_admission">Admisión de fotogramas</string>
+    <string name="diag_value_operation_exposure_busy_frame_sampling">Muestreo de exposición con el detector ocupado</string>
+    <string name="diag_value_operation_camera_input_diagnostic">Diagnóstico de entrada de cámara</string>
+    <string name="diag_value_operation_exposure_frame_feedback">Respuesta de muestreo de exposición</string>
+    <string name="diag_value_operation_success_callback">Callback de éxito</string>
+    <string name="diag_value_operation_mlkit_frame">Procesamiento de fotogramas de ML Kit</string>
+    <string name="diag_value_operation_analyzer_after_submission">Procesamiento del analizador después del envío</string>
+    <string name="diag_value_operation_analyzer_before_submission">Procesamiento del analizador antes del envío</string>
 </resources>
