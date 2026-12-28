@@ -398,7 +398,7 @@
     <string name="diag_arg_sensor_registered_at_elapsed_ms">Tiempo transcurrido al registrar el sensor</string>
     <string name="diag_arg_sensor_sample_fresh">La muestra del sensor es reciente</string>
     <string name="diag_arg_sleep_prompt_was_showing">La solicitud de confirmación del sueño estaba visible</string>
-    <string name="diag_arg_still_since_elapsed_ms">Tiempo desde el inicio de la inmovilidad</string>
+    <string name="diag_arg_still_since_elapsed_ms">Marca de tiempo del inicio de la inmovilidad (tiempo transcurrido)</string>
     <string name="diag_arg_stillness_continuity_reset">Se restableció la continuidad de la inmovilidad</string>
     <string name="diag_arg_stopped_diagnostic">Diagnóstico del evento STOPPED</string>
     <string name="diag_arg_stopped_event_diagnostic_windows">Ventanas de diagnóstico del evento STOPPED</string>
