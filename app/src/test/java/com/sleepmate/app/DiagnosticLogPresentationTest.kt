@@ -131,7 +131,7 @@ class DiagnosticLogPresentationTest {
             yesLabel = "Yes",
             noLabel = "No",
             nullLabel = "Null",
-            valueLabels = mapOf("selected_app_configuration_read" to "Read selected-app configuration")
+            valueLabels = mapOf(("operation" to "selected_app_configuration_read") to "Read selected-app configuration")
         )
         assertEquals(
             listOf(
