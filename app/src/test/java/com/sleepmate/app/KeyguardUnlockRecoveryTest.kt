@@ -7,31 +7,27 @@ import org.junit.Test
 
 class KeyguardUnlockRecoveryTest {
     @Test
-    fun eligibleUnlockInvalidatesThenMarksUnknownThenReconciles() {
-        val calls = mutableListOf<String>()
+    fun eligibleUnlockRequestsOneRefreshWithoutInvalidatingOrRestartingTheMonitor() {
+        var refreshRequests = 0
 
         runKeyguardUnlockRecovery(
             eligible = true,
-            invalidateForeground = { calls += "invalidate" },
-            markForegroundUnknown = { calls += "unknown" },
-            reconcileForeground = { calls += "reconcile" }
+            requestForegroundRefresh = { refreshRequests++ }
         )
 
-        assertEquals(listOf("invalidate", "unknown", "reconcile"), calls)
+        assertEquals(1, refreshRequests)
     }
 
     @Test
-    fun ineligibleUnlockDoesNothing() {
-        val calls = mutableListOf<String>()
+    fun ineligibleUnlockDoesNotRequestARefresh() {
+        var refreshRequests = 0
 
         runKeyguardUnlockRecovery(
             eligible = false,
-            invalidateForeground = { calls += "invalidate" },
-            markForegroundUnknown = { calls += "unknown" },
-            reconcileForeground = { calls += "reconcile" }
+            requestForegroundRefresh = { refreshRequests++ }
         )
 
-        assertEquals(emptyList<String>(), calls)
+        assertEquals(0, refreshRequests)
     }
 
     @Test
