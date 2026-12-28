@@ -2011,6 +2011,33 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
     }
 
+    private fun recordCameraExperimentFailure(
+        context: Context,
+        experimentOnly: Boolean,
+        operation: String,
+        error: Throwable,
+        fallbackMessage: String,
+        windowId: Long? = null
+    ) {
+        if (experimentOnly) {
+            val arguments = linkedMapOf<String, Any>(
+                "operation" to operation,
+                "exception_class" to error.javaClass.simpleName,
+                "exception_message" to (error.message ?: "no message")
+            )
+            if (windowId != null) arguments["window_id"] = windowId
+            SleepMateLog.addExperimentStructured(
+                context,
+                eventId = DiagnosticEventIds.EXPERIMENT_CAMERA_OPERATION_FAILED,
+                category = DiagnosticEventCategories.CAMERA_EXPERIMENT,
+                severity = "error",
+                arguments = arguments
+            )
+        } else {
+            SleepMateLog.record(context, fallbackMessage)
+        }
+    }
+
     @androidx.annotation.OptIn(markerClass = [ExperimentalCamera2Interop::class])
     private suspend fun runCameraWindow(
         experimentOnly: Boolean = false,
@@ -2529,7 +2556,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 displayManager = rotationManager
                 displayRotationListener = rotationListener
             } catch (rotationError: Exception) {
-                cameraRecord(this, getString(R.string.diag_log_camera_display_rotation_listener_registration_failed, rotationError.javaClass.simpleName, rotationError.message ?: ""))
+                recordCameraExperimentFailure(
+                    this, experimentOnly, "display_rotation_listener_registration", rotationError,
+                    getString(R.string.diag_log_camera_display_rotation_listener_registration_failed, rotationError.javaClass.simpleName, rotationError.message ?: ""),
+                    windowId
+                )
             }
 
             val orientationListener = object : android.view.OrientationEventListener(this) {
@@ -2586,7 +2617,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     cameraRecord(this, getString(R.string.diag_log_camera_physical_orientation_listener_unavailable))
                 }
             } catch (orientationError: Exception) {
-                cameraRecord(this, getString(R.string.diag_log_camera_physical_orientation_listener_registration_failed, orientationError.javaClass.simpleName, orientationError.message ?: ""))
+                recordCameraExperimentFailure(
+                    this, experimentOnly, "physical_orientation_listener_registration", orientationError,
+                    getString(R.string.diag_log_camera_physical_orientation_listener_registration_failed, orientationError.javaClass.simpleName, orientationError.message ?: ""),
+                    windowId
+                )
             }
 
             imageAnalysis.setAnalyzer(cameraExecutor) { proxy ->
@@ -2808,7 +2843,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             cameraRecord(this, getString(R.string.diag_log_camera_window_cancelled, windowId, cancelled.message ?: ""))
             throw cancelled
         } catch (e: Exception) {
-            cameraRecord(this, getString(R.string.diag_log_camera_window_failed, windowId, e.javaClass.simpleName, e.message ?: ""))
+            recordCameraExperimentFailure(
+                this, experimentOnly, "camera_window", e,
+                getString(R.string.diag_log_camera_window_failed, windowId, e.javaClass.simpleName, e.message ?: ""),
+                windowId
+            )
             throw e
         } finally {
             // Close frame admission and invalidate the window before unregistering.
@@ -3266,7 +3305,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             if (error is Error) throw error
             try {
-                cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_frame_admission_failed, error.javaClass.simpleName, error.message ?: ""))
+                recordCameraExperimentFailure(
+                    this@ProtectionService, experimentOnly, "frame_admission", error,
+                    getString(R.string.diag_log_camera_frame_admission_failed, error.javaClass.simpleName, error.message ?: ""),
+                    windowId
+                )
             } catch (_: Exception) {}
             return
         }
@@ -3896,7 +3939,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             // Failure accounting must not block task completion cleanup.
                         }
                         try {
-                            cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_success_callback_failed, error.javaClass.simpleName, error.message ?: ""))
+                            recordCameraExperimentFailure(
+                                this@ProtectionService, experimentOnly, "success_callback", error,
+                                getString(R.string.diag_log_camera_success_callback_failed, error.javaClass.simpleName, error.message ?: ""),
+                                windowId
+                            )
                         } catch (_: Exception) {
                             // Diagnostics must not block the completion listener.
                         }
@@ -3910,7 +3957,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 .addOnFailureListener(cameraExecutor) { e ->
                     if (!frameResultHandled.compareAndSet(false, true)) return@addOnFailureListener
                     recordDetectorFailure()
-                    cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_mlkit_frame_failed, e.javaClass.simpleName, e.message ?: ""))
+                    recordCameraExperimentFailure(
+                        this@ProtectionService, experimentOnly, "mlkit_frame", e,
+                        getString(R.string.diag_log_camera_mlkit_frame_failed, e.javaClass.simpleName, e.message ?: ""),
+                        windowId
+                    )
                 }
                 // The completion signal itself must not depend on cameraExecutor:
                 // that executor may be shutting down while the ML Kit Task completes.
@@ -3936,7 +3987,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (submittedTask != null) {
                 deferFrameCleanupUntilTaskCompletes(submittedTask, fatalError)
                 try {
-                    cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_analyzer_failed_after_submission, error.javaClass.simpleName, error.message ?: ""))
+                    recordCameraExperimentFailure(
+                        this@ProtectionService, experimentOnly, "analyzer_after_submission", error,
+                        getString(R.string.diag_log_camera_analyzer_failed_after_submission, error.javaClass.simpleName, error.message ?: ""),
+                        windowId
+                    )
                 } catch (_: Exception) { }
                 return
             }
@@ -3951,7 +4006,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
             }
             try {
-                cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_analyzer_failed_before_submission, error.javaClass.simpleName, error.message ?: ""))
+                recordCameraExperimentFailure(
+                    this@ProtectionService, experimentOnly, "analyzer_before_submission", error,
+                    getString(R.string.diag_log_camera_analyzer_failed_before_submission, error.javaClass.simpleName, error.message ?: ""),
+                    windowId
+                )
             } catch (_: Exception) { }
         }
     }
