@@ -1,7 +1,6 @@
 package com.sleepmate.app
 
 import android.content.Context
-import android.util.Log
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -22,7 +21,7 @@ object DetectionIntervalPreferences {
             normalizeMinutes(stored)
         } catch (error: Exception) {
             if (readFailureLogged.compareAndSet(false, true)) {
-                Log.e("SleepMate", "Unable to read detection interval; using the documented default of $DEFAULT_INTERVAL_MINUTES minutes", error)
+                SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "detection_interval_read", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: ""), "fallback_minutes" to DEFAULT_INTERVAL_MINUTES))
             }
             DEFAULT_INTERVAL_MINUTES
         }
@@ -32,13 +31,13 @@ object DetectionIntervalPreferences {
         val preferences = try {
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         } catch (error: Exception) {
-            Log.e("SleepMate", "Unable to open detection interval preferences", error)
+            SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "detection_interval_preferences_open", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             return false
         }
         val hadStoredValue = try {
             preferences.contains(KEY_INTERVAL_MINUTES)
         } catch (error: Exception) {
-            Log.e("SleepMate", "Unable to inspect detection interval preference", error)
+            SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "detection_interval_preference_inspect", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             return false
         }
         val previousValue = try {
@@ -46,7 +45,7 @@ object DetectionIntervalPreferences {
         } catch (error: Exception) {
             // A corrupt/wrong-typed stored value should not prevent the user
             // from replacing it with a valid interval.
-            Log.w("SleepMate", "Previous detection interval is invalid; rollback baseline uses the default", error)
+            SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "detection_interval_previous_value_invalid", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             DEFAULT_INTERVAL_MINUTES
         }
 
@@ -68,12 +67,12 @@ object DetectionIntervalPreferences {
                 .commit()
             if (committed) true else {
                 restorePreviousValue()
-                Log.e("SleepMate", "Unable to commit detection interval preference")
+                SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "detection_interval_preference_commit"))
                 false
             }
         } catch (error: Exception) {
             restorePreviousValue()
-            Log.e("SleepMate", "Unable to save detection interval preference", error)
+            SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "detection_interval_preference_save", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             false
         }
     }
