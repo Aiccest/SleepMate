@@ -662,4 +662,21 @@
     <string name="diag_value_action_restart">Vordergrundüberwachung neu starten</string>
     <string name="diag_value_action_start_missing_monitor">Fehlende Vordergrundüberwachung starten</string>
     <string name="diag_arg_detail">Zusätzliche Details</string>
+    <string name="diag_value_context_screen_off">Bildschirm ausgeschaltet</string>
+    <string name="diag_value_context_foreground_unknown">Vordergrundstatus der ausgewählten App unbekannt</string>
+    <string name="diag_value_context_selected_app_left">Ausgewählte App hat den Vordergrund verlassen</string>
+    <string name="diag_value_context_replace_listener">Sensor-Listener wird ersetzt</string>
+    <string name="diag_value_context_keyguard_locked">Gerät gesperrt</string>
+    <string name="diag_value_context_phone_activity">Telefonaktivität erkannt</string>
+    <string name="diag_value_context_camera_finished">Kameraprüfung abgeschlossen</string>
+    <string name="diag_value_context_interval_incomplete">Warteintervall noch nicht abgeschlossen</string>
+    <string name="diag_value_context_sample_invalid">Ungültige Sensormessung</string>
+    <string name="diag_value_context_overlay_permission">Overlay-Berechtigung fehlt</string>
+    <string name="diag_value_context_user_awake">Nutzer hat bestätigt, noch wach zu sein</string>
+    <string name="diag_value_context_overlay_failed">Schlafbestätigungs-Overlay fehlgeschlagen</string>
+    <string name="diag_value_context_overlay_shown">Schlafbestätigungs-Overlay angezeigt</string>
+    <string name="diag_value_context_sleep_confirmed">Schlaf bestätigt</string>
+    <string name="diag_value_context_service_destroyed">Schutzdienst zerstört</string>
+    <string name="diag_value_context_service_cleanup">Bereinigung des Schutzdienstes</string>
+    <string name="diag_arg_interval_minutes">Intervall (Minuten)</string>
 </resources>
