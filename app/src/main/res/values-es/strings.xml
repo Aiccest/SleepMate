@@ -624,7 +624,7 @@
     <string name="diag_value_operation_protection_desired_state_write">Write protection desired state</string>
     <string name="diag_value_operation_service_instance_diagnostics">Service instance diagnostics</string>
     <string name="diag_value_reason_activity_created">Activity created</string>
-    <string name="diag_value_selected_foreground_state_UNKNOWN">Unknown</string>
+    <string name="diag_value_selected_foreground_state_unknown">Unknown</string>
     <string name="diag_value_overlay_style_deep_graphite">Deep graphite</string>
     <string name="diag_value_operation_detection_interval_read">Read detection interval</string>
     <string name="diag_value_operation_detection_interval_preferences_open">Open detection interval preferences</string>
