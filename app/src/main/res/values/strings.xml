@@ -763,7 +763,7 @@
     <string name="diag_arg_startup_total_ms">启动总耗时毫秒</string>
     <string name="diag_arg_still_delay_ms">静止等待耗时毫秒</string>
     <string name="diag_arg_duration_ms">持续时间毫秒</string>
-    <string name="diag_arg_end_reason">结束原因</string>
+    <string name="diag_arg_camera_end_reason">摄像头结束原因</string>
     <string name="diag_event_camera_orientation_reset_reopened">方向重置已完成并恢复帧接纳</string>
     <string name="diag_event_camera_rotation_updated">摄像头方向已更新</string>
     <string name="diag_event_camera_display_rotation_update_skipped">显示方向更新任务未提交</string>
