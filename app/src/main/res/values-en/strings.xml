@@ -777,4 +777,7 @@
     <string name="diag_arg_stale_callback_count">Stale callback count</string>
     <string name="diag_arg_frame_entry_count">Frame entry count</string>
     <string name="diag_arg_drop_reason">Drop reason</string>
+    <string name="diag_arg_decision">Decision</string>
+    <string name="diag_value_decision_awake_confirmed">Awake confirmed</string>
+    <string name="diag_value_decision_sleep_candidate">Sleep candidate</string>
 </resources>
