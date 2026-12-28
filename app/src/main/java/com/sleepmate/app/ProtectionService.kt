@@ -2542,8 +2542,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                         }
                                         if (reopened) {
                                             try {
-                                                cameraRecord(
-                                                    this@ProtectionService,
+                                                cameraEvent(
+                                                    DiagnosticEventIds.CAMERA_ORIENTATION_RESET_REOPENED,
+                                                    mapOf(
+                                                        "camera_rotation_source" to if (source == "physical device orientation") "physical" else "display",
+                                                        "window_id" to windowId,
+                                                        "elapsed_ms" to SystemClock.elapsedRealtime() - orientationResetRequestedAtElapsedMs
+                                                    ),
                                                     getString(
                                                         R.string.diag_log_camera_orientation_reset_reopened,
                                                         getString(if (source == "physical device orientation") R.string.diag_value_camera_rotation_source_physical else R.string.diag_value_camera_rotation_source_display),
@@ -2580,8 +2585,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             }
                         }
                     }
-                    cameraRecord(
-                        this@ProtectionService,
+                    cameraEvent(
+                        DiagnosticEventIds.CAMERA_ROTATION_UPDATED,
+                        mapOf(
+                            "camera_rotation_source" to if (source == "physical device orientation") "physical" else "display",
+                            "window_id" to windowId,
+                            "rotation" to updatedRotation
+                        ),
                         getString(
                             R.string.diag_log_camera_rotation_updated,
                             getString(if (source == "physical device orientation") R.string.diag_value_camera_rotation_source_physical else R.string.diag_value_camera_rotation_source_display),
@@ -2609,7 +2619,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             }
                         } catch (rejected: java.util.concurrent.RejectedExecutionException) {
                             try {
-                                cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_display_rotation_update_skipped, windowId))
+                                cameraEvent(
+                                    DiagnosticEventIds.CAMERA_DISPLAY_ROTATION_UPDATE_SKIPPED,
+                                    mapOf("window_id" to windowId),
+                                    getString(R.string.diag_log_camera_display_rotation_update_skipped, windowId)
+                                )
                             } catch (_: Exception) {
                                 // Diagnostics must not interrupt camera cleanup.
                             }
@@ -2678,9 +2692,17 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 if (orientationListener.canDetectOrientation()) {
                     orientationListener.enable()
                     orientationEventListener = orientationListener
-                    cameraRecord(this, getString(R.string.diag_log_camera_physical_orientation_listener_enabled, windowId))
+                    cameraEvent(
+                        DiagnosticEventIds.CAMERA_PHYSICAL_ORIENTATION_LISTENER_ENABLED,
+                        mapOf("window_id" to windowId),
+                        getString(R.string.diag_log_camera_physical_orientation_listener_enabled, windowId)
+                    )
                 } else {
-                    cameraRecord(this, getString(R.string.diag_log_camera_physical_orientation_listener_unavailable))
+                    cameraEvent(
+                        DiagnosticEventIds.CAMERA_PHYSICAL_ORIENTATION_LISTENER_UNAVAILABLE,
+                        emptyMap(),
+                        getString(R.string.diag_log_camera_physical_orientation_listener_unavailable)
+                    )
                 }
             } catch (orientationError: Exception) {
                 recordCameraExperimentFailure(
