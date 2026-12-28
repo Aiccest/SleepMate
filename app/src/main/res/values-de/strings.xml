@@ -395,7 +395,7 @@
     <string name="diag_arg_selected_resumed_activity_keys">Fortgesetzte Activity-Schlüssel ausgewählter Apps</string>
     <string name="diag_arg_selected_visible_activity_keys">Sichtbare Activity-Schlüssel ausgewählter Apps</string>
     <string name="diag_arg_sensor_registered">Sensor registriert</string>
-    <string name="diag_arg_sensor_registered_at_elapsed_ms">Verstrichene Zeit bei Sensorregistrierung</string>
+    <string name="diag_arg_sensor_registered_at_elapsed_ms">Zeitstempel der Sensorregistrierung (verstrichene Echtzeit)</string>
     <string name="diag_arg_sensor_sample_fresh">Sensormesswert aktuell</string>
     <string name="diag_arg_sleep_prompt_was_showing">Schlafbestätigung wurde angezeigt</string>
     <string name="diag_arg_still_since_elapsed_ms">Zeitpunkt des Beginns der Ruhephase</string>
