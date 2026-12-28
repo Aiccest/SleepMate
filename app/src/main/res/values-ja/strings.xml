@@ -613,4 +613,17 @@
     <string name="diag_value_operation_theme_preference_read">テーマ設定を読み込み</string>
     <string name="diag_value_operation_theme_preference_save">テーマ設定を保存</string>
     <string name="diag_value_operation_theme_preferences_open">テーマ設定を開く</string>
+    <string name="diag_value_operation_camera_cleanup_step">Paso de limpieza de cámara</string>
+    <string name="diag_value_operation_experiment_camera_protection_state_read">Leer el estado de protección de cámara del experimento</string>
+    <string name="diag_value_operation_foreground_notification_cleanup">Limpiar notificación en primer plano</string>
+    <string name="diag_value_operation_mlkit_terminal_waiter_start">Iniciar espera de finalización de ML Kit</string>
+    <string name="diag_value_operation_mlkit_terminal_waiter_unavailable">Espera de finalización de ML Kit no disponible</string>
+    <string name="diag_value_operation_notification_clear_after_stop">Borrar notificación tras detener</string>
+    <string name="diag_value_operation_protection_desired_state_invalid">El estado de protección deseado no es válido</string>
+    <string name="diag_value_operation_protection_desired_state_read">Leer el estado de protección deseado</string>
+    <string name="diag_value_operation_protection_desired_state_write">Escribir el estado de protección deseado</string>
+    <string name="diag_value_operation_service_instance_diagnostics">Diagnóstico de la instancia del servicio</string>
+    <string name="diag_value_reason_activity_created">Activity creada</string>
+    <string name="diag_value_selected_foreground_state_UNKNOWN">Desconocido</string>
+    <string name="diag_value_overlay_style_deep_graphite">Grafito oscuro</string>
 </resources>
