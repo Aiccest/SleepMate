@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
-import android.util.Log
 import androidx.core.app.NotificationCompat
 
 /**
@@ -65,23 +64,34 @@ internal object ProtectionNotificationPublisher {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channelStartedAt = SystemClock.elapsedRealtime()
             createChannel(context, channelId)
-            Log.i(
-                TAG,
-                "通知发布阶段=渠道创建完成；耗时=${SystemClock.elapsedRealtime() - channelStartedAt}ms"
+            SleepMateLog.addStructured(
+                context,
+                eventId = DiagnosticEventIds.NOTIFICATION_CHANNEL_CREATED,
+                category = DiagnosticEventCategories.NOTIFICATION,
+                message = "",
+                arguments = mapOf("elapsed_ms" to (SystemClock.elapsedRealtime() - channelStartedAt))
             )
         }
         val buildStartedAt = SystemClock.elapsedRealtime()
         val notification = build(context, message, channelId)
-        Log.i(
-            TAG,
-            "通知发布阶段=对象构建完成；耗时=${SystemClock.elapsedRealtime() - buildStartedAt}ms"
+        SleepMateLog.addStructured(
+            context,
+            eventId = DiagnosticEventIds.NOTIFICATION_OBJECT_BUILT,
+            category = DiagnosticEventCategories.NOTIFICATION,
+            message = "",
+            arguments = mapOf("elapsed_ms" to (SystemClock.elapsedRealtime() - buildStartedAt))
         )
         val notifyStartedAt = SystemClock.elapsedRealtime()
-        Log.i(TAG, "通知发布阶段=进入NotificationManager.notify")
         manager.notify(notificationId, notification)
-        Log.i(
-            TAG,
-            "通知发布阶段=NotificationManager.notify返回；调用耗时=${SystemClock.elapsedRealtime() - notifyStartedAt}ms；总耗时=${SystemClock.elapsedRealtime() - publishStartedAt}ms"
+        SleepMateLog.addStructured(
+            context,
+            eventId = DiagnosticEventIds.NOTIFICATION_MANAGER_RETURNED,
+            category = DiagnosticEventCategories.NOTIFICATION,
+            message = "",
+            arguments = mapOf(
+                "notify_elapsed_ms" to (SystemClock.elapsedRealtime() - notifyStartedAt),
+                "total_elapsed_ms" to (SystemClock.elapsedRealtime() - publishStartedAt)
+            )
         )
     }
 }
