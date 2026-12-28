@@ -30,7 +30,7 @@
 
 ## 数据传输
 
-当前应用主 Manifest 未声明 `INTERNET` 权限；应用依赖清单未发现 Firebase、Crashlytics、Analytics、广告或常见网络请求 SDK，应用源码中也未发现应用内 HTTP 请求实现。前台应用状态、运动信息、摄像头画面及诊断日志不会由应用主动发送到开发者服务器。
+应用使用的 ML Kit 人脸检测 SDK 会在设备本机处理图像，不会把输入图像及识别结果发送给 Google；但 Google 明确说明，ML Kit SDK 可能向 Google 发送 API 性能与使用指标，也可能联系 Google 服务器获取修复、模型更新或硬件加速兼容信息。指标可能包括设备/系统信息、应用包名与版本、每次安装标识、推理耗时、图像格式和分辨率、输入输出大小、功能版本、事件类型及错误码。为保持应用离线，主 Manifest 使用 `tools:node="remove"` 明确移除依赖库可能合并进来的 `INTERNET` 权限，阻止应用进程建立网络连接；因此这些 SDK 指标及其他应用数据不能由 SleepMate 进程发送。该权限移除仍需在后续构建的最终合并 Manifest/APK 中验证。当前源码未发现应用自有 HTTP 请求实现、Firebase Analytics、Crashlytics 或广告 SDK。
 
 用户点击「了解 SleepMate」时，应用会将项目网站地址交给系统浏览器打开。网页内容的网络访问由浏览器处理，不是应用上传诊断数据。
 
