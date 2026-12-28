@@ -794,4 +794,6 @@
     <string name="app_language_description">Par défaut, SleepMate suit la langue du système. Si vous choisissez une langue manuellement, l’application utilisera celle-ci.</string>
     <string name="language_follow_system">Suivre le système</string>
     <string name="toast_language_save_failed">Impossible d’enregistrer la langue de l’application.</string>
+    <string name="log_settings_button">Paramètres des journaux</string>
+    <string name="close">Fermer</string>
 </resources>
