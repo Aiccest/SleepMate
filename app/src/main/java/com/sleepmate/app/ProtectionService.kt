@@ -5060,7 +5060,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val MOVEMENT_THRESHOLD = 1.0f
         // A 1.5 m/s² gravity-vector change is approximately a 9° device rotation.
         private const val ORIENTATION_MOVEMENT_THRESHOLD = 1.5f
-        private const val TAG = "SleepMate"
         // Keep the existing channel ID so Android retains user-controlled notification settings.
         const val PROTECTION_NOTIFICATION_CHANNEL_ID = "sleepguard_protection"
         private const val USAGE_EVENTS_QUERY_TIMEOUT_MS = 8_000L
