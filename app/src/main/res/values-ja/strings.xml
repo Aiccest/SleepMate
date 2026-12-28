@@ -550,4 +550,6 @@
     <string name="diag_log_camera_binding_front_camera">選択されたライフサイクル所有者に前面カメラをバインド中</string>
     <string name="diag_value_camera_mode_experiment">実験</string>
     <string name="diag_value_camera_mode_formal">正式監視</string>
+    <string name="diag_value_camera_rotation_source_display">画面の回転</string>
+    <string name="diag_value_camera_rotation_source_physical">端末の物理的な向き</string>
 </resources>
