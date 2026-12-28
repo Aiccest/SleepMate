@@ -550,4 +550,6 @@
     <string name="diag_log_camera_binding_front_camera">Association de la caméra avant au propriétaire du cycle de vie sélectionné</string>
     <string name="diag_value_camera_mode_experiment">Expérience</string>
     <string name="diag_value_camera_mode_formal">Surveillance normale</string>
+    <string name="diag_value_camera_rotation_source_display">rotation de l’écran</string>
+    <string name="diag_value_camera_rotation_source_physical">orientation physique de l’appareil</string>
 </resources>
