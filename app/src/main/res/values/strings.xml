@@ -804,4 +804,9 @@
     <string name="diag_value_drop_reason_target_not_foreground">目标应用不在前台</string>
     <string name="diag_value_drop_reason_detector_busy">检测器忙碌</string>
     <string name="diag_value_drop_reason_detector_unavailable_or_closing">检测器不可用或正在关闭</string>
+    <string name="app_language_title">应用语言</string>
+    <string name="app_language_subtitle">选择 SleepMate 的显示语言</string>
+    <string name="app_language_description">默认跟随系统语言。手动选择后，SleepMate 将使用所选语言显示。</string>
+    <string name="language_follow_system">跟随系统</string>
+    <string name="toast_language_save_failed">无法保存应用语言设置。</string>
 </resources>
