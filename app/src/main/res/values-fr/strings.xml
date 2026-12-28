@@ -712,4 +712,20 @@
     <string name="diag_arg_window_id">ID de fenêtre</string>
     <string name="diag_value_operation_orientation_reset_not_submitted">Réinitialisation de l’orientation non envoyée</string>
     <string name="diag_arg_camera_rotation_source">Source de rotation</string>
+    <string name="diag_value_operation_exposure_capture_feedback">Retour de capture de l’exposition</string>
+    <string name="diag_value_operation_orientation_reset_submission">Soumission de la réinitialisation de l’orientation</string>
+    <string name="diag_value_operation_orientation_reset_timeout">Délai d’attente de la réinitialisation de l’orientation</string>
+    <string name="diag_value_operation_orientation_reset">Réinitialisation de l’orientation</string>
+    <string name="diag_value_operation_display_rotation_listener_registration">Enregistrement de l’écouteur de rotation de l’écran</string>
+    <string name="diag_value_operation_physical_orientation_listener_registration">Enregistrement de l’écouteur d’orientation physique</string>
+    <string name="diag_value_operation_exposure_initialization">Initialisation de l’exposition</string>
+    <string name="diag_value_operation_camera_window">Fenêtre de caméra</string>
+    <string name="diag_value_operation_frame_admission">Admission des images</string>
+    <string name="diag_value_operation_exposure_busy_frame_sampling">Échantillonnage de l’exposition lorsque le détecteur est occupé</string>
+    <string name="diag_value_operation_camera_input_diagnostic">Diagnostic de l’entrée caméra</string>
+    <string name="diag_value_operation_exposure_frame_feedback">Retour de l’échantillonnage de l’exposition</string>
+    <string name="diag_value_operation_success_callback">Callback de réussite</string>
+    <string name="diag_value_operation_mlkit_frame">Traitement d’image ML Kit</string>
+    <string name="diag_value_operation_analyzer_after_submission">Traitement de l’analyseur après soumission</string>
+    <string name="diag_value_operation_analyzer_before_submission">Traitement de l’analyseur avant soumission</string>
 </resources>
