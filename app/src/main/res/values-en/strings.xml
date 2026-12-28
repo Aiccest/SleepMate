@@ -780,4 +780,13 @@
     <string name="diag_arg_decision">Decision</string>
     <string name="diag_value_decision_awake_confirmed">Awake confirmed</string>
     <string name="diag_value_decision_sleep_candidate">Sleep candidate</string>
+    <string name="diag_value_drop_reason_stale_window">Stale window</string>
+    <string name="diag_value_drop_reason_window_closed">Window closed</string>
+    <string name="diag_value_drop_reason_orientation_reset">Orientation reset in progress</string>
+    <string name="diag_value_drop_reason_protection_triggered">Protection triggered</string>
+    <string name="diag_value_drop_reason_screen_off">Screen off</string>
+    <string name="diag_value_drop_reason_experiment_owner_inactive">Experiment camera owner inactive</string>
+    <string name="diag_value_drop_reason_target_not_foreground">Target app not foreground</string>
+    <string name="diag_value_drop_reason_detector_busy">Detector busy</string>
+    <string name="diag_value_drop_reason_detector_unavailable_or_closing">Detector unavailable or closing</string>
 </resources>
