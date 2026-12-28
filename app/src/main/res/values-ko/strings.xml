@@ -279,7 +279,7 @@
     <string name="diag_event_protection_execution_cancelled_before_media_pause">미디어 일시 중지 전에 보호 실행 취소됨</string>
     <string name="diag_event_sleep_confirmation_ignored_execution_finishing">보호 작업 종료 중이므로 중복 확인 무시</string>
     <string name="diag_event_home_handler_resolved">기본 홈 앱 확인됨</string>
-    <string name="diag_event_home_launch_cancelled_before_request">홈 실행 요청 전에 취소됨</string>
+    <string name="diag_event_home_launch_cancelled_before_request">홈 화면 이동 요청 전에 취소됨</string>
     <string name="diag_event_home_confirmation_check">홈 화면 이동 여부 확인 중</string>
     <string name="diag_event_home_not_confirmed_lock_check_continues">홈 화면 이동이 확인되지 않아 잠금 확인 계속</string>
     <string name="diag_event_device_lock_cancelled_before_request">화면 잠금 요청 전에 취소됨</string>
