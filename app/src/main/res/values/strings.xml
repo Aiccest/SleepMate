@@ -743,4 +743,13 @@
     <string name="diag_value_operation_mlkit_frame">ML Kit 帧处理</string>
     <string name="diag_value_operation_analyzer_after_submission">任务提交后的分析器处理</string>
     <string name="diag_value_operation_analyzer_before_submission">任务提交前的分析器处理</string>
+    <string name="diag_event_camera_window_opening">摄像头检测窗口开始</string>
+    <string name="diag_event_camera_permission_confirmed">摄像头权限已确认</string>
+    <string name="diag_event_camera_provider_waiting">等待摄像头服务就绪</string>
+    <string name="diag_event_camera_provider_ready">摄像头服务已就绪</string>
+    <string name="diag_event_camera_binding_front_camera">正在绑定前置摄像头</string>
+    <string name="diag_event_camera_startup_timing">摄像头启动耗时</string>
+    <string name="diag_event_camera_analysis_ended">摄像头分析窗口结束</string>
+    <string name="diag_event_experiment_camera_session_ended">实验摄像头会话结束</string>
+    <string name="diag_event_camera_window_cancelled">摄像头窗口已取消</string>
 </resources>
