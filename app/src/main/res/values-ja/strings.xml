@@ -534,4 +534,5 @@
     <string name="diag_arg_app_notifications_enabled">アプリの通知が有効</string>
     <string name="diag_arg_protection_channel_enabled">保護通知チャンネルが有効</string>
     <string name="diag_arg_displayed_granted">許可済みとして表示</string>
+    <string name="diag_arg_granted">許可済み</string>
 </resources>
