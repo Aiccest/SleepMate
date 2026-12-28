@@ -591,4 +591,26 @@
     <string name="diag_log_camera_exposure_window_summary">Resumo da janela de exposição da câmera: %1$s</string>
     <string name="diag_log_camera_frame_enhancement">Aprimoramento do quadro: janela=%1$d; quadro=%2$d; diagnóstico=%3$s; modo=%4$s; preparação=%5$s ms; amostragem=%6$s ms; Gamma/CLAHE=%7$s ms; empacotamento NV21=%8$s ms</string>
     <string name="diag_value_unavailable">Indisponível</string>
+    <string name="diag_value_operation_camera_permission_result">Resultado da permissão da câmera</string>
+    <string name="diag_value_operation_detection_interval_preference_save">Salvar preferência do intervalo de detecção</string>
+    <string name="diag_value_operation_launchable_app_loading">Carregar aplicativos inicializáveis</string>
+    <string name="diag_value_operation_notification_availability_changed">Disponibilidade das notificações alterada</string>
+    <string name="diag_value_operation_notification_channel_query">Consultar canal de notificação</string>
+    <string name="diag_value_operation_notification_permission_request">Solicitar permissão de notificações</string>
+    <string name="diag_value_operation_notification_permission_result">Resultado da permissão de notificações</string>
+    <string name="diag_value_operation_notification_settings_entry">Abrir configurações de notificações</string>
+    <string name="diag_value_operation_notification_state_query">Consultar estado das notificações</string>
+    <string name="diag_value_operation_permission_snapshot">Resumo das permissões</string>
+    <string name="diag_value_operation_protection_recovery">Restaurar proteção do sono</string>
+    <string name="diag_value_operation_protection_service_start">Iniciar serviço de proteção</string>
+    <string name="diag_value_operation_protection_service_stop">Parar serviço de proteção</string>
+    <string name="diag_value_operation_selected_app_change_notification">Notificar alteração do aplicativo selecionado</string>
+    <string name="diag_value_operation_selected_app_configuration_read">Ler configuração do aplicativo selecionado</string>
+    <string name="diag_value_operation_selected_app_configuration_save">Salvar configuração do aplicativo selecionado</string>
+    <string name="diag_value_operation_theme_preference_commit">Aplicar preferência de tema</string>
+    <string name="diag_value_operation_theme_preference_inspect">Verificar preferência de tema</string>
+    <string name="diag_value_operation_theme_preference_invalid">Preferência de tema inválida</string>
+    <string name="diag_value_operation_theme_preference_read">Ler preferência de tema</string>
+    <string name="diag_value_operation_theme_preference_save">Salvar preferência de tema</string>
+    <string name="diag_value_operation_theme_preferences_open">Abrir preferências de tema</string>
 </resources>
