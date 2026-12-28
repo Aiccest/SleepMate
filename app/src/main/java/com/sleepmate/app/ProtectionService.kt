@@ -2057,8 +2057,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         cameraLifecycleOwner: LifecycleOwner = this
     ): CameraWindowResult = cameraMutex.withLock {
         val cameraRecord: (Context, String) -> Unit = { context, message ->
-            if (experimentOnly) SleepMateLog.addExperiment(context, message)
-            else SleepMateLog.record(context, message)
+            SleepMateLog.record(context, message)
         }
         val cameraEvent: (String, Map<String, *>, String) -> Unit = { eventId, arguments, fallbackMessage ->
             if (experimentOnly) {
@@ -2224,14 +2223,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // The preceding session reset completed before this window was opened.
             cameraWindowAcceptingFrames = true
             cameraWindowId
-        }
-        val cameraVerboseRecord: (Context, String) -> Unit = { context, message ->
-            synchronized(cameraWindowStateLock) {
-                if (cameraWindowId == windowId) {
-                    if (experimentOnly) SleepMateLog.addExperimentCameraVerbose(context, message)
-                    else SleepMateLog.addCameraVerbose(context, message)
-                }
-            }
         }
         var analysis: ImageAnalysis? = null
         var provider: ProcessCameraProvider? = null
@@ -3341,14 +3332,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         experimentOnly: Boolean,
         exposureControllerRef: AtomicReference<CameraExposureController?>
     ) {
-        val cameraRecord: (Context, String) -> Unit = { context, message ->
-            if (experimentOnly) SleepMateLog.addExperiment(context, message)
-            else SleepMateLog.record(context, message)
-        }
-        val cameraVerboseRecord: (Context, String) -> Unit = { context, message ->
-            if (experimentOnly) SleepMateLog.addExperimentCameraVerbose(context, message)
-            else SleepMateLog.addVerbose(context, message)
-        }
         val cameraVerboseEvent: (String, Map<String, *>, String) -> Unit = { eventId, arguments, fallbackMessage ->
             if (experimentOnly) {
                 SleepMateLog.addExperimentCameraVerboseStructured(
@@ -4176,7 +4159,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                 )
                             } else {
                                 deferredAwakeConfirmationLog?.let { message ->
-                                    cameraRecord(this@ProtectionService, message)
+                                    SleepMateLog.record(this@ProtectionService, message)
                                 }
                             }
                         }
