@@ -712,4 +712,20 @@
     <string name="diag_arg_window_id">Fenster-ID</string>
     <string name="diag_value_operation_orientation_reset_not_submitted">Orientierungszurücksetzung nicht übermittelt</string>
     <string name="diag_arg_camera_rotation_source">Rotationsquelle</string>
+    <string name="diag_value_operation_exposure_capture_feedback">Rückmeldung zur Belichtungsaufnahme</string>
+    <string name="diag_value_operation_orientation_reset_submission">Übermittlung der Neuausrichtung</string>
+    <string name="diag_value_operation_orientation_reset_timeout">Zeitüberschreitung bei der Neuausrichtung</string>
+    <string name="diag_value_operation_orientation_reset">Neuausrichtung</string>
+    <string name="diag_value_operation_display_rotation_listener_registration">Registrierung des Anzeige-Rotationslisteners</string>
+    <string name="diag_value_operation_physical_orientation_listener_registration">Registrierung des physischen Ausrichtungslisteners</string>
+    <string name="diag_value_operation_exposure_initialization">Initialisierung der Belichtungssteuerung</string>
+    <string name="diag_value_operation_camera_window">Kamerafenster</string>
+    <string name="diag_value_operation_frame_admission">Frame-Annahme</string>
+    <string name="diag_value_operation_exposure_busy_frame_sampling">Belichtungsabtastung bei ausgelastetem Detektor</string>
+    <string name="diag_value_operation_camera_input_diagnostic">Diagnose der Kameraeingabe</string>
+    <string name="diag_value_operation_exposure_frame_feedback">Rückmeldung zur Belichtungsabtastung</string>
+    <string name="diag_value_operation_success_callback">Erfolgs-Callback</string>
+    <string name="diag_value_operation_mlkit_frame">ML-Kit-Frameverarbeitung</string>
+    <string name="diag_value_operation_analyzer_after_submission">Analyzer-Verarbeitung nach dem Einreichen</string>
+    <string name="diag_value_operation_analyzer_before_submission">Analyzer-Verarbeitung vor dem Einreichen</string>
 </resources>
