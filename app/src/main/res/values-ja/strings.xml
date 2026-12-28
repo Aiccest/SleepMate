@@ -705,4 +705,7 @@
     <string name="diag_value_camera_decision_reason_unknown">原因不明</string>
     <string name="diag_value_camera_decision_reason_invalid_analysis_window">解析ウィンドウが無効でした</string>
     <string name="diag_value_camera_decision_reason_eye_state_not_reliably_classified">目の状態を確実に分類できませんでした</string>
+    <string name="diag_event_experiment_camera_task_cancelled">実験カメラのタスクをキャンセルしました</string>
+    <string name="diag_event_experiment_camera_window_failed_retry">実験カメラウィンドウに失敗しました。再試行します</string>
+    <string name="diag_event_experiment_camera_recognition_stopped">実験カメラの認識が停止しました</string>
 </resources>
