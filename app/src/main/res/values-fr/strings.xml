@@ -53,7 +53,7 @@
     <string name="test_lock_description">Le test du verrouillage de l’écran nécessite l’autorisation d’administrateur de l’appareil.</string>
     <string name="strategy_permissions">À quoi servent les autorisations</string>
     <string name="strategy_notification">Service de premier plan : affiche la notification du service de protection du sommeil.</string>
-    <string name="strategy_camera">Caméra : utilise brièvement la caméra avant. Les images sont traitées localement ; aucune image ni donnée faciale n’est envoyée.</string>
+    <string name="strategy_camera">Caméra : utilise brièvement la caméra frontale. Les images sont traitées localement ; aucune image ni donnée faciale n’est envoyée.</string>
     <string name="strategy_usage">Accès aux données d’utilisation : vérifie si une application sélectionnée reste visible à l’écran, y compris en écran partagé ou dans une fenêtre flottante, afin de déterminer quand surveiller ou mettre en pause.</string>
     <string name="strategy_overlay_camera">Superposition : affiche une confirmation si le résultat de l’analyse par caméra n’est pas concluant.</string>
     <string name="strategy_overlay_no_camera">Superposition : affiche « Êtes-vous toujours réveillé ? »</string>
