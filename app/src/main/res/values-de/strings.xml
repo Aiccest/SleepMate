@@ -777,4 +777,7 @@
     <string name="diag_arg_stale_callback_count">Anzahl veralteter Callbacks</string>
     <string name="diag_arg_frame_entry_count">Frame-Eintragszähler</string>
     <string name="diag_arg_drop_reason">Verwerfungsgrund</string>
+    <string name="diag_arg_decision">Entscheidung</string>
+    <string name="diag_value_decision_awake_confirmed">Wachheit bestätigt</string>
+    <string name="diag_value_decision_sleep_candidate">Schlafkandidat</string>
 </resources>
