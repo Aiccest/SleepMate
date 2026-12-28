@@ -2292,9 +2292,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             exposureControllerRef.get()?.onCaptureResult(result)
                         } catch (exposureError: Exception) {
                             try {
-                                cameraVerboseRecord(
-                                    this@ProtectionService,
-                                    getString(R.string.diag_log_camera_exposure_capture_feedback_failed, exposureError.javaClass.simpleName, exposureError.message ?: "")
+                                recordCameraExperimentFailure(
+                                    this@ProtectionService, experimentOnly, "exposure_capture_feedback", exposureError,
+                                    getString(R.string.diag_log_camera_exposure_capture_feedback_failed, exposureError.javaClass.simpleName, exposureError.message ?: ""),
+                                    windowId,
+                                    verbose = true
                                 )
                             } catch (_: Exception) {
                                 // Exposure diagnostics must never interrupt camera capture.
@@ -2420,12 +2422,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             throw resetError
                         }
                         try {
-                            cameraRecord(
-                                this@ProtectionService,
+                            recordCameraExperimentFailure(
+                                this@ProtectionService, experimentOnly, "orientation_reset_submission", resetError,
                                 getString(R.string.diag_log_camera_orientation_reset_submission_failed,
                                     getString(if (source == "physical device orientation") R.string.diag_value_camera_rotation_source_physical else R.string.diag_value_camera_rotation_source_display),
                                     resetError.javaClass.simpleName,
-                                    resetError.message ?: "")
+                                    resetError.message ?: ""),
+                                windowId
                             )
                         } catch (_: Exception) {
                             // Rotation diagnostics must not interrupt camera analysis.
@@ -2462,7 +2465,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             )
                             if (retiredCurrentSession) {
                                 try {
-                                    cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_orientation_reset_timed_out, CAMERA_TASK_DRAIN_TIMEOUT_MS))
+                                    recordCameraExperimentFailure(
+                                        this@ProtectionService, experimentOnly, "orientation_reset_timeout",
+                                        java.util.concurrent.TimeoutException("Detector session reset timed out after $CAMERA_TASK_DRAIN_TIMEOUT_MS ms"),
+                                        getString(R.string.diag_log_camera_orientation_reset_timed_out, CAMERA_TASK_DRAIN_TIMEOUT_MS),
+                                        windowId
+                                    )
                                 } catch (_: Exception) {
                                     // Timeout recovery must not depend on diagnostics.
                                 }
@@ -2509,13 +2517,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                             ?: IllegalStateException("ML Kit orientation reset failed")
                                         invalidateOrientationWindow(updatedRotation, resetTicket)
                                         try {
-                                            cameraRecord(
-                                                this@ProtectionService,
+                                            recordCameraExperimentFailure(
+                                                this@ProtectionService, experimentOnly, "orientation_reset",
+                                                error,
                                                 getString(R.string.diag_log_camera_orientation_reset_failed,
                                                     getString(if (source == "physical device orientation") R.string.diag_value_camera_rotation_source_physical else R.string.diag_value_camera_rotation_source_display),
                                                     SystemClock.elapsedRealtime() - orientationResetRequestedAtElapsedMs,
                                                     error.javaClass.simpleName,
-                                                    error.message ?: "")
+                                                    error.message ?: ""),
+                                                windowId
                                             )
                                         } catch (_: Exception) {
                                             // Rotation diagnostics must not interrupt camera analysis.
@@ -2687,9 +2697,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
             } catch (exposureError: Exception) {
                 try {
-                    cameraRecord(
-                        this@ProtectionService,
-                        getString(R.string.diag_log_camera_exposure_initialization_failed, exposureError.javaClass.simpleName, exposureError.message ?: "")
+                    recordCameraExperimentFailure(
+                        this@ProtectionService, experimentOnly, "exposure_initialization", exposureError,
+                        getString(R.string.diag_log_camera_exposure_initialization_failed, exposureError.javaClass.simpleName, exposureError.message ?: ""),
+                        windowId
                     )
                 } catch (_: Exception) {
                     // Exposure diagnostics must not block formal face detection.
@@ -3335,9 +3346,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         exposureControllerRef.get()?.onImageFrame(proxy)
                     } catch (exposureError: Exception) {
                         try {
-                            cameraVerboseRecord(
-                                this@ProtectionService,
-                                getString(R.string.diag_log_camera_exposure_busy_frame_sampling_failed, exposureError.javaClass.simpleName, exposureError.message ?: "")
+                            recordCameraExperimentFailure(
+                                this@ProtectionService, experimentOnly, "exposure_busy_frame_sampling", exposureError,
+                                getString(R.string.diag_log_camera_exposure_busy_frame_sampling_failed, exposureError.javaClass.simpleName, exposureError.message ?: ""),
+                                windowId,
+                                verbose = true
                             )
                         } catch (_: Exception) {
                             // Exposure diagnostics must not interrupt proxy release.
@@ -3469,9 +3482,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 try {
                     cameraVerboseRecord(this@ProtectionService, buildCameraInputDiagnostic(proxy))
                 } catch (diagnosticError: Exception) {
-                    cameraVerboseRecord(
-                        this@ProtectionService,
-                        getString(R.string.diag_log_camera_input_diagnostic_failed, diagnosticError.javaClass.simpleName, diagnosticError.message ?: "")
+                    recordCameraExperimentFailure(
+                        this@ProtectionService, experimentOnly, "camera_input_diagnostic", diagnosticError,
+                        getString(R.string.diag_log_camera_input_diagnostic_failed, diagnosticError.javaClass.simpleName, diagnosticError.message ?: ""),
+                        windowId,
+                        verbose = true
                     )
                 }
             }
@@ -3480,9 +3495,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 exposureControllerRef.get()?.onImageFrame(proxy)
             } catch (exposureError: Exception) {
                 try {
-                    cameraVerboseRecord(
-                        this@ProtectionService,
-                        getString(R.string.diag_log_camera_exposure_frame_feedback_failed, exposureError.javaClass.simpleName, exposureError.message ?: "")
+                    recordCameraExperimentFailure(
+                        this@ProtectionService, experimentOnly, "exposure_frame_feedback", exposureError,
+                        getString(R.string.diag_log_camera_exposure_frame_feedback_failed, exposureError.javaClass.simpleName, exposureError.message ?: ""),
+                        windowId,
+                        verbose = true
                     )
                 } catch (_: Exception) {
                     // Exposure diagnostics must not block formal face detection.
