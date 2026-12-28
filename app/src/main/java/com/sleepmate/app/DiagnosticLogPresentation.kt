@@ -123,12 +123,23 @@ internal object DiagnosticLogPresentation {
             )
             if (resourceId == 0) key.replace('_', ' ') else context.getString(resourceId)
         }
+        val operationValueLabels = (record.arguments["operation"] as? DiagnosticLogValue.Text)
+            ?.value
+            ?.let { operation ->
+                val resourceId = context.resources.getIdentifier(
+                    "diag_value_operation_$operation",
+                    "string",
+                    context.packageName
+                )
+                if (resourceId == 0) emptyMap() else mapOf(operation to context.getString(resourceId))
+            }.orEmpty()
         val argumentLines = formatArgumentLines(
             arguments = record.arguments,
             labels = argumentLabels,
             yesLabel = context.getString(R.string.diag_value_yes),
             noLabel = context.getString(R.string.diag_value_no),
-            nullLabel = context.getString(R.string.diag_value_null)
+            nullLabel = context.getString(R.string.diag_value_null),
+            valueLabels = operationValueLabels
         )
         val body = buildList {
             add(title)
@@ -147,11 +158,12 @@ internal object DiagnosticLogPresentation {
         labels: Map<String, String>,
         yesLabel: String,
         noLabel: String,
-        nullLabel: String
+        nullLabel: String,
+        valueLabels: Map<String, String> = emptyMap()
     ): List<String> = arguments.toSortedMap().map { (key, value) ->
         val label = labels[key] ?: key.replace('_', ' ')
         val renderedValue = when (value) {
-            is DiagnosticLogValue.Text -> value.value
+            is DiagnosticLogValue.Text -> valueLabels[value.value] ?: value.value
             is DiagnosticLogValue.BooleanValue -> if (value.value) yesLabel else noLabel
             is DiagnosticLogValue.NumberValue -> value.value
             DiagnosticLogValue.NullValue -> nullLabel
