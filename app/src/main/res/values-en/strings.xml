@@ -737,4 +737,16 @@
     <string name="diag_event_camera_analysis_ended">Camera analysis window ended</string>
     <string name="diag_event_experiment_camera_session_ended">Camera experiment session ended</string>
     <string name="diag_event_camera_window_cancelled">Camera window cancelled</string>
+    <string name="diag_arg_camera_mode">Camera mode</string>
+    <string name="diag_arg_verbose_enabled">Verbose diagnostics enabled</string>
+    <string name="diag_arg_remaining_ms">Remaining (ms)</string>
+    <string name="diag_arg_front_camera_available">Front camera available</string>
+    <string name="diag_arg_detector_reset_ms">Detector reset (ms)</string>
+    <string name="diag_arg_provider_wait_ms">Provider wait (ms)</string>
+    <string name="diag_arg_bind_wait_ms">Pre-bind wait (ms)</string>
+    <string name="diag_arg_bind_duration_ms">Bind duration (ms)</string>
+    <string name="diag_arg_startup_total_ms">Total startup (ms)</string>
+    <string name="diag_arg_still_delay_ms">Stillness wait (ms)</string>
+    <string name="diag_arg_duration_ms">Duration (ms)</string>
+    <string name="diag_arg_end_reason">End reason</string>
 </resources>
