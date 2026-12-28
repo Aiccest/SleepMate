@@ -562,4 +562,19 @@
     <string name="diag_log_camera_physical_orientation_listener_registration_failed">Physical device orientation listener registration failed: %1$s: %2$s</string>
     <string name="diag_log_camera_startup_timing">Camera startup timing: detector reset=%1$d ms; provider request to ready=%2$d ms; provider ready to bind start=%3$d ms; bind=%4$d ms; request to bind=%5$d ms; stillness to request=%6$d ms</string>
     <string name="diag_log_camera_exposure_initialization_failed">Exposure helper initialization failed; falling back to CameraX default auto-exposure; formal ML Kit detection continues: %1$s: %2$s</string>
+    <string name="diag_log_camera_experiment_bound">Experiment camera bound; shared ML Kit recognition and awake evidence are active; protection actions are disabled</string>
+    <string name="diag_log_camera_formal_bound">Front camera bound; exposure capability detection and image analysis started; 5-second maximum timer begins</string>
+    <string name="diag_log_camera_analysis_ended">Camera analysis ended; reason=%1$s; elapsed=%2$d ms</string>
+    <string name="diag_log_experiment_camera_session_ended">Experiment camera session #%1$d ended; elapsed=%2$d ms; shared target and eye evidence evaluated; window decision discarded; no protection actions executed</string>
+    <string name="diag_log_camera_window_cancelled">Camera window #%1$d cancelled: %2$s</string>
+    <string name="diag_log_camera_window_failed">Camera window #%1$d failed: %2$s: %3$s</string>
+    <string name="diag_log_camera_frame_admission_failed">Camera frame admission failed: %1$s: %2$s</string>
+    <string name="diag_log_camera_success_callback_failed">ML Kit success callback processing failed: %1$s: %2$s</string>
+    <string name="diag_log_camera_mlkit_frame_failed">ML Kit frame failed: %1$s: %2$s</string>
+    <string name="diag_log_camera_analyzer_failed_after_submission">ML Kit analyzer failed after task submission: %1$s: %2$s</string>
+    <string name="diag_log_camera_analyzer_failed_before_submission">ML Kit analyzer failed before task submission: %1$s: %2$s</string>
+    <string name="diag_value_camera_end_reason_experiment">experiment session ended</string>
+    <string name="diag_value_camera_end_reason_awake">awake confirmed</string>
+    <string name="diag_value_camera_end_reason_sleep">reliable bilateral closed-eye evidence</string>
+    <string name="diag_value_camera_end_reason_timeout">window timeout or protection</string>
 </resources>
