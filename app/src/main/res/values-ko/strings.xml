@@ -523,4 +523,15 @@
     <string name="diag_arg_elapsed_ms">경과 시간(ms)</string>
     <string name="diag_arg_notify_elapsed_ms">호출 소요 시간(ms)</string>
     <string name="diag_arg_total_elapsed_ms">총 소요 시간(ms)</string>
+    <string name="diag_event_main_activity_operation_failed">메인 화면 작업 실패</string>
+    <string name="diag_event_main_activity_state_snapshot">메인 화면 상태 스냅샷</string>
+    <string name="diag_arg_operation">작업</string>
+    <string name="diag_arg_sdk">Android SDK 버전</string>
+    <string name="diag_arg_rationale">권한 안내 표시 여부</string>
+    <string name="diag_arg_previous_state">이전 상태</string>
+    <string name="diag_arg_current_state">현재 상태</string>
+    <string name="diag_arg_post_notifications_permission">알림 런타임 권한</string>
+    <string name="diag_arg_app_notifications_enabled">앱 알림 사용</string>
+    <string name="diag_arg_protection_channel_enabled">보호 알림 채널 사용</string>
+    <string name="diag_arg_displayed_granted">허용됨으로 표시</string>
 </resources>
