@@ -363,7 +363,7 @@
     <string name="diag_arg_magnitude">Betrag</string>
     <string name="diag_arg_magnitude_threshold">Betragsschwelle</string>
     <string name="diag_arg_max_report_latency_us">Maximale Berichtslatenz</string>
-    <string name="diag_arg_media_pause_key_down_dispatched">Medien-Pausentaste gedrückt gesendet</string>
+    <string name="diag_arg_media_pause_key_down_dispatched">Tastendruck zum Pausieren der Medienwiedergabe gesendet</string>
     <string name="diag_arg_media_pause_key_up_dispatched">Loslassen der Medien-Pausentaste gesendet</string>
     <string name="diag_arg_orientation_delta_threshold">Schwelle der Orientierungsänderung</string>
     <string name="diag_arg_out_of_order_adjacent_pairs">Benachbarte Ereignispaare in falscher Reihenfolge</string>
@@ -587,7 +587,7 @@
     <string name="diag_log_camera_input_diagnostic_failed">Kameraeingangsdiagnose fehlgeschlagen: %1$s: %2$s</string>
     <string name="diag_log_camera_exposure_frame_feedback_failed">Belichtungsabtastung/-rückmeldung fehlgeschlagen; formale ML-Kit-Erkennung wird für diesen Frame fortgesetzt: %1$s: %2$s</string>
     <string name="diag_log_camera_input_image_null">Kameraeingangsdiagnose: ImageProxy.image ist null; Größe=%1$d×%2$d; Format=%3$d; Drehung=%4$d; Ebenen=%5$d</string>
-    <string name="diag_log_camera_mlkit_detector_config">ML-Kit-Gesichtsdetektorkonfiguration: gemeinsamer MlKitFaceDetector; Leistung=FAST; Landmarken=ALLE; Klassifizierung=ALLE; Konturen=KEINE; Eingabe=CameraX MediaImage oder begrenztes Low-Light-NV21; Rotationsmetadaten und evidenzgesteuerte Vierteldrehungswiederherstellung</string>
+    <string name="diag_log_camera_mlkit_detector_config">ML-Kit-Gesichtsdetektorkonfiguration: gemeinsamer MlKitFaceDetector; Leistung=FAST; Landmarken=ALLE; Klassifizierung=ALLE; Konturen=KEINE; Eingabe=CameraX MediaImage oder auf schlechte Lichtverhältnisse begrenztes NV21; Rotationsmetadaten und evidenzbasierte Korrektur einer 90°-Drehung</string>
     <string name="diag_log_camera_exposure_window_summary">Kamera-Belichtungsfenster-Zusammenfassung: %1$s</string>
     <string name="diag_log_camera_frame_enhancement">Frame-Verbesserung: Fenster=%1$d; Frame=%2$d; Diagnose=%3$s; Modus=%4$s; Vorbereitung=%5$s ms; Abtastung=%6$s ms; Gamma/CLAHE=%7$s ms; NV21-Packen=%8$s ms</string>
     <string name="diag_value_unavailable">Nicht verfügbar</string>
