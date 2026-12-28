@@ -626,4 +626,9 @@
     <string name="diag_value_reason_activity_created">Activity 생성됨</string>
     <string name="diag_value_selected_foreground_state_UNKNOWN">알 수 없음</string>
     <string name="diag_value_overlay_style_deep_graphite">딥 그라파이트</string>
+    <string name="diag_value_operation_detection_interval_read">감지 간격 읽기</string>
+    <string name="diag_value_operation_detection_interval_preferences_open">감지 간격 설정 열기</string>
+    <string name="diag_value_operation_detection_interval_preference_inspect">감지 간격 설정 확인</string>
+    <string name="diag_value_operation_detection_interval_previous_value_invalid">이전 감지 간격 설정이 잘못됨</string>
+    <string name="diag_value_operation_detection_interval_preference_commit">감지 간격 설정 적용</string>
 </resources>
