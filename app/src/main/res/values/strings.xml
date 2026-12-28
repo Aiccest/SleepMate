@@ -646,4 +646,15 @@
     <string name="diag_value_operation_detection_interval_preference_inspect">检查检测间隔设置</string>
     <string name="diag_value_operation_detection_interval_previous_value_invalid">上一次检测间隔设置无效</string>
     <string name="diag_value_operation_detection_interval_preference_commit">提交检测间隔设置</string>
+    <string name="diag_value_foreground_reason_refresh_timeout">前台状态查询超时</string>
+    <string name="diag_value_foreground_reason_selected_app_configuration_read_failed">所选应用配置读取失败</string>
+    <string name="diag_value_foreground_reason_usage_access_unavailable">使用情况访问权限不可用</string>
+    <string name="diag_value_foreground_reason_usage_events_clock_rollback">系统时间回拨，UsageEvents 时间线中断</string>
+    <string name="diag_value_foreground_reason_usage_events_query_returned_null">UsageEvents 查询返回空结果</string>
+    <string name="diag_value_foreground_reason_usage_events_query_timed_out">UsageEvents 查询超时</string>
+    <string name="diag_value_foreground_reason_usage_events_query_still_running">UsageEvents 查询仍在执行</string>
+    <string name="diag_value_foreground_reason_usage_events_query_failed">UsageEvents 查询或读取失败</string>
+    <string name="diag_value_foreground_reason_usage_events_query_executor_closed">UsageEvents 查询执行器已关闭</string>
+    <string name="diag_value_reason_reliable_bilateral_closed_eye_evidence">已获得可靠的双眼闭合证据</string>
+    <string name="diag_value_reason_overlay_prompt_timeout">睡眠确认提示超时</string>
 </resources>
