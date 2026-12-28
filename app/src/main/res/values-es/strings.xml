@@ -538,4 +538,16 @@
     <string name="diag_event_service_operation_failed">Error en una operación del servicio de protección</string>
     <string name="diag_arg_step">Paso</string>
     <string name="diag_arg_fallback_minutes">Minutos de respaldo</string>
+    <string name="diag_log_camera_window_opening">Ventana de cámara #%1$d abierta; modo=%2$s; cámara frontal; diagnóstico detallado=%3$s</string>
+    <string name="diag_log_camera_permission_granted">Permiso de cámara concedido</string>
+    <string name="diag_log_camera_provider_waiting">Esperando a ProcessCameraProvider; tiempo de espera total=%1$d ms, restante=%2$d ms</string>
+    <string name="diag_log_camera_provider_ready">Proveedor de cámara listo; cámara frontal disponible=%1$s</string>
+    <string name="diag_log_camera_window_invalidated_orientation_reset">Ventana de cámara #%1$d invalidada porque no se completó el restablecimiento de orientación</string>
+    <string name="diag_log_camera_orientation_reset_not_submitted">No se pudo enviar el restablecimiento de orientación de ML Kit tras el giro %1$s: detector no disponible</string>
+    <string name="diag_log_camera_orientation_reset_timed_out">El restablecimiento de orientación de ML Kit superó %1$d ms; sesión del detector retirada</string>
+    <string name="diag_log_camera_orientation_reset_reopened">Restablecimiento de la orientación de cámara %1$s reabierto; se reanuda la admisión de fotogramas para la ventana #%2$d; tiempo=%3$d ms</string>
+    <string name="diag_log_camera_rotation_updated">Orientación de cámara %1$s actualizada a %3$d durante la ventana #%2$d; admisión de fotogramas pausada hasta completar el restablecimiento de orientación y evidencia de destino de ML Kit</string>
+    <string name="diag_log_camera_binding_front_camera">Vinculando la cámara frontal al propietario del ciclo de vida seleccionado</string>
+    <string name="diag_value_camera_mode_experiment">Experimento</string>
+    <string name="diag_value_camera_mode_formal">Supervisión formal</string>
 </resources>
