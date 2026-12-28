@@ -116,7 +116,7 @@
     <string name="log_copy_title">Registros filtrados de SleepMate</string>
     <string name="log_copy_count">Se copiaron %1$d registros filtrados</string>
     <string name="log_copy_button">Copiar registros filtrados</string>
-    <string name="log_clear_all">Borrar el origen seleccionado</string>
+    <string name="log_clear_all">Borrar los registros del origen seleccionado</string>
     <string name="log_clear_camera_title">¿Borrar los registros de la prueba de reconocimiento?</string>
     <string name="log_clear_protection_title">¿Borrar los registros de protección?</string>
     <string name="log_clear_no_camera_title">¿Borrar los registros de ejecución?</string>
