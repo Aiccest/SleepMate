@@ -550,4 +550,9 @@
     <string name="diag_value_context_service_destroyed">保护服务销毁</string>
     <string name="diag_value_context_service_cleanup">保护服务清理</string>
     <string name="diag_arg_interval_minutes">间隔（分钟）</string>
+    <string name="app_language_title">应用语言</string>
+    <string name="app_language_subtitle">选择 SleepMate 的显示语言</string>
+    <string name="app_language_description">默认跟随系统语言。手动选择后，SleepMate 将使用所选语言显示。</string>
+    <string name="language_follow_system">跟随系统</string>
+    <string name="toast_language_save_failed">无法保存应用语言设置。</string>
 </resources>
