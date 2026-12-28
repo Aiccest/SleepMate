@@ -710,4 +710,5 @@
     <string name="diag_event_experiment_camera_recognition_stopped">実験カメラの認識が停止しました</string>
     <string name="diag_event_experiment_camera_operation_failed">実験カメラの操作に失敗しました</string>
     <string name="diag_arg_window_id">ウィンドウ ID</string>
+    <string name="diag_value_operation_orientation_reset_not_submitted">向きのリセットを送信できませんでした</string>
 </resources>
