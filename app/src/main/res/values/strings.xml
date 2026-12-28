@@ -552,4 +552,5 @@
     <string name="diag_arg_granted">已获授权</string>
     <string name="diag_event_service_operation_failed">保护服务操作失败</string>
     <string name="diag_arg_step">步骤</string>
+    <string name="diag_arg_fallback_minutes">回退分钟数</string>
 </resources>
