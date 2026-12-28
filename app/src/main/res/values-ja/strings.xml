@@ -789,4 +789,9 @@
     <string name="diag_value_drop_reason_target_not_foreground">対象アプリが前面にない</string>
     <string name="diag_value_drop_reason_detector_busy">検出器がビジー</string>
     <string name="diag_value_drop_reason_detector_unavailable_or_closing">検出器が利用できないか終了中</string>
+    <string name="app_language_title">アプリの言語</string>
+    <string name="app_language_subtitle">SleepMate の表示言語を選択</string>
+    <string name="app_language_description">デフォルトではシステム言語に従います。手動で言語を選択すると、SleepMate はその言語で表示されます。</string>
+    <string name="language_follow_system">システム設定に従う</string>
+    <string name="toast_language_save_failed">アプリの言語設定を保存できませんでした。</string>
 </resources>
