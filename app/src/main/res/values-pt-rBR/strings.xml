@@ -613,4 +613,17 @@
     <string name="diag_value_operation_theme_preference_read">Ler preferência de tema</string>
     <string name="diag_value_operation_theme_preference_save">Salvar preferência de tema</string>
     <string name="diag_value_operation_theme_preferences_open">Abrir preferências de tema</string>
+    <string name="diag_value_operation_camera_cleanup_step">Etapa de limpeza da câmera</string>
+    <string name="diag_value_operation_experiment_camera_protection_state_read">Ler estado de proteção da câmera do experimento</string>
+    <string name="diag_value_operation_foreground_notification_cleanup">Limpar notificação em primeiro plano</string>
+    <string name="diag_value_operation_mlkit_terminal_waiter_start">Iniciar espera de término do ML Kit</string>
+    <string name="diag_value_operation_mlkit_terminal_waiter_unavailable">Espera de término do ML Kit indisponível</string>
+    <string name="diag_value_operation_notification_clear_after_stop">Limpar notificação após parar</string>
+    <string name="diag_value_operation_protection_desired_state_invalid">Estado desejado da proteção inválido</string>
+    <string name="diag_value_operation_protection_desired_state_read">Ler estado desejado da proteção</string>
+    <string name="diag_value_operation_protection_desired_state_write">Gravar estado desejado da proteção</string>
+    <string name="diag_value_operation_service_instance_diagnostics">Diagnóstico da instância do serviço</string>
+    <string name="diag_value_reason_activity_created">Activity criada</string>
+    <string name="diag_value_selected_foreground_state_UNKNOWN">Desconhecido</string>
+    <string name="diag_value_overlay_style_deep_graphite">Grafite profundo</string>
 </resources>
