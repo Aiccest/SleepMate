@@ -552,4 +552,14 @@
     <string name="diag_value_camera_mode_formal">Monitoramento formal</string>
     <string name="diag_value_camera_rotation_source_display">rotação da tela</string>
     <string name="diag_value_camera_rotation_source_physical">orientação física do dispositivo</string>
+    <string name="diag_log_camera_orientation_reset_submission_failed">Não foi possível enviar a redefinição de orientação do ML Kit após a rotação da câmera %1$s: %2$s: %3$s</string>
+    <string name="diag_log_camera_orientation_reset_failed">Falha na redefinição de orientação do ML Kit após a rotação da câmera %1$s depois de %2$d ms: %3$s: %4$s</string>
+    <string name="diag_log_camera_display_rotation_update_skipped">Atualização da rotação da tela ignorada porque o executor da câmera está sendo encerrado para a janela #%1$d</string>
+    <string name="diag_log_camera_display_rotation_listener_registration_failed">Falha ao registrar o listener de rotação da tela; mantendo a rotação definida na vinculação: %1$s: %2$s</string>
+    <string name="diag_log_camera_physical_orientation_update_skipped">Atualização da orientação física ignorada porque o executor da câmera está sendo encerrado para a janela #%1$d</string>
+    <string name="diag_log_camera_physical_orientation_listener_enabled">Listener de orientação física ativado para a janela da câmera #%1$d</string>
+    <string name="diag_log_camera_physical_orientation_listener_unavailable">Listener de orientação física indisponível; o listener de rotação da tela continua ativo</string>
+    <string name="diag_log_camera_physical_orientation_listener_registration_failed">Falha ao registrar o listener de orientação física: %1$s: %2$s</string>
+    <string name="diag_log_camera_startup_timing">Tempos de inicialização da câmera: redefinição do detector=%1$d ms; solicitação ao provedor até ficar pronto=%2$d ms; pronto até início da vinculação=%3$d ms; vinculação=%4$d ms; solicitação até vinculação=%5$d ms; imobilidade até solicitação=%6$d ms</string>
+    <string name="diag_log_camera_exposure_initialization_failed">Falha ao inicializar o auxiliar de exposição; usando a exposição automática padrão do CameraX; a detecção formal do ML Kit continua: %1$s: %2$s</string>
 </resources>
