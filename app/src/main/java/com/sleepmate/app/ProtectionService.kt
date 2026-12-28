@@ -4100,6 +4100,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                 // tasks are drained by the normal window cleanup, but no
                                 // additional camera frames are admitted after confirmation.
                                 cameraWindowAcceptingFrames = false
+                                deferredEyeDecisionArguments = mapOf(
+                                    "decision" to "awake_confirmed",
+                                    "detail" to "window=$windowId reason=${eyeDecisionReason ?: ""} " +
+                                        "windowOpenFrames=$bothEyesOpenFramesInWindow windowValidFrames=$reliableEyeFramesInWindow " +
+                                        "windowUnknownFrames=$unknownEyeFramesInWindow windowAwakePct=${String.format(java.util.Locale.US, "%.1f", windowAwakeRatio * 100f)} " +
+                                        "windowUnknownPct=${String.format(java.util.Locale.US, "%.1f", windowUnknownRatio * 100f)} " +
+                                        "decisionOpenFrames=$awakeEvidenceOpenFramesInWindow decisionReliableFrames=$awakeEvidenceReliableFramesInWindow " +
+                                        "decisionUnknownFrames=$awakeEvidenceUnknownFramesInWindow observationDurationMs=$eyeStateDuration"
+                                )
                                 deferredAwakeConfirmationLog = getString(
                                     R.string.diag_log_camera_awake_confirmed_evidence,
                                     windowId,
@@ -4121,6 +4130,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                 // to end this window early. UNKNOWN and one-eye-closed
                                 // NOT_BOTH_OPEN frames are never counted as sleep evidence.
                                 cameraWindowAcceptingFrames = false
+                                deferredEyeDecisionArguments = mapOf(
+                                    "decision" to "sleep_candidate",
+                                    "detail" to "window=$windowId reason=${sleepCandidateReason ?: ""} " +
+                                        "windowClosedFrames=$closedEyeFramesInWindow windowValidFrames=$reliableEyeFramesInWindow " +
+                                        "windowUnknownFrames=$unknownEyeFramesInWindow windowClosedPct=${String.format(java.util.Locale.US, "%.1f", closedEyeFramesInWindow.toFloat() / reliableEyeFramesInWindow.coerceAtLeast(1) * 100f)} " +
+                                        "windowUnknownPct=${String.format(java.util.Locale.US, "%.1f", windowUnknownRatio * 100f)} " +
+                                        "decisionClosedFrames=$awakeEvidenceClosedFramesInWindow decisionReliableFrames=$awakeEvidenceReliableFramesInWindow " +
+                                        "decisionUnknownFrames=$awakeEvidenceUnknownFramesInWindow observationDurationMs=$eyeStateDuration"
+                                )
                                 deferredAwakeConfirmationLog = getString(
                                     R.string.diag_log_camera_sleep_candidate_evidence,
                                     windowId,
@@ -4137,11 +4155,22 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                 )
                             }
                         }
-                        deferredCameraLogMessages.forEach { message ->
-                            cameraVerboseRecord(this@ProtectionService, message)
+                        deferredCameraLogMessages.forEach { (eventId, arguments) ->
+                            cameraVerboseEvent(eventId, arguments, "")
                         }
-                        deferredAwakeConfirmationLog?.let { message ->
-                            cameraRecord(this@ProtectionService, message)
+                        deferredEyeDecisionArguments?.let { arguments ->
+                            if (experimentOnly) {
+                                SleepMateLog.addExperimentStructured(
+                                    this@ProtectionService,
+                                    eventId = DiagnosticEventIds.CAMERA_EYE_DECISION_EVIDENCE,
+                                    category = DiagnosticEventCategories.EYES,
+                                    arguments = arguments
+                                )
+                            } else {
+                                deferredAwakeConfirmationLog?.let { message ->
+                                    cameraRecord(this@ProtectionService, message)
+                                }
+                            }
                         }
                     } catch (error: Throwable) {
                         try {
