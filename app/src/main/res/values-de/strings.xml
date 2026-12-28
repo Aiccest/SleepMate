@@ -540,4 +540,6 @@
     <string name="app_language_description">Standardmäßig folgt SleepMate der Systemsprache. Wenn du eine Sprache auswählst, wird die App in dieser Sprache angezeigt.</string>
     <string name="language_follow_system">Systemsprache verwenden</string>
     <string name="toast_language_save_failed">Die App-Spracheinstellung konnte nicht gespeichert werden.</string>
+    <string name="log_settings_button">Protokolleinstellungen</string>
+    <string name="close">Schließen</string>
 </resources>
