@@ -760,4 +760,5 @@
     <string name="diag_event_camera_experiment_bound">Cámara experimental conectada</string>
     <string name="diag_event_camera_mlkit_detector_config">Configuración del detector ML Kit</string>
     <string name="diag_event_camera_exposure_window_summary">Resumen de exposición de la ventana de cámara</string>
+    <string name="diag_arg_exposure_summary">Resumen de exposición</string>
 </resources>
