@@ -390,7 +390,6 @@ class MainActivity : ComponentActivity() {
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.MAIN_ACTIVITY_STATE_SNAPSHOT, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "notification_settings_entry", "sdk" to Build.VERSION.SDK_INT, "post_notifications_permission" to runtimePermissionGranted, "displayed_granted" to notificationsGranted))
         if (Build.VERSION.SDK_INT >= 33 && !runtimePermissionGranted) {
-            
             try {
                 notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             } catch (e: Exception) {
@@ -780,9 +779,7 @@ private fun HomeScreen(
                     steps = 4,
                     enabled = !running,
                     onValueChangeFinished = {
-                        if (DetectionIntervalPreferences.saveMinutes(activity, intervalMinutes)) {
-                            
-                        } else {
+                        if (!DetectionIntervalPreferences.saveMinutes(activity, intervalMinutes)) {
                             intervalMinutes = DetectionIntervalPreferences.getMinutes(activity)
                             SleepMateLog.addStructured(activity, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "detection_interval_preference_save"))
                             android.widget.Toast.makeText(
