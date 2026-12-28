@@ -662,4 +662,21 @@
     <string name="diag_value_action_restart">重启前台监测器</string>
     <string name="diag_value_action_start_missing_monitor">启动缺失的前台监测器</string>
     <string name="diag_arg_detail">补充信息</string>
+    <string name="diag_value_context_screen_off">屏幕关闭</string>
+    <string name="diag_value_context_foreground_unknown">所选应用前台状态未知</string>
+    <string name="diag_value_context_selected_app_left">离开所选应用</string>
+    <string name="diag_value_context_replace_listener">替换传感器监听器</string>
+    <string name="diag_value_context_keyguard_locked">设备已锁定</string>
+    <string name="diag_value_context_phone_activity">检测到手机活动</string>
+    <string name="diag_value_context_camera_finished">相机检测结束</string>
+    <string name="diag_value_context_interval_incomplete">等待间隔尚未结束</string>
+    <string name="diag_value_context_sample_invalid">传感器样本无效</string>
+    <string name="diag_value_context_overlay_permission">缺少叠层权限</string>
+    <string name="diag_value_context_user_awake">用户确认仍然清醒</string>
+    <string name="diag_value_context_overlay_failed">睡眠确认叠层显示失败</string>
+    <string name="diag_value_context_overlay_shown">睡眠确认叠层已显示</string>
+    <string name="diag_value_context_sleep_confirmed">已确认进入睡眠</string>
+    <string name="diag_value_context_service_destroyed">保护服务销毁</string>
+    <string name="diag_value_context_service_cleanup">保护服务清理</string>
+    <string name="diag_arg_interval_minutes">间隔（分钟）</string>
 </resources>
