@@ -560,7 +560,7 @@
     <string name="diag_log_camera_physical_orientation_listener_enabled">카메라 창 #%1$d의 기기 물리 방향 리스너 활성화</string>
     <string name="diag_log_camera_physical_orientation_listener_unavailable">기기 물리 방향 리스너를 사용할 수 없음; 디스플레이 회전 리스너는 계속 활성 상태</string>
     <string name="diag_log_camera_physical_orientation_listener_registration_failed">기기 물리 방향 리스너 등록 실패: %1$s: %2$s</string>
-    <string name="diag_log_camera_startup_timing">카메라 시작 시간: 감지기 재설정=%1$dms; 공급자 요청부터 준비 완료=%2$dms; 준비 완료부터 바인딩 시작=%3$dms; 바인딩=%4$dms; 요청부터 바인딩=%5$dms; 정지 상태부터 요청=%6$dms</string>
+    <string name="diag_log_camera_startup_timing">카메라 시작 시간: 감지기 재설정=%1$dms; 카메라 제공자 요청부터 준비 완료=%2$dms; 준비 완료부터 바인딩 시작=%3$dms; 바인딩=%4$dms; 요청부터 바인딩=%5$dms; 정지 상태부터 요청=%6$dms</string>
     <string name="diag_log_camera_exposure_initialization_failed">노출 보조 초기화 실패; CameraX 기본 자동 노출로 대체; 정식 ML Kit 감지는 계속됨: %1$s: %2$s</string>
     <string name="diag_log_camera_experiment_bound">실험 카메라 연결 완료; 공유 ML Kit 인식 및 깨어 있음 증거 활성화; 보호 작업은 비활성화됨</string>
     <string name="diag_log_camera_formal_bound">전면 카메라 연결 완료; 노출 기능 감지 및 이미지 분석 시작; 최대 5초 타이머 시작</string>
