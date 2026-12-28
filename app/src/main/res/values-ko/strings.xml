@@ -562,4 +562,19 @@
     <string name="diag_log_camera_physical_orientation_listener_registration_failed">기기 물리 방향 리스너 등록 실패: %1$s: %2$s</string>
     <string name="diag_log_camera_startup_timing">카메라 시작 시간: 감지기 재설정=%1$dms; 공급자 요청부터 준비 완료=%2$dms; 준비 완료부터 바인딩 시작=%3$dms; 바인딩=%4$dms; 요청부터 바인딩=%5$dms; 정지 상태부터 요청=%6$dms</string>
     <string name="diag_log_camera_exposure_initialization_failed">노출 보조 초기화 실패; CameraX 기본 자동 노출로 대체; 정식 ML Kit 감지는 계속됨: %1$s: %2$s</string>
+    <string name="diag_log_camera_experiment_bound">실험 카메라 연결 완료; 공유 ML Kit 인식 및 깨어 있음 증거 활성화; 보호 작업은 비활성화됨</string>
+    <string name="diag_log_camera_formal_bound">전면 카메라 연결 완료; 노출 기능 감지 및 이미지 분석 시작; 최대 5초 타이머 시작</string>
+    <string name="diag_log_camera_analysis_ended">카메라 분석 종료; 이유=%1$s; 경과 시간=%2$dms</string>
+    <string name="diag_log_experiment_camera_session_ended">실험 카메라 세션 #%1$d 종료; 경과 시간=%2$dms; 공유 대상 및 눈 증거 평가 완료; 창 결정 폐기; 보호 작업은 실행되지 않음</string>
+    <string name="diag_log_camera_window_cancelled">카메라 창 #%1$d 취소됨: %2$s</string>
+    <string name="diag_log_camera_window_failed">카메라 창 #%1$d 실패: %2$s: %3$s</string>
+    <string name="diag_log_camera_frame_admission_failed">카메라 프레임 허용 실패: %1$s: %2$s</string>
+    <string name="diag_log_camera_success_callback_failed">ML Kit 성공 콜백 처리 실패: %1$s: %2$s</string>
+    <string name="diag_log_camera_mlkit_frame_failed">ML Kit 프레임 실패: %1$s: %2$s</string>
+    <string name="diag_log_camera_analyzer_failed_after_submission">작업 제출 후 ML Kit 분석기 실패: %1$s: %2$s</string>
+    <string name="diag_log_camera_analyzer_failed_before_submission">작업 제출 전 ML Kit 분석기 실패: %1$s: %2$s</string>
+    <string name="diag_value_camera_end_reason_experiment">실험 세션 종료</string>
+    <string name="diag_value_camera_end_reason_awake">깨어 있음 확인</string>
+    <string name="diag_value_camera_end_reason_sleep">양쪽 눈의 신뢰할 수 있는 감김 증거</string>
+    <string name="diag_value_camera_end_reason_timeout">창 시간 초과 또는 보호 종료</string>
 </resources>
