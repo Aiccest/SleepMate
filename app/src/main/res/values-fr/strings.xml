@@ -12,7 +12,7 @@
     <string name="notice_target_entered">L’application sélectionnée est visible. La détection d’immobilité démarre dans %1$d min.</string>
     <string name="notice_phone_still">Le téléphone est immobile. En attente d’environ 8 secondes d’immobilité continue.</string>
     <string name="notice_phone_active">Mouvement détecté. Les capteurs sont arrêtés ; nouvelle vérification dans %1$d min.</string>
-    <string name="notice_overlay_permission">Autorisez SleepMate à s’afficher par-dessus les autres applications. Cette autorisation est nécessaire pour démarrer la protection du sommeil et afficher la confirmation.</string>
+    <string name="notice_overlay_permission">Autorisez SleepMate à s’afficher par-dessus les autres applications afin de présenter la confirmation de sommeil. La protection du sommeil peut fonctionner sans cette autorisation, mais la demande de confirmation ne pourra pas s’afficher.</string>
     <string name="notice_awake_confirmed">Vous êtes toujours éveillé. Nouvelle vérification dans %1$d min.</string>
     <string name="notice_recovery_system_rejected">En attente de l’autorisation du système pour reprendre la protection.</string>
     <string name="notice_recovery_open_app">Ouvrez SleepMate pour réactiver la protection.</string>
@@ -153,7 +153,7 @@
     <string name="home_interval_description_no_camera">Cet intervalle sert à l’attente initiale et aux vérifications régulières. Après environ 8 secondes d’immobilité continue, la confirmation de sommeil s’affiche et attend une réponse pendant 10 secondes maximum.</string>
     <string name="home_interval_running_warning">L’intervalle ne peut pas être modifié pendant l’exécution de la protection. Arrêtez la protection avant de le modifier.</string>
     <string name="home_admin_permission_help">L’autorisation d’administrateur de l’appareil permet de verrouiller l’écran dans le cadre de la protection du sommeil. La surveillance reste possible sans elle. Lorsque la protection se déclenche, SleepMate tente toujours de mettre la lecture multimédia en pause et de revenir à l’écran d’accueil, mais ne peut pas verrouiller automatiquement l’écran.</string>
-    <string name="home_overlay_permission_help">L’autorisation de superposition est nécessaire pour démarrer la protection du sommeil et afficher la confirmation. Si elle est révoquée pendant le fonctionnement, la confirmation ne peut plus s’afficher et la détection réessaie selon l’intervalle défini.</string>
+    <string name="home_overlay_permission_help">L’autorisation de superposition sert à afficher la confirmation de sommeil ; elle n’est pas nécessaire au démarrage de la protection. Si elle est révoquée pendant le fonctionnement, la confirmation ne peut plus s’afficher et la détection réessaie selon l’intervalle défini.</string>
     <string name="app_icon_content_description">Icône de %1$s</string>
     <string name="recognition_experiment_protection_active">La protection normale est active. Le test de reconnaissance est temporairement indisponible.</string>
     <string name="recognition_experiment_camera_permission_title">Autorisation de la caméra requise</string>
