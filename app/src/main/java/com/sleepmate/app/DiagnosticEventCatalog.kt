@@ -216,12 +216,12 @@ internal object DiagnosticEventCatalog {
         DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_REFRESH_REQUESTED, DiagnosticEventCategories.NOTIFICATION),
         DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_UPDATE_SUBMITTED, DiagnosticEventCategories.NOTIFICATION),
         DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_UPDATE_FAILED, DiagnosticEventCategories.NOTIFICATION),
-        DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_CHANNEL_CREATED, DiagnosticEventCategories.NOTIFICATION)
-        DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_OBJECT_BUILT, DiagnosticEventCategories.NOTIFICATION)
-        DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_MANAGER_RETURNED, DiagnosticEventCategories.NOTIFICATION)
+        DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_CHANNEL_CREATED, DiagnosticEventCategories.NOTIFICATION),
+        DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_OBJECT_BUILT, DiagnosticEventCategories.NOTIFICATION),
+        DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_MANAGER_RETURNED, DiagnosticEventCategories.NOTIFICATION),
         DiagnosticEventDefinition(DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, DiagnosticEventCategories.LIFECYCLE),
         DiagnosticEventDefinition(DiagnosticEventIds.MAIN_ACTIVITY_STATE_SNAPSHOT, DiagnosticEventCategories.LIFECYCLE),
-        DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_OPERATION_FAILED, DiagnosticEventCategories.LIFECYCLE)
+        DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_OPERATION_FAILED, DiagnosticEventCategories.LIFECYCLE),
         DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_INSTANCE_PREVIOUS_RECORD_FOUND, DiagnosticEventCategories.LIFECYCLE),
         DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_START_REJECTED_PROTECTION_DISABLED, DiagnosticEventCategories.LIFECYCLE),
         DiagnosticEventDefinition(DiagnosticEventIds.FOREGROUND_MONITOR_STOP_REQUESTED, DiagnosticEventCategories.FOREGROUND_MONITOR),
