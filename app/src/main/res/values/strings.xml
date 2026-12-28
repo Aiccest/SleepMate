@@ -606,4 +606,26 @@
     <string name="diag_log_camera_exposure_window_summary">相机曝光窗口摘要：%1$s</string>
     <string name="diag_log_camera_frame_enhancement">帧增强：窗口=%1$d；帧=%2$d；诊断=%3$s；模式=%4$s；准备=%5$s 毫秒；采样=%6$s 毫秒；Gamma/CLAHE=%7$s 毫秒；NV21 打包=%8$s 毫秒</string>
     <string name="diag_value_unavailable">不可用</string>
+    <string name="diag_value_operation_camera_permission_result">相机权限请求结果</string>
+    <string name="diag_value_operation_detection_interval_preference_save">保存检测间隔设置</string>
+    <string name="diag_value_operation_launchable_app_loading">加载可启动应用列表</string>
+    <string name="diag_value_operation_notification_availability_changed">通知可用状态变化</string>
+    <string name="diag_value_operation_notification_channel_query">查询通知渠道</string>
+    <string name="diag_value_operation_notification_permission_request">请求通知权限</string>
+    <string name="diag_value_operation_notification_permission_result">通知权限请求结果</string>
+    <string name="diag_value_operation_notification_settings_entry">进入通知设置</string>
+    <string name="diag_value_operation_notification_state_query">查询通知状态</string>
+    <string name="diag_value_operation_permission_snapshot">权限状态快照</string>
+    <string name="diag_value_operation_protection_recovery">恢复睡眠保护</string>
+    <string name="diag_value_operation_protection_service_start">启动保护服务</string>
+    <string name="diag_value_operation_protection_service_stop">停止保护服务</string>
+    <string name="diag_value_operation_selected_app_change_notification">通知所选应用变更</string>
+    <string name="diag_value_operation_selected_app_configuration_read">读取所选应用配置</string>
+    <string name="diag_value_operation_selected_app_configuration_save">保存所选应用配置</string>
+    <string name="diag_value_operation_theme_preference_commit">提交主题偏好设置</string>
+    <string name="diag_value_operation_theme_preference_inspect">检查主题偏好设置</string>
+    <string name="diag_value_operation_theme_preference_invalid">主题偏好设置无效</string>
+    <string name="diag_value_operation_theme_preference_read">读取主题偏好设置</string>
+    <string name="diag_value_operation_theme_preference_save">保存主题偏好设置</string>
+    <string name="diag_value_operation_theme_preferences_open">打开主题偏好设置</string>
 </resources>
