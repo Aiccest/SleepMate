@@ -1586,7 +1586,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         try {
             sensorManager.unregisterListener(this)
             unregisterSucceeded = true
-        } catch (error: Exception) {
+        } catch (_: Exception) {
             // The structured unregistration result below records failure and duration.
         } finally {
             // Close callback admission even when the platform call fails.
