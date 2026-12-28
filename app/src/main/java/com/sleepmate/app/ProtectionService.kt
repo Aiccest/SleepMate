@@ -2280,10 +2280,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 if (invalidated) {
                     try {
-                        cameraRecord(
-                            this@ProtectionService,
-                            "camera window #$windowId invalidated because orientation reset did not complete"
-                        )
+                        cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_window_invalidated_orientation_reset, windowId))
                     } catch (_: Exception) {
                         // Diagnostics must not interrupt camera analysis.
                     }
@@ -2373,7 +2370,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         try {
                             cameraRecord(
                                 this@ProtectionService,
-                                "ML Kit orientation reset after $source rotation was not submitted: detector unavailable"
+                                getString(R.string.diag_log_camera_orientation_reset_not_submitted, getString(if (source == "physical device orientation") R.string.diag_value_camera_rotation_source_physical else R.string.diag_value_camera_rotation_source_display))
                             )
                         } catch (_: Exception) {
                             // Diagnostics must not interrupt camera analysis.
@@ -2396,10 +2393,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             )
                             if (retiredCurrentSession) {
                                 try {
-                                    cameraRecord(
-                                        this@ProtectionService,
-                                        "ML Kit orientation reset timed out after $CAMERA_TASK_DRAIN_TIMEOUT_MS ms; detector session retired"
-                                    )
+                                    cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_orientation_reset_timed_out, CAMERA_TASK_DRAIN_TIMEOUT_MS))
                                 } catch (_: Exception) {
                                     // Timeout recovery must not depend on diagnostics.
                                 }
@@ -2460,8 +2454,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     }
                     cameraRecord(
                         this@ProtectionService,
-                        "camera $source rotation updated during window #$windowId: $updatedRotation; " +
-                            "frame admission paused until ML Kit orientation/target-evidence reset completes"
+                        getString(
+                            R.string.diag_log_camera_rotation_updated,
+                            getString(if (source == "physical device orientation") R.string.diag_value_camera_rotation_source_physical else R.string.diag_value_camera_rotation_source_display),
+                            windowId,
+                            updatedRotation
+                        )
                     )
                 }
             }
