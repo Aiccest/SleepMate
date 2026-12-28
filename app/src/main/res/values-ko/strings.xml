@@ -116,7 +116,7 @@
     <string name="log_copy_title">SleepMate 필터링 로그</string>
     <string name="log_copy_count">필터링된 로그 %1$d개를 복사했습니다</string>
     <string name="log_copy_button">필터링된 로그 복사</string>
-    <string name="log_clear_all">선택한 로그 소스 지우기</string>
+    <string name="log_clear_all">선택한 로그 소스의 기록 삭제</string>
     <string name="log_clear_camera_title">인식 테스트 로그를 지울까요?</string>
     <string name="log_clear_protection_title">보호 로그를 지울까요?</string>
     <string name="log_clear_no_camera_title">실행 로그를 지울까요?</string>
