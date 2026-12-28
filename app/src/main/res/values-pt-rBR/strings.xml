@@ -466,7 +466,7 @@
     <string name="diag_value_none_or_unknown">Nenhum/desconhecido</string>
     <string name="diag_value_selected_app_snapshot">%1$s (%2$s)</string>
     <string name="diag_value_foreground_reason_monitor_loop_failed">Falha no ciclo de monitoramento em primeiro plano: %1$s</string>
-    <string name="diag_value_foreground_reason_unlock_recheck">Verificar novamente o estado dos apps selecionados após desbloquear o dispositivo</string>
+    <string name="diag_value_foreground_reason_unlock_recheck">Verificar novamente o estado do app selecionado após desbloquear o dispositivo</string>
     <string name="diag_value_foreground_reason_device_locked">O dispositivo ainda está bloqueado</string>
     <string name="diag_value_foreground_reason_history_retry_wait">A recuperação do histórico em primeiro plano ainda está dentro do intervalo de nova tentativa</string>
     <string name="diag_value_foreground_reason_history_no_active_page">Nenhuma Activity ativa confirmável após a reprodução do histórico em primeiro plano</string>
@@ -498,7 +498,7 @@
     <string name="diag_value_sensor_unregistration_service_destroyed">Serviço de proteção destruído; interromper o serviço</string>
     <string name="diag_value_sensor_unregistration_service_cleanup">Executar uma segunda limpeza durante a destruição do serviço de proteção; interromper o serviço</string>
     <string name="diag_value_experiment_cancel_screen_off">Tela desligada</string>
-    <string name="diag_value_experiment_cancel_protection_takeover">A proteção formal assumiu o controle da câmera</string>
+    <string name="diag_value_experiment_cancel_protection_takeover">A proteção normal assumiu o controle da câmera</string>
     <string name="diag_value_experiment_cancel_observer_replaced">O observador da página de experimento foi substituído por uma nova página</string>
     <string name="diag_value_experiment_cancel_observer_stopped">A página de experimento foi interrompida ou desvinculada</string>
     <string name="diag_experiment_camera_task_cancelled">Tarefa da câmera experimental cancelada; motivo: %1$s</string>
