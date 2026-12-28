@@ -538,4 +538,15 @@
     <string name="diag_arg_elapsed_ms">耗时（毫秒）</string>
     <string name="diag_arg_notify_elapsed_ms">调用耗时（毫秒）</string>
     <string name="diag_arg_total_elapsed_ms">总耗时（毫秒）</string>
+    <string name="diag_event_main_activity_operation_failed">主界面操作失败</string>
+    <string name="diag_event_main_activity_state_snapshot">主界面状态快照</string>
+    <string name="diag_arg_operation">操作</string>
+    <string name="diag_arg_sdk">Android 版本</string>
+    <string name="diag_arg_rationale">是否显示权限说明</string>
+    <string name="diag_arg_previous_state">先前状态</string>
+    <string name="diag_arg_current_state">当前状态</string>
+    <string name="diag_arg_post_notifications_permission">通知运行时权限</string>
+    <string name="diag_arg_app_notifications_enabled">应用通知已启用</string>
+    <string name="diag_arg_protection_channel_enabled">保护通知渠道已启用</string>
+    <string name="diag_arg_displayed_granted">当前显示为已授权</string>
 </resources>
