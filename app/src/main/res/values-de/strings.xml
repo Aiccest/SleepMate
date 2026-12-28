@@ -279,7 +279,7 @@
     <string name="diag_event_protection_execution_cancelled_before_media_pause">Schutz vor Medienpause abgebrochen</string>
     <string name="diag_event_sleep_confirmation_ignored_execution_finishing">Schlafbestätigung ignoriert: Ausführung wird beendet</string>
     <string name="diag_event_home_handler_resolved">Standard-Startbildschirm ermittelt</string>
-    <string name="diag_event_home_launch_cancelled_before_request">Startbildschirmaufruf vor Anfrage abgebrochen</string>
+    <string name="diag_event_home_launch_cancelled_before_request">Aufruf des Startbildschirms vor dem Senden der Anfrage abgebrochen</string>
     <string name="diag_event_home_confirmation_check">Prüfung, ob der Startbildschirm geöffnet wurde</string>
     <string name="diag_event_home_not_confirmed_lock_check_continues">Startbildschirm nicht bestätigt; Sperrprüfung wird fortgesetzt</string>
     <string name="diag_event_device_lock_cancelled_before_request">Gerätesperre vor Anfrage abgebrochen</string>
