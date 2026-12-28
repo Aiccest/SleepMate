@@ -538,4 +538,16 @@
     <string name="diag_event_service_operation_failed">Protection service operation failed</string>
     <string name="diag_arg_step">Step</string>
     <string name="diag_arg_fallback_minutes">Fallback minutes</string>
+    <string name="diag_log_camera_window_opening">Camera window #%1$d opened; mode=%2$s; default front camera; verbose diagnostics=%3$s</string>
+    <string name="diag_log_camera_permission_granted">Camera permission granted</string>
+    <string name="diag_log_camera_provider_waiting">Waiting for ProcessCameraProvider; total timeout=%1$d ms, remaining=%2$d ms</string>
+    <string name="diag_log_camera_provider_ready">Camera provider ready; front camera available=%1$s</string>
+    <string name="diag_log_camera_window_invalidated_orientation_reset">Camera window #%1$d invalidated because orientation reset did not complete</string>
+    <string name="diag_log_camera_orientation_reset_not_submitted">ML Kit orientation reset after %1$s rotation was not submitted: detector unavailable</string>
+    <string name="diag_log_camera_orientation_reset_timed_out">ML Kit orientation reset timed out after %1$d ms; detector session retired</string>
+    <string name="diag_log_camera_orientation_reset_reopened">Camera %1$s rotation reset reopened; frame admission resumed for window #%2$d; reset time=%3$d ms</string>
+    <string name="diag_log_camera_rotation_updated">Camera %1$s rotation updated to %3$d during window #%2$d; frame admission paused until ML Kit orientation and target-evidence reset completes</string>
+    <string name="diag_log_camera_binding_front_camera">Binding the front camera to the selected lifecycle owner</string>
+    <string name="diag_value_camera_mode_experiment">Experiment</string>
+    <string name="diag_value_camera_mode_formal">Formal monitoring</string>
 </resources>
