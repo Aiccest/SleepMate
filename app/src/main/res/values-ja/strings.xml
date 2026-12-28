@@ -754,4 +754,5 @@
     <string name="diag_event_camera_display_rotation_update_skipped">画面の向きの更新を送信できませんでした</string>
     <string name="diag_event_camera_physical_orientation_listener_enabled">物理的な向きのリスナーを有効化しました</string>
     <string name="diag_event_camera_physical_orientation_listener_unavailable">物理的な向きのリスナーを利用できません</string>
+    <string name="diag_arg_rotation">回転値</string>
 </resources>
