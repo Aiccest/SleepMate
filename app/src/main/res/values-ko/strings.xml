@@ -577,7 +577,7 @@
     <string name="diag_value_camera_end_reason_awake">깨어 있음 확인</string>
     <string name="diag_value_camera_end_reason_sleep">양쪽 눈의 신뢰할 수 있는 감김 증거</string>
     <string name="diag_value_camera_end_reason_timeout">창 시간 초과 또는 보호 종료</string>
-    <string name="diag_log_camera_awake_confirmed_evidence">창 #%1$d에서 깨어 있음 확인; 규칙=%2$s; 뜬 눈 프레임=%3$d; 유효=%4$d; 알 수 없음=%5$d; 개안 비율=%6$s%%; 미확인 비율=%7$s%%; 결정 증거(개안/유효/미확인)=%8$d/%9$d/%10$d; 관찰=%11$dms</string>
+    <string name="diag_log_camera_awake_confirmed_evidence">창 #%1$d에서 깨어 있음 확인; 규칙=%2$s; 뜬 눈 프레임=%3$d; 유효=%4$d; 알 수 없음=%5$d; 눈 뜬 프레임 비율=%6$s%%; 알 수 없는 프레임 비율=%7$s%%; 결정 증거(개안/유효/미확인)=%8$d/%9$d/%10$d; 관찰=%11$dms</string>
     <string name="diag_log_camera_sleep_candidate_evidence">창 #%1$d에서 수면 후보; 규칙=%2$s; 감긴 눈 프레임=%3$d; 유효=%4$d; 알 수 없음=%5$d; 폐안 비율=%6$s%%; 미확인 비율=%7$s%%; 결정 증거(폐안/유효/미확인)=%8$d/%9$d/%10$d; 관찰=%11$dms</string>
     <string name="diag_log_camera_exposure_capture_feedback_failed">노출 캡처 피드백 실패; 카메라 감지는 계속됨: %1$s: %2$s</string>
     <string name="diag_log_camera_exposure_busy_frame_sampling_failed">감지기가 사용 중인 프레임의 노출 샘플링 실패: %1$s: %2$s</string>
