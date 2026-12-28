@@ -135,7 +135,7 @@
     <string name="log_clear_camera_title">清空识别实验日志？</string>
     <string name="log_clear_protection_title">清空正式保护日志？</string>
     <string name="log_clear_no_camera_title">清空运行日志？</string>
-    <string name="log_clear_explanation">这只会删除当前选中的日志，不受分类和时间筛选影响。</string>
+    <string name="log_clear_explanation">这只会删除当前选中来源的日志，不受分类和时间筛选影响。</string>
     <string name="log_clear_confirm">确认清空</string>
     <string name="cancel">取消</string>
     <string name="back">返回 ›</string>
