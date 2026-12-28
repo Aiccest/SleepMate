@@ -591,4 +591,26 @@
     <string name="diag_log_camera_exposure_window_summary">Kamera-Belichtungsfenster-Zusammenfassung: %1$s</string>
     <string name="diag_log_camera_frame_enhancement">Frame-Verbesserung: Fenster=%1$d; Frame=%2$d; Diagnose=%3$s; Modus=%4$s; Vorbereitung=%5$s ms; Abtastung=%6$s ms; Gamma/CLAHE=%7$s ms; NV21-Packen=%8$s ms</string>
     <string name="diag_value_unavailable">Nicht verfügbar</string>
+    <string name="diag_value_operation_camera_permission_result">Ergebnis der Kameraberechtigung</string>
+    <string name="diag_value_operation_detection_interval_preference_save">Erkennungsintervall-Einstellung speichern</string>
+    <string name="diag_value_operation_launchable_app_loading">Startbare Apps laden</string>
+    <string name="diag_value_operation_notification_availability_changed">Verfügbarkeit von Benachrichtigungen geändert</string>
+    <string name="diag_value_operation_notification_channel_query">Benachrichtigungskanal abfragen</string>
+    <string name="diag_value_operation_notification_permission_request">Benachrichtigungsberechtigung anfordern</string>
+    <string name="diag_value_operation_notification_permission_result">Ergebnis der Benachrichtigungsberechtigung</string>
+    <string name="diag_value_operation_notification_settings_entry">Benachrichtigungseinstellungen öffnen</string>
+    <string name="diag_value_operation_notification_state_query">Benachrichtigungsstatus abfragen</string>
+    <string name="diag_value_operation_permission_snapshot">Berechtigungsstatus</string>
+    <string name="diag_value_operation_protection_recovery">Schlafschutz wiederherstellen</string>
+    <string name="diag_value_operation_protection_service_start">Schutzdienst starten</string>
+    <string name="diag_value_operation_protection_service_stop">Schutzdienst stoppen</string>
+    <string name="diag_value_operation_selected_app_change_notification">Änderung der ausgewählten App melden</string>
+    <string name="diag_value_operation_selected_app_configuration_read">Konfiguration der ausgewählten App lesen</string>
+    <string name="diag_value_operation_selected_app_configuration_save">Konfiguration der ausgewählten App speichern</string>
+    <string name="diag_value_operation_theme_preference_commit">Designeinstellung übernehmen</string>
+    <string name="diag_value_operation_theme_preference_inspect">Designeinstellung prüfen</string>
+    <string name="diag_value_operation_theme_preference_invalid">Ungültige Designeinstellung</string>
+    <string name="diag_value_operation_theme_preference_read">Designeinstellung lesen</string>
+    <string name="diag_value_operation_theme_preference_save">Designeinstellung speichern</string>
+    <string name="diag_value_operation_theme_preferences_open">Designeinstellungen öffnen</string>
 </resources>
