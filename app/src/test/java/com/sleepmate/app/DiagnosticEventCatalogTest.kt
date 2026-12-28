@@ -59,7 +59,12 @@ class DiagnosticEventCatalogTest {
             DiagnosticEventIds.CAMERA_ROTATION_UPDATED,
             DiagnosticEventIds.CAMERA_DISPLAY_ROTATION_UPDATE_SKIPPED,
             DiagnosticEventIds.CAMERA_PHYSICAL_ORIENTATION_LISTENER_ENABLED,
-            DiagnosticEventIds.CAMERA_PHYSICAL_ORIENTATION_LISTENER_UNAVAILABLE
+            DiagnosticEventIds.CAMERA_PHYSICAL_ORIENTATION_LISTENER_UNAVAILABLE,
+            DiagnosticEventIds.CAMERA_WINDOW_INVALIDATED_ORIENTATION_RESET,
+            DiagnosticEventIds.CAMERA_PHYSICAL_ORIENTATION_UPDATE_SKIPPED,
+            DiagnosticEventIds.CAMERA_EXPERIMENT_BOUND,
+            DiagnosticEventIds.CAMERA_MLKIT_DETECTOR_CONFIG,
+            DiagnosticEventIds.CAMERA_EXPOSURE_WINDOW_SUMMARY
         )
         assertTrue(DiagnosticEventCatalog.byId.keys.containsAll(expected))
     }
