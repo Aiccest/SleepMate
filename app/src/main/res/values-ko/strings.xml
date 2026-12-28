@@ -631,4 +631,15 @@
     <string name="diag_value_operation_detection_interval_preference_inspect">감지 간격 설정 확인</string>
     <string name="diag_value_operation_detection_interval_previous_value_invalid">이전 감지 간격 설정이 잘못됨</string>
     <string name="diag_value_operation_detection_interval_preference_commit">감지 간격 설정 적용</string>
+    <string name="diag_value_foreground_reason_refresh_timeout">포그라운드 상태 조회 시간 초과</string>
+    <string name="diag_value_foreground_reason_selected_app_configuration_read_failed">선택한 앱 구성을 읽지 못함</string>
+    <string name="diag_value_foreground_reason_usage_access_unavailable">사용 정보 접근 권한을 사용할 수 없음</string>
+    <string name="diag_value_foreground_reason_usage_events_clock_rollback">시스템 시계가 뒤로 이동하여 UsageEvents 타임라인이 중단됨</string>
+    <string name="diag_value_foreground_reason_usage_events_query_returned_null">UsageEvents 조회 결과가 null임</string>
+    <string name="diag_value_foreground_reason_usage_events_query_timed_out">UsageEvents 조회 시간 초과</string>
+    <string name="diag_value_foreground_reason_usage_events_query_still_running">UsageEvents 조회가 아직 실행 중임</string>
+    <string name="diag_value_foreground_reason_usage_events_query_failed">UsageEvents 조회 또는 읽기 실패</string>
+    <string name="diag_value_foreground_reason_usage_events_query_executor_closed">UsageEvents 쿼리 실행기가 닫힘</string>
+    <string name="diag_value_reason_reliable_bilateral_closed_eye_evidence">양쪽 눈의 신뢰할 수 있는 감김 증거 확보</string>
+    <string name="diag_value_reason_overlay_prompt_timeout">수면 확인 안내 시간 초과</string>
 </resources>
