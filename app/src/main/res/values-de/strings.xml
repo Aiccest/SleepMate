@@ -789,4 +789,9 @@
     <string name="diag_value_drop_reason_target_not_foreground">Ziel-App nicht im Vordergrund</string>
     <string name="diag_value_drop_reason_detector_busy">Detektor ausgelastet</string>
     <string name="diag_value_drop_reason_detector_unavailable_or_closing">Detektor nicht verfügbar oder wird geschlossen</string>
+    <string name="app_language_title">App-Sprache</string>
+    <string name="app_language_subtitle">Anzeigesprache für SleepMate auswählen</string>
+    <string name="app_language_description">Standardmäßig folgt SleepMate der Systemsprache. Wenn du eine Sprache auswählst, wird die App in dieser Sprache angezeigt.</string>
+    <string name="language_follow_system">Systemsprache verwenden</string>
+    <string name="toast_language_save_failed">Die App-Spracheinstellung konnte nicht gespeichert werden.</string>
 </resources>
