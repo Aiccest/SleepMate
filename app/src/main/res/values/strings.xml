@@ -131,7 +131,7 @@
     <string name="log_copy_title">SleepMate筛选日志</string>
     <string name="log_copy_count">已复制 %1$d 条筛选日志</string>
     <string name="log_copy_button">复制当前筛选日志</string>
-    <string name="log_clear_all">清空当前来源</string>
+    <string name="log_clear_all">清空所选来源的日志</string>
     <string name="log_clear_camera_title">清空识别实验日志？</string>
     <string name="log_clear_protection_title">清空正式保护日志？</string>
     <string name="log_clear_no_camera_title">清空运行日志？</string>
