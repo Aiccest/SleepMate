@@ -631,4 +631,15 @@
     <string name="diag_value_operation_detection_interval_preference_inspect">Examiner la préférence d’intervalle de détection</string>
     <string name="diag_value_operation_detection_interval_previous_value_invalid">Préférence précédente d’intervalle de détection invalide</string>
     <string name="diag_value_operation_detection_interval_preference_commit">Valider la préférence d’intervalle de détection</string>
+    <string name="diag_value_foreground_reason_refresh_timeout">Délai d’attente de la requête sur l’état au premier plan dépassé</string>
+    <string name="diag_value_foreground_reason_selected_app_configuration_read_failed">Échec de la lecture de la configuration de l’application sélectionnée</string>
+    <string name="diag_value_foreground_reason_usage_access_unavailable">Autorisation d’accès aux données d’utilisation indisponible</string>
+    <string name="diag_value_foreground_reason_usage_events_clock_rollback">L’horloge système a reculé ; la chronologie UsageEvents est interrompue</string>
+    <string name="diag_value_foreground_reason_usage_events_query_returned_null">La requête UsageEvents a renvoyé null</string>
+    <string name="diag_value_foreground_reason_usage_events_query_timed_out">Délai d’attente de la requête UsageEvents dépassé</string>
+    <string name="diag_value_foreground_reason_usage_events_query_still_running">La requête UsageEvents est toujours en cours</string>
+    <string name="diag_value_foreground_reason_usage_events_query_failed">Échec de la requête ou de la lecture de UsageEvents</string>
+    <string name="diag_value_foreground_reason_usage_events_query_executor_closed">L’exécuteur de requêtes UsageEvents est fermé</string>
+    <string name="diag_value_reason_reliable_bilateral_closed_eye_evidence">Preuve fiable de fermeture des deux yeux obtenue</string>
+    <string name="diag_value_reason_overlay_prompt_timeout">Délai d’attente de la demande de confirmation du sommeil dépassé</string>
 </resources>
