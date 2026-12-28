@@ -288,16 +288,13 @@ object SleepMateLog {
                 .lines().filter { it.isNotBlank() }.takeLast(MAX_ENTRIES)
         }
 
-    /** Preserve the legacy display API while hiding the storage envelope from callers. */
+    /** Preserve the legacy string API while rendering structured records in the current locale. */
     fun readExperiment(context: Context): List<String> =
         readExperimentStoredLines(context).map { line ->
-            val record = DiagnosticLogRecordCodec.decodeOrLegacy(line)
-            if (record.eventId == null) {
-                record.rawMessage ?: line
-            } else {
-                val message = record.rawMessage ?: record.eventId
-                record.timestampMs?.let { "${formatTimestamp(it)}  $message" } ?: message
-            }
+            DiagnosticLogPresentation.displayText(
+                context,
+                DiagnosticLogRecordCodec.decodeOrLegacy(line)
+            )
         }
 
     /** Decode new structured envelopes and retain old plain-text records unchanged. */
