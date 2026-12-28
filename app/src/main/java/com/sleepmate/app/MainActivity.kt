@@ -2,6 +2,7 @@ package com.sleepmate.app
 
 import android.app.AppOpsManager
 import android.app.NotificationManager
+import android.app.Application
 import android.app.LocaleManager
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
@@ -196,6 +197,12 @@ private object AppLanguagePreferences {
             configuration.locale = locale
         }
         return base.createConfigurationContext(configuration)
+    }
+}
+
+class SleepMateApplication : Application() {
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLanguagePreferences.wrapContext(base))
     }
 }
 
