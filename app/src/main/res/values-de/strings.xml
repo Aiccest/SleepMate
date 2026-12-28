@@ -679,4 +679,26 @@
     <string name="diag_value_context_service_destroyed">Schutzdienst zerstört</string>
     <string name="diag_value_context_service_cleanup">Bereinigung des Schutzdienstes</string>
     <string name="diag_arg_interval_minutes">Intervall (Minuten)</string>
+    <string name="diag_value_step_retry_previous_analyzer_clear_before_new_window">Vor dem nächsten Fenster das Entfernen des vorherigen Analysators erneut versuchen</string>
+    <string name="diag_value_step_retry_previous_analysis_unbind_before_new_window">Vor dem nächsten Fenster das Aufheben der vorherigen Analysebindung erneut versuchen</string>
+    <string name="diag_value_step_capture_window_exposure_summary">Belichtungszusammenfassung für dieses Fenster erfassen</string>
+    <string name="diag_value_step_close_window_exposure_controller">Belichtungssteuerung dieses Fensters schließen</string>
+    <string name="diag_value_step_clear_window_analyzer">Analysator dieses Fensters entfernen</string>
+    <string name="diag_value_step_unbind_window_use_cases">Anwendungsfälle dieses Fensters entbinden</string>
+    <string name="diag_value_step_disable_physical_device_orientation_listener">Orientierungslistener des physischen Geräts deaktivieren</string>
+    <string name="diag_value_step_unregister_display_rotation_listener">Listener für Bildschirmdrehung abmelden</string>
+    <string name="diag_value_step_capture_window_exposure_summary_in_finally">Belichtungszusammenfassung des Fensters während der Bereinigung erfassen</string>
+    <string name="diag_value_step_close_window_exposure_controller_in_finally">Belichtungssteuerung des Fensters während der Bereinigung schließen</string>
+    <string name="diag_value_step_clear_window_analyzer_in_finally">Analysator des Fensters während der Bereinigung entfernen</string>
+    <string name="diag_value_step_unbind_window_analysis_in_finally">Analysebindung des Fensters während der Bereinigung aufheben</string>
+    <string name="diag_value_step_flush_experiment_camera_diagnostics">Diagnosedaten der Experimentkamera schreiben</string>
+    <string name="diag_value_step_shutdown_camera_executor">Kamera-Executor herunterfahren</string>
+    <string name="diag_value_step_release_detector_lease_after_admission_failure">Detektor-Lease nach fehlgeschlagener Aufgabenaufnahme freigeben</string>
+    <string name="diag_value_step_close_image_proxy_after_admission_failure">Bild-Proxy nach fehlgeschlagener Aufgabenaufnahme schließen</string>
+    <string name="diag_value_step_close_exposure_controller_during_service_destroy">Belichtungssteuerung beim Zerstören des Dienstes schließen</string>
+    <string name="diag_value_step_clear_analyzer_during_service_destroy">Analysator beim Zerstören des Dienstes entfernen</string>
+    <string name="diag_value_step_unbind_analysis_during_service_destroy">Analysebindung beim Zerstören des Dienstes aufheben</string>
+    <string name="diag_value_step_retry_analyzer_clear_after_lifecycle_destroy">Entfernen des Analysators nach Zerstörung des Lebenszyklus erneut versuchen</string>
+    <string name="diag_value_step_retry_analysis_unbind_after_lifecycle_destroy">Aufheben der Analysebindung nach Zerstörung des Lebenszyklus erneut versuchen</string>
+    <string name="diag_value_step_verify_analysis_detached_by_destroyed_lifecycle">Prüfen, ob der zerstörte Lebenszyklus die Analysebindung gelöst hat</string>
 </resources>
