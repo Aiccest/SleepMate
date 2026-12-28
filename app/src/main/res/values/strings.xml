@@ -724,4 +724,5 @@
     <string name="diag_event_experiment_camera_window_failed_retry">实验摄像头窗口失败，将重试</string>
     <string name="diag_event_experiment_camera_recognition_stopped">实验摄像头识别已停止</string>
     <string name="diag_event_experiment_camera_operation_failed">实验摄像头操作失败</string>
+    <string name="diag_arg_window_id">窗口 ID</string>
 </resources>
