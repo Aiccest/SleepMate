@@ -708,4 +708,5 @@
     <string name="diag_event_experiment_camera_task_cancelled">Tarefa da câmera experimental cancelada</string>
     <string name="diag_event_experiment_camera_window_failed_retry">Falha na janela da câmera experimental; tentando novamente</string>
     <string name="diag_event_experiment_camera_recognition_stopped">Reconhecimento da câmera experimental interrompido</string>
+    <string name="diag_event_experiment_camera_operation_failed">Falha na operação da câmera experimental</string>
 </resources>
