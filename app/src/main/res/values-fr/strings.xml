@@ -777,4 +777,7 @@
     <string name="diag_arg_stale_callback_count">Nombre de rappels obsolètes</string>
     <string name="diag_arg_frame_entry_count">Nombre d’entrées d’image</string>
     <string name="diag_arg_drop_reason">Motif du rejet</string>
+    <string name="diag_arg_decision">Décision</string>
+    <string name="diag_value_decision_awake_confirmed">Éveil confirmé</string>
+    <string name="diag_value_decision_sleep_candidate">Candidat au sommeil</string>
 </resources>
