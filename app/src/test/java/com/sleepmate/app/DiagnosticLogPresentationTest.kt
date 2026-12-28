@@ -32,6 +32,21 @@ class DiagnosticLogPresentationTest {
     }
 
     @Test
+    fun structuredCameraEyeDiagnosticsUseEyeCategory() {
+        val record = DiagnosticLogRecord(
+            timestampMs = 1L,
+            eventId = DiagnosticEventIds.CAMERA_EYE_DECISION_EVIDENCE,
+            category = DiagnosticEventCategories.EYES,
+            severity = "info",
+            rawMessage = null
+        )
+
+        assertTrue(DiagnosticLogPresentation.matchesCategory(record, "eyes"))
+        assertFalse(DiagnosticLogPresentation.matchesCategory(record, "runtime"))
+        assertFalse(DiagnosticLogPresentation.matchesCategory(record, "errors"))
+    }
+
+    @Test
     fun cameraExperimentFailuresUseStructuredSeverity() {
         val record = DiagnosticLogRecord(
             timestampMs = 1L,
