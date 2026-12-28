@@ -29,7 +29,8 @@ internal class ForegroundMonitor(
     private val onNotStarted: () -> Unit,
     private val heartbeatIntervalMs: Long,
     private val activePollIntervalMs: Long,
-    private val idlePollIntervalMs: Long
+    private val idlePollIntervalMs: Long,
+    private val elapsedRealtime: () -> Long = { SystemClock.elapsedRealtime() }
 ) {
     private var job: Job? = null
     private var lastHeartbeatAtElapsedMs = 0L
@@ -48,7 +49,7 @@ internal class ForegroundMonitor(
         }
         if (isActive) return
 
-        lastHeartbeatAtElapsedMs = SystemClock.elapsedRealtime()
+        lastHeartbeatAtElapsedMs = elapsedRealtime()
         job = scope.launch {
             while (isActive) {
                 val refreshGeneration = currentRefreshGeneration()
@@ -66,7 +67,7 @@ internal class ForegroundMonitor(
                     onUnexpectedFailure(error)
                 }
 
-                val now = SystemClock.elapsedRealtime()
+                val now = elapsedRealtime()
                 if (now - lastHeartbeatAtElapsedMs >= heartbeatIntervalMs) {
                     lastHeartbeatAtElapsedMs = now
                     onHeartbeat()
