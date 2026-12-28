@@ -658,7 +658,7 @@
     <string name="diag_value_reason_history_retry_wait">初期履歴の再試行間隔を待機</string>
     <string name="diag_value_reason_history_no_active_page">履歴からアクティブなページを確認できませんでした</string>
     <string name="diag_value_reason_no_visible_activity">表示中の Activity を確認できませんでした</string>
-    <string name="diag_value_reason_app_reopened">アプリを再度起動</string>
+    <string name="diag_value_reason_app_reopened">アプリが再度開かれた</string>
     <string name="diag_value_action_restart">フォアグラウンド監視を再起動</string>
     <string name="diag_value_action_start_missing_monitor">停止しているフォアグラウンド監視を開始</string>
     <string name="diag_arg_detail">補足情報</string>
