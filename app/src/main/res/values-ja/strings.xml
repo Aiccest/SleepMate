@@ -12,7 +12,7 @@
     <string name="notice_target_entered">選択したアプリが表示されています。%1$d分後に静止検出を開始します。</string>
     <string name="notice_phone_still">端末が静止しています。約8秒間、静止状態が続くのを待っています</string>
     <string name="notice_phone_active">端末の動きを検出しました。センサーを停止し、%1$d分後に再確認します</string>
-    <string name="notice_overlay_permission">睡眠保護を開始して睡眠確認を表示するには、SleepMate に他のアプリの上に表示する権限を許可してください。</string>
+    <string name="notice_overlay_permission">睡眠確認を表示するには、SleepMate に他のアプリの上に表示する権限を許可してください。この権限がなくても睡眠保護は動作しますが、確認画面は表示できません。</string>
     <string name="notice_awake_confirmed">起きていることを確認しました。%1$d分後に再確認します</string>
     <string name="notice_recovery_system_rejected">システムが保護の再開を許可するのを待っています</string>
     <string name="notice_recovery_open_app">保護を再開するには、SleepMate を開いてください</string>
@@ -153,7 +153,7 @@
     <string name="home_interval_description_no_camera">この間隔は初回の待機と通常の再確認に使用されます。約8秒間連続して静止すると睡眠確認画面を表示し、最大10秒間応答を待ちます。</string>
     <string name="home_interval_running_warning">保護の実行中は間隔を変更できません。変更するには保護を停止してください。</string>
     <string name="home_admin_permission_help">デバイス管理者権限は、睡眠保護の一環として画面をロックするために使用します。無効でも監視は可能です。保護が作動した際はメディア再生の一時停止とホーム画面への移動を試みますが、自動で画面をロックすることはできません。</string>
-    <string name="home_overlay_permission_help">睡眠保護の開始と睡眠確認画面の表示には、オーバーレイ権限が必要です。保護の実行中に権限が取り消されると確認画面を表示できず、設定した間隔で検出を再試行します。</string>
+    <string name="home_overlay_permission_help">オーバーレイ権限は睡眠確認画面の表示に使用します。睡眠保護の開始には必要ありません。保護の実行中に権限が取り消されると確認画面を表示できず、設定した間隔で検出を再試行します。</string>
     <string name="app_icon_content_description">%1$sのアイコン</string>
     <string name="recognition_experiment_protection_active">正式な保護機能が実行中のため、認識テストは一時的に利用できません。</string>
     <string name="recognition_experiment_camera_permission_title">カメラの権限が必要です</string>
