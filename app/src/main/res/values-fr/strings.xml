@@ -418,7 +418,7 @@
     <string name="diag_value_foreground_reason_no_visible_activity">Aucune Activity visible confirmable (%1$s)</string>
     <string name="diag_value_foreground_reason_preserve_event_state"> ; conservation de l’état des événements et du point d’ancrage de la requête</string>
     <string name="diag_value_stopped_window_match">Correspondance de fenêtre d’arrêt : clé=%1$s, heure de l’événement=%2$d, écart=%3$d ms</string>
-    <string name="diag_value_stopped_event_details">Détails de l’événement d’arrêt : clé Activity=%1$s ; heure de l’événement=%2$d ; instantané des éléments visibles en pause=%3$s ; fenêtre active remplacée=%4$s</string>
+    <string name="diag_value_stopped_event_details">Détails de l’événement d’arrêt : clé Activity=%1$s ; heure de l’événement=%2$d ; instantané des éléments visibles en pause=%3$s ; fenêtre active remplacée=%4$b</string>
     <string name="diag_value_correlation_event_details">Détails de corrélation : correspondances des fenêtres d’arrêt=[%1$s] ; événement corrélé=%2$s ; type corrélé=%3$s</string>
     <string name="diag_value_motion_reason_baseline">Établissement de la référence</string>
     <string name="diag_value_motion_reason_magnitude">Variation de l’intensité de l’accélération</string>

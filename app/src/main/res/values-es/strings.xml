@@ -418,7 +418,7 @@
     <string name="diag_value_foreground_reason_no_visible_activity">No hay ninguna Activity visible confirmable (%1$s)</string>
     <string name="diag_value_foreground_reason_preserve_event_state">; se conservan el estado de los eventos y el punto de consulta</string>
     <string name="diag_value_stopped_window_match">Coincidencia de ventana de detención: clave=%1$s, hora del evento=%2$d, diferencia=%3$d ms</string>
-    <string name="diag_value_stopped_event_details">Detalles del evento de detención: clave de Activity=%1$s; hora del evento=%2$d; instantánea de elementos visibles pausados=%3$s; ventana activa reemplazada=%4$s</string>
+    <string name="diag_value_stopped_event_details">Detalles del evento de detención: clave de Activity=%1$s; hora del evento=%2$d; instantánea de elementos visibles pausados=%3$s; ventana activa reemplazada=%4$b</string>
     <string name="diag_value_correlation_event_details">Detalles de correlación: coincidencias de ventanas de detención=[%1$s]; evento relacionado=%2$s; tipo relacionado=%3$s</string>
     <string name="diag_value_motion_reason_baseline">Estableciendo la referencia</string>
     <string name="diag_value_motion_reason_magnitude">Cambio en la magnitud de la aceleración</string>

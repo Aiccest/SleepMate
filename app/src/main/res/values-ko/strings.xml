@@ -418,7 +418,7 @@
     <string name="diag_value_foreground_reason_no_visible_activity">확인 가능한 표시 중 Activity가 없음(%1$s)</string>
     <string name="diag_value_foreground_reason_preserve_event_state">; 이벤트 상태와 쿼리 기준점 유지</string>
     <string name="diag_value_stopped_window_match">중지 창 일치: 중지 키=%1$s, 중지 이벤트 시간=%2$d, 차이=%3$dms</string>
-    <string name="diag_value_stopped_event_details">중지 이벤트 세부정보: Activity 키=%1$s, 중지 이벤트 시간=%2$d, 일시중지된 표시 스냅샷=%3$s, 활성 창 대체=%4$s</string>
+    <string name="diag_value_stopped_event_details">중지 이벤트 세부정보: Activity 키=%1$s, 중지 이벤트 시간=%2$d, 일시중지된 표시 스냅샷=%3$s, 활성 창 대체=%4$b</string>
     <string name="diag_value_correlation_event_details">상관관계 세부정보: 중지 창 일치=[%1$s], 연관 이벤트=%2$s, 연관 유형=%3$s</string>
     <string name="diag_value_motion_reason_baseline">기준값 설정 중</string>
     <string name="diag_value_motion_reason_magnitude">가속도 크기 변경</string>
