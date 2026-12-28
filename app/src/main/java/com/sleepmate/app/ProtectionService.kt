@@ -2149,7 +2149,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             "camera window #$windowId opening; mode=${if (experimentOnly) "experiment_${CAMERA_WINDOW_MS}ms" else "formal_${CAMERA_WINDOW_MS}ms"}; selector=DEFAULT_FRONT_CAMERA; verboseCameraDiagnostics=${shouldCollectVerboseCameraDiagnostics()}"
         )
         try {
-            cameraRecord(this, "camera permission granted")
+            cameraRecord(this, getString(R.string.diag_log_camera_permission_granted))
             if (shouldCollectVerboseCameraDiagnostics()) {
                 cameraVerboseRecord(
                     this,
@@ -2198,7 +2198,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             provider = resolvedProvider
             val providerReadyAtElapsedMs = SystemClock.elapsedRealtime()
             val frontCameraAvailable = resolvedProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)
-            cameraRecord(this, "camera provider ready; frontCameraAvailable=$frontCameraAvailable")
+            cameraRecord(this, getString(R.string.diag_log_camera_provider_ready, getString(if (frontCameraAvailable) R.string.diag_value_yes else R.string.diag_value_no)))
 
             if (!frontCameraAvailable) throw IllegalStateException("Front camera is unavailable")
             // Each protection camera window is bound afresh. Read the current display
@@ -2588,7 +2588,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (!windowStillEligible) {
                 throw CancellationException("Camera window was invalidated before CameraX bind")
             }
-            cameraRecord(this, "binding front camera to selected lifecycle owner")
+            cameraRecord(this, getString(R.string.diag_log_camera_binding_front_camera))
             val bindStartedAtElapsedMs = SystemClock.elapsedRealtime()
             val boundCamera = withContext(Dispatchers.Main) {
                 resolvedProvider.bindToLifecycle(
