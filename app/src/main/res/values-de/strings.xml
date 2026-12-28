@@ -513,4 +513,8 @@
     <string name="diag_log_camera_decision_unresolved">Kameradaten konnten nicht zuverlässig klassifiziert werden; Bestätigungsdialog ohne Kamera wird angezeigt. Grund: %1$s</string>
     <string name="diag_log_sleep_prompt_skipped_screen_off">Bildschirm ist ausgeschaltet; Schlafbestätigungsdialog übersprungen</string>
     <string name="diag_log_phone_still_showing_prompt">Telefon war %1$d ms ruhig; Schlafbestätigungsdialog wird angezeigt</string>
+    <string name="diag_arg_x">X-Achse</string>
+    <string name="diag_arg_y">Y-Achse</string>
+    <string name="diag_arg_z">Z-Achse</string>
+    <string name="diag_arg_running">Dienst läuft</string>
 </resources>
