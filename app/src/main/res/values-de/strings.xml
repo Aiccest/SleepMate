@@ -116,7 +116,7 @@
     <string name="log_copy_title">Gefilterte SleepMate-Protokolle</string>
     <string name="log_copy_count">%1$d gefilterte Einträge kopiert</string>
     <string name="log_copy_button">Gefilterte Protokolle kopieren</string>
-    <string name="log_clear_all">Ausgewählte Quelle löschen</string>
+    <string name="log_clear_all">Protokolle der ausgewählten Quelle löschen</string>
     <string name="log_clear_camera_title">Protokolle des Erkennungstests löschen?</string>
     <string name="log_clear_protection_title">Schutzprotokolle löschen?</string>
     <string name="log_clear_no_camera_title">Laufzeitprotokolle löschen?</string>
