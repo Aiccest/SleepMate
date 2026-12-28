@@ -761,4 +761,5 @@
     <string name="diag_event_camera_mlkit_detector_config">ML Kit 検出器の設定</string>
     <string name="diag_event_camera_exposure_window_summary">カメラウィンドウの露出概要</string>
     <string name="diag_arg_exposure_summary">露出の概要</string>
+    <string name="diag_event_camera_exposure_diagnostic">カメラ露出診断の詳細</string>
 </resources>
