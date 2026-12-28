@@ -591,4 +591,26 @@
     <string name="diag_log_camera_exposure_window_summary">カメラ露出ウィンドウの概要：%1$s</string>
     <string name="diag_log_camera_frame_enhancement">フレーム強調：ウィンドウ=%1$d；フレーム=%2$d；診断=%3$s；モード=%4$s；準備=%5$s ms；サンプリング=%6$s ms；Gamma/CLAHE=%7$s ms；NV21 パッキング=%8$s ms</string>
     <string name="diag_value_unavailable">利用不可</string>
+    <string name="diag_value_operation_camera_permission_result">カメラ権限の結果</string>
+    <string name="diag_value_operation_detection_interval_preference_save">検出間隔の設定を保存</string>
+    <string name="diag_value_operation_launchable_app_loading">起動可能なアプリ一覧を読み込み</string>
+    <string name="diag_value_operation_notification_availability_changed">通知の利用可否が変更</string>
+    <string name="diag_value_operation_notification_channel_query">通知チャンネルを照会</string>
+    <string name="diag_value_operation_notification_permission_request">通知権限を要求</string>
+    <string name="diag_value_operation_notification_permission_result">通知権限要求の結果</string>
+    <string name="diag_value_operation_notification_settings_entry">通知設定を開く</string>
+    <string name="diag_value_operation_notification_state_query">通知状態を照会</string>
+    <string name="diag_value_operation_permission_snapshot">権限状態のスナップショット</string>
+    <string name="diag_value_operation_protection_recovery">スリープ保護を復元</string>
+    <string name="diag_value_operation_protection_service_start">保護サービスを開始</string>
+    <string name="diag_value_operation_protection_service_stop">保護サービスを停止</string>
+    <string name="diag_value_operation_selected_app_change_notification">選択アプリの変更を通知</string>
+    <string name="diag_value_operation_selected_app_configuration_read">選択アプリの設定を読み込み</string>
+    <string name="diag_value_operation_selected_app_configuration_save">選択アプリの設定を保存</string>
+    <string name="diag_value_operation_theme_preference_commit">テーマ設定を確定</string>
+    <string name="diag_value_operation_theme_preference_inspect">テーマ設定を確認</string>
+    <string name="diag_value_operation_theme_preference_invalid">無効なテーマ設定</string>
+    <string name="diag_value_operation_theme_preference_read">テーマ設定を読み込み</string>
+    <string name="diag_value_operation_theme_preference_save">テーマ設定を保存</string>
+    <string name="diag_value_operation_theme_preferences_open">テーマ設定を開く</string>
 </resources>
