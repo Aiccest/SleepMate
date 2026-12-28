@@ -626,4 +626,9 @@
     <string name="diag_value_reason_activity_created">Activity を作成</string>
     <string name="diag_value_selected_foreground_state_UNKNOWN">不明</string>
     <string name="diag_value_overlay_style_deep_graphite">ディープグラファイト</string>
+    <string name="diag_value_operation_detection_interval_read">検出間隔を読み込み</string>
+    <string name="diag_value_operation_detection_interval_preferences_open">検出間隔の設定を開く</string>
+    <string name="diag_value_operation_detection_interval_preference_inspect">検出間隔の設定を確認</string>
+    <string name="diag_value_operation_detection_interval_previous_value_invalid">前回の検出間隔設定が無効</string>
+    <string name="diag_value_operation_detection_interval_preference_commit">検出間隔の設定を確定</string>
 </resources>
