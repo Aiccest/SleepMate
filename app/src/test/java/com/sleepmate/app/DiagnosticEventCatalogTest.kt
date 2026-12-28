@@ -30,4 +30,18 @@ class DiagnosticEventCatalogTest {
         )
         assertTrue(DiagnosticEventCatalog.definitions.all { it.category in categories })
     }
+
+    @Test
+    fun emittedServiceAndForegroundEventsAreRegistered() {
+        val expected = setOf(
+            DiagnosticEventIds.SERVICE_START_RECOVERY_REQUEST_REISSUED,
+            DiagnosticEventIds.SERVICE_START_RECOVERY_REQUEST_FAILED,
+            DiagnosticEventIds.SERVICE_START_COMMAND_COMPLETED,
+            DiagnosticEventIds.FOREGROUND_MONITOR_RECONCILIATION,
+            DiagnosticEventIds.SELECTED_APP_CONFIGURATION_READ_FAILED,
+            DiagnosticEventIds.USAGE_EVENTS_CLOCK_ROLLBACK,
+            DiagnosticEventIds.USAGE_EVENTS_DUPLICATE_SKIPPED
+        )
+        assertTrue(DiagnosticEventCatalog.byId.keys.containsAll(expected))
+    }
 }
