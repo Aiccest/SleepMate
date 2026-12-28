@@ -26,7 +26,8 @@ class DiagnosticEventCatalogTest {
             DiagnosticEventCategories.DETECTION_SCHEDULE,
             DiagnosticEventCategories.SLEEP_CONFIRMATION,
             DiagnosticEventCategories.PROTECTION_EXECUTION,
-            DiagnosticEventCategories.NOTIFICATION
+            DiagnosticEventCategories.NOTIFICATION,
+            DiagnosticEventCategories.CAMERA_EXPERIMENT
         )
         assertTrue(DiagnosticEventCatalog.definitions.all { it.category in categories })
     }
