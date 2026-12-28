@@ -31,7 +31,7 @@
 
 ## 数据传输
 
-应用使用的 ML Kit 人脸检测 SDK 会在设备本机处理图像，不会把输入图像及识别结果发送给 Google；但 Google 明确说明，ML Kit SDK 会向 Google 发送 API 性能与使用指标，也可能联系 Google 服务器获取修复、模型更新或硬件加速兼容信息。指标可能包括设备/系统信息、应用包名与版本、每次安装标识（Google 说明该标识并非用于唯一识别用户或实体设备）、推理耗时、图像格式和分辨率、输入输出大小、功能版本、事件类型及错误码。该 SDK 的传递依赖包含 CCT 网络传输组件，其依赖 Manifest 声明了 `INTERNET` 权限。为保持应用离线，SleepMate 主 Manifest 使用 `tools:node="remove"` 明确移除依赖库可能合并进来的 `INTERNET` 权限，阻止 SleepMate 应用进程直接建立网络连接；因此由该进程发起的 SDK 指标传输及其他应用数据传输会被系统权限拦截。该权限移除仍需在后续构建的最终合并 Manifest/APK 中验证。当前源码未发现应用自有 HTTP 请求实现、Firebase Analytics、Crashlytics 或广告 SDK。
+应用使用的 ML Kit 人脸检测 SDK 会在设备本机处理图像，不会把输入图像及识别结果发送给 Google；但 Google 明确说明，ML Kit SDK 会收集并尝试发送 API 性能与使用指标，也可能联系 Google 服务器获取修复、模型更新或硬件加速兼容信息。指标可能包括设备/系统信息、应用包名与版本、每次安装标识（Google 说明该标识并非用于唯一识别用户或实体设备）、推理耗时、图像格式和分辨率、输入输出大小、功能版本、事件类型及错误码。该 SDK 的传递依赖包含 CCT 网络传输组件；其 Manifest 声明了 `INTERNET`、`ACCESS_NETWORK_STATE` 权限，并注册了指标传输发现服务。数据传输运行库还包含调度上传任务的服务和广播接收器。上游运行库源码显示，待传输事件可暂存在 SDK 管理的 SQLite 数据库中；因此，SDK 生成的技术指标与 SleepMate 自己的诊断日志是两套独立数据，应用内清空运行日志不会清除 SDK 的内部存储。当前项目固定使用的运行库版本为 2.2.6，内部队列的精确保留期限尚未通过该版本二进制核实。为保持应用离线，SleepMate 主 Manifest 使用 `tools:node="remove"` 明确移除依赖库可能合并进来的 `INTERNET` 权限，阻止 SleepMate 应用进程直接建立网络连接；因此由该进程发起的 SDK 指标传输及其他应用数据传输应被系统权限拦截。该权限移除仍需在后续构建的最终合并 Manifest/APK 中验证。当前源码未发现应用自有 HTTP 请求实现、Firebase Analytics、Crashlytics 或广告 SDK。
 
 用户点击「了解 SleepMate」时，应用会将项目网站地址交给系统浏览器打开。网页内容的网络访问由浏览器处理，不是应用上传诊断数据。
 
