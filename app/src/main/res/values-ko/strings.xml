@@ -535,4 +535,9 @@
     <string name="diag_value_context_service_destroyed">보호 서비스 종료</string>
     <string name="diag_value_context_service_cleanup">보호 서비스 정리</string>
     <string name="diag_arg_interval_minutes">간격(분)</string>
+    <string name="app_language_title">앱 언어</string>
+    <string name="app_language_subtitle">SleepMate에 표시할 언어 선택</string>
+    <string name="app_language_description">기본적으로 시스템 언어를 따릅니다. 언어를 직접 선택하면 SleepMate가 선택한 언어로 표시됩니다.</string>
+    <string name="language_follow_system">시스템 설정 따르기</string>
+    <string name="toast_language_save_failed">앱 언어 설정을 저장하지 못했습니다.</string>
 </resources>
