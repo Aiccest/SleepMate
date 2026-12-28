@@ -748,7 +748,7 @@
     <string name="diag_arg_startup_total_ms">Démarrage total (ms)</string>
     <string name="diag_arg_still_delay_ms">Attente d’immobilité (ms)</string>
     <string name="diag_arg_duration_ms">Durée (ms)</string>
-    <string name="diag_arg_end_reason">Motif de fin</string>
+    <string name="diag_arg_camera_end_reason">Motif de fin de la caméra</string>
     <string name="diag_event_camera_orientation_reset_reopened">Réinitialisation de l’orientation terminée ; admission des images réouverte</string>
     <string name="diag_event_camera_rotation_updated">Orientation de la caméra mise à jour</string>
     <string name="diag_event_camera_display_rotation_update_skipped">Mise à jour de l’orientation de l’écran non envoyée</string>
