@@ -600,7 +600,7 @@
     <string name="diag_value_operation_notification_permission_result">Résultat de l’autorisation des notifications</string>
     <string name="diag_value_operation_notification_settings_entry">Ouvrir les paramètres de notification</string>
     <string name="diag_value_operation_notification_state_query">Interroger l’état des notifications</string>
-    <string name="diag_value_operation_permission_snapshot">État des autorisations</string>
+    <string name="diag_value_operation_permission_snapshot">Instantané de l’état des autorisations</string>
     <string name="diag_value_operation_protection_recovery">Rétablir la protection du sommeil</string>
     <string name="diag_value_operation_protection_service_start">Démarrer le service de protection</string>
     <string name="diag_value_operation_protection_service_stop">Arrêter le service de protection</string>
