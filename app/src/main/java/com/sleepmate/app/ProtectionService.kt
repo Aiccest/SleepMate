@@ -393,9 +393,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // Re-delivered reconcile/selection-change requests must not replace
                 // an active detection or sleep-confirmation status with the startup text.
                 val initialNotice = if (running.value) {
-                    lastProtectionNoticeText ?: ProtectionNoticeText.render(ProtectionNotice.WaitingForMonitoringConditions)
+                    lastProtectionNoticeText ?: ProtectionNoticeText.render(this, ProtectionNotice.WaitingForMonitoringConditions)
                 } else {
-                    ProtectionNoticeText.render(ProtectionNotice.WaitingForMonitoringConditions)
+                    ProtectionNoticeText.render(this, ProtectionNotice.WaitingForMonitoringConditions)
                 }
                 startForeground(
                     NOTIFICATION_ID,
