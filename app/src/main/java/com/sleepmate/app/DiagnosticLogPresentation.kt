@@ -126,7 +126,7 @@ internal object DiagnosticLogPresentation {
         val localizedTextArgumentValues = record.arguments.mapNotNull { (key, value) ->
             (value as? DiagnosticLogValue.Text)?.let { textValue ->
                 val resourceId = context.resources.getIdentifier(
-                    "diag_value_${key}_${textValue.value}",
+                    "diag_value_${key}_${textValue.value.lowercase(Locale.ROOT)}",
                     "string",
                     context.packageName
                 )
