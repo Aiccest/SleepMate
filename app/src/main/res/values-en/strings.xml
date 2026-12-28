@@ -552,4 +552,14 @@
     <string name="diag_value_camera_mode_formal">Formal monitoring</string>
     <string name="diag_value_camera_rotation_source_display">display rotation</string>
     <string name="diag_value_camera_rotation_source_physical">physical device orientation</string>
+    <string name="diag_log_camera_orientation_reset_submission_failed">ML Kit orientation reset after camera %1$s rotation could not be submitted: %2$s: %3$s</string>
+    <string name="diag_log_camera_orientation_reset_failed">ML Kit orientation reset after camera %1$s rotation failed after %2$d ms: %3$s: %4$s</string>
+    <string name="diag_log_camera_display_rotation_update_skipped">Display rotation update skipped because the camera executor is shutting down for window #%1$d</string>
+    <string name="diag_log_camera_display_rotation_listener_registration_failed">Display rotation listener registration failed; keeping bind-time target rotation: %1$s: %2$s</string>
+    <string name="diag_log_camera_physical_orientation_update_skipped">Physical orientation update skipped because the camera executor is shutting down for window #%1$d</string>
+    <string name="diag_log_camera_physical_orientation_listener_enabled">Physical device orientation listener enabled for camera window #%1$d</string>
+    <string name="diag_log_camera_physical_orientation_listener_unavailable">Physical device orientation listener unavailable; display rotation listener remains active</string>
+    <string name="diag_log_camera_physical_orientation_listener_registration_failed">Physical device orientation listener registration failed: %1$s: %2$s</string>
+    <string name="diag_log_camera_startup_timing">Camera startup timing: detector reset=%1$d ms; provider request to ready=%2$d ms; provider ready to bind start=%3$d ms; bind=%4$d ms; request to bind=%5$d ms; stillness to request=%6$d ms</string>
+    <string name="diag_log_camera_exposure_initialization_failed">Exposure helper initialization failed; falling back to CameraX default auto-exposure; formal ML Kit detection continues: %1$s: %2$s</string>
 </resources>
