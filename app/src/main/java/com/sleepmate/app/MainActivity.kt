@@ -1471,10 +1471,10 @@ private fun ThemeScreen(
     }
 }
 
-private data class AppLanguageOption(val tag: String, val label: String)
+private data class AppLanguageOption(val tag: String, val label: String?)
 
 private val appLanguageOptions = listOf(
-    AppLanguageOption("", "Follow system"),
+    AppLanguageOption("", null),
     AppLanguageOption("zh-CN", "简体中文"),
     AppLanguageOption("en", "English"),
     AppLanguageOption("ja", "日本語"),
@@ -1508,7 +1508,11 @@ private fun LanguageScreen(
                         Modifier.fillMaxWidth().clickable { onSelect(option.tag) }.padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(option.label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            option.label ?: stringResource(R.string.language_follow_system),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
                         RadioButton(selected = selectedTag.equals(option.tag, ignoreCase = true), onClick = { onSelect(option.tag) })
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
