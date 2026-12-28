@@ -552,4 +552,14 @@
     <string name="diag_value_camera_mode_formal">Supervisión formal</string>
     <string name="diag_value_camera_rotation_source_display">rotación de pantalla</string>
     <string name="diag_value_camera_rotation_source_physical">orientación física del dispositivo</string>
+    <string name="diag_log_camera_orientation_reset_submission_failed">No se pudo enviar el restablecimiento de orientación de ML Kit tras el giro de cámara %1$s: %2$s: %3$s</string>
+    <string name="diag_log_camera_orientation_reset_failed">Falló el restablecimiento de orientación de ML Kit tras el giro de cámara %1$s después de %2$d ms: %3$s: %4$s</string>
+    <string name="diag_log_camera_display_rotation_update_skipped">Se omite la actualización de rotación de pantalla porque el ejecutor de cámara se está cerrando para la ventana #%1$d</string>
+    <string name="diag_log_camera_display_rotation_listener_registration_failed">Falló el registro del listener de rotación de pantalla; se mantiene la rotación definida al enlazar: %1$s: %2$s</string>
+    <string name="diag_log_camera_physical_orientation_update_skipped">Se omite la actualización de orientación física porque el ejecutor de cámara se está cerrando para la ventana #%1$d</string>
+    <string name="diag_log_camera_physical_orientation_listener_enabled">Listener de orientación física habilitado para la ventana de cámara #%1$d</string>
+    <string name="diag_log_camera_physical_orientation_listener_unavailable">Listener de orientación física no disponible; el listener de rotación de pantalla sigue activo</string>
+    <string name="diag_log_camera_physical_orientation_listener_registration_failed">Falló el registro del listener de orientación física: %1$s: %2$s</string>
+    <string name="diag_log_camera_startup_timing">Temporización del inicio de cámara: restablecimiento del detector=%1$d ms; solicitud a proveedor hasta listo=%2$d ms; listo hasta inicio de enlace=%3$d ms; enlace=%4$d ms; solicitud hasta enlace=%5$d ms; inmovilidad hasta solicitud=%6$d ms</string>
+    <string name="diag_log_camera_exposure_initialization_failed">Falló la inicialización de la ayuda de exposición; se usa la exposición automática predeterminada de CameraX; continúa la detección formal de ML Kit: %1$s: %2$s</string>
 </resources>
