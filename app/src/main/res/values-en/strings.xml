@@ -613,4 +613,17 @@
     <string name="diag_value_operation_theme_preference_read">Read theme preference</string>
     <string name="diag_value_operation_theme_preference_save">Save theme preference</string>
     <string name="diag_value_operation_theme_preferences_open">Open theme preferences</string>
+    <string name="diag_value_operation_camera_cleanup_step">Camera cleanup step</string>
+    <string name="diag_value_operation_experiment_camera_protection_state_read">Read experiment camera-protection state</string>
+    <string name="diag_value_operation_foreground_notification_cleanup">Clean up foreground notification</string>
+    <string name="diag_value_operation_mlkit_terminal_waiter_start">Start ML Kit terminal waiter</string>
+    <string name="diag_value_operation_mlkit_terminal_waiter_unavailable">ML Kit terminal waiter unavailable</string>
+    <string name="diag_value_operation_notification_clear_after_stop">Clear notification after stop</string>
+    <string name="diag_value_operation_protection_desired_state_invalid">Protection desired state is invalid</string>
+    <string name="diag_value_operation_protection_desired_state_read">Read protection desired state</string>
+    <string name="diag_value_operation_protection_desired_state_write">Write protection desired state</string>
+    <string name="diag_value_operation_service_instance_diagnostics">Service instance diagnostics</string>
+    <string name="diag_value_reason_activity_created">Activity created</string>
+    <string name="diag_value_selected_foreground_state_UNKNOWN">Unknown</string>
+    <string name="diag_value_overlay_style_deep_graphite">Deep graphite</string>
 </resources>
