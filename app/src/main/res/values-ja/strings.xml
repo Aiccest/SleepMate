@@ -624,7 +624,7 @@
     <string name="diag_value_operation_protection_desired_state_write">保護の希望状態を書き込み</string>
     <string name="diag_value_operation_service_instance_diagnostics">サービスインスタンスの診断</string>
     <string name="diag_value_reason_activity_created">Activity を作成</string>
-    <string name="diag_value_selected_foreground_state_UNKNOWN">不明</string>
+    <string name="diag_value_selected_foreground_state_unknown">不明</string>
     <string name="diag_value_overlay_style_deep_graphite">ディープグラファイト</string>
     <string name="diag_value_operation_detection_interval_read">検出間隔を読み込み</string>
     <string name="diag_value_operation_detection_interval_preferences_open">検出間隔の設定を開く</string>
