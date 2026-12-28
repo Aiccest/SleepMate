@@ -116,7 +116,7 @@
     <string name="log_copy_title">Journaux filtrés de SleepMate</string>
     <string name="log_copy_count">%1$d entrées filtrées copiées</string>
     <string name="log_copy_button">Copier les journaux filtrés</string>
-    <string name="log_clear_all">Effacer la source sélectionnée</string>
+    <string name="log_clear_all">Effacer les journaux de la source sélectionnée</string>
     <string name="log_clear_camera_title">Effacer les journaux du test de reconnaissance ?</string>
     <string name="log_clear_protection_title">Effacer les journaux de protection ?</string>
     <string name="log_clear_no_camera_title">Effacer les journaux d’exécution ?</string>
