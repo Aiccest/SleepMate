@@ -535,4 +535,6 @@
     <string name="diag_arg_protection_channel_enabled">Canal de notificaciones de protección habilitado</string>
     <string name="diag_arg_displayed_granted">Se muestra como concedido</string>
     <string name="diag_arg_granted">Concedido</string>
+    <string name="diag_event_service_operation_failed">Error en una operación del servicio de protección</string>
+    <string name="diag_arg_step">Paso</string>
 </resources>
