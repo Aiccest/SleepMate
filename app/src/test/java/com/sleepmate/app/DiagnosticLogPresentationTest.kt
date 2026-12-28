@@ -147,4 +147,38 @@ class DiagnosticLogPresentationTest {
             lines
         )
     }
+
+    @Test
+    fun structuredDiagnosticCodesCanBeLocalizedWhileDetailsRemainVerbatim() {
+        val lines = DiagnosticLogPresentation.formatArgumentLines(
+            arguments = mapOf(
+                "context" to DiagnosticLogValue.Text("phone_activity"),
+                "interval_minutes" to DiagnosticLogValue.NumberValue("15"),
+                "reason" to DiagnosticLogValue.Text("no_visible_activity"),
+                "detail" to DiagnosticLogValue.Text("com.example.browser")
+            ),
+            labels = mapOf(
+                "context" to "Context",
+                "interval_minutes" to "Interval (minutes)",
+                "reason" to "Reason",
+                "detail" to "Additional detail"
+            ),
+            yesLabel = "Yes",
+            noLabel = "No",
+            nullLabel = "Null",
+            valueLabels = mapOf(
+                ("context" to "phone_activity") to "Phone activity detected",
+                ("reason" to "no_visible_activity") to "No visible Activity could be confirmed"
+            )
+        )
+        assertEquals(
+            listOf(
+                "Additional detail: com.example.browser",
+                "Context: Phone activity detected",
+                "Interval (minutes): 15",
+                "Reason: No visible Activity could be confirmed"
+            ),
+            lines
+        )
+    }
 }
