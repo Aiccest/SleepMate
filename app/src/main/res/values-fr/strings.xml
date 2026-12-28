@@ -552,4 +552,14 @@
     <string name="diag_value_camera_mode_formal">Surveillance normale</string>
     <string name="diag_value_camera_rotation_source_display">rotation de l’écran</string>
     <string name="diag_value_camera_rotation_source_physical">orientation physique de l’appareil</string>
+    <string name="diag_log_camera_orientation_reset_submission_failed">Impossible de soumettre la réinitialisation de l’orientation ML Kit après la rotation caméra %1$s : %2$s : %3$s</string>
+    <string name="diag_log_camera_orientation_reset_failed">Échec de la réinitialisation de l’orientation ML Kit après la rotation caméra %1$s au bout de %2$d ms : %3$s : %4$s</string>
+    <string name="diag_log_camera_display_rotation_update_skipped">Mise à jour de la rotation de l’écran ignorée, car l’exécuteur caméra s’arrête pour la fenêtre #%1$d</string>
+    <string name="diag_log_camera_display_rotation_listener_registration_failed">Échec de l’enregistrement du listener de rotation de l’écran ; conservation de la rotation définie lors de l’association : %1$s : %2$s</string>
+    <string name="diag_log_camera_physical_orientation_update_skipped">Mise à jour de l’orientation physique ignorée, car l’exécuteur caméra s’arrête pour la fenêtre #%1$d</string>
+    <string name="diag_log_camera_physical_orientation_listener_enabled">Listener d’orientation physique activé pour la fenêtre caméra #%1$d</string>
+    <string name="diag_log_camera_physical_orientation_listener_unavailable">Listener d’orientation physique indisponible ; le listener de rotation de l’écran reste actif</string>
+    <string name="diag_log_camera_physical_orientation_listener_registration_failed">Échec de l’enregistrement du listener d’orientation physique : %1$s : %2$s</string>
+    <string name="diag_log_camera_startup_timing">Durées de démarrage caméra : réinitialisation du détecteur=%1$d ms ; requête fournisseur jusqu’à disponibilité=%2$d ms ; disponibilité jusqu’au début de l’association=%3$d ms ; association=%4$d ms ; requête jusqu’à association=%5$d ms ; immobilité jusqu’à requête=%6$d ms</string>
+    <string name="diag_log_camera_exposure_initialization_failed">Échec de l’initialisation de l’assistance à l’exposition ; utilisation de l’exposition automatique par défaut de CameraX ; la détection ML Kit formelle continue : %1$s : %2$s</string>
 </resources>
