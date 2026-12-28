@@ -12,7 +12,7 @@
     <string name="notice_target_entered">所选应用当前可见；%1$d分钟后启动静止检测</string>
     <string name="notice_phone_still">手机已静止，等待连续静止约8秒</string>
     <string name="notice_phone_active">检测到手机活动；传感器已停止，%1$d分钟后重新检测</string>
-    <string name="notice_overlay_permission">需要允许 SleepMate 显示在其他应用上层，才能启动睡眠保护并显示睡眠确认提示</string>
+    <string name="notice_overlay_permission">需要允许 SleepMate 显示在其他应用上层，才能显示睡眠确认提示。缺少此权限时，睡眠保护仍可运行，但无法显示该提示。</string>
     <string name="notice_awake_confirmed">已确认仍然清醒；%1$d分钟后重新检测</string>
     <string name="notice_recovery_system_rejected">正在等待系统允许重新启动睡眠保护</string>
     <string name="notice_recovery_open_app">请打开 SleepMate，以恢复睡眠保护</string>
@@ -168,7 +168,7 @@
     <string name="home_interval_description_no_camera">此间隔用于首次等待和正常复查。连续静止约8秒后显示睡眠确认提示，等待响应最多10秒。</string>
     <string name="home_interval_running_warning">保护运行中不能修改间隔，请先停止保护后调整。</string>
     <string name="home_admin_permission_help">设备管理员用于在睡眠保护流程中锁定屏幕。未激活时仍可监测；触发保护后仍会尝试暂停媒体并返回桌面，但无法自动锁屏。</string>
-    <string name="home_overlay_permission_help">启动睡眠保护和显示睡眠确认提示都需要悬浮窗权限。运行期间若权限被撤销，确认提示将无法显示，检测会按设定间隔重试。</string>
+    <string name="home_overlay_permission_help">悬浮窗权限用于显示睡眠确认提示，并非启动睡眠保护所必需。运行期间若权限被撤销，确认提示将无法显示，检测会按设定间隔重试。</string>
     <string name="app_icon_content_description">%1$s 图标</string>
     <string name="recognition_experiment_protection_active">正式保护已开启，实验页暂不可用。</string>
     <string name="recognition_experiment_camera_permission_title">需要摄像头权限</string>
