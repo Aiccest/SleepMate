@@ -552,4 +552,14 @@
     <string name="diag_value_camera_mode_formal">Reguläre Überwachung</string>
     <string name="diag_value_camera_rotation_source_display">Displaydrehung</string>
     <string name="diag_value_camera_rotation_source_physical">physische Geräteausrichtung</string>
+    <string name="diag_log_camera_orientation_reset_submission_failed">ML-Kit-Orientierungszurücksetzung nach Kameradrehung %1$s konnte nicht eingereicht werden: %2$s: %3$s</string>
+    <string name="diag_log_camera_orientation_reset_failed">ML-Kit-Orientierungszurücksetzung nach Kameradrehung %1$s nach %2$d ms fehlgeschlagen: %3$s: %4$s</string>
+    <string name="diag_log_camera_display_rotation_update_skipped">Anzeige-Drehungsaktualisierung übersprungen, da der Kamera-Executor für Fenster #%1$d heruntergefahren wird</string>
+    <string name="diag_log_camera_display_rotation_listener_registration_failed">Registrierung des Anzeige-Drehungslisteners fehlgeschlagen; Zielrotation vom Bindungszeitpunkt bleibt erhalten: %1$s: %2$s</string>
+    <string name="diag_log_camera_physical_orientation_update_skipped">Aktualisierung der physischen Ausrichtung übersprungen, da der Kamera-Executor für Fenster #%1$d heruntergefahren wird</string>
+    <string name="diag_log_camera_physical_orientation_listener_enabled">Listener für physische Geräteausrichtung für Kamerafenster #%1$d aktiviert</string>
+    <string name="diag_log_camera_physical_orientation_listener_unavailable">Listener für physische Geräteausrichtung nicht verfügbar; Anzeige-Drehungslistener bleibt aktiv</string>
+    <string name="diag_log_camera_physical_orientation_listener_registration_failed">Registrierung des Listeners für physische Geräteausrichtung fehlgeschlagen: %1$s: %2$s</string>
+    <string name="diag_log_camera_startup_timing">Kamerastartzeiten: Detektor-Reset=%1$d ms; Provider-Anforderung bis bereit=%2$d ms; bereit bis Bindungsstart=%3$d ms; Bindung=%4$d ms; Anforderung bis Bindung=%5$d ms; Stillstand bis Anforderung=%6$d ms</string>
+    <string name="diag_log_camera_exposure_initialization_failed">Initialisierung der Belichtungshilfe fehlgeschlagen; CameraX-Standardautomatik wird verwendet; formale ML-Kit-Erkennung läuft weiter: %1$s: %2$s</string>
 </resources>
