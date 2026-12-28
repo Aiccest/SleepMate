@@ -246,7 +246,7 @@
     <string name="diag_event_device_lock_failed">端末ロックに失敗</string>
     <string name="diag_event_media_pause_dispatch_failed">メディア一時停止要求の送信に失敗</string>
     <string name="log_original_detail">元の詳細</string>
-    <string name="diag_event_foreground_monitor_heartbeat">前台監視の稼働確認</string>
+    <string name="diag_event_foreground_monitor_heartbeat">フォアグラウンド監視の稼働確認</string>
     <string name="diag_event_foreground_monitor_not_started_screen_off">画面がオフのため前景監視を開始せず</string>
     <string name="diag_event_service_instance_created">保護サービスのインスタンスを作成</string>
     <string name="diag_event_service_start_command_received">サービス起動コマンドを受信</string>
