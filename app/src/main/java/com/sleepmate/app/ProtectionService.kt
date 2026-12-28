@@ -2976,7 +2976,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (shouldCollectVerboseCameraDiagnostics()) {
                 cameraVerboseEvent(
                     DiagnosticEventIds.CAMERA_EXPOSURE_WINDOW_SUMMARY,
-                    mapOf("exposure_summary" to (exposureSummary ?: "unavailable")),
+                    mapOf("exposure_summary" to exposureSummary),
                     getString(R.string.diag_log_camera_exposure_window_summary, exposureSummary ?: getString(R.string.diag_value_unavailable))
                 )
             }
