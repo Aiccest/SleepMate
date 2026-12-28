@@ -755,4 +755,9 @@
     <string name="diag_event_camera_physical_orientation_listener_enabled">物理的な向きのリスナーを有効化しました</string>
     <string name="diag_event_camera_physical_orientation_listener_unavailable">物理的な向きのリスナーを利用できません</string>
     <string name="diag_arg_rotation">回転値</string>
+    <string name="diag_event_camera_window_invalidated_orientation_reset">向きのリセットによりカメラウィンドウが無効化されました</string>
+    <string name="diag_event_camera_physical_orientation_update_skipped">物理的な向きの更新を送信できませんでした</string>
+    <string name="diag_event_camera_experiment_bound">実験カメラを接続しました</string>
+    <string name="diag_event_camera_mlkit_detector_config">ML Kit 検出器の設定</string>
+    <string name="diag_event_camera_exposure_window_summary">カメラウィンドウの露出概要</string>
 </resources>
