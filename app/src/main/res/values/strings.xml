@@ -555,4 +555,6 @@
     <string name="app_language_description">默认跟随系统语言。手动选择后，SleepMate 将使用所选语言显示。</string>
     <string name="language_follow_system">跟随系统</string>
     <string name="toast_language_save_failed">无法保存应用语言设置。</string>
+    <string name="log_settings_button">日志设置</string>
+    <string name="close">关闭</string>
 </resources>
