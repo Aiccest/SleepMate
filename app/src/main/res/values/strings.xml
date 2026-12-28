@@ -553,4 +553,16 @@
     <string name="diag_event_service_operation_failed">保护服务操作失败</string>
     <string name="diag_arg_step">步骤</string>
     <string name="diag_arg_fallback_minutes">回退分钟数</string>
+    <string name="diag_log_camera_window_opening">相机窗口 #%1$d 开始；模式=%2$s；前置摄像头；详细诊断=%3$s</string>
+    <string name="diag_log_camera_permission_granted">摄像头权限已授予</string>
+    <string name="diag_log_camera_provider_waiting">等待 ProcessCameraProvider；总超时=%1$d 毫秒，剩余=%2$d 毫秒</string>
+    <string name="diag_log_camera_provider_ready">摄像头提供程序已就绪；前置摄像头可用=%1$s</string>
+    <string name="diag_log_camera_window_invalidated_orientation_reset">相机窗口 #%1$d 已失效：方向重置未完成</string>
+    <string name="diag_log_camera_orientation_reset_not_submitted">%1$s 旋转后的 ML Kit 方向重置未提交：检测器不可用</string>
+    <string name="diag_log_camera_orientation_reset_timed_out">ML Kit 方向重置超过 %1$d 毫秒；检测器会话已退役</string>
+    <string name="diag_log_camera_orientation_reset_reopened">相机 %1$s 方向重置已重新开放；窗口 #%2$d 恢复接收帧；重置耗时=%3$d 毫秒</string>
+    <string name="diag_log_camera_rotation_updated">相机窗口 #%2$d 的 %1$s 方向已更新为 %3$d；帧接收暂停，等待 ML Kit 方向和目标证据重置完成</string>
+    <string name="diag_log_camera_binding_front_camera">正在将前置摄像头绑定到所选生命周期所有者</string>
+    <string name="diag_value_camera_mode_experiment">实验检测</string>
+    <string name="diag_value_camera_mode_formal">正式检测</string>
 </resources>
