@@ -662,4 +662,21 @@
     <string name="diag_value_action_restart">フォアグラウンド監視を再起動</string>
     <string name="diag_value_action_start_missing_monitor">停止しているフォアグラウンド監視を開始</string>
     <string name="diag_arg_detail">補足情報</string>
+    <string name="diag_value_context_screen_off">画面オフ</string>
+    <string name="diag_value_context_foreground_unknown">選択したアプリのフォアグラウンド状態が不明</string>
+    <string name="diag_value_context_selected_app_left">選択したアプリがフォアグラウンドから離れた</string>
+    <string name="diag_value_context_replace_listener">センサーリスナーの置き換え</string>
+    <string name="diag_value_context_keyguard_locked">デバイスがロック中</string>
+    <string name="diag_value_context_phone_activity">端末の動きを検出</string>
+    <string name="diag_value_context_camera_finished">カメラ検出終了</string>
+    <string name="diag_value_context_interval_incomplete">待機時間がまだ終了していない</string>
+    <string name="diag_value_context_sample_invalid">センサーサンプルが無効</string>
+    <string name="diag_value_context_overlay_permission">オーバーレイ権限がない</string>
+    <string name="diag_value_context_user_awake">ユーザーがまだ起きていることを確認</string>
+    <string name="diag_value_context_overlay_failed">睡眠確認オーバーレイに失敗</string>
+    <string name="diag_value_context_overlay_shown">睡眠確認オーバーレイを表示</string>
+    <string name="diag_value_context_sleep_confirmed">睡眠を確認</string>
+    <string name="diag_value_context_service_destroyed">保護サービス終了</string>
+    <string name="diag_value_context_service_cleanup">保護サービスのクリーンアップ</string>
+    <string name="diag_arg_interval_minutes">間隔（分）</string>
 </resources>
