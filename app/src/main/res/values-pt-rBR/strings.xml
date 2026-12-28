@@ -523,4 +523,15 @@
     <string name="diag_arg_elapsed_ms">Tempo decorrido (ms)</string>
     <string name="diag_arg_notify_elapsed_ms">Duração da chamada (ms)</string>
     <string name="diag_arg_total_elapsed_ms">Duração total (ms)</string>
+    <string name="diag_event_main_activity_operation_failed">Falha em uma operação da atividade principal</string>
+    <string name="diag_event_main_activity_state_snapshot">Estado da atividade principal</string>
+    <string name="diag_arg_operation">Operação</string>
+    <string name="diag_arg_sdk">Versão do SDK do Android</string>
+    <string name="diag_arg_rationale">Justificativa da permissão exibida</string>
+    <string name="diag_arg_previous_state">Estado anterior</string>
+    <string name="diag_arg_current_state">Estado atual</string>
+    <string name="diag_arg_post_notifications_permission">Permissão de notificações em tempo de execução</string>
+    <string name="diag_arg_app_notifications_enabled">Notificações do app ativadas</string>
+    <string name="diag_arg_protection_channel_enabled">Canal de notificações de proteção ativado</string>
+    <string name="diag_arg_displayed_granted">Exibido como permitido</string>
 </resources>
