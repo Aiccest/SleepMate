@@ -395,7 +395,7 @@
     <string name="diag_arg_selected_resumed_activity_keys">선택한 앱에서 재개된 Activity 키</string>
     <string name="diag_arg_selected_visible_activity_keys">선택한 앱에서 표시 중인 Activity 키</string>
     <string name="diag_arg_sensor_registered">센서 등록됨</string>
-    <string name="diag_arg_sensor_registered_at_elapsed_ms">센서 등록 시 경과 시간</string>
+    <string name="diag_arg_sensor_registered_at_elapsed_ms">센서 등록 시점의 경과 실시간 시각</string>
     <string name="diag_arg_sensor_sample_fresh">센서 샘플이 최신인지</string>
     <string name="diag_arg_sleep_prompt_was_showing">수면 확인 안내가 표시 중이었는지</string>
     <string name="diag_arg_still_since_elapsed_ms">정지 시작 시점의 경과 실시간 시각</string>
