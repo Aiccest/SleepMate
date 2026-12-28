@@ -115,6 +115,7 @@ internal object DiagnosticEventIds {
     const val EXPERIMENT_CAMERA_TASK_CANCELLED = "experiment_camera_task_cancelled"
     const val EXPERIMENT_CAMERA_WINDOW_FAILED_RETRY = "experiment_camera_window_failed_retry"
     const val EXPERIMENT_CAMERA_RECOGNITION_STOPPED = "experiment_camera_recognition_stopped"
+    const val EXPERIMENT_CAMERA_OPERATION_FAILED = "experiment_camera_operation_failed"
 }
 
 internal object DiagnosticEventCategories {
@@ -217,6 +218,7 @@ internal object DiagnosticEventCatalog {
         DiagnosticEventDefinition(DiagnosticEventIds.EXPERIMENT_CAMERA_TASK_CANCELLED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.EXPERIMENT_CAMERA_WINDOW_FAILED_RETRY, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.EXPERIMENT_CAMERA_RECOGNITION_STOPPED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.EXPERIMENT_CAMERA_OPERATION_FAILED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.SELECTED_APP_REENTERED_DURING_PROTECTION_EXECUTION, DiagnosticEventCategories.PROTECTION_EXECUTION),
         DiagnosticEventDefinition(DiagnosticEventIds.WAITING_FOR_FULL_DETECTION_INTERVAL, DiagnosticEventCategories.DETECTION_SCHEDULE),
         DiagnosticEventDefinition(DiagnosticEventIds.AWAKE_CONFIRMED_BY_USER, DiagnosticEventCategories.PROTECTION_EXECUTION),
