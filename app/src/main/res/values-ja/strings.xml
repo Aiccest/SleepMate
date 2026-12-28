@@ -579,4 +579,12 @@
     <string name="diag_value_camera_end_reason_timeout">ウィンドウのタイムアウトまたは保護終了</string>
     <string name="diag_log_camera_awake_confirmed_evidence">ウィンドウ #%1$d で覚醒を確認；ルール=%2$s；開眼フレーム=%3$d；有効=%4$d；不明=%5$d；開眼率=%6$s%%；不明率=%7$s%%；判定証拠（開眼/有効/不明）=%8$d/%9$d/%10$d；観察時間=%11$d ms</string>
     <string name="diag_log_camera_sleep_candidate_evidence">ウィンドウ #%1$d で睡眠候補；ルール=%2$s；閉眼フレーム=%3$d；有効=%4$d；不明=%5$d；閉眼率=%6$s%%；不明率=%7$s%%；判定証拠（閉眼/有効/不明）=%8$d/%9$d/%10$d；観察時間=%11$d ms</string>
+    <string name="diag_log_camera_exposure_capture_feedback_failed">露出キャプチャのフィードバックに失敗；カメラ検出を継続：%1$s：%2$s</string>
+    <string name="diag_log_camera_exposure_busy_frame_sampling_failed">検出器ビジー時のフレーム露出サンプリングに失敗：%1$s：%2$s</string>
+    <string name="diag_log_camera_analyzer_stale_callback">カメラアナライザーの古いコールバック；コールバックウィンドウ=%1$d；アクティブウィンドウ=%2$d；合計=%3$d</string>
+    <string name="diag_log_camera_analyzer_frame_dropped">カメラアナライザーがフレームを破棄；ウィンドウ=%1$d；フレーム=%2$d；理由=%3$s</string>
+    <string name="diag_log_camera_analyzer_frame_rejected">カメラアナライザーがフレームを拒否；ウィンドウ=%1$d；理由=%2$s</string>
+    <string name="diag_log_camera_input_diagnostic_failed">カメラ入力診断に失敗：%1$s：%2$s</string>
+    <string name="diag_log_camera_exposure_frame_feedback_failed">露出フレームのサンプリング/フィードバックに失敗；このフレームの正式な ML Kit 検出は継続：%1$s：%2$s</string>
+    <string name="diag_log_camera_input_image_null">カメラ入力診断：ImageProxy.image が null；サイズ=%1$d×%2$d；形式=%3$d；回転=%4$d；プレーン数=%5$d</string>
 </resources>
