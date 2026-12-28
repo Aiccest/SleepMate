@@ -3743,8 +3743,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 preparedFrame?.enhancementDiagnostic != null &&
                 (mlKitSubmittedCountInWindow < 3 || mlKitSubmittedCountInWindow % 30 == 0)
             ) {
-                cameraVerboseRecord(
-                    this@ProtectionService,
+                val enhancementDetail =
+                    "window=$windowId frame=${mlKitSubmittedCountInWindow + 1} " +
+                        "enhancement=${preparedFrame.enhancementDiagnostic ?: ""} algorithm=Y_PLANE_GAMMA_CLAHE " +
+                        "preparationMs=${String.format(java.util.Locale.US, "%.2f", preparedFrame.preparationNanos / 1_000_000.0)} " +
+                        "samplingMs=${String.format(java.util.Locale.US, "%.2f", preparedFrame.samplingNanos / 1_000_000.0)} " +
+                        "enhancementMs=${String.format(java.util.Locale.US, "%.2f", preparedFrame.enhancementNanos / 1_000_000.0)} " +
+                        "packingMs=${String.format(java.util.Locale.US, "%.2f", preparedFrame.packingNanos / 1_000_000.0)}"
+                cameraVerboseEvent(
+                    DiagnosticEventIds.CAMERA_FRAME_ENHANCEMENT,
+                    mapOf("detail" to enhancementDetail),
                     getString(
                         R.string.diag_log_camera_frame_enhancement,
                         windowId,
