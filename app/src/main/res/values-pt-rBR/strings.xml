@@ -780,4 +780,13 @@
     <string name="diag_arg_decision">Decisão</string>
     <string name="diag_value_decision_awake_confirmed">Vigília confirmada</string>
     <string name="diag_value_decision_sleep_candidate">Candidato a sono</string>
+    <string name="diag_value_drop_reason_stale_window">Janela obsoleta</string>
+    <string name="diag_value_drop_reason_window_closed">Janela fechada</string>
+    <string name="diag_value_drop_reason_orientation_reset">Redefinição de orientação em andamento</string>
+    <string name="diag_value_drop_reason_protection_triggered">Proteção acionada</string>
+    <string name="diag_value_drop_reason_screen_off">Tela desligada</string>
+    <string name="diag_value_drop_reason_experiment_owner_inactive">Proprietário da câmera experimental inativo</string>
+    <string name="diag_value_drop_reason_target_not_foreground">Aplicativo-alvo não está em primeiro plano</string>
+    <string name="diag_value_drop_reason_detector_busy">Detector ocupado</string>
+    <string name="diag_value_drop_reason_detector_unavailable_or_closing">Detector indisponível ou em encerramento</string>
 </resources>
