@@ -626,4 +626,9 @@
     <string name="diag_value_reason_activity_created">Activity creada</string>
     <string name="diag_value_selected_foreground_state_UNKNOWN">Desconocido</string>
     <string name="diag_value_overlay_style_deep_graphite">Grafito oscuro</string>
+    <string name="diag_value_operation_detection_interval_read">Leer el intervalo de detección</string>
+    <string name="diag_value_operation_detection_interval_preferences_open">Abrir preferencias del intervalo de detección</string>
+    <string name="diag_value_operation_detection_interval_preference_inspect">Inspeccionar preferencia del intervalo de detección</string>
+    <string name="diag_value_operation_detection_interval_previous_value_invalid">La preferencia anterior del intervalo de detección no es válida</string>
+    <string name="diag_value_operation_detection_interval_preference_commit">Confirmar preferencia del intervalo de detección</string>
 </resources>
