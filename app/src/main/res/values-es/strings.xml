@@ -754,4 +754,5 @@
     <string name="diag_event_camera_display_rotation_update_skipped">No se envió la actualización de orientación de pantalla</string>
     <string name="diag_event_camera_physical_orientation_listener_enabled">Detector de orientación física activado</string>
     <string name="diag_event_camera_physical_orientation_listener_unavailable">Detector de orientación física no disponible</string>
+    <string name="diag_arg_rotation">Valor de rotación</string>
 </resources>
