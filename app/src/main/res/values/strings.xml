@@ -565,4 +565,6 @@
     <string name="diag_log_camera_binding_front_camera">正在将前置摄像头绑定到所选生命周期所有者</string>
     <string name="diag_value_camera_mode_experiment">实验检测</string>
     <string name="diag_value_camera_mode_formal">正式检测</string>
+    <string name="diag_value_camera_rotation_source_display">显示方向</string>
+    <string name="diag_value_camera_rotation_source_physical">物理方向</string>
 </resources>
