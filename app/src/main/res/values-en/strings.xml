@@ -116,7 +116,7 @@
     <string name="log_copy_title">SleepMate filtered logs</string>
     <string name="log_copy_count">Copied %1$d filtered log entries</string>
     <string name="log_copy_button">Copy filtered logs</string>
-    <string name="log_clear_all">Clear selected source</string>
+    <string name="log_clear_all">Clear logs for selected source</string>
     <string name="log_clear_camera_title">Clear recognition-test logs?</string>
     <string name="log_clear_protection_title">Clear protection logs?</string>
     <string name="log_clear_no_camera_title">Clear runtime logs?</string>
