@@ -398,7 +398,7 @@
     <string name="diag_arg_sensor_registered_at_elapsed_ms">Temps écoulé lors de l’enregistrement du capteur</string>
     <string name="diag_arg_sensor_sample_fresh">Échantillon du capteur récent</string>
     <string name="diag_arg_sleep_prompt_was_showing">La demande de confirmation du sommeil était affichée</string>
-    <string name="diag_arg_still_since_elapsed_ms">Temps écoulé depuis le début de l’immobilité</string>
+    <string name="diag_arg_still_since_elapsed_ms">Horodatage du début de l’immobilité (temps écoulé)</string>
     <string name="diag_arg_stillness_continuity_reset">Continuité de l’immobilité réinitialisée</string>
     <string name="diag_arg_stopped_diagnostic">Diagnostic de l’événement STOPPED</string>
     <string name="diag_arg_stopped_event_diagnostic_windows">Fenêtres de diagnostic de l’événement STOPPED</string>
