@@ -318,7 +318,7 @@
     <string name="diag_arg_previous_snapshot">Vorheriger Snapshot</string>
     <string name="diag_arg_previous_visible_state">Vorheriger Sichtbarkeitsstatus</string>
     <string name="diag_arg_process_id">Prozess-ID</string>
-    <string name="diag_arg_protection_desired">Schutz aktiviert</string>
+    <string name="diag_arg_protection_desired">Gewünschter Schutzzustand</string>
     <string name="diag_arg_reason">Grund</string>
     <string name="diag_arg_registered">Registriert</string>
     <string name="diag_arg_registration_age_ms">Registrierungsdauer</string>
