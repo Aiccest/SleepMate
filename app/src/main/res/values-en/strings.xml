@@ -754,4 +754,5 @@
     <string name="diag_event_camera_display_rotation_update_skipped">Display rotation update was not submitted</string>
     <string name="diag_event_camera_physical_orientation_listener_enabled">Physical orientation listener enabled</string>
     <string name="diag_event_camera_physical_orientation_listener_unavailable">Physical orientation listener unavailable</string>
+    <string name="diag_arg_rotation">Rotation value</string>
 </resources>
