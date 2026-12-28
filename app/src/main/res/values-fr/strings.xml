@@ -352,7 +352,7 @@
     <string name="diag_arg_home_and_lock_continue">Poursuivre le retour à l’accueil et le verrouillage</string>
     <string name="diag_arg_home_launch_requested">Retour à l’accueil demandé</string>
     <string name="diag_arg_is_motion">Mouvement détecté</string>
-    <string name="diag_arg_last_sensor_event_elapsed_ms">Temps écoulé depuis le dernier événement du capteur</string>
+    <string name="diag_arg_last_sensor_event_elapsed_ms">Horodatage du dernier événement du capteur (temps écoulé)</string>
     <string name="diag_arg_last_start_action">Dernière action de démarrage</string>
     <string name="diag_arg_last_start_id">Dernier ID de démarrage</string>
     <string name="diag_arg_latest_activity_key">Clé Activity la plus récente</string>
