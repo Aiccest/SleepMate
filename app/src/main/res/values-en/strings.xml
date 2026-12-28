@@ -662,4 +662,21 @@
     <string name="diag_value_action_restart">Restart foreground monitor</string>
     <string name="diag_value_action_start_missing_monitor">Start missing foreground monitor</string>
     <string name="diag_arg_detail">Additional detail</string>
+    <string name="diag_value_context_screen_off">Screen turned off</string>
+    <string name="diag_value_context_foreground_unknown">Selected-app foreground state unknown</string>
+    <string name="diag_value_context_selected_app_left">Selected app left foreground</string>
+    <string name="diag_value_context_replace_listener">Replacing sensor listener</string>
+    <string name="diag_value_context_keyguard_locked">Device locked</string>
+    <string name="diag_value_context_phone_activity">Phone activity detected</string>
+    <string name="diag_value_context_camera_finished">Camera check finished</string>
+    <string name="diag_value_context_interval_incomplete">Waiting interval not yet complete</string>
+    <string name="diag_value_context_sample_invalid">Invalid sensor sample</string>
+    <string name="diag_value_context_overlay_permission">Overlay permission missing</string>
+    <string name="diag_value_context_user_awake">User confirmed still awake</string>
+    <string name="diag_value_context_overlay_failed">Sleep-confirmation overlay failed</string>
+    <string name="diag_value_context_overlay_shown">Sleep-confirmation overlay shown</string>
+    <string name="diag_value_context_sleep_confirmed">Sleep confirmed</string>
+    <string name="diag_value_context_service_destroyed">Protection service destroyed</string>
+    <string name="diag_value_context_service_cleanup">Protection service cleanup</string>
+    <string name="diag_arg_interval_minutes">Interval (minutes)</string>
 </resources>
