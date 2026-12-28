@@ -3349,6 +3349,22 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (experimentOnly) SleepMateLog.addExperimentCameraVerbose(context, message)
             else SleepMateLog.addVerbose(context, message)
         }
+        val cameraVerboseEvent: (String, Map<String, *>, String) -> Unit = { eventId, arguments, fallbackMessage ->
+            if (experimentOnly) {
+                SleepMateLog.addExperimentCameraVerboseStructured(
+                    this,
+                    eventId = eventId,
+                    category = if (eventId == DiagnosticEventIds.CAMERA_FACE_BOX ||
+                        eventId == DiagnosticEventIds.CAMERA_UNKNOWN_EYE_CAUSE ||
+                        eventId == DiagnosticEventIds.CAMERA_EYE_FRAME_DIAGNOSTIC ||
+                        eventId == DiagnosticEventIds.CAMERA_EYE_DECISION_EVIDENCE
+                    ) DiagnosticEventCategories.EYES else DiagnosticEventCategories.CAMERA_EXPERIMENT,
+                    arguments = arguments
+                )
+            } else {
+                SleepMateLog.addVerbose(this, fallbackMessage)
+            }
+        }
 
         // Analyzer callbacks and display-rotation boundaries share cameraExecutor.
         // Capture the epoch before submission; late Task callbacks from an older
@@ -3494,14 +3510,24 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 if (dropReason == "stale_window") {
                     if (shouldCollectVerboseCameraDiagnostics()) {
-                        cameraVerboseRecord(
-                            this@ProtectionService,
+                        cameraVerboseEvent(
+                            DiagnosticEventIds.CAMERA_ANALYZER_STALE_CALLBACK,
+                            mapOf(
+                                "window_id" to windowId,
+                                "active_window_id" to admission.activeWindowId,
+                                "stale_callback_count" to admission.staleCallbackCount
+                            ),
                             getString(R.string.diag_log_camera_analyzer_stale_callback, windowId, admission.activeWindowId, admission.staleCallbackCount)
                         )
                     }
                 } else if (shouldCollectVerboseCameraDiagnostics() && admission.frameEntryCount <= 3) {
-                    cameraVerboseRecord(
-                        this@ProtectionService,
+                    cameraVerboseEvent(
+                        DiagnosticEventIds.CAMERA_ANALYZER_FRAME_DROPPED,
+                        mapOf(
+                            "window_id" to windowId,
+                            "frame_entry_count" to admission.frameEntryCount,
+                            "drop_reason" to dropReason
+                        ),
                         getString(R.string.diag_log_camera_analyzer_frame_dropped, windowId, admission.frameEntryCount, dropReason)
                     )
                 }
@@ -3526,7 +3552,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             try {
                 if (unavailableCount != null && shouldCollectVerboseCameraDiagnostics() && unavailableCount <= 3) {
-                    cameraVerboseRecord(this@ProtectionService, getString(R.string.diag_log_camera_analyzer_frame_rejected, windowId, "detector_unavailable_or_closing"))
+                    cameraVerboseEvent(
+                        DiagnosticEventIds.CAMERA_ANALYZER_FRAME_REJECTED,
+                        mapOf("window_id" to windowId, "drop_reason" to "detector_unavailable_or_closing"),
+                        getString(R.string.diag_log_camera_analyzer_frame_rejected, windowId, "detector_unavailable_or_closing")
+                    )
                 }
             } finally {
                 // The detector was not reserved; this callback still owns the proxy.
@@ -3615,7 +3645,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 cameraInputDiagnosticFramesLoggedInWindow.getAndIncrement() == 0
             ) {
                 try {
-                    cameraVerboseRecord(this@ProtectionService, buildCameraInputDiagnostic(proxy))
+                    cameraVerboseEvent(
+                        DiagnosticEventIds.CAMERA_INPUT_DIAGNOSTIC,
+                        mapOf("detail" to buildCameraInputDiagnostic(proxy)),
+                        buildCameraInputDiagnostic(proxy)
+                    )
                 } catch (diagnosticError: Exception) {
                     recordCameraExperimentFailure(
                         this@ProtectionService, experimentOnly, "camera_input_diagnostic", diagnosticError,
@@ -3670,8 +3704,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 if (belongsToCurrentWindow && collectVerboseDiagnostics &&
                     cameraInputNullFrameLoggedInWindow.compareAndSet(false, true)
                 ) {
-                    cameraVerboseRecord(
-                        this@ProtectionService,
+                    cameraVerboseEvent(
+                        DiagnosticEventIds.CAMERA_INPUT_IMAGE_NULL,
+                        mapOf(
+                            "detail" to "width=${proxy.width} height=${proxy.height} format=${proxy.format} rotationDegrees=${proxy.imageInfo.rotationDegrees} planes=${proxy.planes.size}"
+                        ),
                         getString(R.string.diag_log_camera_input_image_null, proxy.width, proxy.height, proxy.format, proxy.imageInfo.rotationDegrees, proxy.planes.size)
                     )
                 }
