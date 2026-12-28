@@ -1858,7 +1858,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private fun cancelExperimentCamera(reason: String) {
         val job = experimentCameraJob ?: return
         if (job.isActive) {
-            SleepMateLog.addExperiment(this, getString(R.string.diag_experiment_camera_task_cancelled, reason))
+            SleepMateLog.addExperimentStructured(
+                this,
+                eventId = DiagnosticEventIds.EXPERIMENT_CAMERA_TASK_CANCELLED,
+                category = DiagnosticEventCategories.CAMERA_EXPERIMENT,
+                arguments = mapOf("reason" to reason)
+            )
             job.cancel(java.util.concurrent.CancellationException(reason))
         }
     }
@@ -1892,8 +1897,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         // Camera privacy controls or temporary camera-service failures can
                         // interrupt an active window without changing CAMERA permission.
                         // Keep the experiment session alive and retry while its owner remains active.
-                        SleepMateLog.addExperiment(this@ProtectionService,
-                            getString(R.string.diag_experiment_camera_window_failed_retry, error.javaClass.simpleName, error.message ?: "no message"))
+                        SleepMateLog.addExperimentStructured(
+                            this@ProtectionService,
+                            eventId = DiagnosticEventIds.EXPERIMENT_CAMERA_WINDOW_FAILED_RETRY,
+                            category = DiagnosticEventCategories.CAMERA_EXPERIMENT,
+                            severity = "error",
+                            arguments = mapOf(
+                                "exception_class" to error.javaClass.simpleName,
+                                "exception_message" to (error.message ?: "no message")
+                            )
+                        )
                         experimentRecognition.value = null
                         experimentCameraStatus.value = "摄像头暂不可用，正在等待恢复"
                         delay(5_000L)
@@ -1907,8 +1920,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                SleepMateLog.addExperiment(this@ProtectionService,
-                    getString(R.string.diag_experiment_camera_recognition_stopped, error.javaClass.simpleName, error.message ?: "no message"))
+                SleepMateLog.addExperimentStructured(
+                    this@ProtectionService,
+                    eventId = DiagnosticEventIds.EXPERIMENT_CAMERA_RECOGNITION_STOPPED,
+                    category = DiagnosticEventCategories.CAMERA_EXPERIMENT,
+                    severity = "error",
+                    arguments = mapOf(
+                        "exception_class" to error.javaClass.simpleName,
+                        "exception_message" to (error.message ?: "no message")
+                    )
+                )
                 experimentRecognition.value = null
                 experimentCameraStatus.value = "摄像头启动或识别失败：${error.javaClass.simpleName}"
             } finally {
