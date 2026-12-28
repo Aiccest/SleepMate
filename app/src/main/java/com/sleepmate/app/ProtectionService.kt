@@ -2156,11 +2156,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         try {
             cameraRecord(this, getString(R.string.diag_log_camera_permission_granted))
             if (shouldCollectVerboseCameraDiagnostics()) {
-                cameraVerboseRecord(
-                    this,
-                    "ML Kit face detector config: shared MlKitFaceDetector; performance=FAST landmark=ALL classification=ALL contour=NONE " +
-                        "input=CameraX MediaImage or bounded low-light NV21; rotation metadata; evidence-gated quarter-turn recovery"
-                )
+                cameraVerboseRecord(this, getString(R.string.diag_log_camera_mlkit_detector_config))
             }
             val providerWaitRemainingMs = (
                 CAMERA_PROVIDER_TIMEOUT_MS -
@@ -2771,7 +2767,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 )
             }
             if (shouldCollectVerboseCameraDiagnostics()) {
-                cameraVerboseRecord(this, "camera exposure window summary: ${exposureSummary ?: "unavailable"}")
+                cameraVerboseRecord(this, getString(R.string.diag_log_camera_exposure_window_summary, exposureSummary ?: getString(R.string.diag_value_unavailable)))
             }
             CameraWindowResult(
                 analysisWindowValid = windowValid,
@@ -3473,12 +3469,17 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             ) {
                 cameraVerboseRecord(
                     this@ProtectionService,
-                    "FRAME_ENHANCEMENT window=$windowId frame=${mlKitSubmittedCountInWindow + 1} " +
-                        "${preparedFrame.enhancementDiagnostic} mode=Y_PLANE_GAMMA_CLAHE " +
-                        "prepareMs=${preparedFrame.preparationNanos / 1_000_000.0} " +
-                        "sampleMs=${preparedFrame.samplingNanos / 1_000_000.0} " +
-                        "gammaClaheMs=${preparedFrame.enhancementNanos / 1_000_000.0} " +
-                        "nv21Ms=${preparedFrame.packingNanos / 1_000_000.0}"
+                    getString(
+                        R.string.diag_log_camera_frame_enhancement,
+                        windowId,
+                        mlKitSubmittedCountInWindow + 1,
+                        preparedFrame.enhancementDiagnostic ?: "",
+                        "Y_PLANE_GAMMA_CLAHE",
+                        String.format(java.util.Locale.US, "%.2f", preparedFrame.preparationNanos / 1_000_000.0),
+                        String.format(java.util.Locale.US, "%.2f", preparedFrame.samplingNanos / 1_000_000.0),
+                        String.format(java.util.Locale.US, "%.2f", preparedFrame.enhancementNanos / 1_000_000.0),
+                        String.format(java.util.Locale.US, "%.2f", preparedFrame.packingNanos / 1_000_000.0)
+                    )
                 )
             }
             // detectFormalFrame retains the CameraX frame until the same ML Kit
