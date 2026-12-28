@@ -777,4 +777,15 @@
     <string name="diag_event_camera_exposure_window_summary">摄像头窗口曝光摘要</string>
     <string name="diag_arg_exposure_summary">曝光摘要</string>
     <string name="diag_event_camera_exposure_diagnostic">摄像头曝光诊断详情</string>
+    <string name="diag_event_camera_analyzer_stale_callback">摄像头分析器收到过期回调</string>
+    <string name="diag_event_camera_analyzer_frame_dropped">摄像头帧被丢弃</string>
+    <string name="diag_event_camera_analyzer_frame_rejected">摄像头帧被拒绝</string>
+    <string name="diag_event_camera_input_diagnostic">摄像头输入诊断</string>
+    <string name="diag_event_camera_input_image_null">摄像头输入图像为空</string>
+    <string name="diag_event_camera_frame_enhancement">摄像头帧增强诊断</string>
+    <string name="diag_event_mlkit_face_result">ML Kit 人脸检测结果</string>
+    <string name="diag_event_camera_face_box">人脸与眼部位置诊断</string>
+    <string name="diag_event_camera_unknown_eye_cause">眼部状态未知原因</string>
+    <string name="diag_event_camera_eye_frame_diagnostic">眼部帧诊断</string>
+    <string name="diag_event_camera_eye_decision_evidence">眼部判断证据</string>
 </resources>
