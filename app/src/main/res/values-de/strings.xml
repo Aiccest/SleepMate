@@ -579,4 +579,12 @@
     <string name="diag_value_camera_end_reason_timeout">Zeitlimit des Fensters oder Schutzende</string>
     <string name="diag_log_camera_awake_confirmed_evidence">Wachheit in Fenster #%1$d bestätigt; Regel=%2$s; offene Frames=%3$d; gültige Frames=%4$d; unbekannte Frames=%5$d; Öffnungsrate=%6$s%%; Unbekannt-Rate=%7$s%%; Entscheidungsnachweis (offen/gültig/unbekannt)=%8$d/%9$d/%10$d; Beobachtung=%11$d ms</string>
     <string name="diag_log_camera_sleep_candidate_evidence">Schlafkandidat in Fenster #%1$d; Regel=%2$s; geschlossene Frames=%3$d; gültige Frames=%4$d; unbekannte Frames=%5$d; Schließungsrate=%6$s%%; Unbekannt-Rate=%7$s%%; Entscheidungsnachweis (geschlossen/gültig/unbekannt)=%8$d/%9$d/%10$d; Beobachtung=%11$d ms</string>
+    <string name="diag_log_camera_exposure_capture_feedback_failed">Belichtungsaufnahme-Rückmeldung fehlgeschlagen; Kameraerkennung wird fortgesetzt: %1$s: %2$s</string>
+    <string name="diag_log_camera_exposure_busy_frame_sampling_failed">Belichtungsabtastung bei ausgelastetem Detektor fehlgeschlagen: %1$s: %2$s</string>
+    <string name="diag_log_camera_analyzer_stale_callback">Veralteter Rückruf des Kamera-Analyzers; Rückruffenster=%1$d; aktives Fenster=%2$d; gesamt=%3$d</string>
+    <string name="diag_log_camera_analyzer_frame_dropped">Frame des Kamera-Analyzers verworfen; Fenster=%1$d; Frame=%2$d; Grund=%3$s</string>
+    <string name="diag_log_camera_analyzer_frame_rejected">Frame des Kamera-Analyzers abgelehnt; Fenster=%1$d; Grund=%2$s</string>
+    <string name="diag_log_camera_input_diagnostic_failed">Kameraeingangsdiagnose fehlgeschlagen: %1$s: %2$s</string>
+    <string name="diag_log_camera_exposure_frame_feedback_failed">Belichtungsabtastung/-rückmeldung fehlgeschlagen; formale ML-Kit-Erkennung wird für diesen Frame fortgesetzt: %1$s: %2$s</string>
+    <string name="diag_log_camera_input_image_null">Kameraeingangsdiagnose: ImageProxy.image ist null; Größe=%1$d×%2$d; Format=%3$d; Drehung=%4$d; Ebenen=%5$d</string>
 </resources>
