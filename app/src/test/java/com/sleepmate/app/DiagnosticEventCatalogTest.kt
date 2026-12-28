@@ -45,7 +45,16 @@ class DiagnosticEventCatalogTest {
             DiagnosticEventIds.EXPERIMENT_CAMERA_TASK_CANCELLED,
             DiagnosticEventIds.EXPERIMENT_CAMERA_WINDOW_FAILED_RETRY,
             DiagnosticEventIds.EXPERIMENT_CAMERA_RECOGNITION_STOPPED,
-            DiagnosticEventIds.EXPERIMENT_CAMERA_OPERATION_FAILED
+            DiagnosticEventIds.EXPERIMENT_CAMERA_OPERATION_FAILED,
+            DiagnosticEventIds.CAMERA_WINDOW_OPENING,
+            DiagnosticEventIds.CAMERA_PERMISSION_CONFIRMED,
+            DiagnosticEventIds.CAMERA_PROVIDER_WAITING,
+            DiagnosticEventIds.CAMERA_PROVIDER_READY,
+            DiagnosticEventIds.CAMERA_BINDING_FRONT_CAMERA,
+            DiagnosticEventIds.CAMERA_STARTUP_TIMING,
+            DiagnosticEventIds.CAMERA_ANALYSIS_ENDED,
+            DiagnosticEventIds.EXPERIMENT_CAMERA_SESSION_ENDED,
+            DiagnosticEventIds.CAMERA_WINDOW_CANCELLED
         )
         assertTrue(DiagnosticEventCatalog.byId.keys.containsAll(expected))
     }
