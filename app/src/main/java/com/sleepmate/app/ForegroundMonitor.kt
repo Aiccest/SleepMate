@@ -5,9 +5,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Owns the foreground polling coroutine without owning foreground-state policy.
@@ -32,6 +34,7 @@ internal class ForegroundMonitor(
 ) {
     private var job: Job? = null
     private var lastHeartbeatAtElapsedMs = 0L
+    private val refreshRequests = Channel<Unit>(Channel.CONFLATED)
 
     val isActive: Boolean
         get() = job?.isActive == true
@@ -69,13 +72,16 @@ internal class ForegroundMonitor(
                     lastHeartbeatAtElapsedMs = now
                     onHeartbeat()
                 }
-                delay(
-                    if (targetAppForeground() == true) {
-                        activePollIntervalMs
-                    } else {
-                        idlePollIntervalMs
-                    }
-                )
+                val pollIntervalMs = if (targetAppForeground() == true) {
+                    activePollIntervalMs
+                } else {
+                    idlePollIntervalMs
+                }
+                // A lifecycle refresh request wakes the loop without cancelling
+                // the current refresh or starting a competing UsageEvents query.
+                withTimeoutOrNull(pollIntervalMs) {
+                    refreshRequests.receive()
+                }
             }
         }
 
@@ -86,8 +92,27 @@ internal class ForegroundMonitor(
         }
     }
 
+    /**
+     * Run a fresh poll now, or queue it behind the current poll if one is active.
+     * This preserves the single UsageEvents query path across screen unlock.
+     */
+    fun refreshNow() {
+        if (!isScreenInteractive()) {
+            onNotStarted()
+            return
+        }
+        if (!isActive) {
+            start()
+            return
+        }
+        refreshRequests.trySend(Unit)
+    }
+
     fun stop() {
         job?.cancel()
         job = null
+        while (refreshRequests.tryReceive().isSuccess) {
+            // Discard requests from the screen session that just ended.
+        }
     }
 }

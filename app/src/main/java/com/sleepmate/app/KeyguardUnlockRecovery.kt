@@ -13,15 +13,10 @@ internal fun shouldRunKeyguardUnlockRecovery(
     !protectionExecutionActive &&
     !sleepAlreadyTriggered
 
-/** Runs the unlock recovery steps only when the protection session is still eligible. */
+/** Requests a fresh foreground snapshot without cancelling an in-flight UsageEvents read. */
 internal fun runKeyguardUnlockRecovery(
     eligible: Boolean,
-    invalidateForeground: () -> Unit,
-    markForegroundUnknown: () -> Unit,
-    reconcileForeground: () -> Unit
+    requestForegroundRefresh: () -> Unit
 ) {
-    if (!eligible) return
-    invalidateForeground()
-    markForegroundUnknown()
-    reconcileForeground()
+    if (eligible) requestForegroundRefresh()
 }
