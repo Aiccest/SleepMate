@@ -727,4 +727,20 @@
     <string name="diag_arg_window_id">窗口 ID</string>
     <string name="diag_value_operation_orientation_reset_not_submitted">方向重置未提交</string>
     <string name="diag_arg_camera_rotation_source">方向来源</string>
+    <string name="diag_value_operation_exposure_capture_feedback">曝光采集反馈</string>
+    <string name="diag_value_operation_orientation_reset_submission">方向重置提交</string>
+    <string name="diag_value_operation_orientation_reset_timeout">方向重置超时</string>
+    <string name="diag_value_operation_orientation_reset">方向重置</string>
+    <string name="diag_value_operation_display_rotation_listener_registration">显示旋转监听器注册</string>
+    <string name="diag_value_operation_physical_orientation_listener_registration">物理方向监听器注册</string>
+    <string name="diag_value_operation_exposure_initialization">曝光辅助初始化</string>
+    <string name="diag_value_operation_camera_window">相机窗口</string>
+    <string name="diag_value_operation_frame_admission">帧接纳</string>
+    <string name="diag_value_operation_exposure_busy_frame_sampling">检测器忙碌时的曝光帧采样</string>
+    <string name="diag_value_operation_camera_input_diagnostic">相机输入诊断</string>
+    <string name="diag_value_operation_exposure_frame_feedback">曝光帧反馈</string>
+    <string name="diag_value_operation_success_callback">成功回调</string>
+    <string name="diag_value_operation_mlkit_frame">ML Kit 帧处理</string>
+    <string name="diag_value_operation_analyzer_after_submission">任务提交后的分析器处理</string>
+    <string name="diag_value_operation_analyzer_before_submission">任务提交前的分析器处理</string>
 </resources>
