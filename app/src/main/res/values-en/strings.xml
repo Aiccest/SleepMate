@@ -395,7 +395,7 @@
     <string name="diag_arg_selected_resumed_activity_keys">Resumed selected-app Activity keys</string>
     <string name="diag_arg_selected_visible_activity_keys">Visible selected-app Activity keys</string>
     <string name="diag_arg_sensor_registered">Sensor registered</string>
-    <string name="diag_arg_sensor_registered_at_elapsed_ms">Sensor registration elapsed time</string>
+    <string name="diag_arg_sensor_registered_at_elapsed_ms">Sensor registration timestamp (elapsed realtime)</string>
     <string name="diag_arg_sensor_sample_fresh">Sensor sample is fresh</string>
     <string name="diag_arg_sleep_prompt_was_showing">Sleep prompt was showing</string>
     <string name="diag_arg_still_since_elapsed_ms">Stillness start timestamp (elapsed realtime)</string>
