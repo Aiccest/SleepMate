@@ -728,4 +728,13 @@
     <string name="diag_value_operation_mlkit_frame">Procesamiento de fotogramas de ML Kit</string>
     <string name="diag_value_operation_analyzer_after_submission">Procesamiento del analizador después del envío</string>
     <string name="diag_value_operation_analyzer_before_submission">Procesamiento del analizador antes del envío</string>
+    <string name="diag_event_camera_window_opening">Ventana de análisis de cámara abierta</string>
+    <string name="diag_event_camera_permission_confirmed">Permiso de cámara confirmado</string>
+    <string name="diag_event_camera_provider_waiting">Esperando al proveedor de cámara</string>
+    <string name="diag_event_camera_provider_ready">Proveedor de cámara listo</string>
+    <string name="diag_event_camera_binding_front_camera">Conectando la cámara frontal</string>
+    <string name="diag_event_camera_startup_timing">Tiempos de inicio de la cámara</string>
+    <string name="diag_event_camera_analysis_ended">Ventana de análisis de cámara finalizada</string>
+    <string name="diag_event_experiment_camera_session_ended">Sesión de cámara experimental finalizada</string>
+    <string name="diag_event_camera_window_cancelled">Ventana de cámara cancelada</string>
 </resources>
