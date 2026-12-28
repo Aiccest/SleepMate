@@ -517,4 +517,10 @@
     <string name="diag_arg_y">Y 軸</string>
     <string name="diag_arg_z">Z 軸</string>
     <string name="diag_arg_running">サービス実行中</string>
+    <string name="diag_event_notification_channel_created">通知チャネルを作成</string>
+    <string name="diag_event_notification_object_built">通知オブジェクトを構築</string>
+    <string name="diag_event_notification_manager_returned">NotificationManager.notify が戻りました</string>
+    <string name="diag_arg_elapsed_ms">経過時間（ms）</string>
+    <string name="diag_arg_notify_elapsed_ms">呼び出し時間（ms）</string>
+    <string name="diag_arg_total_elapsed_ms">合計時間（ms）</string>
 </resources>
