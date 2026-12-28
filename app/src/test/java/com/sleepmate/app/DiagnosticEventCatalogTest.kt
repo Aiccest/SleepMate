@@ -41,7 +41,11 @@ class DiagnosticEventCatalogTest {
             DiagnosticEventIds.FOREGROUND_MONITOR_RECONCILIATION,
             DiagnosticEventIds.SELECTED_APP_CONFIGURATION_READ_FAILED,
             DiagnosticEventIds.USAGE_EVENTS_CLOCK_ROLLBACK,
-            DiagnosticEventIds.USAGE_EVENTS_DUPLICATE_SKIPPED
+            DiagnosticEventIds.USAGE_EVENTS_DUPLICATE_SKIPPED,
+            DiagnosticEventIds.EXPERIMENT_CAMERA_TASK_CANCELLED,
+            DiagnosticEventIds.EXPERIMENT_CAMERA_WINDOW_FAILED_RETRY,
+            DiagnosticEventIds.EXPERIMENT_CAMERA_RECOGNITION_STOPPED,
+            DiagnosticEventIds.EXPERIMENT_CAMERA_OPERATION_FAILED
         )
         assertTrue(DiagnosticEventCatalog.byId.keys.containsAll(expected))
     }
