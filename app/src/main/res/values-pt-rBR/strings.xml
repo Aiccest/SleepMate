@@ -537,4 +537,5 @@
     <string name="diag_arg_granted">Concedido</string>
     <string name="diag_event_service_operation_failed">Falha em uma operação do serviço de proteção</string>
     <string name="diag_arg_step">Etapa</string>
+    <string name="diag_arg_fallback_minutes">Minutos de fallback</string>
 </resources>
