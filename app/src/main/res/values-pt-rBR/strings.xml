@@ -363,7 +363,7 @@
     <string name="diag_arg_magnitude">Magnitude</string>
     <string name="diag_arg_magnitude_threshold">Limite de magnitude</string>
     <string name="diag_arg_max_report_latency_us">Latência máxima de relatório</string>
-    <string name="diag_arg_media_pause_key_down_dispatched">Evento de pression da tecla de pausa enviado</string>
+    <string name="diag_arg_media_pause_key_down_dispatched">Evento de pressionamento da tecla de pausa enviado</string>
     <string name="diag_arg_media_pause_key_up_dispatched">Evento de liberação da tecla de pausa enviado</string>
     <string name="diag_arg_orientation_delta_threshold">Limite de variação da orientação</string>
     <string name="diag_arg_out_of_order_adjacent_pairs">Pares de eventos adjacentes fora de ordem</string>
