@@ -240,7 +240,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     "exception_message" to (error.message ?: "")
                 )
             )
-            Log.e(TAG, "前台应用监测循环执行失败", error)
             // An unexpected query/reducer failure means the cached foreground
             // package is no longer authoritative. Never keep sensor work
             // running on the basis of that stale snapshot.
@@ -426,7 +425,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         requestServiceStart(this, ACTION_RECOVER)
                     } catch (error: Exception) {
                         SleepMateLog.addStructuredCritical(this, eventId = DiagnosticEventIds.SERVICE_START_RECOVERY_REQUEST_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
-                        Log.e(TAG, "延迟服务恢复请求失败", error)
                     }
                 }
             }
@@ -733,7 +731,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             MediaAppPreferences.getSelectedPackages(this)
         } catch (error: Exception) {
             SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.SELECTED_APP_CONFIGURATION_READ_FAILED, category = DiagnosticEventCategories.FOREGROUND_STATE, message = "", arguments = mapOf("exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: ""), "selected_foreground_state" to "UNKNOWN", "detection_paused" to true))
-            Log.e(TAG, "读取所选监测应用配置失败", error)
             markForegroundStateUnknown("所选应用配置读取异常")
             return false
         }
@@ -898,7 +895,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             "exception_message" to (error.message ?: "")
                         )
                     )
-                    Log.e(TAG, "前台应用事件查询/读取失败", error)
                     markForegroundStateUnknown(
                         "UsageEvents查询或读取异常",
                         notificationReason = foregroundQueryFailureNotice(outcome)?.reason
@@ -1412,7 +1408,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             this,
             eventId = if (active) DiagnosticEventIds.SELECTED_APP_ENTERED_VISIBLE_RANGE else DiagnosticEventIds.ALL_SELECTED_APPS_LEFT_VISIBLE_RANGE,
             category = DiagnosticEventCategories.FOREGROUND_STATE,
-            message = if (active) "所选监测应用进入前台；恢复睡眠检测" else "已离开全部所选监测应用；暂停睡眠检测",
+            message = "",
             arguments = mapOf(
                 "previous_visible_state" to (previous ?: "unknown"),
                 "current_visible_state" to active
@@ -4346,7 +4342,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             "exception_message" to e.message
                         )
                     )
-                    Log.e(TAG, "保护流程发生未处理异常；将按正常检测间隔恢复", e)
                 } catch (_: Exception) {
                     // Recovery must not depend on diagnostic logging succeeding.
                 }
@@ -4415,7 +4410,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        Log.w(TAG, "尝试暂停媒体失败；继续执行保护流程", e)
                         SleepMateLog.addStructured(
                             this,
                             eventId = DiagnosticEventIds.MEDIA_PAUSE_ATTEMPT_FAILED,
@@ -4440,14 +4434,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // Cancellation during this wait must end the protection sequence.
         delay(MEDIA_PAUSE_SETTLE_MS)
         val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
-        Log.i(TAG, "返回桌面诊断：已确认睡眠；当前前台=$lastForegroundPackage；目标应用在前台=$targetAppForeground")
         SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.PROTECTION_EXECUTION_STARTED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("last_foreground_package" to (lastForegroundPackage ?: ""), "target_app_visible" to targetAppForeground))
 
         val homeIntent = Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_HOME)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         val homeHandler = homeIntent.resolveActivity(packageManager)
-        Log.i(TAG, "返回桌面诊断：解析到的默认桌面=$homeHandler")
         SleepMateLog.addStructured(
             this,
             eventId = DiagnosticEventIds.HOME_HANDLER_RESOLVED,
@@ -4487,7 +4479,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 )
                 return
             }
-            Log.i(TAG, "返回桌面诊断：已调用默认桌面跳转且未发生异常")
             SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.HOME_LAUNCH_REQUESTED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("home_component" to homeHandler.flattenToString()))
 
             var attemptedConfirmationQuery = false
@@ -4519,8 +4510,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     latestResumedPackage = latestResumedPackage,
                     homePackage = homeHandler.packageName
                 )
-                val message = "发出HOME请求后${elapsedAfterQueryMs}毫秒（计划检查点=${checkAtMs}毫秒）：识别的可见应用=$lastForegroundPackage；最新恢复页面=${latestResumedPackage ?: "无"}；默认桌面=${homeHandler.packageName}；UsageStats查询成功=$usageQuerySucceeded；HOME请求后新恢复事件=$freshLauncherEvent；已回桌面=$returnedToLauncher；屏幕亮起=$screenInteractive"
-                Log.i(TAG, "返回桌面诊断：$message")
                 SleepMateLog.addStructured(
                     this,
                     eventId = DiagnosticEventIds.HOME_CONFIRMATION_CHECK,
@@ -4543,7 +4532,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e(TAG, "返回桌面诊断：返回桌面尝试失败；仍将检查锁屏条件", e)
             SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.HOME_LAUNCH_FAILED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("exception_class" to e.javaClass.simpleName, "exception_message" to (e.message ?: ""), "lock_check_continues" to true))
         }
 
@@ -4607,7 +4595,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.DEVICE_LOCK_REQUESTED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("lock_now_invoked" to true))
             triggered.set(false)
         } catch (e: Exception) {
-            Log.e(TAG, "返回桌面诊断：设备管理员锁屏失败", e)
             SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.DEVICE_LOCK_FAILED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("exception_class" to e.javaClass.simpleName, "exception_message" to (e.message ?: ""), "reentry_gate_armed" to true))
             triggered.set(false)
             postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this))
