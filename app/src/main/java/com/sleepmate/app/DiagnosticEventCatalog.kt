@@ -112,6 +112,9 @@ internal object DiagnosticEventIds {
     const val WAITING_FOR_FULL_DETECTION_INTERVAL = "waiting_for_full_detection_interval"
     const val SELECTED_APP_REENTERED_DURING_PROTECTION_EXECUTION = "selected_app_reentered_during_protection_execution"
     const val POST_SLEEP_FOREGROUND_WAIT_RELEASED = "post_sleep_foreground_wait_released"
+    const val EXPERIMENT_CAMERA_TASK_CANCELLED = "experiment_camera_task_cancelled"
+    const val EXPERIMENT_CAMERA_WINDOW_FAILED_RETRY = "experiment_camera_window_failed_retry"
+    const val EXPERIMENT_CAMERA_RECOGNITION_STOPPED = "experiment_camera_recognition_stopped"
 }
 
 internal object DiagnosticEventCategories {
@@ -125,6 +128,7 @@ internal object DiagnosticEventCategories {
     const val SLEEP_CONFIRMATION = "sleep_confirmation"
     const val PROTECTION_EXECUTION = "protection_execution"
     const val NOTIFICATION = "notification"
+    const val CAMERA_EXPERIMENT = "camera_experiment"
 }
 
 internal data class DiagnosticEventDefinition(
@@ -210,6 +214,9 @@ internal object DiagnosticEventCatalog {
         DiagnosticEventDefinition(DiagnosticEventIds.BOOT_RESTORE_REQUESTED, DiagnosticEventCategories.LIFECYCLE),
         DiagnosticEventDefinition(DiagnosticEventIds.BOOT_RESTORE_FAILED, DiagnosticEventCategories.LIFECYCLE),
         DiagnosticEventDefinition(DiagnosticEventIds.POST_SLEEP_FOREGROUND_WAIT_RELEASED, DiagnosticEventCategories.DETECTION_SCHEDULE),
+        DiagnosticEventDefinition(DiagnosticEventIds.EXPERIMENT_CAMERA_TASK_CANCELLED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.EXPERIMENT_CAMERA_WINDOW_FAILED_RETRY, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.EXPERIMENT_CAMERA_RECOGNITION_STOPPED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.SELECTED_APP_REENTERED_DURING_PROTECTION_EXECUTION, DiagnosticEventCategories.PROTECTION_EXECUTION),
         DiagnosticEventDefinition(DiagnosticEventIds.WAITING_FOR_FULL_DETECTION_INTERVAL, DiagnosticEventCategories.DETECTION_SCHEDULE),
         DiagnosticEventDefinition(DiagnosticEventIds.AWAKE_CONFIRMED_BY_USER, DiagnosticEventCategories.PROTECTION_EXECUTION),
