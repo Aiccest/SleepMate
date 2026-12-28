@@ -562,4 +562,19 @@
     <string name="diag_log_camera_physical_orientation_listener_registration_failed">Échec de l’enregistrement du listener d’orientation physique : %1$s : %2$s</string>
     <string name="diag_log_camera_startup_timing">Durées de démarrage caméra : réinitialisation du détecteur=%1$d ms ; requête fournisseur jusqu’à disponibilité=%2$d ms ; disponibilité jusqu’au début de l’association=%3$d ms ; association=%4$d ms ; requête jusqu’à association=%5$d ms ; immobilité jusqu’à requête=%6$d ms</string>
     <string name="diag_log_camera_exposure_initialization_failed">Échec de l’initialisation de l’assistance à l’exposition ; utilisation de l’exposition automatique par défaut de CameraX ; la détection ML Kit formelle continue : %1$s : %2$s</string>
+    <string name="diag_log_camera_experiment_bound">Caméra d’expérience associée ; reconnaissance ML Kit partagée et preuves d’éveil actives ; actions de protection désactivées</string>
+    <string name="diag_log_camera_formal_bound">Caméra avant associée ; détection des capacités d’exposition et analyse démarrées ; minuterie maximale de 5 secondes lancée</string>
+    <string name="diag_log_camera_analysis_ended">Analyse caméra terminée ; motif=%1$s ; durée=%2$d ms</string>
+    <string name="diag_log_experiment_camera_session_ended">Session caméra d’expérience #%1$d terminée ; durée=%2$d ms ; preuves partagées de cible et des yeux évaluées ; décision de fenêtre ignorée ; aucune action de protection exécutée</string>
+    <string name="diag_log_camera_window_cancelled">Fenêtre caméra #%1$d annulée : %2$s</string>
+    <string name="diag_log_camera_window_failed">Échec de la fenêtre caméra #%1$d : %2$s : %3$s</string>
+    <string name="diag_log_camera_frame_admission_failed">Échec de l’admission de l’image caméra : %1$s : %2$s</string>
+    <string name="diag_log_camera_success_callback_failed">Échec du traitement du rappel de réussite ML Kit : %1$s : %2$s</string>
+    <string name="diag_log_camera_mlkit_frame_failed">Échec de l’image ML Kit : %1$s : %2$s</string>
+    <string name="diag_log_camera_analyzer_failed_after_submission">Échec de l’analyseur ML Kit après soumission de la tâche : %1$s : %2$s</string>
+    <string name="diag_log_camera_analyzer_failed_before_submission">Échec de l’analyseur ML Kit avant soumission de la tâche : %1$s : %2$s</string>
+    <string name="diag_value_camera_end_reason_experiment">session d’expérience terminée</string>
+    <string name="diag_value_camera_end_reason_awake">éveil confirmé</string>
+    <string name="diag_value_camera_end_reason_sleep">preuve fiable de fermeture bilatérale des yeux</string>
+    <string name="diag_value_camera_end_reason_timeout">expiration de la fenêtre ou protection</string>
 </resources>
