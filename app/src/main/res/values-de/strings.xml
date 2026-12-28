@@ -568,7 +568,7 @@
     <string name="diag_log_experiment_camera_session_ended">Experiment-Kamerasitzung #%1$d beendet; Dauer=%2$d ms; gemeinsame Ziel- und Augennachweise ausgewertet; Fensterentscheidung verworfen; keine Schutzaktionen ausgeführt</string>
     <string name="diag_log_camera_window_cancelled">Kamerafenster #%1$d abgebrochen: %2$s</string>
     <string name="diag_log_camera_window_failed">Kamerafenster #%1$d fehlgeschlagen: %2$s: %3$s</string>
-    <string name="diag_log_camera_frame_admission_failed">Aufnahme eines Kamerabilds fehlgeschlagen: %1$s: %2$s</string>
+    <string name="diag_log_camera_frame_admission_failed">Annahme eines Kameraframes fehlgeschlagen: %1$s: %2$s</string>
     <string name="diag_log_camera_success_callback_failed">Verarbeitung des ML-Kit-Erfolgsrückrufs fehlgeschlagen: %1$s: %2$s</string>
     <string name="diag_log_camera_mlkit_frame_failed">ML-Kit-Frame fehlgeschlagen: %1$s: %2$s</string>
     <string name="diag_log_camera_analyzer_failed_after_submission">ML-Kit-Analyzer nach Aufgabenübermittlung fehlgeschlagen: %1$s: %2$s</string>
