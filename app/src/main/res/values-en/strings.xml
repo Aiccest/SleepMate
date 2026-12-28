@@ -517,4 +517,10 @@
     <string name="diag_arg_y">Y axis</string>
     <string name="diag_arg_z">Z axis</string>
     <string name="diag_arg_running">Service running</string>
+    <string name="diag_event_notification_channel_created">Notification channel created</string>
+    <string name="diag_event_notification_object_built">Notification object built</string>
+    <string name="diag_event_notification_manager_returned">NotificationManager.notify returned</string>
+    <string name="diag_arg_elapsed_ms">Elapsed time (ms)</string>
+    <string name="diag_arg_notify_elapsed_ms">Call duration (ms)</string>
+    <string name="diag_arg_total_elapsed_ms">Total duration (ms)</string>
 </resources>
