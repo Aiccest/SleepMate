@@ -538,4 +538,16 @@
     <string name="diag_event_service_operation_failed">보호 서비스 작업 실패</string>
     <string name="diag_arg_step">단계</string>
     <string name="diag_arg_fallback_minutes">대체 분</string>
+    <string name="diag_log_camera_window_opening">카메라 창 #%1$d 시작; 모드=%2$s; 전면 카메라; 상세 진단=%3$s</string>
+    <string name="diag_log_camera_permission_granted">카메라 권한 허용됨</string>
+    <string name="diag_log_camera_provider_waiting">ProcessCameraProvider 대기 중; 전체 제한 시간=%1$dms, 남은 시간=%2$dms</string>
+    <string name="diag_log_camera_provider_ready">카메라 공급자 준비 완료; 전면 카메라 사용 가능=%1$s</string>
+    <string name="diag_log_camera_window_invalidated_orientation_reset">방향 재설정이 완료되지 않아 카메라 창 #%1$d 무효화</string>
+    <string name="diag_log_camera_orientation_reset_not_submitted">%1$s 회전 후 ML Kit 방향 재설정을 제출하지 못함: 감지기를 사용할 수 없음</string>
+    <string name="diag_log_camera_orientation_reset_timed_out">ML Kit 방향 재설정이 %1$dms 후 시간 초과; 감지기 세션 폐기</string>
+    <string name="diag_log_camera_orientation_reset_reopened">카메라 %1$s 방향 재설정 재개; 창 #%2$d 프레임 허용 재개; 재설정 시간=%3$dms</string>
+    <string name="diag_log_camera_rotation_updated">창 #%2$d에서 카메라 %1$s 방향을 %3$d로 업데이트; ML Kit 방향 및 대상 증거 재설정이 완료될 때까지 프레임 허용 일시 중지</string>
+    <string name="diag_log_camera_binding_front_camera">선택한 수명 주기 소유자에 전면 카메라 연결 중</string>
+    <string name="diag_value_camera_mode_experiment">실험</string>
+    <string name="diag_value_camera_mode_formal">정식 모니터링</string>
 </resources>
