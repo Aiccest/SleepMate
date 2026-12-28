@@ -793,5 +793,5 @@
     <string name="app_language_subtitle">Choose the language used by SleepMate</string>
     <string name="app_language_description">By default, SleepMate follows your system language. If you choose a language manually, the app will use that language.</string>
     <string name="language_follow_system">Follow system</string>
-    <string name="toast_language_save_failed">Couldn't save the app language setting.</string>
+    <string name="toast_language_save_failed">Unable to save the app language setting.</string>
 </resources>
