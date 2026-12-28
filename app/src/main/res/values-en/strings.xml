@@ -498,7 +498,7 @@
     <string name="diag_value_sensor_unregistration_service_destroyed">Protection service destroyed; stop service</string>
     <string name="diag_value_sensor_unregistration_service_cleanup">Perform second cleanup during service destruction; stop service</string>
     <string name="diag_value_experiment_cancel_screen_off">Screen turned off</string>
-    <string name="diag_value_experiment_cancel_protection_takeover">Formal protection took ownership of the camera</string>
+    <string name="diag_value_experiment_cancel_protection_takeover">Regular protection took over the camera</string>
     <string name="diag_value_experiment_cancel_observer_replaced">Experiment page observer replaced by a new page</string>
     <string name="diag_value_experiment_cancel_observer_stopped">Experiment page stopped or unbound</string>
     <string name="diag_experiment_camera_task_cancelled">Experiment camera task cancelled; reason: %1$s</string>
