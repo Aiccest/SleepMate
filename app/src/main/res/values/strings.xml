@@ -694,4 +694,26 @@
     <string name="diag_value_context_service_destroyed">保护服务销毁</string>
     <string name="diag_value_context_service_cleanup">保护服务清理</string>
     <string name="diag_arg_interval_minutes">间隔（分钟）</string>
+    <string name="diag_value_step_retry_previous_analyzer_clear_before_new_window">新检测窗口开始前重试清除旧分析器</string>
+    <string name="diag_value_step_retry_previous_analysis_unbind_before_new_window">新检测窗口开始前重试解除旧分析绑定</string>
+    <string name="diag_value_step_capture_window_exposure_summary">记录本检测窗口的曝光摘要</string>
+    <string name="diag_value_step_close_window_exposure_controller">关闭本检测窗口的曝光控制器</string>
+    <string name="diag_value_step_clear_window_analyzer">清除本检测窗口的分析器</string>
+    <string name="diag_value_step_unbind_window_use_cases">解除本检测窗口的用例绑定</string>
+    <string name="diag_value_step_disable_physical_device_orientation_listener">停用物理设备方向监听器</string>
+    <string name="diag_value_step_unregister_display_rotation_listener">注销显示旋转监听器</string>
+    <string name="diag_value_step_capture_window_exposure_summary_in_finally">在清理阶段记录本检测窗口的曝光摘要</string>
+    <string name="diag_value_step_close_window_exposure_controller_in_finally">在清理阶段关闭本检测窗口的曝光控制器</string>
+    <string name="diag_value_step_clear_window_analyzer_in_finally">在清理阶段清除本检测窗口的分析器</string>
+    <string name="diag_value_step_unbind_window_analysis_in_finally">在清理阶段解除本检测窗口的分析绑定</string>
+    <string name="diag_value_step_flush_experiment_camera_diagnostics">写入实验相机诊断日志缓冲</string>
+    <string name="diag_value_step_shutdown_camera_executor">关闭相机执行器</string>
+    <string name="diag_value_step_release_detector_lease_after_admission_failure">检测任务接纳失败后释放检测器租约</string>
+    <string name="diag_value_step_close_image_proxy_after_admission_failure">检测任务接纳失败后关闭图像代理</string>
+    <string name="diag_value_step_close_exposure_controller_during_service_destroy">服务销毁时关闭曝光控制器</string>
+    <string name="diag_value_step_clear_analyzer_during_service_destroy">服务销毁时清除分析器</string>
+    <string name="diag_value_step_unbind_analysis_during_service_destroy">服务销毁时解除分析绑定</string>
+    <string name="diag_value_step_retry_analyzer_clear_after_lifecycle_destroy">生命周期销毁后重试清除分析器</string>
+    <string name="diag_value_step_retry_analysis_unbind_after_lifecycle_destroy">生命周期销毁后重试解除分析绑定</string>
+    <string name="diag_value_step_verify_analysis_detached_by_destroyed_lifecycle">验证已销毁生命周期是否解除分析绑定</string>
 </resources>
