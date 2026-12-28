@@ -540,4 +540,6 @@
     <string name="app_language_description">기본적으로 시스템 언어를 따릅니다. 언어를 직접 선택하면 SleepMate가 선택한 언어로 표시됩니다.</string>
     <string name="language_follow_system">시스템 설정 따르기</string>
     <string name="toast_language_save_failed">앱 언어 설정을 저장하지 못했습니다.</string>
+    <string name="log_settings_button">로그 설정</string>
+    <string name="close">닫기</string>
 </resources>
