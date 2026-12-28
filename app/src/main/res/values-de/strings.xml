@@ -517,4 +517,10 @@
     <string name="diag_arg_y">Y-Achse</string>
     <string name="diag_arg_z">Z-Achse</string>
     <string name="diag_arg_running">Dienst läuft</string>
+    <string name="diag_event_notification_channel_created">Benachrichtigungskanal erstellt</string>
+    <string name="diag_event_notification_object_built">Benachrichtigungsobjekt erstellt</string>
+    <string name="diag_event_notification_manager_returned">NotificationManager.notify zurückgekehrt</string>
+    <string name="diag_arg_elapsed_ms">Verstrichene Zeit (ms)</string>
+    <string name="diag_arg_notify_elapsed_ms">Aufrufdauer (ms)</string>
+    <string name="diag_arg_total_elapsed_ms">Gesamtdauer (ms)</string>
 </resources>
