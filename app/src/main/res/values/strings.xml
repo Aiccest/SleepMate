@@ -716,4 +716,8 @@
     <string name="diag_value_step_retry_analyzer_clear_after_lifecycle_destroy">生命周期销毁后重试清除分析器</string>
     <string name="diag_value_step_retry_analysis_unbind_after_lifecycle_destroy">生命周期销毁后重试解除分析绑定</string>
     <string name="diag_value_step_verify_analysis_detached_by_destroyed_lifecycle">验证已销毁生命周期是否解除分析绑定</string>
+    <string name="diag_value_camera_decision_reason_no_result">没有获得相机检测结果</string>
+    <string name="diag_value_camera_decision_reason_unknown">原因未知</string>
+    <string name="diag_value_camera_decision_reason_invalid_analysis_window">检测窗口无效</string>
+    <string name="diag_value_camera_decision_reason_eye_state_not_reliably_classified">无法可靠判断眼睛状态</string>
 </resources>
