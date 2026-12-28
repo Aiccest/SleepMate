@@ -631,4 +631,15 @@
     <string name="diag_value_operation_detection_interval_preference_inspect">検出間隔の設定を確認</string>
     <string name="diag_value_operation_detection_interval_previous_value_invalid">前回の検出間隔設定が無効</string>
     <string name="diag_value_operation_detection_interval_preference_commit">検出間隔の設定を確定</string>
+    <string name="diag_value_foreground_reason_refresh_timeout">フォアグラウンド状態の照会がタイムアウト</string>
+    <string name="diag_value_foreground_reason_selected_app_configuration_read_failed">選択したアプリの設定を読み込めませんでした</string>
+    <string name="diag_value_foreground_reason_usage_access_unavailable">使用状況へのアクセス権限を利用できません</string>
+    <string name="diag_value_foreground_reason_usage_events_clock_rollback">システム時刻が戻り、UsageEvents の時系列が中断</string>
+    <string name="diag_value_foreground_reason_usage_events_query_returned_null">UsageEvents の照会結果が null</string>
+    <string name="diag_value_foreground_reason_usage_events_query_timed_out">UsageEvents の照会がタイムアウト</string>
+    <string name="diag_value_foreground_reason_usage_events_query_still_running">UsageEvents の照会がまだ実行中</string>
+    <string name="diag_value_foreground_reason_usage_events_query_failed">UsageEvents の照会または読み取りに失敗</string>
+    <string name="diag_value_foreground_reason_usage_events_query_executor_closed">UsageEvents クエリ実行器が終了</string>
+    <string name="diag_value_reason_reliable_bilateral_closed_eye_evidence">両目の確実な閉眼証拠を取得</string>
+    <string name="diag_value_reason_overlay_prompt_timeout">睡眠確認プロンプトがタイムアウト</string>
 </resources>
