@@ -535,4 +535,6 @@
     <string name="diag_arg_protection_channel_enabled">보호 알림 채널 사용</string>
     <string name="diag_arg_displayed_granted">허용됨으로 표시</string>
     <string name="diag_arg_granted">허용됨</string>
+    <string name="diag_event_service_operation_failed">보호 서비스 작업 실패</string>
+    <string name="diag_arg_step">단계</string>
 </resources>
