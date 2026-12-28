@@ -2845,7 +2845,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             cameraEvent(
                 DiagnosticEventIds.CAMERA_ANALYSIS_ENDED,
                 mapOf(
-                    "end_reason" to endReason,
+                    "camera_end_reason" to endReason,
                     "duration_ms" to windowEndedAtElapsedMs - windowStartedAtElapsedMs
                 ),
                 getString(
