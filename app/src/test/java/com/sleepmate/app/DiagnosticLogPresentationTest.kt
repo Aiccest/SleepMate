@@ -32,6 +32,20 @@ class DiagnosticLogPresentationTest {
     }
 
     @Test
+    fun cameraExperimentFailuresUseStructuredSeverity() {
+        val record = DiagnosticLogRecord(
+            timestampMs = 1L,
+            eventId = DiagnosticEventIds.EXPERIMENT_CAMERA_OPERATION_FAILED,
+            category = DiagnosticEventCategories.CAMERA_EXPERIMENT,
+            severity = "error",
+            rawMessage = null
+        )
+
+        assertTrue(DiagnosticLogPresentation.matchesCategory(record, "errors"))
+        assertFalse(DiagnosticLogPresentation.matchesCategory(record, "runtime"))
+    }
+
+    @Test
     fun failedSensorRegistrationUsesTypedBooleanArgument() {
         val failed = DiagnosticLogRecord(
             timestampMs = 1_798_000_123_456L,
