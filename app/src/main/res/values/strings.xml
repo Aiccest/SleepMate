@@ -720,4 +720,7 @@
     <string name="diag_value_camera_decision_reason_unknown">原因未知</string>
     <string name="diag_value_camera_decision_reason_invalid_analysis_window">检测窗口无效</string>
     <string name="diag_value_camera_decision_reason_eye_state_not_reliably_classified">无法可靠判断眼睛状态</string>
+    <string name="diag_event_experiment_camera_task_cancelled">实验摄像头任务已取消</string>
+    <string name="diag_event_experiment_camera_window_failed_retry">实验摄像头窗口失败，将重试</string>
+    <string name="diag_event_experiment_camera_recognition_stopped">实验摄像头识别已停止</string>
 </resources>
