@@ -755,4 +755,9 @@
     <string name="diag_event_camera_physical_orientation_listener_enabled">Detector de orientación física activado</string>
     <string name="diag_event_camera_physical_orientation_listener_unavailable">Detector de orientación física no disponible</string>
     <string name="diag_arg_rotation">Valor de rotación</string>
+    <string name="diag_event_camera_window_invalidated_orientation_reset">Ventana de cámara invalidada por el restablecimiento de orientación</string>
+    <string name="diag_event_camera_physical_orientation_update_skipped">No se envió la actualización de orientación física</string>
+    <string name="diag_event_camera_experiment_bound">Cámara experimental conectada</string>
+    <string name="diag_event_camera_mlkit_detector_config">Configuración del detector ML Kit</string>
+    <string name="diag_event_camera_exposure_window_summary">Resumen de exposición de la ventana de cámara</string>
 </resources>
