@@ -631,4 +631,15 @@
     <string name="diag_value_operation_detection_interval_preference_inspect">Erkennungsintervalleinstellung prüfen</string>
     <string name="diag_value_operation_detection_interval_previous_value_invalid">Vorherige Erkennungsintervalleinstellung ungültig</string>
     <string name="diag_value_operation_detection_interval_preference_commit">Erkennungsintervalleinstellung übernehmen</string>
+    <string name="diag_value_foreground_reason_refresh_timeout">Abfrage des Vordergrundstatus abgelaufen</string>
+    <string name="diag_value_foreground_reason_selected_app_configuration_read_failed">Konfiguration der ausgewählten App konnte nicht gelesen werden</string>
+    <string name="diag_value_foreground_reason_usage_access_unavailable">Nutzungszugriff nicht verfügbar</string>
+    <string name="diag_value_foreground_reason_usage_events_clock_rollback">Systemuhr zurückgestellt; UsageEvents-Zeitlinie unterbrochen</string>
+    <string name="diag_value_foreground_reason_usage_events_query_returned_null">UsageEvents-Abfrage lieferte null</string>
+    <string name="diag_value_foreground_reason_usage_events_query_timed_out">UsageEvents-Abfrage abgelaufen</string>
+    <string name="diag_value_foreground_reason_usage_events_query_still_running">UsageEvents-Abfrage läuft noch</string>
+    <string name="diag_value_foreground_reason_usage_events_query_failed">UsageEvents-Abfrage oder -Lesen fehlgeschlagen</string>
+    <string name="diag_value_foreground_reason_usage_events_query_executor_closed">UsageEvents-Abfrageausführer ist geschlossen</string>
+    <string name="diag_value_reason_reliable_bilateral_closed_eye_evidence">Zuverlässiger Nachweis beidseitig geschlossener Augen</string>
+    <string name="diag_value_reason_overlay_prompt_timeout">Zeitüberschreitung der Schlafbestätigungsabfrage</string>
 </resources>
