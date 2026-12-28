@@ -1088,16 +1088,17 @@ private fun MonitorAppsScreen(
                     if (query.isNotEmpty()) TextButton(onClick = { query = "" }) { Text(stringResource(R.string.clear)) }
                 }
             )
+            Text(
+                stringResource(R.string.monitor_when_selected_visible),
+                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Row(
                 Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    stringResource(R.string.monitor_when_selected_visible),
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
                 Text(stringResource(R.string.selected_count, selectedPackages.size), style = MaterialTheme.typography.labelLarge)
                 TextButton(
                     onClick = { activity.refreshPermissions(refreshAppList = true) },
