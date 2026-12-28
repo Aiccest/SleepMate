@@ -534,4 +534,5 @@
     <string name="diag_arg_app_notifications_enabled">App notifications enabled</string>
     <string name="diag_arg_protection_channel_enabled">Protection notification channel enabled</string>
     <string name="diag_arg_displayed_granted">Displayed as granted</string>
+    <string name="diag_arg_granted">Granted</string>
 </resources>
