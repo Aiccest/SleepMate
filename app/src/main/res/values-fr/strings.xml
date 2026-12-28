@@ -701,4 +701,8 @@
     <string name="diag_value_step_retry_analyzer_clear_after_lifecycle_destroy">Réessayer de supprimer l’analyseur après la destruction du cycle de vie</string>
     <string name="diag_value_step_retry_analysis_unbind_after_lifecycle_destroy">Réessayer de dissocier l’analyse après la destruction du cycle de vie</string>
     <string name="diag_value_step_verify_analysis_detached_by_destroyed_lifecycle">Vérifier que le cycle de vie détruit a dissocié l’analyse</string>
+    <string name="diag_value_camera_decision_reason_no_result">Aucun résultat de la caméra n’a été obtenu</string>
+    <string name="diag_value_camera_decision_reason_unknown">Cause inconnue</string>
+    <string name="diag_value_camera_decision_reason_invalid_analysis_window">La fenêtre d’analyse n’était pas valide</string>
+    <string name="diag_value_camera_decision_reason_eye_state_not_reliably_classified">L’état des yeux n’a pas pu être classé de manière fiable</string>
 </resources>
