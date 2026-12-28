@@ -538,4 +538,16 @@
     <string name="diag_event_service_operation_failed">Échec d’une opération du service de protection</string>
     <string name="diag_arg_step">Étape</string>
     <string name="diag_arg_fallback_minutes">Minutes de secours</string>
+    <string name="diag_log_camera_window_opening">Fenêtre caméra #%1$d ouverte ; mode=%2$s ; caméra avant ; diagnostics détaillés=%3$s</string>
+    <string name="diag_log_camera_permission_granted">Autorisation de la caméra accordée</string>
+    <string name="diag_log_camera_provider_waiting">En attente de ProcessCameraProvider ; délai total=%1$d ms, restant=%2$d ms</string>
+    <string name="diag_log_camera_provider_ready">Fournisseur de caméra prêt ; caméra avant disponible=%1$s</string>
+    <string name="diag_log_camera_window_invalidated_orientation_reset">Fenêtre caméra #%1$d invalidée, car la réinitialisation de l’orientation n’est pas terminée</string>
+    <string name="diag_log_camera_orientation_reset_not_submitted">Réinitialisation de l’orientation ML Kit après la rotation %1$s non soumise : détecteur indisponible</string>
+    <string name="diag_log_camera_orientation_reset_timed_out">Délai de réinitialisation de l’orientation ML Kit dépassé après %1$d ms ; session du détecteur retirée</string>
+    <string name="diag_log_camera_orientation_reset_reopened">Réinitialisation de l’orientation caméra %1$s rouverte ; admission des images reprise pour la fenêtre #%2$d ; durée=%3$d ms</string>
+    <string name="diag_log_camera_rotation_updated">Orientation caméra %1$s mise à jour vers %3$d pendant la fenêtre #%2$d ; admission des images suspendue jusqu’à la réinitialisation de l’orientation ML Kit et des preuves de cible</string>
+    <string name="diag_log_camera_binding_front_camera">Association de la caméra avant au propriétaire du cycle de vie sélectionné</string>
+    <string name="diag_value_camera_mode_experiment">Expérience</string>
+    <string name="diag_value_camera_mode_formal">Surveillance normale</string>
 </resources>
