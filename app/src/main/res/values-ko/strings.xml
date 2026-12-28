@@ -454,9 +454,9 @@
     <string name="diag_arg_lifecycle_event_count">수명 주기 이벤트 수</string>
     <string name="diag_arg_recent_lifecycle_events">최근 수명 주기 이벤트 샘플</string>
     <string name="diag_value_monitor_reason_unlock">잠금 해제 후 선택한 앱 다시 확인</string>
-    <string name="diag_value_monitor_reason_app_reopened">앱 다시 열기</string>
+    <string name="diag_value_monitor_reason_app_reopened">앱이 다시 열림</string>
     <string name="diag_value_monitor_reason_service_recovery">서비스 복구 또는 앱 선택 변경</string>
-    <string name="diag_value_monitor_reason_task_removed">최근 앱에서 앱 제거</string>
+    <string name="diag_value_monitor_reason_task_removed">최근 앱 목록에서 앱이 제거됨</string>
     <string name="diag_value_monitor_action_restart">포그라운드 모니터링 다시 시작</string>
     <string name="diag_value_monitor_action_start_missing_monitor">누락된 포그라운드 모니터링 시작</string>
     <string name="diag_value_selected_state_foreground">포그라운드</string>
