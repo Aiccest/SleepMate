@@ -1976,9 +1976,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
                 else -> {
                     val reason = when {
-                        result == null -> "no_result:" + (failureReason ?: "unknown")
-                        !result.analysisWindowValid -> "invalid_analysis_window"
-                        else -> "eye_state_not_reliably_classified"
+                        result == null -> getString(R.string.diag_value_camera_decision_reason_no_result) +
+                            ": " + (failureReason ?: getString(R.string.diag_value_camera_decision_reason_unknown))
+                        !result.analysisWindowValid ->
+                            getString(R.string.diag_value_camera_decision_reason_invalid_analysis_window)
+                        else ->
+                            getString(R.string.diag_value_camera_decision_reason_eye_state_not_reliably_classified)
                     }
                     SleepMateLog.record(this@ProtectionService, getString(R.string.diag_log_camera_decision_unresolved, reason))
                     showSleepPrompt()
