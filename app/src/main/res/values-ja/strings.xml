@@ -712,4 +712,20 @@
     <string name="diag_arg_window_id">ウィンドウ ID</string>
     <string name="diag_value_operation_orientation_reset_not_submitted">向きのリセットを送信できませんでした</string>
     <string name="diag_arg_camera_rotation_source">回転元</string>
+    <string name="diag_value_operation_exposure_capture_feedback">露出キャプチャのフィードバック</string>
+    <string name="diag_value_operation_orientation_reset_submission">向きリセットの送信</string>
+    <string name="diag_value_operation_orientation_reset_timeout">向きリセットのタイムアウト</string>
+    <string name="diag_value_operation_orientation_reset">向きのリセット</string>
+    <string name="diag_value_operation_display_rotation_listener_registration">画面回転リスナーの登録</string>
+    <string name="diag_value_operation_physical_orientation_listener_registration">端末の物理的な向きリスナーの登録</string>
+    <string name="diag_value_operation_exposure_initialization">露出制御の初期化</string>
+    <string name="diag_value_operation_camera_window">カメラウィンドウ</string>
+    <string name="diag_value_operation_frame_admission">フレームの受け入れ</string>
+    <string name="diag_value_operation_exposure_busy_frame_sampling">検出器ビジー時の露出フレームサンプリング</string>
+    <string name="diag_value_operation_camera_input_diagnostic">カメラ入力の診断</string>
+    <string name="diag_value_operation_exposure_frame_feedback">露出フレームのフィードバック</string>
+    <string name="diag_value_operation_success_callback">成功コールバック</string>
+    <string name="diag_value_operation_mlkit_frame">ML Kit フレーム処理</string>
+    <string name="diag_value_operation_analyzer_after_submission">タスク送信後のアナライザー処理</string>
+    <string name="diag_value_operation_analyzer_before_submission">タスク送信前のアナライザー処理</string>
 </resources>
