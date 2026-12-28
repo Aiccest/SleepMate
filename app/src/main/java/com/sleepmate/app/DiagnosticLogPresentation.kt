@@ -9,7 +9,7 @@ import java.util.Locale
  * Presentation and filtering rules for both structured and legacy diagnostic records.
  *
  * New records are classified from stable metadata. Text heuristics are retained only
- * for pre-migration records and camera experiment entries not yet migrated to event IDs.
+ * for pre-migration records, including historical plain-text camera experiment entries.
  */
 internal object DiagnosticLogPresentation {
     private val structuredErrorEventIds = setOf(
