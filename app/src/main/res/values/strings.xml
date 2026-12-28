@@ -567,4 +567,14 @@
     <string name="diag_value_camera_mode_formal">正式检测</string>
     <string name="diag_value_camera_rotation_source_display">显示方向</string>
     <string name="diag_value_camera_rotation_source_physical">物理方向</string>
+    <string name="diag_log_camera_orientation_reset_submission_failed">相机 %1$s 旋转后的 ML Kit 方向重置无法提交：%2$s：%3$s</string>
+    <string name="diag_log_camera_orientation_reset_failed">相机 %1$s 旋转后的 ML Kit 方向重置失败；耗时=%2$d 毫秒：%3$s：%4$s</string>
+    <string name="diag_log_camera_display_rotation_update_skipped">相机窗口 #%1$d 的显示方向更新因相机执行器正在关闭而跳过</string>
+    <string name="diag_log_camera_display_rotation_listener_registration_failed">显示方向监听器注册失败；保留绑定时的目标旋转：%1$s：%2$s</string>
+    <string name="diag_log_camera_physical_orientation_update_skipped">相机窗口 #%1$d 的物理方向更新因相机执行器正在关闭而跳过</string>
+    <string name="diag_log_camera_physical_orientation_listener_enabled">已为相机窗口 #%1$d 启用设备物理方向监听器</string>
+    <string name="diag_log_camera_physical_orientation_listener_unavailable">设备物理方向监听器不可用；显示方向监听器仍保持活动</string>
+    <string name="diag_log_camera_physical_orientation_listener_registration_failed">设备物理方向监听器注册失败：%1$s：%2$s</string>
+    <string name="diag_log_camera_startup_timing">相机启动耗时：检测器重置=%1$d 毫秒；提供程序请求至就绪=%2$d 毫秒；就绪至开始绑定=%3$d 毫秒；绑定=%4$d 毫秒；请求至绑定=%5$d 毫秒；静止至请求=%6$d 毫秒</string>
+    <string name="diag_log_camera_exposure_initialization_failed">曝光辅助初始化失败；降级使用 CameraX 默认自动曝光；正式 ML Kit 检测继续：%1$s：%2$s</string>
 </resources>
