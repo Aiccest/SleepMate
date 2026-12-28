@@ -671,9 +671,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // immediate fresh poll by cancelling the active loop.
             if (!restartIfActive) return
             foregroundMonitor.stop()
-            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.FOREGROUND_MONITOR_RECONCILIATION, category = DiagnosticEventCategories.FOREGROUND_MONITOR, message = "", arguments = mapOf("action" to getString(R.string.diag_value_monitor_action_restart), "reason" to reason, "instance_id" to System.identityHashCode(this)))
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.FOREGROUND_MONITOR_RECONCILIATION, category = DiagnosticEventCategories.FOREGROUND_MONITOR, message = "", arguments = mapOf("action" to "restart", "reason" to reason, "instance_id" to System.identityHashCode(this)))
         } else {
-            SleepMateLog.addStructuredCritical(this, eventId = DiagnosticEventIds.FOREGROUND_MONITOR_RECONCILIATION, category = DiagnosticEventCategories.FOREGROUND_MONITOR, message = "", arguments = mapOf("action" to getString(R.string.diag_value_monitor_action_start_missing_monitor), "reason" to reason, "instance_id" to System.identityHashCode(this)))
+            SleepMateLog.addStructuredCritical(this, eventId = DiagnosticEventIds.FOREGROUND_MONITOR_RECONCILIATION, category = DiagnosticEventCategories.FOREGROUND_MONITOR, message = "", arguments = mapOf("action" to "start_missing_monitor", "reason" to reason, "instance_id" to System.identityHashCode(this)))
         }
         startForegroundMonitor()
     }
