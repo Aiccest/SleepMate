@@ -27,7 +27,8 @@ class DiagnosticEventCatalogTest {
             DiagnosticEventCategories.SLEEP_CONFIRMATION,
             DiagnosticEventCategories.PROTECTION_EXECUTION,
             DiagnosticEventCategories.NOTIFICATION,
-            DiagnosticEventCategories.CAMERA_EXPERIMENT
+            DiagnosticEventCategories.CAMERA_EXPERIMENT,
+            DiagnosticEventCategories.EYES
         )
         assertTrue(DiagnosticEventCatalog.definitions.all { it.category in categories })
     }
@@ -65,7 +66,18 @@ class DiagnosticEventCatalogTest {
             DiagnosticEventIds.CAMERA_EXPERIMENT_BOUND,
             DiagnosticEventIds.CAMERA_MLKIT_DETECTOR_CONFIG,
             DiagnosticEventIds.CAMERA_EXPOSURE_WINDOW_SUMMARY,
-            DiagnosticEventIds.CAMERA_EXPOSURE_DIAGNOSTIC
+            DiagnosticEventIds.CAMERA_EXPOSURE_DIAGNOSTIC,
+            DiagnosticEventIds.CAMERA_ANALYZER_STALE_CALLBACK,
+            DiagnosticEventIds.CAMERA_ANALYZER_FRAME_DROPPED,
+            DiagnosticEventIds.CAMERA_ANALYZER_FRAME_REJECTED,
+            DiagnosticEventIds.CAMERA_INPUT_DIAGNOSTIC,
+            DiagnosticEventIds.CAMERA_INPUT_IMAGE_NULL,
+            DiagnosticEventIds.CAMERA_FRAME_ENHANCEMENT,
+            DiagnosticEventIds.MLKIT_FACE_RESULT,
+            DiagnosticEventIds.CAMERA_FACE_BOX,
+            DiagnosticEventIds.CAMERA_UNKNOWN_EYE_CAUSE,
+            DiagnosticEventIds.CAMERA_EYE_FRAME_DIAGNOSTIC,
+            DiagnosticEventIds.CAMERA_EYE_DECISION_EVIDENCE
         )
         assertTrue(DiagnosticEventCatalog.byId.keys.containsAll(expected))
     }
