@@ -398,7 +398,7 @@
     <string name="diag_arg_sensor_registered_at_elapsed_ms">Tempo decorrido no registro do sensor</string>
     <string name="diag_arg_sensor_sample_fresh">A amostra do sensor é recente</string>
     <string name="diag_arg_sleep_prompt_was_showing">O aviso de confirmação do sono estava sendo exibido</string>
-    <string name="diag_arg_still_since_elapsed_ms">Tempo desde o início da imobilidade</string>
+    <string name="diag_arg_still_since_elapsed_ms">Carimbo de tempo do início da imobilidade (tempo decorrido)</string>
     <string name="diag_arg_stillness_continuity_reset">Continuidade da imobilidade redefinida</string>
     <string name="diag_arg_stopped_diagnostic">Diagnóstico do evento STOPPED</string>
     <string name="diag_arg_stopped_event_diagnostic_windows">Janelas de diagnóstico do evento STOPPED</string>
