@@ -701,4 +701,8 @@
     <string name="diag_value_step_retry_analyzer_clear_after_lifecycle_destroy">ライフサイクル破棄後にアナライザーのクリアを再試行</string>
     <string name="diag_value_step_retry_analysis_unbind_after_lifecycle_destroy">ライフサイクル破棄後に分析のバインド解除を再試行</string>
     <string name="diag_value_step_verify_analysis_detached_by_destroyed_lifecycle">破棄されたライフサイクルによって分析のバインドが解除されたか確認</string>
+    <string name="diag_value_camera_decision_reason_no_result">カメラの検出結果がありません</string>
+    <string name="diag_value_camera_decision_reason_unknown">原因不明</string>
+    <string name="diag_value_camera_decision_reason_invalid_analysis_window">解析ウィンドウが無効でした</string>
+    <string name="diag_value_camera_decision_reason_eye_state_not_reliably_classified">目の状態を確実に分類できませんでした</string>
 </resources>
