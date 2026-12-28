@@ -613,4 +613,17 @@
     <string name="diag_value_operation_theme_preference_read">테마 설정 읽기</string>
     <string name="diag_value_operation_theme_preference_save">테마 설정 저장</string>
     <string name="diag_value_operation_theme_preferences_open">테마 설정 열기</string>
+    <string name="diag_value_operation_camera_cleanup_step">Étape de nettoyage de la caméra</string>
+    <string name="diag_value_operation_experiment_camera_protection_state_read">Lire l’état de protection caméra de l’expérience</string>
+    <string name="diag_value_operation_foreground_notification_cleanup">Nettoyer la notification au premier plan</string>
+    <string name="diag_value_operation_mlkit_terminal_waiter_start">Démarrer l’attente de fin de ML Kit</string>
+    <string name="diag_value_operation_mlkit_terminal_waiter_unavailable">Attente de fin de ML Kit indisponible</string>
+    <string name="diag_value_operation_notification_clear_after_stop">Effacer la notification après l’arrêt</string>
+    <string name="diag_value_operation_protection_desired_state_invalid">État de protection souhaité invalide</string>
+    <string name="diag_value_operation_protection_desired_state_read">Lire l’état de protection souhaité</string>
+    <string name="diag_value_operation_protection_desired_state_write">Écrire l’état de protection souhaité</string>
+    <string name="diag_value_operation_service_instance_diagnostics">Diagnostic de l’instance du service</string>
+    <string name="diag_value_reason_activity_created">Activity créée</string>
+    <string name="diag_value_selected_foreground_state_UNKNOWN">Inconnu</string>
+    <string name="diag_value_overlay_style_deep_graphite">Graphite profond</string>
 </resources>
