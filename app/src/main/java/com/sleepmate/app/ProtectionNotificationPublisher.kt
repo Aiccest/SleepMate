@@ -17,8 +17,6 @@ import androidx.core.app.NotificationCompat
  * remain owned by ProtectionService. This class does not keep notification state.
  */
 internal object ProtectionNotificationPublisher {
-    private const val TAG = "SleepMate"
-
     fun createChannel(context: Context, channelId: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
