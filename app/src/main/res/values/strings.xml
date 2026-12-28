@@ -770,4 +770,9 @@
     <string name="diag_event_camera_physical_orientation_listener_enabled">物理方向监听已启用</string>
     <string name="diag_event_camera_physical_orientation_listener_unavailable">设备不支持物理方向监听</string>
     <string name="diag_arg_rotation">旋转方向值</string>
+    <string name="diag_event_camera_window_invalidated_orientation_reset">方向重置导致摄像头窗口失效</string>
+    <string name="diag_event_camera_physical_orientation_update_skipped">物理方向更新任务未提交</string>
+    <string name="diag_event_camera_experiment_bound">实验摄像头已绑定</string>
+    <string name="diag_event_camera_mlkit_detector_config">ML Kit 检测器配置</string>
+    <string name="diag_event_camera_exposure_window_summary">摄像头窗口曝光摘要</string>
 </resources>
