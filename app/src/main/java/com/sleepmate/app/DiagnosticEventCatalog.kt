@@ -116,6 +116,15 @@ internal object DiagnosticEventIds {
     const val EXPERIMENT_CAMERA_WINDOW_FAILED_RETRY = "experiment_camera_window_failed_retry"
     const val EXPERIMENT_CAMERA_RECOGNITION_STOPPED = "experiment_camera_recognition_stopped"
     const val EXPERIMENT_CAMERA_OPERATION_FAILED = "experiment_camera_operation_failed"
+    const val CAMERA_WINDOW_OPENING = "camera_window_opening"
+    const val CAMERA_PERMISSION_CONFIRMED = "camera_permission_confirmed"
+    const val CAMERA_PROVIDER_WAITING = "camera_provider_waiting"
+    const val CAMERA_PROVIDER_READY = "camera_provider_ready"
+    const val CAMERA_BINDING_FRONT_CAMERA = "camera_binding_front_camera"
+    const val CAMERA_STARTUP_TIMING = "camera_startup_timing"
+    const val CAMERA_ANALYSIS_ENDED = "camera_analysis_ended"
+    const val EXPERIMENT_CAMERA_SESSION_ENDED = "experiment_camera_session_ended"
+    const val CAMERA_WINDOW_CANCELLED = "camera_window_cancelled"
 }
 
 internal object DiagnosticEventCategories {
@@ -219,6 +228,15 @@ internal object DiagnosticEventCatalog {
         DiagnosticEventDefinition(DiagnosticEventIds.EXPERIMENT_CAMERA_WINDOW_FAILED_RETRY, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.EXPERIMENT_CAMERA_RECOGNITION_STOPPED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.EXPERIMENT_CAMERA_OPERATION_FAILED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_WINDOW_OPENING, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_PERMISSION_CONFIRMED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_PROVIDER_WAITING, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_PROVIDER_READY, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_BINDING_FRONT_CAMERA, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_STARTUP_TIMING, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_ANALYSIS_ENDED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.EXPERIMENT_CAMERA_SESSION_ENDED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_WINDOW_CANCELLED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.SELECTED_APP_REENTERED_DURING_PROTECTION_EXECUTION, DiagnosticEventCategories.PROTECTION_EXECUTION),
         DiagnosticEventDefinition(DiagnosticEventIds.WAITING_FOR_FULL_DETECTION_INTERVAL, DiagnosticEventCategories.DETECTION_SCHEDULE),
         DiagnosticEventDefinition(DiagnosticEventIds.AWAKE_CONFIRMED_BY_USER, DiagnosticEventCategories.PROTECTION_EXECUTION),
