@@ -219,7 +219,7 @@
     <string name="diag_event_foreground_monitor_failed">Échec de la surveillance au premier plan</string>
     <string name="diag_event_foreground_monitor_started">Surveillance au premier plan démarrée</string>
     <string name="diag_event_screen_turned_off">Écran éteint</string>
-    <string name="diag_event_screen_off_detection_paused">Détection en pause écran éteint</string>
+    <string name="diag_event_screen_off_detection_paused">Détection mise en pause lorsque l’écran est éteint</string>
     <string name="diag_event_screen_turned_on">Écran allumé</string>
     <string name="diag_event_usage_events_query_returned_null">La requête des événements d’utilisation a renvoyé null</string>
     <string name="diag_event_usage_events_query_timed_out">Délai d’attente dépassé pour les événements d’utilisation</string>
