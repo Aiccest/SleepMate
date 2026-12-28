@@ -122,20 +122,26 @@ class DiagnosticLogPresentationTest {
         val lines = DiagnosticLogPresentation.formatArgumentLines(
             arguments = mapOf(
                 "operation" to DiagnosticLogValue.Text("selected_app_configuration_read"),
+                "reason" to DiagnosticLogValue.Text("overlay_prompt_timeout"),
                 "unknown_operation" to DiagnosticLogValue.Text("future_operation")
             ),
             labels = mapOf(
                 "operation" to "Operation",
+                "reason" to "Reason",
                 "unknown_operation" to "Unknown operation"
             ),
             yesLabel = "Yes",
             noLabel = "No",
             nullLabel = "Null",
-            valueLabels = mapOf(("operation" to "selected_app_configuration_read") to "Read selected-app configuration")
+            valueLabels = mapOf(
+                ("operation" to "selected_app_configuration_read") to "Read selected-app configuration",
+                ("reason" to "overlay_prompt_timeout") to "Sleep-confirmation prompt timed out"
+            )
         )
         assertEquals(
             listOf(
                 "Operation: Read selected-app configuration",
+                "Reason: Sleep-confirmation prompt timed out",
                 "Unknown operation: future_operation"
             ),
             lines
