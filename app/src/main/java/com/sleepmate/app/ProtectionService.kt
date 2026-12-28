@@ -1575,11 +1575,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     eventId = DiagnosticEventIds.MOTION_SENSOR_UNREGISTRATION_SKIPPED,
                     category = DiagnosticEventCategories.MOTION_SENSOR,
                     message = "",
-                    arguments = mapOf(
-                        "context" to context,
-                        "was_registered" to false,
-                        "interval_minutes" to intervalMinutes
-                    )
+                    arguments = buildMap {
+                        put("context", context)
+                        put("was_registered", false)
+                        intervalMinutes?.let { put("interval_minutes", it) }
+                    }
                 )
             } catch (_: Exception) {
                 // A missing listener requires no teardown; logging is best-effort.
@@ -1611,13 +1611,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 eventId = DiagnosticEventIds.MOTION_SENSOR_UNREGISTRATION_RESULT,
                 category = DiagnosticEventCategories.MOTION_SENSOR,
                 message = "",
-                arguments = mapOf(
-                    "context" to context,
-                    "was_registered" to true,
-                    "interval_minutes" to intervalMinutes,
-                    "unregister_succeeded" to unregisterSucceeded,
-                    "registration_duration_ms" to registeredDurationMs
-                )
+                arguments = buildMap {
+                    put("context", context)
+                    put("was_registered", true)
+                    intervalMinutes?.let { put("interval_minutes", it) }
+                    put("unregister_succeeded", unregisterSucceeded)
+                    put("registration_duration_ms", registeredDurationMs)
+                }
             )
         } catch (_: Exception) {
             // Teardown state must not depend on diagnostic persistence.
