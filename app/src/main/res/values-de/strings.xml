@@ -600,7 +600,7 @@
     <string name="diag_value_operation_notification_permission_result">Ergebnis der Benachrichtigungsberechtigung</string>
     <string name="diag_value_operation_notification_settings_entry">Benachrichtigungseinstellungen öffnen</string>
     <string name="diag_value_operation_notification_state_query">Benachrichtigungsstatus abfragen</string>
-    <string name="diag_value_operation_permission_snapshot">Berechtigungsstatus</string>
+    <string name="diag_value_operation_permission_snapshot">Momentaufnahme des Berechtigungsstatus</string>
     <string name="diag_value_operation_protection_recovery">Schlafschutz wiederherstellen</string>
     <string name="diag_value_operation_protection_service_start">Schutzdienst starten</string>
     <string name="diag_value_operation_protection_service_stop">Schutzdienst stoppen</string>
@@ -633,7 +633,7 @@
     <string name="diag_value_operation_detection_interval_preference_commit">Erkennungsintervalleinstellung übernehmen</string>
     <string name="diag_value_foreground_reason_refresh_timeout">Abfrage des Vordergrundstatus abgelaufen</string>
     <string name="diag_value_foreground_reason_selected_app_configuration_read_failed">Konfiguration der ausgewählten App konnte nicht gelesen werden</string>
-    <string name="diag_value_foreground_reason_usage_access_unavailable">Nutzungszugriff nicht verfügbar</string>
+    <string name="diag_value_foreground_reason_usage_access_unavailable">Berechtigung für den Zugriff auf Nutzungsdaten nicht verfügbar</string>
     <string name="diag_value_foreground_reason_usage_events_clock_rollback">Systemuhr zurückgestellt; UsageEvents-Zeitlinie unterbrochen</string>
     <string name="diag_value_foreground_reason_usage_events_query_returned_null">UsageEvents-Abfrage lieferte null</string>
     <string name="diag_value_foreground_reason_usage_events_query_timed_out">UsageEvents-Abfrage abgelaufen</string>
