@@ -398,7 +398,7 @@
     <string name="diag_arg_sensor_registered_at_elapsed_ms">Sensor registration elapsed time</string>
     <string name="diag_arg_sensor_sample_fresh">Sensor sample is fresh</string>
     <string name="diag_arg_sleep_prompt_was_showing">Sleep prompt was showing</string>
-    <string name="diag_arg_still_since_elapsed_ms">Still since elapsed time</string>
+    <string name="diag_arg_still_since_elapsed_ms">Stillness start timestamp (elapsed realtime)</string>
     <string name="diag_arg_stillness_continuity_reset">Stillness continuity reset</string>
     <string name="diag_arg_stopped_diagnostic">STOPPED event diagnostics</string>
     <string name="diag_arg_stopped_event_diagnostic_windows">STOPPED event diagnostic windows</string>
