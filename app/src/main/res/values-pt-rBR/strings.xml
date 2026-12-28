@@ -662,4 +662,21 @@
     <string name="diag_value_action_restart">Reiniciar o monitor em primeiro plano</string>
     <string name="diag_value_action_start_missing_monitor">Iniciar o monitor em primeiro plano ausente</string>
     <string name="diag_arg_detail">Detalhes adicionais</string>
+    <string name="diag_value_context_screen_off">Tela desligada</string>
+    <string name="diag_value_context_foreground_unknown">Estado em primeiro plano do aplicativo selecionado desconhecido</string>
+    <string name="diag_value_context_selected_app_left">O aplicativo selecionado saiu do primeiro plano</string>
+    <string name="diag_value_context_replace_listener">Substituição do listener do sensor</string>
+    <string name="diag_value_context_keyguard_locked">Dispositivo bloqueado</string>
+    <string name="diag_value_context_phone_activity">Atividade do telefone detectada</string>
+    <string name="diag_value_context_camera_finished">Verificação da câmera concluída</string>
+    <string name="diag_value_context_interval_incomplete">O intervalo de espera ainda não terminou</string>
+    <string name="diag_value_context_sample_invalid">Amostra do sensor inválida</string>
+    <string name="diag_value_context_overlay_permission">Permissão de sobreposição ausente</string>
+    <string name="diag_value_context_user_awake">O usuário confirmou que continua acordado</string>
+    <string name="diag_value_context_overlay_failed">Falha na sobreposição de confirmação do sono</string>
+    <string name="diag_value_context_overlay_shown">Sobreposição de confirmação do sono exibida</string>
+    <string name="diag_value_context_sleep_confirmed">Sono confirmado</string>
+    <string name="diag_value_context_service_destroyed">Serviço de proteção destruído</string>
+    <string name="diag_value_context_service_cleanup">Limpeza do serviço de proteção</string>
+    <string name="diag_arg_interval_minutes">Intervalo (minutos)</string>
 </resources>
