@@ -737,4 +737,16 @@
     <string name="diag_event_camera_analysis_ended">Kamera-Analysefenster beendet</string>
     <string name="diag_event_experiment_camera_session_ended">Kamera-Testsitzung beendet</string>
     <string name="diag_event_camera_window_cancelled">Kamerafenster abgebrochen</string>
+    <string name="diag_arg_camera_mode">Kameramodus</string>
+    <string name="diag_arg_verbose_enabled">Ausführliche Diagnose aktiviert</string>
+    <string name="diag_arg_remaining_ms">Verbleibend (ms)</string>
+    <string name="diag_arg_front_camera_available">Frontkamera verfügbar</string>
+    <string name="diag_arg_detector_reset_ms">Detektor zurücksetzen (ms)</string>
+    <string name="diag_arg_provider_wait_ms">Wartezeit auf Anbieter (ms)</string>
+    <string name="diag_arg_bind_wait_ms">Wartezeit vor Verbindung (ms)</string>
+    <string name="diag_arg_bind_duration_ms">Verbindungsdauer (ms)</string>
+    <string name="diag_arg_startup_total_ms">Gesamter Start (ms)</string>
+    <string name="diag_arg_still_delay_ms">Wartezeit auf Ruhe (ms)</string>
+    <string name="diag_arg_duration_ms">Dauer (ms)</string>
+    <string name="diag_arg_end_reason">Endgrund</string>
 </resources>
