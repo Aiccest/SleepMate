@@ -3,7 +3,6 @@ package com.sleepmate.app
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.util.Log
 
 class ProtectionBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
@@ -44,7 +43,6 @@ class ProtectionBootReceiver : BroadcastReceiver() {
                 )
             )
             ProtectionService.notifyRecoveryRequired(context, ProtectionNotice.RecoveryReason.OPEN_APP_TO_RECOVER)
-            Log.w("SleepMate", "$reason recovery deferred: ${e.javaClass.simpleName}: ${e.message}", e)
         }
     }
 }
