@@ -247,7 +247,7 @@
     <string name="diag_event_media_pause_dispatch_failed">メディア一時停止要求の送信に失敗</string>
     <string name="log_original_detail">元の詳細</string>
     <string name="diag_event_foreground_monitor_heartbeat">フォアグラウンド監視の稼働確認</string>
-    <string name="diag_event_foreground_monitor_not_started_screen_off">画面がオフのため前景監視を開始せず</string>
+    <string name="diag_event_foreground_monitor_not_started_screen_off">画面がオフのためフォアグラウンド監視を開始せず</string>
     <string name="diag_event_service_instance_created">保護サービスのインスタンスを作成</string>
     <string name="diag_event_service_start_command_received">サービス起動コマンドを受信</string>
     <string name="diag_event_usage_events_query_worker_recovered">停止しないクエリスレッドを隔離して復旧</string>
@@ -406,7 +406,7 @@
     <string name="diag_arg_vector_delta">ベクトルの変化量</string>
     <string name="diag_arg_visible_activity_keys">表示中のActivityキー</string>
     <string name="diag_arg_visible_package">表示中のパッケージ</string>
-    <string name="diag_event_post_sleep_foreground_wait_released">睡眠処理後の前景待機条件を解除。設定した間隔後に検出を再開</string>
+    <string name="diag_event_post_sleep_foreground_wait_released">睡眠処理後のフォアグラウンド待機条件を解除。設定した間隔後に検出を再開</string>
     <string name="diag_event_selected_app_reentered_during_protection_execution">保護処理の実行中に選択したアプリが再び前面に表示されました。現在の処理はリセットされていません</string>
     <string name="diag_event_waiting_for_full_detection_interval">検出間隔全体が経過するまで待機中</string>
     <string name="diag_event_awake_confirmed_by_user">ユーザーが起きていることを確認しました。この回の睡眠保護はキャンセルされました</string>
@@ -416,7 +416,7 @@
     <string name="diag_arg_notice_text">通知の内容</string>
     <string name="diag_event_service_instance_previous_record_found">前回のサービスインスタンス記録を検出</string>
     <string name="diag_event_service_start_rejected_protection_disabled">保護が無効のため、サービスの起動を拒否</string>
-    <string name="diag_event_foreground_monitor_stop_requested">前景アプリ監視ループの停止または一時停止を要求</string>
+    <string name="diag_event_foreground_monitor_stop_requested">フォアグラウンドアプリ監視ループの停止または一時停止を要求</string>
     <string name="diag_event_post_sleep_detection_paused_awaiting_reentry">睡眠処理後も検出を一時停止中。選択したアプリが表示範囲外になるのを待機</string>
     <string name="diag_event_service_foreground_promotion_failed">保護サービスをフォアグラウンドに移行できませんでした</string>
     <string name="diag_event_recovery_notice_requested">保護の復旧通知を要求</string>
