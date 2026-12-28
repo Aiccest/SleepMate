@@ -135,6 +135,7 @@ internal object DiagnosticEventIds {
     const val CAMERA_EXPERIMENT_BOUND = "camera_experiment_bound"
     const val CAMERA_MLKIT_DETECTOR_CONFIG = "camera_mlkit_detector_config"
     const val CAMERA_EXPOSURE_WINDOW_SUMMARY = "camera_exposure_window_summary"
+    const val CAMERA_EXPOSURE_DIAGNOSTIC = "camera_exposure_diagnostic"
 }
 
 internal object DiagnosticEventCategories {
@@ -257,6 +258,7 @@ internal object DiagnosticEventCatalog {
         DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_EXPERIMENT_BOUND, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_MLKIT_DETECTOR_CONFIG, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_EXPOSURE_WINDOW_SUMMARY, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_EXPOSURE_DIAGNOSTIC, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.SELECTED_APP_REENTERED_DURING_PROTECTION_EXECUTION, DiagnosticEventCategories.PROTECTION_EXECUTION),
         DiagnosticEventDefinition(DiagnosticEventIds.WAITING_FOR_FULL_DETECTION_INTERVAL, DiagnosticEventCategories.DETECTION_SCHEDULE),
         DiagnosticEventDefinition(DiagnosticEventIds.AWAKE_CONFIRMED_BY_USER, DiagnosticEventCategories.PROTECTION_EXECUTION),
