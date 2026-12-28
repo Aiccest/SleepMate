@@ -466,7 +466,7 @@
     <string name="diag_value_none_or_unknown">Ninguno/desconocido</string>
     <string name="diag_value_selected_app_snapshot">%1$s (%2$s)</string>
     <string name="diag_value_foreground_reason_monitor_loop_failed">Error en el ciclo de supervisión en primer plano: %1$s</string>
-    <string name="diag_value_foreground_reason_unlock_recheck">Volver a comprobar el estado de las aplicaciones seleccionadas tras desbloquear el dispositivo</string>
+    <string name="diag_value_foreground_reason_unlock_recheck">Volver a comprobar el estado de la aplicación seleccionada tras desbloquear el dispositivo</string>
     <string name="diag_value_foreground_reason_device_locked">El dispositivo sigue bloqueado</string>
     <string name="diag_value_foreground_reason_history_retry_wait">La recuperación del historial en primer plano sigue dentro del intervalo de reintento</string>
     <string name="diag_value_foreground_reason_history_no_active_page">No hay ninguna Activity activa confirmable tras reproducir el historial en primer plano</string>
