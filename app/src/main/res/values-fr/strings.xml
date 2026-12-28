@@ -613,4 +613,17 @@
     <string name="diag_value_operation_theme_preference_read">Lire la préférence de thème</string>
     <string name="diag_value_operation_theme_preference_save">Enregistrer la préférence de thème</string>
     <string name="diag_value_operation_theme_preferences_open">Ouvrir les préférences de thème</string>
+    <string name="diag_value_operation_camera_cleanup_step">Kamerasäuberungsschritt</string>
+    <string name="diag_value_operation_experiment_camera_protection_state_read">Kameraschutzstatus des Experiments lesen</string>
+    <string name="diag_value_operation_foreground_notification_cleanup">Vordergrundbenachrichtigung bereinigen</string>
+    <string name="diag_value_operation_mlkit_terminal_waiter_start">ML-Kit-Abschlusswarter starten</string>
+    <string name="diag_value_operation_mlkit_terminal_waiter_unavailable">ML-Kit-Abschlusswarter nicht verfügbar</string>
+    <string name="diag_value_operation_notification_clear_after_stop">Benachrichtigung nach dem Stoppen löschen</string>
+    <string name="diag_value_operation_protection_desired_state_invalid">Gewünschter Schutzzustand ungültig</string>
+    <string name="diag_value_operation_protection_desired_state_read">Gewünschten Schutzzustand lesen</string>
+    <string name="diag_value_operation_protection_desired_state_write">Gewünschten Schutzzustand schreiben</string>
+    <string name="diag_value_operation_service_instance_diagnostics">Diagnose der Dienstinstanz</string>
+    <string name="diag_value_reason_activity_created">Activity erstellt</string>
+    <string name="diag_value_selected_foreground_state_UNKNOWN">Unbekannt</string>
+    <string name="diag_value_overlay_style_deep_graphite">Tiefes Graphitgrau</string>
 </resources>
