@@ -279,7 +279,7 @@
     <string name="diag_event_protection_execution_cancelled_before_media_pause">Protección cancelada antes de pausar el contenido</string>
     <string name="diag_event_sleep_confirmation_ignored_execution_finishing">Confirmación ignorada: la ejecución está finalizando</string>
     <string name="diag_event_home_handler_resolved">Se identificó la aplicación de inicio predeterminada</string>
-    <string name="diag_event_home_launch_cancelled_before_request">Inicio de la pantalla principal cancelado antes de la solicitud</string>
+    <string name="diag_event_home_launch_cancelled_before_request">Se canceló el regreso a la pantalla de inicio antes de enviar la solicitud</string>
     <string name="diag_event_home_confirmation_check">Comprobando si se volvió a la pantalla principal</string>
     <string name="diag_event_home_not_confirmed_lock_check_continues">No se confirmó el regreso a la pantalla de inicio; continúa la comprobación del bloqueo</string>
     <string name="diag_event_device_lock_cancelled_before_request">Bloqueo cancelado antes de la solicitud</string>
