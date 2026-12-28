@@ -728,4 +728,13 @@
     <string name="diag_value_operation_mlkit_frame">ML Kit フレーム処理</string>
     <string name="diag_value_operation_analyzer_after_submission">タスク送信後のアナライザー処理</string>
     <string name="diag_value_operation_analyzer_before_submission">タスク送信前のアナライザー処理</string>
+    <string name="diag_event_camera_window_opening">カメラ分析ウィンドウを開始しました</string>
+    <string name="diag_event_camera_permission_confirmed">カメラ権限を確認しました</string>
+    <string name="diag_event_camera_provider_waiting">カメラプロバイダーを待機中</string>
+    <string name="diag_event_camera_provider_ready">カメラプロバイダーの準備完了</string>
+    <string name="diag_event_camera_binding_front_camera">前面カメラを接続中</string>
+    <string name="diag_event_camera_startup_timing">カメラ起動時間</string>
+    <string name="diag_event_camera_analysis_ended">カメラ分析ウィンドウが終了しました</string>
+    <string name="diag_event_experiment_camera_session_ended">実験カメラセッションが終了しました</string>
+    <string name="diag_event_camera_window_cancelled">カメラウィンドウをキャンセルしました</string>
 </resources>
