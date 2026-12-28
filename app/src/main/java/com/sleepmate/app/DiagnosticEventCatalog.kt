@@ -91,6 +91,7 @@ internal object DiagnosticEventIds {
     const val NOTIFICATION_MANAGER_RETURNED = "notification_manager_returned"
     const val MAIN_ACTIVITY_OPERATION_FAILED = "main_activity_operation_failed"
     const val MAIN_ACTIVITY_STATE_SNAPSHOT = "main_activity_state_snapshot"
+    const val SERVICE_OPERATION_FAILED = "service_operation_failed"
     const val SERVICE_INSTANCE_PREVIOUS_RECORD_FOUND = "service_instance_previous_record_found"
     const val SERVICE_START_REJECTED_PROTECTION_DISABLED = "service_start_rejected_protection_disabled"
     const val FOREGROUND_MONITOR_STOP_REQUESTED = "foreground_monitor_stop_requested"
@@ -219,7 +220,8 @@ internal object DiagnosticEventCatalog {
         DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_OBJECT_BUILT, DiagnosticEventCategories.NOTIFICATION)
         DiagnosticEventDefinition(DiagnosticEventIds.NOTIFICATION_MANAGER_RETURNED, DiagnosticEventCategories.NOTIFICATION)
         DiagnosticEventDefinition(DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, DiagnosticEventCategories.LIFECYCLE),
-        DiagnosticEventDefinition(DiagnosticEventIds.MAIN_ACTIVITY_STATE_SNAPSHOT, DiagnosticEventCategories.LIFECYCLE)
+        DiagnosticEventDefinition(DiagnosticEventIds.MAIN_ACTIVITY_STATE_SNAPSHOT, DiagnosticEventCategories.LIFECYCLE),
+        DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_OPERATION_FAILED, DiagnosticEventCategories.LIFECYCLE)
         DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_INSTANCE_PREVIOUS_RECORD_FOUND, DiagnosticEventCategories.LIFECYCLE),
         DiagnosticEventDefinition(DiagnosticEventIds.SERVICE_START_REJECTED_PROTECTION_DISABLED, DiagnosticEventCategories.LIFECYCLE),
         DiagnosticEventDefinition(DiagnosticEventIds.FOREGROUND_MONITOR_STOP_REQUESTED, DiagnosticEventCategories.FOREGROUND_MONITOR),
