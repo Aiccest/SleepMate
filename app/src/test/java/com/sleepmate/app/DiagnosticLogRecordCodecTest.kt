@@ -112,7 +112,7 @@ class DiagnosticLogRecordCodecTest {
             eventId = "foreground_changed",
             category = "runtime",
             severity = "warning",
-            arguments = mapOf("state" to "visible"),
+            arguments = mapOf("state" to DiagnosticLogValue.Text("visible")),
             rawMessage = "foreground state changed",
             persistenceId = "stable-id"
         )
