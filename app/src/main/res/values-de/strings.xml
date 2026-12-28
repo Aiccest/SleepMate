@@ -550,4 +550,6 @@
     <string name="diag_log_camera_binding_front_camera">Frontkamera wird an den ausgewählten Lifecycle-Eigentümer gebunden</string>
     <string name="diag_value_camera_mode_experiment">Experiment</string>
     <string name="diag_value_camera_mode_formal">Reguläre Überwachung</string>
+    <string name="diag_value_camera_rotation_source_display">Displaydrehung</string>
+    <string name="diag_value_camera_rotation_source_physical">physische Geräteausrichtung</string>
 </resources>
