@@ -535,4 +535,6 @@
     <string name="diag_arg_protection_channel_enabled">Benachrichtigungskanal für Schutz aktiviert</string>
     <string name="diag_arg_displayed_granted">Als gewährt angezeigt</string>
     <string name="diag_arg_granted">Gewährt</string>
+    <string name="diag_event_service_operation_failed">Fehler bei einer Schutzdienstoperation</string>
+    <string name="diag_arg_step">Schritt</string>
 </resources>
