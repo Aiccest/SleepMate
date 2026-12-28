@@ -591,4 +591,26 @@
     <string name="diag_log_camera_exposure_window_summary">Camera exposure window summary: %1$s</string>
     <string name="diag_log_camera_frame_enhancement">Frame enhancement: window=%1$d; frame=%2$d; diagnostic=%3$s; mode=%4$s; preparation=%5$s ms; sampling=%6$s ms; Gamma/CLAHE=%7$s ms; NV21 packing=%8$s ms</string>
     <string name="diag_value_unavailable">Unavailable</string>
+    <string name="diag_value_operation_camera_permission_result">Camera permission result</string>
+    <string name="diag_value_operation_detection_interval_preference_save">Save detection interval preference</string>
+    <string name="diag_value_operation_launchable_app_loading">Load launchable apps</string>
+    <string name="diag_value_operation_notification_availability_changed">Notification availability changed</string>
+    <string name="diag_value_operation_notification_channel_query">Query notification channel</string>
+    <string name="diag_value_operation_notification_permission_request">Request notification permission</string>
+    <string name="diag_value_operation_notification_permission_result">Notification permission result</string>
+    <string name="diag_value_operation_notification_settings_entry">Enter notification settings</string>
+    <string name="diag_value_operation_notification_state_query">Query notification state</string>
+    <string name="diag_value_operation_permission_snapshot">Permission state snapshot</string>
+    <string name="diag_value_operation_protection_recovery">Restore sleep protection</string>
+    <string name="diag_value_operation_protection_service_start">Start protection service</string>
+    <string name="diag_value_operation_protection_service_stop">Stop protection service</string>
+    <string name="diag_value_operation_selected_app_change_notification">Notify selected-app change</string>
+    <string name="diag_value_operation_selected_app_configuration_read">Read selected-app configuration</string>
+    <string name="diag_value_operation_selected_app_configuration_save">Save selected-app configuration</string>
+    <string name="diag_value_operation_theme_preference_commit">Commit theme preference</string>
+    <string name="diag_value_operation_theme_preference_inspect">Inspect theme preference</string>
+    <string name="diag_value_operation_theme_preference_invalid">Invalid theme preference</string>
+    <string name="diag_value_operation_theme_preference_read">Read theme preference</string>
+    <string name="diag_value_operation_theme_preference_save">Save theme preference</string>
+    <string name="diag_value_operation_theme_preferences_open">Open theme preferences</string>
 </resources>
