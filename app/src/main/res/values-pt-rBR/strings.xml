@@ -705,4 +705,7 @@
     <string name="diag_value_camera_decision_reason_unknown">Motivo desconhecido</string>
     <string name="diag_value_camera_decision_reason_invalid_analysis_window">A janela de análise era inválida</string>
     <string name="diag_value_camera_decision_reason_eye_state_not_reliably_classified">Não foi possível classificar o estado dos olhos com confiabilidade</string>
+    <string name="diag_event_experiment_camera_task_cancelled">Tarefa da câmera experimental cancelada</string>
+    <string name="diag_event_experiment_camera_window_failed_retry">Falha na janela da câmera experimental; tentando novamente</string>
+    <string name="diag_event_experiment_camera_recognition_stopped">Reconhecimento da câmera experimental interrompido</string>
 </resources>
