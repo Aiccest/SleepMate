@@ -773,4 +773,8 @@
     <string name="diag_event_camera_unknown_eye_cause">Cause inconnue de l’état des yeux</string>
     <string name="diag_event_camera_eye_frame_diagnostic">Diagnostic de l’image des yeux</string>
     <string name="diag_event_camera_eye_decision_evidence">Éléments de décision sur l’état des yeux</string>
+    <string name="diag_arg_active_window_id">ID de la fenêtre active</string>
+    <string name="diag_arg_stale_callback_count">Nombre de rappels obsolètes</string>
+    <string name="diag_arg_frame_entry_count">Nombre d’entrées d’image</string>
+    <string name="diag_arg_drop_reason">Motif du rejet</string>
 </resources>
