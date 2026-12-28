@@ -562,4 +562,19 @@
     <string name="diag_log_camera_physical_orientation_listener_registration_failed">Registrierung des Listeners für physische Geräteausrichtung fehlgeschlagen: %1$s: %2$s</string>
     <string name="diag_log_camera_startup_timing">Kamerastartzeiten: Detektor-Reset=%1$d ms; Provider-Anforderung bis bereit=%2$d ms; bereit bis Bindungsstart=%3$d ms; Bindung=%4$d ms; Anforderung bis Bindung=%5$d ms; Stillstand bis Anforderung=%6$d ms</string>
     <string name="diag_log_camera_exposure_initialization_failed">Initialisierung der Belichtungshilfe fehlgeschlagen; CameraX-Standardautomatik wird verwendet; formale ML-Kit-Erkennung läuft weiter: %1$s: %2$s</string>
+    <string name="diag_log_camera_experiment_bound">Experimentkamera gebunden; gemeinsame ML-Kit-Erkennung und Wachheitsnachweis aktiv; Schutzaktionen deaktiviert</string>
+    <string name="diag_log_camera_formal_bound">Frontkamera gebunden; Belichtungsfähigkeitserkennung und Bildanalyse gestartet; maximale Dauer von 5 Sekunden beginnt</string>
+    <string name="diag_log_camera_analysis_ended">Kameraanalyse beendet; Grund=%1$s; Dauer=%2$d ms</string>
+    <string name="diag_log_experiment_camera_session_ended">Experiment-Kamerasitzung #%1$d beendet; Dauer=%2$d ms; gemeinsame Ziel- und Augennachweise ausgewertet; Fensterentscheidung verworfen; keine Schutzaktionen ausgeführt</string>
+    <string name="diag_log_camera_window_cancelled">Kamerafenster #%1$d abgebrochen: %2$s</string>
+    <string name="diag_log_camera_window_failed">Kamerafenster #%1$d fehlgeschlagen: %2$s: %3$s</string>
+    <string name="diag_log_camera_frame_admission_failed">Aufnahme eines Kamerabilds fehlgeschlagen: %1$s: %2$s</string>
+    <string name="diag_log_camera_success_callback_failed">Verarbeitung des ML-Kit-Erfolgsrückrufs fehlgeschlagen: %1$s: %2$s</string>
+    <string name="diag_log_camera_mlkit_frame_failed">ML-Kit-Frame fehlgeschlagen: %1$s: %2$s</string>
+    <string name="diag_log_camera_analyzer_failed_after_submission">ML-Kit-Analyzer nach Aufgabenübermittlung fehlgeschlagen: %1$s: %2$s</string>
+    <string name="diag_log_camera_analyzer_failed_before_submission">ML-Kit-Analyzer vor Aufgabenübermittlung fehlgeschlagen: %1$s: %2$s</string>
+    <string name="diag_value_camera_end_reason_experiment">Experiment-Sitzung beendet</string>
+    <string name="diag_value_camera_end_reason_awake">Wachheit bestätigt</string>
+    <string name="diag_value_camera_end_reason_sleep">Zuverlässiger beidseitiger Augenschluss bestätigt</string>
+    <string name="diag_value_camera_end_reason_timeout">Zeitlimit des Fensters oder Schutzende</string>
 </resources>
