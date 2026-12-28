@@ -602,4 +602,7 @@
     <string name="diag_log_camera_input_diagnostic_failed">相机输入诊断失败：%1$s：%2$s</string>
     <string name="diag_log_camera_exposure_frame_feedback_failed">曝光帧采样/反馈失败；本帧继续正式 ML Kit 检测：%1$s：%2$s</string>
     <string name="diag_log_camera_input_image_null">相机输入诊断：ImageProxy.image 为空；尺寸=%1$d×%2$d；格式=%3$d；旋转=%4$d；图像平面数=%5$d</string>
+    <string name="diag_log_camera_mlkit_detector_config">ML Kit 人脸检测器配置：共享 MlKitFaceDetector；性能=快速；关键点=全部；分类=全部；轮廓=无；输入=CameraX MediaImage 或受限低光 NV21；使用旋转元数据和基于证据的四分之一转向恢复</string>
+    <string name="diag_log_camera_exposure_window_summary">相机曝光窗口摘要：%1$s</string>
+    <string name="diag_log_camera_frame_enhancement">帧增强：窗口=%1$d；帧=%2$d；诊断=%3$s；模式=%4$s；准备=%5$s 毫秒；采样=%6$s 毫秒；Gamma/CLAHE=%7$s 毫秒；NV21 打包=%8$s 毫秒</string>
 </resources>
