@@ -125,7 +125,49 @@ object SleepMateLog {
             synchronized(experimentLogLock) {
                 appendExperimentEntriesLocked(
                     context,
-                    listOf("${formatTimestamp(System.currentTimeMillis())}  ${translateDiagnosticMessage(message)}")
+                    listOf(
+                        encodeExperimentRecord(
+                            rawMessage = translateDiagnosticMessage(message)
+                        )
+                    )
+                )
+            }
+        } catch (error: Exception) {
+            reportAppendFailure(error)
+        }
+    }
+
+    /**
+     * Append a locale-independent experiment event to the separate experiment store.
+     * The message is only a fallback; normal display is resolved from eventId and arguments.
+     */
+    fun addExperimentStructured(
+        context: Context,
+        eventId: String,
+        category: String,
+        severity: String = "info",
+        arguments: Map<String, *> = emptyMap(),
+        message: String? = null
+    ) {
+        if (eventId.isBlank() || category.isBlank()) return
+        try {
+            if (!shouldAppendExperimentCriticalLog(
+                    isLoggingEnabled(context),
+                    isKeyLogsEnabled(context)
+                )
+            ) return
+            synchronized(experimentLogLock) {
+                appendExperimentEntriesLocked(
+                    context,
+                    listOf(
+                        encodeExperimentRecord(
+                            eventId = eventId,
+                            category = category,
+                            severity = severity,
+                            arguments = arguments,
+                            rawMessage = message
+                        )
+                    )
                 )
             }
         } catch (error: Exception) {
@@ -142,7 +184,44 @@ object SleepMateLog {
                     )
                 ) return
                 pendingExperimentCameraEntries.add(
-                    "${formatTimestamp(System.currentTimeMillis())}  ${translateDiagnosticMessage(message)}"
+                    encodeExperimentRecord(
+                        rawMessage = translateDiagnosticMessage(message)
+                    )
+                )
+                if (pendingExperimentCameraEntries.size >= CAMERA_LOG_BATCH_SIZE) {
+                    flushExperimentCameraBatchLocked(context)
+                }
+            }
+        } catch (error: Exception) {
+            reportAppendFailure(error)
+        }
+    }
+
+    /** Batch a structured camera-experiment diagnostic without formatting it for the current locale. */
+    fun addExperimentCameraVerboseStructured(
+        context: Context,
+        eventId: String,
+        category: String,
+        severity: String = "info",
+        arguments: Map<String, *> = emptyMap(),
+        message: String? = null
+    ) {
+        if (eventId.isBlank() || category.isBlank()) return
+        try {
+            synchronized(experimentLogLock) {
+                if (!shouldAppendExperimentCameraVerboseLog(
+                        isLoggingEnabled(context),
+                        isVerboseCameraDiagnosticsEnabled(context)
+                    )
+                ) return
+                pendingExperimentCameraEntries.add(
+                    encodeExperimentRecord(
+                        eventId = eventId,
+                        category = category,
+                        severity = severity,
+                        arguments = arguments,
+                        rawMessage = message
+                    )
                 )
                 if (pendingExperimentCameraEntries.size >= CAMERA_LOG_BATCH_SIZE) {
                     flushExperimentCameraBatchLocked(context)
@@ -170,6 +249,27 @@ object SleepMateLog {
         appendExperimentEntriesLocked(context, batch)
     }
 
+    private fun encodeExperimentRecord(
+        eventId: String? = null,
+        category: String? = null,
+        severity: String = "info",
+        arguments: Map<String, *> = emptyMap(),
+        rawMessage: String? = null
+    ): String {
+        val timestampMs = System.currentTimeMillis()
+        val timestampPrefix = formatTimestamp(timestampMs)
+        val record = DiagnosticLogRecord(
+            timestampMs = timestampMs,
+            eventId = eventId,
+            category = category,
+            severity = severity,
+            arguments = arguments.mapValues { (_, value) -> toDiagnosticLogValue(value) },
+            rawMessage = rawMessage,
+            persistenceId = UUID.randomUUID().toString()
+        )
+        return DiagnosticLogRecordCodec.encodeTimestampPrefixedLine(timestampPrefix, record)
+    }
+
     private fun appendExperimentEntriesLocked(context: Context, additions: List<String>) {
         val preferences = context.getSharedPreferences(EXPERIMENT_PREFS, Context.MODE_PRIVATE)
         val existing = preferences.getString(EXPERIMENT_KEY_ENTRIES, "").orEmpty()
@@ -178,16 +278,23 @@ object SleepMateLog {
         preferences.edit().putString(EXPERIMENT_KEY_ENTRIES, retained.joinToString("\n")).apply()
     }
 
-    fun readExperiment(context: Context): List<String> = synchronized(experimentLogLock) {
-        flushExperimentCameraBatchLocked(context)
-        context.getSharedPreferences(EXPERIMENT_PREFS, Context.MODE_PRIVATE)
-            .getString(EXPERIMENT_KEY_ENTRIES, "").orEmpty()
-            .lines().filter { it.isNotBlank() }.takeLast(MAX_ENTRIES)
-    }
+    private fun readExperimentStoredLines(context: Context): List<String> =
+        synchronized(experimentLogLock) {
+            flushExperimentCameraBatchLocked(context)
+            context.getSharedPreferences(EXPERIMENT_PREFS, Context.MODE_PRIVATE)
+                .getString(EXPERIMENT_KEY_ENTRIES, "").orEmpty()
+                .lines().filter { it.isNotBlank() }.takeLast(MAX_ENTRIES)
+        }
 
-    /** Experiment logs are still legacy text; preserve them verbatim without guessing metadata. */
+    /** Preserve the legacy display API while hiding the storage envelope from callers. */
+    fun readExperiment(context: Context): List<String> =
+        readExperimentStoredLines(context).map { line ->
+            DiagnosticLogRecordCodec.decodeTimestampPrefixedDisplayLine(line) ?: line
+        }
+
+    /** Decode new structured envelopes and retain old plain-text records unchanged. */
     fun readExperimentRecords(context: Context): List<DiagnosticLogRecord> =
-        readExperiment(context).map(DiagnosticLogRecordCodec::fromLegacyLine)
+        readExperimentStoredLines(context).map(DiagnosticLogRecordCodec::decodeOrLegacy)
 
     fun clearExperiment(context: Context) {
         synchronized(experimentLogLock) {
