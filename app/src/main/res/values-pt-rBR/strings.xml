@@ -578,7 +578,7 @@
     <string name="diag_value_camera_end_reason_sleep">evidência confiável de fechamento bilateral dos olhos</string>
     <string name="diag_value_camera_end_reason_timeout">tempo limite da janela ou proteção</string>
     <string name="diag_log_camera_awake_confirmed_evidence">Vigília confirmada na janela #%1$d; regra=%2$s; quadros de olhos abertos=%3$d; válidos=%4$d; desconhecidos=%5$d; proporção aberta=%6$s%%; proporção desconhecida=%7$s%%; evidência da decisão (abertos/válidos/desconhecidos)=%8$d/%9$d/%10$d; observação=%11$d ms</string>
-    <string name="diag_log_camera_sleep_candidate_evidence">Candidato a sono na janela #%1$d; regra=%2$s; quadros de olhos fechados=%3$d; válidos=%4$d; desconhecidos=%5$d; proporção fechada=%6$s%%; proporção desconhecida=%7$s%%; evidência da decisão (fechados/válidos/desconhecidos)=%8$d/%9$d/%10$d; observação=%11$d ms</string>
+    <string name="diag_log_camera_sleep_candidate_evidence">Candidato a sono na janela #%1$d; regra=%2$s; quadros com os olhos fechados=%3$d; quadros válidos=%4$d; quadros desconhecidos=%5$d; proporção de quadros com os olhos fechados=%6$s%%; proporção de quadros desconhecidos=%7$s%%; evidência da decisão (fechados/válidos/desconhecidos)=%8$d/%9$d/%10$d; duração da observação=%11$d ms</string>
     <string name="diag_log_camera_exposure_capture_feedback_failed">Falha no feedback da captura de exposição; a detecção da câmera continua: %1$s: %2$s</string>
     <string name="diag_log_camera_exposure_busy_frame_sampling_failed">Falha na amostragem de exposição em quadro com detector ocupado: %1$s: %2$s</string>
     <string name="diag_log_camera_analyzer_stale_callback">Callback antigo do analisador da câmera; janela do callback=%1$d; janela ativa=%2$d; total=%3$d</string>
