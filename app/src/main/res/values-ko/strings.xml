@@ -762,4 +762,15 @@
     <string name="diag_event_camera_exposure_window_summary">카메라 창 노출 요약</string>
     <string name="diag_arg_exposure_summary">노출 요약</string>
     <string name="diag_event_camera_exposure_diagnostic">카메라 노출 진단 세부정보</string>
+    <string name="diag_event_camera_analyzer_stale_callback">카메라 분석기가 오래된 콜백을 받음</string>
+    <string name="diag_event_camera_analyzer_frame_dropped">카메라 프레임 삭제됨</string>
+    <string name="diag_event_camera_analyzer_frame_rejected">카메라 프레임 거부됨</string>
+    <string name="diag_event_camera_input_diagnostic">카메라 입력 진단</string>
+    <string name="diag_event_camera_input_image_null">카메라 입력 이미지가 null임</string>
+    <string name="diag_event_camera_frame_enhancement">카메라 프레임 향상 진단</string>
+    <string name="diag_event_mlkit_face_result">ML Kit 얼굴 감지 결과</string>
+    <string name="diag_event_camera_face_box">얼굴 및 눈 위치 진단</string>
+    <string name="diag_event_camera_unknown_eye_cause">눈 상태를 알 수 없는 원인</string>
+    <string name="diag_event_camera_eye_frame_diagnostic">눈 프레임 진단</string>
+    <string name="diag_event_camera_eye_decision_evidence">눈 상태 판단 근거</string>
 </resources>
