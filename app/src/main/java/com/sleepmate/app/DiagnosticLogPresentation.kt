@@ -130,7 +130,7 @@ internal object DiagnosticLogPresentation {
                     "string",
                     context.packageName
                 )
-                if (resourceId == 0) null else textValue.value to context.getString(resourceId)
+                if (resourceId == 0) null else (key to textValue.value) to context.getString(resourceId)
             }
         }.toMap()
         val argumentLines = formatArgumentLines(
@@ -159,11 +159,11 @@ internal object DiagnosticLogPresentation {
         yesLabel: String,
         noLabel: String,
         nullLabel: String,
-        valueLabels: Map<String, String> = emptyMap()
+        valueLabels: Map<Pair<String, String>, String> = emptyMap()
     ): List<String> = arguments.toSortedMap().map { (key, value) ->
         val label = labels[key] ?: key.replace('_', ' ')
         val renderedValue = when (value) {
-            is DiagnosticLogValue.Text -> valueLabels[value.value] ?: value.value
+            is DiagnosticLogValue.Text -> valueLabels[key to value.value] ?: value.value
             is DiagnosticLogValue.BooleanValue -> if (value.value) yesLabel else noLabel
             is DiagnosticLogValue.NumberValue -> value.value
             DiagnosticLogValue.NullValue -> nullLabel
