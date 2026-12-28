@@ -2797,7 +2797,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val createdExposureController = try {
                 CameraExposureController(boundCamera) { message ->
                     if (shouldCollectVerboseCameraDiagnostics()) {
-                        cameraVerboseRecord(this@ProtectionService, message)
+                        cameraVerboseEvent(
+                            DiagnosticEventIds.CAMERA_EXPOSURE_DIAGNOSTIC,
+                            mapOf("detail" to message),
+                            message
+                        )
                     }
                 }
             } catch (exposureError: Exception) {
