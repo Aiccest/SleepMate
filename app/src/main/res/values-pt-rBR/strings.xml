@@ -710,4 +710,5 @@
     <string name="diag_event_experiment_camera_recognition_stopped">Reconhecimento da câmera experimental interrompido</string>
     <string name="diag_event_experiment_camera_operation_failed">Falha na operação da câmera experimental</string>
     <string name="diag_arg_window_id">ID da janela</string>
+    <string name="diag_value_operation_orientation_reset_not_submitted">Redefinição de orientação não enviada</string>
 </resources>
