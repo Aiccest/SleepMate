@@ -12,7 +12,7 @@
     <string name="notice_target_entered">La aplicación seleccionada está visible. La detección de inmovilidad comenzará en %1$d min.</string>
     <string name="notice_phone_still">El teléfono está quieto. Esperando unos 8 segundos de inmovilidad continua.</string>
     <string name="notice_phone_active">Se ha detectado movimiento. Los sensores se han detenido; nueva comprobación en %1$d min.</string>
-    <string name="notice_overlay_permission">Permite que SleepMate se muestre sobre otras aplicaciones. Este permiso es necesario para iniciar la protección del sueño y mostrar la confirmación.</string>
+    <string name="notice_overlay_permission">Permite que SleepMate se muestre sobre otras aplicaciones para presentar la confirmación del sueño. La protección del sueño puede funcionar sin este permiso, pero no se podrá mostrar el aviso de confirmación.</string>
     <string name="notice_awake_confirmed">Se ha confirmado que sigues despierto. Nueva comprobación en %1$d min.</string>
     <string name="notice_recovery_system_rejected">Esperando a que el sistema permita reanudar la protección.</string>
     <string name="notice_recovery_open_app">Abre SleepMate para reanudar la protección.</string>
@@ -153,7 +153,7 @@
     <string name="home_interval_description_no_camera">Este intervalo se utiliza para la espera inicial y las comprobaciones periódicas. Tras unos 8 segundos de inmovilidad continua, aparece la confirmación de sueño y espera una respuesta durante un máximo de 10 segundos.</string>
     <string name="home_interval_running_warning">No se puede cambiar el intervalo mientras la protección está activa. Detén la protección antes de modificarlo.</string>
     <string name="home_admin_permission_help">El permiso de administrador del dispositivo permite bloquear la pantalla como parte de la protección del sueño. La supervisión puede funcionar sin él. Cuando se activa la protección, SleepMate sigue intentando pausar la reproducción multimedia y volver a la pantalla de inicio, pero no puede bloquear la pantalla automáticamente.</string>
-    <string name="home_overlay_permission_help">El permiso de superposición es necesario para iniciar la protección del sueño y mostrar la confirmación. Si se revoca mientras la protección está activa, no se podrá mostrar el aviso y la detección volverá a intentarlo con el intervalo configurado.</string>
+    <string name="home_overlay_permission_help">El permiso de superposición se utiliza para mostrar el aviso de confirmación del sueño; no es necesario para iniciar la protección. Si se revoca mientras la protección está activa, no se podrá mostrar el aviso y la detección volverá a intentarlo con el intervalo configurado.</string>
     <string name="app_icon_content_description">Icono de %1$s</string>
     <string name="recognition_experiment_protection_active">La protección normal está activa. La prueba de reconocimiento no está disponible temporalmente.</string>
     <string name="recognition_experiment_camera_permission_title">Se necesita permiso de cámara</string>
