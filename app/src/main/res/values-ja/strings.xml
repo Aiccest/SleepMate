@@ -570,7 +570,7 @@
     <string name="diag_log_camera_window_failed">カメラウィンドウ #%1$d 失敗：%2$s：%3$s</string>
     <string name="diag_log_camera_frame_admission_failed">カメラフレームの受付に失敗：%1$s：%2$s</string>
     <string name="diag_log_camera_success_callback_failed">ML Kit 成功コールバックの処理に失敗：%1$s：%2$s</string>
-    <string name="diag_log_camera_mlkit_frame_failed">ML Kit フレームに失敗：%1$s：%2$s</string>
+    <string name="diag_log_camera_mlkit_frame_failed">ML Kit フレームの処理に失敗：%1$s：%2$s</string>
     <string name="diag_log_camera_analyzer_failed_after_submission">タスク送信後に ML Kit アナライザーが失敗：%1$s：%2$s</string>
     <string name="diag_log_camera_analyzer_failed_before_submission">タスク送信前に ML Kit アナライザーが失敗：%1$s：%2$s</string>
     <string name="diag_value_camera_end_reason_experiment">実験セッション終了</string>
