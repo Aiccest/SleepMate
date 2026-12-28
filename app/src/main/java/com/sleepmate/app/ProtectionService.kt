@@ -25,7 +25,6 @@ import android.media.AudioManager
 import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
-import android.util.Log
 import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
@@ -483,7 +482,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 .putLong("last_service_created_at", serviceCreatedAtElapsed)
                 .apply()
         } catch (error: Exception) {
-            Log.e(TAG, "Unable to read or persist service-instance diagnostics; continuing service initialization", error)
+            SleepMateLog.addStructuredCritical(this, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "service_instance_diagnostics", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
         }
         SleepMateLog.addStructured(
             this,
@@ -601,7 +600,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     try {
                         stopForeground(true)
                     } catch (cleanupError: Exception) {
-                        Log.w(TAG, "Unable to remove the failed foreground notification", cleanupError)
+                        SleepMateLog.addStructuredCritical(this@ProtectionService, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.NOTIFICATION, message = "", arguments = mapOf("operation" to "foreground_notification_cleanup", "exception_class" to cleanupError.javaClass.simpleName, "exception_message" to (cleanupError.message ?: "")))
                     }
                 }
                 notifyRecoveryRequired(this@ProtectionService, ProtectionNotice.RecoveryReason.SYSTEM_REJECTED_START)
@@ -1588,11 +1587,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             sensorManager.unregisterListener(this)
             unregisterSucceeded = true
         } catch (error: Exception) {
-            try {
-                Log.w(TAG, "Motion sensor unregister failed: ${error.javaClass.simpleName}: ${error.message}", error)
-            } catch (_: Exception) {
-                // Continue resetting local state even if diagnostics fail.
-            }
+            // The structured unregistration result below records failure and duration.
         } finally {
             // Close callback admission even when the platform call fails.
             // Keep the registration flag only on ordinary unregister failure
@@ -2879,11 +2874,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             action()
             true
         } catch (error: Exception) {
-            try {
-                Log.w(TAG, "Camera cleanup step failed: $label: ${error.javaClass.simpleName}: ${error.message}", error)
-            } catch (_: Exception) {
-                // Diagnostics must never interrupt the remaining cleanup steps.
-            }
+            SleepMateLog.addStructuredCritical(this@ProtectionService, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "camera_cleanup_step", "step" to label, "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             false
         }
     }
@@ -3383,13 +3374,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     }
                 } catch (waitError: Exception) {
                     try {
-                        Log.e(TAG, "Unable to start ML Kit terminal waiter after callback registration failure", waitError)
+                        SleepMateLog.addStructuredCritical(this@ProtectionService, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "mlkit_terminal_waiter_start", "exception_class" to waitError.javaClass.simpleName, "exception_message" to (waitError.message ?: "")))
                     } catch (_: Exception) { }
                     false
                 }
                 if (!waitDispatched) {
                     try {
-                        Log.e(TAG, "ML Kit terminal waiter unavailable; retaining frame lease", registrationError)
+                        SleepMateLog.addStructuredCritical(this@ProtectionService, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "mlkit_terminal_waiter_unavailable", "exception_class" to registrationError.javaClass.simpleName, "exception_message" to (registrationError.message ?: "")))
                     } catch (_: Exception) { }
                 }
             }
@@ -4707,7 +4698,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // If Android rejects the background FGS start, keep a normal
                 // recovery notice visible instead of silently losing all status.
                 notifyRecoveryRequired(this, ProtectionNotice.RecoveryReason.SYSTEM_REJECTED_START)
-                Log.e(TAG, "Unable to restart protection after task removal", error)
             }
         }
         super.onTaskRemoved(rootIntent)
@@ -4852,8 +4842,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val message = ProtectionNoticeText.render(this, notice)
         if (!forceRefresh && lastProtectionNoticeText == message) return
         val instance = System.identityHashCode(this)
-        val updateStartedAt = SystemClock.elapsedRealtime()
-        Log.i(TAG, "通知更新阶段=入口；instance=$instance；pid=${Process.myPid()}；内容=$message")
         SleepMateLog.addStructured(
             this,
             eventId = DiagnosticEventIds.NOTIFICATION_REFRESH_REQUESTED,
@@ -4865,16 +4853,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 "notice_text" to message
             )
         )
-        Log.i(
-            TAG,
-            "通知更新阶段=日志入队完成；instance=$instance；耗时=${SystemClock.elapsedRealtime() - updateStartedAt}ms"
-        )
         try {
             ProtectionNotificationPublisher.publish(this, message, PROTECTION_NOTIFICATION_CHANNEL_ID, NOTIFICATION_ID)
-            Log.i(
-                TAG,
-                "通知更新阶段=发布函数返回；instance=$instance；总耗时=${SystemClock.elapsedRealtime() - updateStartedAt}ms"
-            )
             lastProtectionNoticeText = message
             SleepMateLog.addStructured(
                 this,
@@ -4895,7 +4875,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     "exception_message" to e.message
                 )
             )
-            Log.e(TAG, "通知更新被系统拒绝", e)
         } catch (e: Exception) {
             SleepMateLog.addStructured(
                 this,
@@ -4908,7 +4887,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     "exception_message" to e.message
                 )
             )
-            Log.e(TAG, "通知更新失败", e)
         }
     }
 
@@ -4992,7 +4970,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
                     .getBoolean(KEY_PROTECTION_DESIRED, false)
             } catch (error: Exception) {
-                Log.e(TAG, "Unable to read persisted protection state; refusing automatic start", error)
+                SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "protection_desired_state_read", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
                 false
             }
         }
@@ -5003,7 +4981,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
                     .getBoolean(KEY_PROTECTION_DESIRED, false)
             } catch (error: Exception) {
-                Log.e(TAG, "Unable to verify persisted protection state; blocking experiment camera", error)
+                SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "experiment_camera_protection_state_read", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
                 return false
             }
             return !persistedProtectionDesired
@@ -5041,7 +5019,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 KEY_PROTECTION_DESIRED
             )
             writer.setDesired(enabled) { error ->
-                Log.w(TAG, "Stored protection state is invalid; rollback baseline defaults to disabled", error)
+                SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "protection_desired_state_invalid", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             }
         }
 
@@ -5176,7 +5154,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             "exception_message" to error.message
                         )
                     )
-                    Log.w(TAG, "Unable to publish protection recovery notification", error)
                 }
             }
         }
@@ -5208,7 +5185,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     setProtectionDesired(context, false)
                 } catch (error: Exception) {
                     desiredStatePersisted = false
-                    Log.e(TAG, "Unable to persist protection-disabled state; stopping the current service anyway", error)
+                    SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "protection_desired_state_write", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
                 } finally {
                     lifecycleRequests.clear()
                     // Remove the confirmation overlay immediately on an explicit stop.
@@ -5218,7 +5195,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         context.stopService(Intent(context, ProtectionService::class.java))
                     } catch (error: Exception) {
                         lifecycleRequests.clearStopPending()
-                        Log.e(TAG, "Unable to stop protection service", error)
+                        SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "protection_service_stop", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
                         throw error
                     }
                     // Clear the recovery notice after stopping the service.
@@ -5229,7 +5206,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         } catch (error: Exception) {
                             // Notification cleanup must not turn a successful stop into
                             // a reported service-stop failure.
-                            Log.w(TAG, "Unable to clear protection notification after stop", error)
+                            SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.SERVICE_OPERATION_FAILED, category = DiagnosticEventCategories.NOTIFICATION, message = "", arguments = mapOf("operation" to "notification_clear_after_stop", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
                         }
                     }
                 }
