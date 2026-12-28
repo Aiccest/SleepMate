@@ -761,4 +761,5 @@
     <string name="diag_event_camera_mlkit_detector_config">Configuração do detector ML Kit</string>
     <string name="diag_event_camera_exposure_window_summary">Resumo de exposição da janela da câmera</string>
     <string name="diag_arg_exposure_summary">Resumo de exposição</string>
+    <string name="diag_event_camera_exposure_diagnostic">Detalhes do diagnóstico de exposição da câmera</string>
 </resources>
