@@ -590,4 +590,5 @@
     <string name="diag_log_camera_mlkit_detector_config">Configuração do detector facial do ML Kit: MlKitFaceDetector compartilhado; desempenho=FAST; pontos de referência=ALL; classificação=ALL; contornos=NONE; entrada=CameraX MediaImage ou NV21 de baixa luz limitado; metadados de rotação e recuperação de quarto de volta baseada em evidências</string>
     <string name="diag_log_camera_exposure_window_summary">Resumo da janela de exposição da câmera: %1$s</string>
     <string name="diag_log_camera_frame_enhancement">Aprimoramento do quadro: janela=%1$d; quadro=%2$d; diagnóstico=%3$s; modo=%4$s; preparação=%5$s ms; amostragem=%6$s ms; Gamma/CLAHE=%7$s ms; empacotamento NV21=%8$s ms</string>
+    <string name="diag_value_unavailable">Indisponível</string>
 </resources>
