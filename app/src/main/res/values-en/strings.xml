@@ -705,4 +705,7 @@
     <string name="diag_value_camera_decision_reason_unknown">Unknown reason</string>
     <string name="diag_value_camera_decision_reason_invalid_analysis_window">Analysis window was invalid</string>
     <string name="diag_value_camera_decision_reason_eye_state_not_reliably_classified">Eye state could not be classified reliably</string>
+    <string name="diag_event_experiment_camera_task_cancelled">Experiment camera task cancelled</string>
+    <string name="diag_event_experiment_camera_window_failed_retry">Experiment camera window failed; retrying</string>
+    <string name="diag_event_experiment_camera_recognition_stopped">Experiment camera recognition stopped</string>
 </resources>
