@@ -568,7 +568,7 @@
     <string name="diag_log_experiment_camera_session_ended">실험 카메라 세션 #%1$d 종료; 경과 시간=%2$dms; 공유 대상 및 눈 증거 평가 완료; 창 결정 폐기; 보호 작업은 실행되지 않음</string>
     <string name="diag_log_camera_window_cancelled">카메라 창 #%1$d 취소됨: %2$s</string>
     <string name="diag_log_camera_window_failed">카메라 창 #%1$d 실패: %2$s: %3$s</string>
-    <string name="diag_log_camera_frame_admission_failed">카메라 프레임 허용 실패: %1$s: %2$s</string>
+    <string name="diag_log_camera_frame_admission_failed">카메라 프레임 수락 실패: %1$s: %2$s</string>
     <string name="diag_log_camera_success_callback_failed">ML Kit 성공 콜백 처리 실패: %1$s: %2$s</string>
     <string name="diag_log_camera_mlkit_frame_failed">ML Kit 프레임 실패: %1$s: %2$s</string>
     <string name="diag_log_camera_analyzer_failed_after_submission">작업 제출 후 ML Kit 분석기 실패: %1$s: %2$s</string>
