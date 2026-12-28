@@ -587,4 +587,7 @@
     <string name="diag_log_camera_input_diagnostic_failed">カメラ入力診断に失敗：%1$s：%2$s</string>
     <string name="diag_log_camera_exposure_frame_feedback_failed">露出フレームのサンプリング/フィードバックに失敗；このフレームの正式な ML Kit 検出は継続：%1$s：%2$s</string>
     <string name="diag_log_camera_input_image_null">カメラ入力診断：ImageProxy.image が null；サイズ=%1$d×%2$d；形式=%3$d；回転=%4$d；プレーン数=%5$d</string>
+    <string name="diag_log_camera_mlkit_detector_config">ML Kit 顔検出器の設定：共有 MlKitFaceDetector；性能=FAST；ランドマーク=ALL；分類=ALL；輪郭=NONE；入力=CameraX MediaImage または制限付き低照度 NV21；回転メタデータと証拠に基づく 90 度回転復旧</string>
+    <string name="diag_log_camera_exposure_window_summary">カメラ露出ウィンドウの概要：%1$s</string>
+    <string name="diag_log_camera_frame_enhancement">フレーム強調：ウィンドウ=%1$d；フレーム=%2$d；診断=%3$s；モード=%4$s；準備=%5$s ms；サンプリング=%6$s ms；Gamma/CLAHE=%7$s ms；NV21 パッキング=%8$s ms</string>
 </resources>
