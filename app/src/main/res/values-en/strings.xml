@@ -728,4 +728,13 @@
     <string name="diag_value_operation_mlkit_frame">ML Kit frame processing</string>
     <string name="diag_value_operation_analyzer_after_submission">Analyzer processing after task submission</string>
     <string name="diag_value_operation_analyzer_before_submission">Analyzer processing before task submission</string>
+    <string name="diag_event_camera_window_opening">Camera analysis window opened</string>
+    <string name="diag_event_camera_permission_confirmed">Camera permission confirmed</string>
+    <string name="diag_event_camera_provider_waiting">Waiting for camera provider</string>
+    <string name="diag_event_camera_provider_ready">Camera provider ready</string>
+    <string name="diag_event_camera_binding_front_camera">Binding front camera</string>
+    <string name="diag_event_camera_startup_timing">Camera startup timing</string>
+    <string name="diag_event_camera_analysis_ended">Camera analysis window ended</string>
+    <string name="diag_event_experiment_camera_session_ended">Camera experiment session ended</string>
+    <string name="diag_event_camera_window_cancelled">Camera window cancelled</string>
 </resources>
