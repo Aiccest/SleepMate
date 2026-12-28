@@ -2356,8 +2356,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         try {
                             cameraRecord(
                                 this@ProtectionService,
-                                "ML Kit orientation reset after $source rotation could not be submitted: " +
-                                    "${resetError.javaClass.simpleName}: ${resetError.message ?: "no message"}"
+                                getString(R.string.diag_log_camera_orientation_reset_submission_failed,
+                                    getString(if (source == "physical device orientation") R.string.diag_value_camera_rotation_source_physical else R.string.diag_value_camera_rotation_source_display),
+                                    resetError.javaClass.simpleName,
+                                    resetError.message ?: "")
                             )
                         } catch (_: Exception) {
                             // Rotation diagnostics must not interrupt camera analysis.
@@ -2443,9 +2445,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                         try {
                                             cameraRecord(
                                                 this@ProtectionService,
-                                                "ML Kit orientation reset after $source rotation failed after " +
-                                                    "${SystemClock.elapsedRealtime() - orientationResetRequestedAtElapsedMs}ms: " +
-                                                    "${error.javaClass.simpleName}: ${error.message ?: "no message"}"
+                                                getString(R.string.diag_log_camera_orientation_reset_failed,
+                                                    getString(if (source == "physical device orientation") R.string.diag_value_camera_rotation_source_physical else R.string.diag_value_camera_rotation_source_display),
+                                                    SystemClock.elapsedRealtime() - orientationResetRequestedAtElapsedMs,
+                                                    error.javaClass.simpleName,
+                                                    error.message ?: "")
                                             )
                                         } catch (_: Exception) {
                                             // Rotation diagnostics must not interrupt camera analysis.
@@ -2486,10 +2490,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             }
                         } catch (rejected: java.util.concurrent.RejectedExecutionException) {
                             try {
-                                cameraRecord(
-                                    this@ProtectionService,
-                                    "display rotation update skipped because camera executor is shutting down for window #$windowId"
-                                )
+                                cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_display_rotation_update_skipped, windowId))
                             } catch (_: Exception) {
                                 // Diagnostics must not interrupt camera cleanup.
                             }
@@ -2502,10 +2503,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 displayManager = rotationManager
                 displayRotationListener = rotationListener
             } catch (rotationError: Exception) {
-                cameraRecord(
-                    this,
-                    "display rotation listener registration failed; keep bind-time targetRotation: ${rotationError.javaClass.simpleName}: ${rotationError.message}"
-                )
+                cameraRecord(this, getString(R.string.diag_log_camera_display_rotation_listener_registration_failed, rotationError.javaClass.simpleName, rotationError.message ?: ""))
             }
 
             val orientationListener = object : android.view.OrientationEventListener(this) {
@@ -2545,10 +2543,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             }
                         } catch (rejected: java.util.concurrent.RejectedExecutionException) {
                             try {
-                                cameraRecord(
-                                    this@ProtectionService,
-                                    "physical orientation update skipped because camera executor is shutting down for window #$windowId"
-                                )
+                                cameraRecord(this@ProtectionService, getString(R.string.diag_log_camera_physical_orientation_update_skipped, windowId))
                             } catch (_: Exception) {
                                 // Diagnostics must not interrupt camera cleanup.
                             }
@@ -2560,15 +2555,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 if (orientationListener.canDetectOrientation()) {
                     orientationListener.enable()
                     orientationEventListener = orientationListener
-                    cameraRecord(this, "physical device orientation listener enabled for camera window #$windowId")
+                    cameraRecord(this, getString(R.string.diag_log_camera_physical_orientation_listener_enabled, windowId))
                 } else {
-                    cameraRecord(this, "physical device orientation listener unavailable; display rotation listener remains active")
+                    cameraRecord(this, getString(R.string.diag_log_camera_physical_orientation_listener_unavailable))
                 }
             } catch (orientationError: Exception) {
-                cameraRecord(
-                    this,
-                    "physical device orientation listener registration failed: ${orientationError.javaClass.simpleName}: ${orientationError.message}"
-                )
+                cameraRecord(this, getString(R.string.diag_log_camera_physical_orientation_listener_registration_failed, orientationError.javaClass.simpleName, orientationError.message ?: ""))
             }
 
             imageAnalysis.setAnalyzer(cameraExecutor) { proxy ->
@@ -2603,12 +2595,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val bindCompletedAtElapsedMs = SystemClock.elapsedRealtime()
             cameraRecord(
                 this,
-                "camera startup timing: detectorResetMs=${detectorResetCompletedAtElapsedMs - detectorResetStartedAtElapsedMs} " +
-                    "providerRequestToReadyMs=${providerReadyAtElapsedMs - providerRequestAtElapsedMs} " +
-                    "providerReadyToBindStartMs=${bindStartedAtElapsedMs - providerReadyAtElapsedMs} " +
-                    "bindMs=${bindCompletedAtElapsedMs - bindStartedAtElapsedMs} " +
-                    "requestToBindMs=${bindCompletedAtElapsedMs - providerRequestAtElapsedMs} " +
-                    "stillnessToProviderRequestMs=${if (stillSince > 0L) providerRequestAtElapsedMs - stillSince else -1L}"
+                getString(
+                    R.string.diag_log_camera_startup_timing,
+                    detectorResetCompletedAtElapsedMs - detectorResetStartedAtElapsedMs,
+                    providerReadyAtElapsedMs - providerRequestAtElapsedMs,
+                    bindStartedAtElapsedMs - providerReadyAtElapsedMs,
+                    bindCompletedAtElapsedMs - bindStartedAtElapsedMs,
+                    bindCompletedAtElapsedMs - providerRequestAtElapsedMs,
+                    if (stillSince > 0L) providerRequestAtElapsedMs - stillSince else -1L
+                )
             )
             val createdExposureController = try {
                 CameraExposureController(boundCamera) { message ->
@@ -2620,7 +2615,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 try {
                     cameraRecord(
                         this@ProtectionService,
-                        "曝光辅助初始化失败；降级使用 CameraX 默认自动曝光；正式 ML Kit 检测继续：${exposureError.javaClass.simpleName}: ${exposureError.message}"
+                        getString(R.string.diag_log_camera_exposure_initialization_failed, exposureError.javaClass.simpleName, exposureError.message ?: "")
                     )
                 } catch (_: Exception) {
                     // Exposure diagnostics must not block formal face detection.
