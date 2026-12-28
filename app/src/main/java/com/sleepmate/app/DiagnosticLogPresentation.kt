@@ -36,7 +36,8 @@ internal object DiagnosticLogPresentation {
         DiagnosticEventIds.RECOVERY_NOTICE_FAILED,
         DiagnosticEventIds.SERVICE_TASK_REMOVAL_RECOVERY_FAILED,
         DiagnosticEventIds.PROTECTION_EXECUTION_UNHANDLED_FAILURE,
-        DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED
+        DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED,
+        DiagnosticEventIds.SERVICE_OPERATION_FAILED
     )
 
     fun isEyeDiagnostic(record: DiagnosticLogRecord): Boolean {
