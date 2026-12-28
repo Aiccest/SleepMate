@@ -123,23 +123,23 @@ internal object DiagnosticLogPresentation {
             )
             if (resourceId == 0) key.replace('_', ' ') else context.getString(resourceId)
         }
-        val operationValueLabels = (record.arguments["operation"] as? DiagnosticLogValue.Text)
-            ?.value
-            ?.let { operation ->
+        val localizedTextArgumentValues = record.arguments.mapNotNull { (key, value) ->
+            (value as? DiagnosticLogValue.Text)?.let { textValue ->
                 val resourceId = context.resources.getIdentifier(
-                    "diag_value_operation_$operation",
+                    "diag_value_${key}_${textValue.value}",
                     "string",
                     context.packageName
                 )
-                if (resourceId == 0) emptyMap() else mapOf(operation to context.getString(resourceId))
-            }.orEmpty()
+                if (resourceId == 0) null else textValue.value to context.getString(resourceId)
+            }
+        }.toMap()
         val argumentLines = formatArgumentLines(
             arguments = record.arguments,
             labels = argumentLabels,
             yesLabel = context.getString(R.string.diag_value_yes),
             noLabel = context.getString(R.string.diag_value_no),
             nullLabel = context.getString(R.string.diag_value_null),
-            valueLabels = operationValueLabels
+            valueLabels = localizedTextArgumentValues
         )
         val body = buildList {
             add(title)
