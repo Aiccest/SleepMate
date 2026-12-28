@@ -2017,7 +2017,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         operation: String,
         error: Throwable,
         fallbackMessage: String,
-        windowId: Long? = null
+        windowId: Long? = null,
+        verbose: Boolean = false
     ) {
         if (experimentOnly) {
             val arguments = linkedMapOf<String, Any>(
@@ -2026,13 +2027,25 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 "exception_message" to (error.message ?: "no message")
             )
             if (windowId != null) arguments["window_id"] = windowId
-            SleepMateLog.addExperimentStructured(
-                context,
-                eventId = DiagnosticEventIds.EXPERIMENT_CAMERA_OPERATION_FAILED,
-                category = DiagnosticEventCategories.CAMERA_EXPERIMENT,
-                severity = "error",
-                arguments = arguments
-            )
+            if (verbose) {
+                SleepMateLog.addExperimentCameraVerboseStructured(
+                    context,
+                    eventId = DiagnosticEventIds.EXPERIMENT_CAMERA_OPERATION_FAILED,
+                    category = DiagnosticEventCategories.CAMERA_EXPERIMENT,
+                    severity = "error",
+                    arguments = arguments
+                )
+            } else {
+                SleepMateLog.addExperimentStructured(
+                    context,
+                    eventId = DiagnosticEventIds.EXPERIMENT_CAMERA_OPERATION_FAILED,
+                    category = DiagnosticEventCategories.CAMERA_EXPERIMENT,
+                    severity = "error",
+                    arguments = arguments
+                )
+            }
+        } else if (verbose) {
+            SleepMateLog.addVerbose(context, fallbackMessage)
         } else {
             SleepMateLog.record(context, fallbackMessage)
         }
