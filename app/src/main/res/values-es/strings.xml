@@ -642,4 +642,24 @@
     <string name="diag_value_foreground_reason_usage_events_query_executor_closed">El ejecutor de consultas de UsageEvents está cerrado</string>
     <string name="diag_value_reason_reliable_bilateral_closed_eye_evidence">Se obtuvo evidencia fiable de ambos ojos cerrados</string>
     <string name="diag_value_reason_overlay_prompt_timeout">La solicitud de confirmación de sueño agotó el tiempo</string>
+    <string name="diag_value_reason_monitor_loop_failed">Falló el bucle de supervisión en primer plano</string>
+    <string name="diag_value_reason_unlock_recheck">Volver a comprobar el estado en primer plano tras desbloquear</string>
+    <string name="diag_value_reason_unlock">Dispositivo desbloqueado</string>
+    <string name="diag_value_reason_refresh_timeout">Se agotó el tiempo de actualización del estado en primer plano</string>
+    <string name="diag_value_reason_selected_app_configuration_read_failed">No se pudo leer la configuración de la aplicación seleccionada</string>
+    <string name="diag_value_reason_device_locked">El dispositivo está bloqueado</string>
+    <string name="diag_value_reason_usage_access_unavailable">El acceso a los datos de uso no está disponible</string>
+    <string name="diag_value_reason_usage_events_clock_rollback">El reloj del sistema retrocedió e interrumpió la cronología de UsageEvents</string>
+    <string name="diag_value_reason_usage_events_query_returned_null">La consulta de UsageEvents devolvió null</string>
+    <string name="diag_value_reason_usage_events_query_timed_out">Se agotó el tiempo de la consulta de UsageEvents</string>
+    <string name="diag_value_reason_usage_events_query_still_running">La consulta de UsageEvents sigue en ejecución</string>
+    <string name="diag_value_reason_usage_events_query_failed">Falló la consulta de UsageEvents</string>
+    <string name="diag_value_reason_usage_events_query_executor_closed">El ejecutor de consultas de UsageEvents está cerrado</string>
+    <string name="diag_value_reason_history_retry_wait">Esperando el intervalo para reintentar el historial inicial</string>
+    <string name="diag_value_reason_history_no_active_page">No se pudo confirmar ninguna página activa a partir del historial</string>
+    <string name="diag_value_reason_no_visible_activity">No se pudo confirmar ninguna Activity visible</string>
+    <string name="diag_value_reason_app_reopened">Aplicación abierta de nuevo</string>
+    <string name="diag_value_action_restart">Reiniciar la supervisión en primer plano</string>
+    <string name="diag_value_action_start_missing_monitor">Iniciar el monitor en primer plano que falta</string>
+    <string name="diag_arg_detail">Detalles adicionales</string>
 </resources>
