@@ -367,7 +367,7 @@
     <string name="diag_arg_home_and_lock_continue">继续执行返回桌面和锁屏</string>
     <string name="diag_arg_home_launch_requested">已请求打开桌面</string>
     <string name="diag_arg_is_motion">是否检测到运动</string>
-    <string name="diag_arg_last_sensor_event_elapsed_ms">上次传感器事件的经过时间</string>
+    <string name="diag_arg_last_sensor_event_elapsed_ms">上次传感器事件的单调时钟时间戳</string>
     <string name="diag_arg_last_start_action">上次启动动作</string>
     <string name="diag_arg_last_start_id">上次启动编号</string>
     <string name="diag_arg_latest_activity_key">最近的 Activity 标识</string>
