@@ -631,4 +631,15 @@
     <string name="diag_value_operation_detection_interval_preference_inspect">Inspect detection interval preference</string>
     <string name="diag_value_operation_detection_interval_previous_value_invalid">Previous detection interval preference is invalid</string>
     <string name="diag_value_operation_detection_interval_preference_commit">Commit detection interval preference</string>
+    <string name="diag_value_foreground_reason_refresh_timeout">Foreground-state query timed out</string>
+    <string name="diag_value_foreground_reason_selected_app_configuration_read_failed">Failed to read selected-app configuration</string>
+    <string name="diag_value_foreground_reason_usage_access_unavailable">Usage Access permission unavailable</string>
+    <string name="diag_value_foreground_reason_usage_events_clock_rollback">System clock moved backward; UsageEvents timeline interrupted</string>
+    <string name="diag_value_foreground_reason_usage_events_query_returned_null">UsageEvents query returned null</string>
+    <string name="diag_value_foreground_reason_usage_events_query_timed_out">UsageEvents query timed out</string>
+    <string name="diag_value_foreground_reason_usage_events_query_still_running">UsageEvents query is still running</string>
+    <string name="diag_value_foreground_reason_usage_events_query_failed">UsageEvents query or read failed</string>
+    <string name="diag_value_foreground_reason_usage_events_query_executor_closed">UsageEvents query executor is closed</string>
+    <string name="diag_value_reason_reliable_bilateral_closed_eye_evidence">Reliable bilateral closed-eye evidence obtained</string>
+    <string name="diag_value_reason_overlay_prompt_timeout">Sleep-confirmation prompt timed out</string>
 </resources>
