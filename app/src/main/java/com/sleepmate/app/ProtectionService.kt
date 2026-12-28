@@ -2228,7 +2228,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             try {
                                 cameraVerboseRecord(
                                     this@ProtectionService,
-                                    "exposure capture feedback failed; continuing camera detection: ${exposureError.javaClass.simpleName}: ${exposureError.message}"
+                                    getString(R.string.diag_log_camera_exposure_capture_feedback_failed, exposureError.javaClass.simpleName, exposureError.message ?: "")
                                 )
                             } catch (_: Exception) {
                                 // Exposure diagnostics must never interrupt camera capture.
@@ -3255,7 +3255,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         try {
                             cameraVerboseRecord(
                                 this@ProtectionService,
-                                "exposure sampling on detector-busy frame failed: ${exposureError.javaClass.simpleName}: ${exposureError.message}"
+                                getString(R.string.diag_log_camera_exposure_busy_frame_sampling_failed, exposureError.javaClass.simpleName, exposureError.message ?: "")
                             )
                         } catch (_: Exception) {
                             // Exposure diagnostics must not interrupt proxy release.
@@ -3266,13 +3266,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     if (shouldCollectVerboseCameraDiagnostics()) {
                         cameraVerboseRecord(
                             this@ProtectionService,
-                            "camera analyzer stale callback: callbackWindow=$windowId activeWindow=${admission.activeWindowId} total=${admission.staleCallbackCount}"
+                            getString(R.string.diag_log_camera_analyzer_stale_callback, windowId, admission.activeWindowId, admission.staleCallbackCount)
                         )
                     }
                 } else if (shouldCollectVerboseCameraDiagnostics() && admission.frameEntryCount <= 3) {
                     cameraVerboseRecord(
                         this@ProtectionService,
-                        "camera analyzer frame dropped: window=$windowId frame=${admission.frameEntryCount} reason=$dropReason"
+                        getString(R.string.diag_log_camera_analyzer_frame_dropped, windowId, admission.frameEntryCount, dropReason)
                     )
                 }
             } finally {
@@ -3296,7 +3296,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             try {
                 if (unavailableCount != null && shouldCollectVerboseCameraDiagnostics() && unavailableCount <= 3) {
-                    cameraVerboseRecord(this@ProtectionService, "camera analyzer frame rejected: window=$windowId reason=detector_unavailable_or_closing")
+                    cameraVerboseRecord(this@ProtectionService, getString(R.string.diag_log_camera_analyzer_frame_rejected, windowId, "detector_unavailable_or_closing"))
                 }
             } finally {
                 // The detector was not reserved; this callback still owns the proxy.
@@ -3389,7 +3389,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 } catch (diagnosticError: Exception) {
                     cameraVerboseRecord(
                         this@ProtectionService,
-                        "camera input diagnostic failed: ${diagnosticError.javaClass.simpleName}: ${diagnosticError.message}"
+                        getString(R.string.diag_log_camera_input_diagnostic_failed, diagnosticError.javaClass.simpleName, diagnosticError.message ?: "")
                     )
                 }
             }
@@ -3400,7 +3400,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 try {
                     cameraVerboseRecord(
                         this@ProtectionService,
-                        "曝光帧采样/反馈失败；本帧继续正式 ML Kit 检测：${exposureError.javaClass.simpleName}: ${exposureError.message}"
+                        getString(R.string.diag_log_camera_exposure_frame_feedback_failed, exposureError.javaClass.simpleName, exposureError.message ?: "")
                     )
                 } catch (_: Exception) {
                     // Exposure diagnostics must not block formal face detection.
@@ -3438,8 +3438,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 ) {
                     cameraVerboseRecord(
                         this@ProtectionService,
-                        "camera input diagnostic: ImageProxy.image=null size=${proxy.width}x${proxy.height} " +
-                            "format=${proxy.format} rotation=${proxy.imageInfo.rotationDegrees} planes=${proxy.planes.size}"
+                        getString(R.string.diag_log_camera_input_image_null, proxy.width, proxy.height, proxy.format, proxy.imageInfo.rotationDegrees, proxy.planes.size)
                     )
                 }
                 try {
