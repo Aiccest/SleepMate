@@ -624,7 +624,7 @@
     <string name="diag_value_operation_protection_desired_state_write">写入保护期望状态</string>
     <string name="diag_value_operation_service_instance_diagnostics">服务实例诊断</string>
     <string name="diag_value_reason_activity_created">Activity 已创建</string>
-    <string name="diag_value_selected_foreground_state_UNKNOWN">未知</string>
+    <string name="diag_value_selected_foreground_state_unknown">未知</string>
     <string name="diag_value_overlay_style_deep_graphite">深石墨灰</string>
     <string name="diag_value_operation_detection_interval_read">读取检测间隔</string>
     <string name="diag_value_operation_detection_interval_preferences_open">打开检测间隔设置</string>
