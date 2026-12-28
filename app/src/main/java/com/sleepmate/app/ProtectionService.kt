@@ -1127,53 +1127,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             )
         }
         return true
-    }al resumedPackages = usageActivityState.resumedActivityKeys
-                .map { it.substringBefore('\u0000') }
-                .distinct()
-                .sorted()
-                .joinToString(",")
-            val reason = "当前没有可确认的可见Activity（$resumedPackages）"
-            markForegroundStateUnknown(
-                reason = "$reason；保留事件状态与查询锚点",
-                notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING,
-                preserveUsageEventState = true
-            )
-            return false
-        }
-        val foreground = usageActivityState.latestActivityKey
-            ?.takeIf { (it.substringBefore('\u0000') in selected) == selectedAppActive }
-            ?.substringBefore('\u0000')
-            ?: usageActivityState.visibleActivityKeys
-                .lastOrNull { (it.substringBefore('\u0000') in selected) == selectedAppActive }
-                ?.substringBefore('\u0000')
-        lastForegroundPackage = foreground
-
-        val selectedForegroundLabel = when (selectedForegroundState) {
-            SelectedAppForegroundState.FOREGROUND -> "1"
-            SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> "假1"
-            SelectedAppForegroundState.NOT_VISIBLE -> "0"
-            SelectedAppForegroundState.UNKNOWN -> "未知"
-        }
-        val foregroundSnapshot = "${foreground ?: "无/未知"}($selectedForegroundLabel)"
-        if (lastLoggedForegroundSnapshot != foregroundSnapshot) {
-            SleepMateLog.add(
-                this,
-                "前台应用识别变化：${lastLoggedForegroundSnapshot ?: "无/未知"} → $foregroundSnapshot"
-            )
-            lastLoggedForegroundSnapshot = foregroundSnapshot
-        }
-        val previousTargetAppForeground = targetAppForeground
-        setTargetAppForeground(selectedAppActive)
-        if (wasAwaitingPostSleepReentry && !suppressForPostSleepReentry &&
-            previousTargetAppForeground == true &&
-            targetAppForeground == true && protectionJob?.isActive != true
-        ) {
-            // A 0→1 transition is scheduled by setTargetAppForeground().
-            // A fake-1→1 transition keeps the Boolean visibility true, so schedule here.
-            scheduleDetectionAfterSelectedAppEntry()
-            SleepMateLog.add(this, "睡眠处理后的前台等待条件已解除；按设定间隔恢复检测")
-        }
-        return true
     }
 
     private fun logSelectedForegroundSnapshot(selected: Set<String>, phase: String) {
