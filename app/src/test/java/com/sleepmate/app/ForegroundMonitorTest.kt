@@ -35,7 +35,8 @@ class ForegroundMonitorTest {
             onNotStarted = {},
             heartbeatIntervalMs = 60_000L,
             activePollIntervalMs = 60_000L,
-            idlePollIntervalMs = 60_000L
+            idlePollIntervalMs = 60_000L,
+            elapsedRealtime = { 0L }
         )
 
         monitor.start()
@@ -65,7 +66,8 @@ class ForegroundMonitorTest {
             onNotStarted = {},
             heartbeatIntervalMs = 60_000L,
             activePollIntervalMs = 60_000L,
-            idlePollIntervalMs = 60_000L
+            idlePollIntervalMs = 60_000L,
+            elapsedRealtime = { 0L }
         )
 
         try {
