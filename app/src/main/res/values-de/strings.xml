@@ -748,7 +748,7 @@
     <string name="diag_arg_startup_total_ms">Gesamter Start (ms)</string>
     <string name="diag_arg_still_delay_ms">Wartezeit auf Ruhe (ms)</string>
     <string name="diag_arg_duration_ms">Dauer (ms)</string>
-    <string name="diag_arg_end_reason">Endgrund</string>
+    <string name="diag_arg_camera_end_reason">Endgrund der Kamera</string>
     <string name="diag_event_camera_orientation_reset_reopened">Orientierungsreset abgeschlossen; Frame-Zulassung wieder geöffnet</string>
     <string name="diag_event_camera_rotation_updated">Kameradrehung aktualisiert</string>
     <string name="diag_event_camera_display_rotation_update_skipped">Aktualisierung der Displaydrehung nicht übermittelt</string>
