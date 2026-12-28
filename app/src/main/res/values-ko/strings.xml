@@ -534,4 +534,5 @@
     <string name="diag_arg_app_notifications_enabled">앱 알림 사용</string>
     <string name="diag_arg_protection_channel_enabled">보호 알림 채널 사용</string>
     <string name="diag_arg_displayed_granted">허용됨으로 표시</string>
+    <string name="diag_arg_granted">허용됨</string>
 </resources>
