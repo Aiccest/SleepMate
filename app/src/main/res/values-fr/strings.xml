@@ -755,4 +755,9 @@
     <string name="diag_event_camera_physical_orientation_listener_enabled">Écouteur d’orientation physique activé</string>
     <string name="diag_event_camera_physical_orientation_listener_unavailable">Écouteur d’orientation physique indisponible</string>
     <string name="diag_arg_rotation">Valeur de rotation</string>
+    <string name="diag_event_camera_window_invalidated_orientation_reset">Fenêtre caméra invalidée par la réinitialisation de l’orientation</string>
+    <string name="diag_event_camera_physical_orientation_update_skipped">Mise à jour de l’orientation physique non envoyée</string>
+    <string name="diag_event_camera_experiment_bound">Caméra expérimentale connectée</string>
+    <string name="diag_event_camera_mlkit_detector_config">Configuration du détecteur ML Kit</string>
+    <string name="diag_event_camera_exposure_window_summary">Résumé de l’exposition de la fenêtre caméra</string>
 </resources>
