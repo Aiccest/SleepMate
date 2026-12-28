@@ -513,4 +513,8 @@
     <string name="diag_log_camera_decision_unresolved">カメラ結果を確実に分類できないため、カメラなし確認画面を表示。理由：%1$s</string>
     <string name="diag_log_sleep_prompt_skipped_screen_off">画面オフのため睡眠確認画面をスキップ</string>
     <string name="diag_log_phone_still_showing_prompt">端末が %1$d ms 静止；睡眠確認画面を表示</string>
+    <string name="diag_arg_x">X 軸</string>
+    <string name="diag_arg_y">Y 軸</string>
+    <string name="diag_arg_z">Z 軸</string>
+    <string name="diag_arg_running">サービス実行中</string>
 </resources>
