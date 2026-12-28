@@ -577,4 +577,6 @@
     <string name="diag_value_camera_end_reason_awake">Wachheit bestätigt</string>
     <string name="diag_value_camera_end_reason_sleep">Zuverlässiger beidseitiger Augenschluss bestätigt</string>
     <string name="diag_value_camera_end_reason_timeout">Zeitlimit des Fensters oder Schutzende</string>
+    <string name="diag_log_camera_awake_confirmed_evidence">Wachheit in Fenster #%1$d bestätigt; Regel=%2$s; offene Frames=%3$d; gültige Frames=%4$d; unbekannte Frames=%5$d; Öffnungsrate=%6$s%%; Unbekannt-Rate=%7$s%%; Entscheidungsnachweis (offen/gültig/unbekannt)=%8$d/%9$d/%10$d; Beobachtung=%11$d ms</string>
+    <string name="diag_log_camera_sleep_candidate_evidence">Schlafkandidat in Fenster #%1$d; Regel=%2$s; geschlossene Frames=%3$d; gültige Frames=%4$d; unbekannte Frames=%5$d; Schließungsrate=%6$s%%; Unbekannt-Rate=%7$s%%; Entscheidungsnachweis (geschlossen/gültig/unbekannt)=%8$d/%9$d/%10$d; Beobachtung=%11$d ms</string>
 </resources>
