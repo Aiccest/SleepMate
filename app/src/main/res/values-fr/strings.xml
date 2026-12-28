@@ -537,4 +537,5 @@
     <string name="diag_arg_granted">Accordé</string>
     <string name="diag_event_service_operation_failed">Échec d’une opération du service de protection</string>
     <string name="diag_arg_step">Étape</string>
+    <string name="diag_arg_fallback_minutes">Minutes de secours</string>
 </resources>
