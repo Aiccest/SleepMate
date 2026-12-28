@@ -624,7 +624,7 @@
     <string name="diag_value_operation_protection_desired_state_write">Gewünschten Schutzzustand schreiben</string>
     <string name="diag_value_operation_service_instance_diagnostics">Diagnose der Dienstinstanz</string>
     <string name="diag_value_reason_activity_created">Activity erstellt</string>
-    <string name="diag_value_selected_foreground_state_UNKNOWN">Unbekannt</string>
+    <string name="diag_value_selected_foreground_state_unknown">Unbekannt</string>
     <string name="diag_value_overlay_style_deep_graphite">Tiefes Graphitgrau</string>
     <string name="diag_value_operation_detection_interval_read">Erkennungsintervall lesen</string>
     <string name="diag_value_operation_detection_interval_preferences_open">Erkennungsintervalleinstellungen öffnen</string>
