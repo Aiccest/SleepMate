@@ -708,4 +708,5 @@
     <string name="diag_event_experiment_camera_task_cancelled">실험 카메라 작업이 취소됨</string>
     <string name="diag_event_experiment_camera_window_failed_retry">실험 카메라 창 실패, 다시 시도합니다</string>
     <string name="diag_event_experiment_camera_recognition_stopped">실험 카메라 인식이 중지됨</string>
+    <string name="diag_event_experiment_camera_operation_failed">실험 카메라 작업 실패</string>
 </resources>
