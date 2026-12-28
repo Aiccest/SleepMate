@@ -755,4 +755,9 @@
     <string name="diag_event_camera_physical_orientation_listener_enabled">Physical orientation listener enabled</string>
     <string name="diag_event_camera_physical_orientation_listener_unavailable">Physical orientation listener unavailable</string>
     <string name="diag_arg_rotation">Rotation value</string>
+    <string name="diag_event_camera_window_invalidated_orientation_reset">Camera window invalidated by orientation reset</string>
+    <string name="diag_event_camera_physical_orientation_update_skipped">Physical orientation update was not submitted</string>
+    <string name="diag_event_camera_experiment_bound">Experiment camera bound</string>
+    <string name="diag_event_camera_mlkit_detector_config">ML Kit detector configuration</string>
+    <string name="diag_event_camera_exposure_window_summary">Camera window exposure summary</string>
 </resources>
