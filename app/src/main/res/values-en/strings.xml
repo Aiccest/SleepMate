@@ -577,4 +577,6 @@
     <string name="diag_value_camera_end_reason_awake">awake confirmed</string>
     <string name="diag_value_camera_end_reason_sleep">reliable bilateral closed-eye evidence</string>
     <string name="diag_value_camera_end_reason_timeout">window timeout or protection</string>
+    <string name="diag_log_camera_awake_confirmed_evidence">Awake confirmed in window #%1$d; rule=%2$s; open frames=%3$d; valid frames=%4$d; unknown frames=%5$d; open ratio=%6$s%%; unknown ratio=%7$s%%; decision evidence (open/valid/unknown)=%8$d/%9$d/%10$d; observation=%11$d ms</string>
+    <string name="diag_log_camera_sleep_candidate_evidence">Sleep candidate in window #%1$d; rule=%2$s; closed frames=%3$d; valid frames=%4$d; unknown frames=%5$d; closed ratio=%6$s%%; unknown ratio=%7$s%%; decision evidence (closed/valid/unknown)=%8$d/%9$d/%10$d; observation=%11$d ms</string>
 </resources>
