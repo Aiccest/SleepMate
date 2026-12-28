@@ -2449,7 +2449,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                     arguments = mapOf(
                                         "operation" to "orientation_reset_not_submitted",
                                         "window_id" to windowId,
-                                        "rotation_source" to if (source == "physical device orientation") "physical" else "display"
+                                        "camera_rotation_source" to if (source == "physical device orientation") "physical" else "display"
                                     )
                                 )
                             } else {
