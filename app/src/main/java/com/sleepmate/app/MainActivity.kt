@@ -754,30 +754,45 @@ private fun SleepMateApp(activity: MainActivity) {
 @Composable
 internal fun PageHeader(title: String, onBack: () -> Unit, showBrand: Boolean = false) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .heightIn(min = 68.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        if (showBrand) {
-            Column(
-                Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text("SLEEPMATE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            if (showBrand) {
+                Text(
+                    "SLEEPMATE",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
             }
-        } else {
             Text(
                 title,
-                modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                softWrap = true
             )
         }
         TextButton(
             onClick = onBack,
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
-        ) { Text(stringResource(R.string.back)) }
+            modifier = Modifier.width(88.dp),
+            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+        ) {
+            Text(
+                stringResource(R.string.back),
+                maxLines = 2,
+                softWrap = true,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
     }
 }
 
@@ -809,19 +824,33 @@ private fun HomeScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Image(
                 painter = painterResource(R.drawable.ic_sleepmate_content),
                 contentDescription = stringResource(R.string.content_description_app_icon),
-                modifier = Modifier.size(52.dp),
+                modifier = Modifier.size(48.dp),
                 contentScale = ContentScale.Fit
             )
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text("SleepMate", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodySmall)
             }
-            TextButton(onClick = onSettings) { Text(stringResource(R.string.home_settings)) }
+            TextButton(
+                onClick = onSettings,
+                modifier = Modifier.width(88.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    stringResource(R.string.home_settings),
+                    maxLines = 2,
+                    softWrap = true,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+            }
         }
 
         Card(Modifier.fillMaxWidth()) {
@@ -1383,9 +1412,9 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                         }
                     }
                 }
-                Row(
+                Column(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Button(
                         onClick = {
@@ -1398,18 +1427,28 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                             )
                             android.widget.Toast.makeText(activity, activity.getString(R.string.log_copy_count, filteredEntries.size), android.widget.Toast.LENGTH_SHORT).show()
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                         enabled = filteredEntries.isNotEmpty(),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        Text(stringResource(R.string.log_copy_button), maxLines = 2, softWrap = true)
+                        Text(
+                            stringResource(R.string.log_copy_button),
+                            maxLines = 2,
+                            softWrap = true,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
                     }
                     OutlinedButton(
                         onClick = { confirmClear = true },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        Text(stringResource(R.string.log_clear_all), maxLines = 2, softWrap = true)
+                        Text(
+                            stringResource(R.string.log_clear_all),
+                            maxLines = 2,
+                            softWrap = true,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
                     }
                 }
             }
