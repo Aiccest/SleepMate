@@ -202,8 +202,8 @@ class DiagnosticLogPresentationTest {
         )
         assertEquals(
             listOf(
-                "Additional detail: com.example.browser",
                 "Context: Phone activity detected",
+                "Additional detail: com.example.browser",
                 "Interval (minutes): 15",
                 "Reason: No visible Activity could be confirmed"
             ),
