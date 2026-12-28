@@ -352,7 +352,7 @@
     <string name="diag_arg_home_and_lock_continue">Continuar el regreso al inicio y el bloqueo</string>
     <string name="diag_arg_home_launch_requested">Se solicitó volver al inicio</string>
     <string name="diag_arg_is_motion">Movimiento detectado</string>
-    <string name="diag_arg_last_sensor_event_elapsed_ms">Tiempo desde el último evento del sensor</string>
+    <string name="diag_arg_last_sensor_event_elapsed_ms">Marca de tiempo del último evento del sensor (tiempo transcurrido)</string>
     <string name="diag_arg_last_start_action">Última acción de inicio</string>
     <string name="diag_arg_last_start_id">Último ID de inicio</string>
     <string name="diag_arg_latest_activity_key">Clave de Activity más reciente</string>
