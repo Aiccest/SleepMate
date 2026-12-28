@@ -233,7 +233,7 @@
     <string name="diag_event_motion_sensor_unavailable">Bewegungssensor nicht verfügbar</string>
     <string name="diag_event_motion_sensor_registration_failed">Registrierung des Bewegungssensors fehlgeschlagen</string>
     <string name="diag_event_motion_detected">Bewegung erkannt</string>
-    <string name="diag_event_phone_became_still">Telefon ist zur Ruhe gekommen</string>
+    <string name="diag_event_phone_became_still">Telefon ist zum Stillstand gekommen</string>
     <string name="diag_event_sleep_confirmation_overlay_permission_missing">Berechtigung für Schlafbestätigungs-Overlay fehlt</string>
     <string name="diag_event_sleep_confirmation_overlay_failed">Schlafbestätigungs-Overlay fehlgeschlagen</string>
     <string name="diag_event_sleep_confirmed">Schlaf bestätigt</string>
