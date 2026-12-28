@@ -535,4 +535,6 @@
     <string name="diag_arg_protection_channel_enabled">Canal de notification de protection activé</string>
     <string name="diag_arg_displayed_granted">Affiché comme accordé</string>
     <string name="diag_arg_granted">Accordé</string>
+    <string name="diag_event_service_operation_failed">Échec d’une opération du service de protection</string>
+    <string name="diag_arg_step">Étape</string>
 </resources>
