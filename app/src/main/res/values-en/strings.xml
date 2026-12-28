@@ -712,4 +712,20 @@
     <string name="diag_arg_window_id">Window ID</string>
     <string name="diag_value_operation_orientation_reset_not_submitted">Orientation reset not submitted</string>
     <string name="diag_arg_camera_rotation_source">Rotation source</string>
+    <string name="diag_value_operation_exposure_capture_feedback">Exposure capture feedback</string>
+    <string name="diag_value_operation_orientation_reset_submission">Orientation reset submission</string>
+    <string name="diag_value_operation_orientation_reset_timeout">Orientation reset timeout</string>
+    <string name="diag_value_operation_orientation_reset">Orientation reset</string>
+    <string name="diag_value_operation_display_rotation_listener_registration">Display rotation listener registration</string>
+    <string name="diag_value_operation_physical_orientation_listener_registration">Physical orientation listener registration</string>
+    <string name="diag_value_operation_exposure_initialization">Exposure initialization</string>
+    <string name="diag_value_operation_camera_window">Camera window</string>
+    <string name="diag_value_operation_frame_admission">Frame admission</string>
+    <string name="diag_value_operation_exposure_busy_frame_sampling">Exposure frame sampling while the detector is busy</string>
+    <string name="diag_value_operation_camera_input_diagnostic">Camera input diagnostic</string>
+    <string name="diag_value_operation_exposure_frame_feedback">Exposure frame feedback</string>
+    <string name="diag_value_operation_success_callback">Success callback</string>
+    <string name="diag_value_operation_mlkit_frame">ML Kit frame processing</string>
+    <string name="diag_value_operation_analyzer_after_submission">Analyzer processing after task submission</string>
+    <string name="diag_value_operation_analyzer_before_submission">Analyzer processing before task submission</string>
 </resources>
