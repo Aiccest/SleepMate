@@ -395,7 +395,7 @@
     <string name="diag_arg_selected_resumed_activity_keys">Claves de Activity reanudadas de las aplicaciones seleccionadas</string>
     <string name="diag_arg_selected_visible_activity_keys">Claves de Activity visibles de las aplicaciones seleccionadas</string>
     <string name="diag_arg_sensor_registered">Sensor registrado</string>
-    <string name="diag_arg_sensor_registered_at_elapsed_ms">Tiempo transcurrido al registrar el sensor</string>
+    <string name="diag_arg_sensor_registered_at_elapsed_ms">Marca de tiempo del registro del sensor (tiempo transcurrido)</string>
     <string name="diag_arg_sensor_sample_fresh">La muestra del sensor es reciente</string>
     <string name="diag_arg_sleep_prompt_was_showing">La solicitud de confirmación del sueño estaba visible</string>
     <string name="diag_arg_still_since_elapsed_ms">Marca de tiempo del inicio de la inmovilidad (tiempo transcurrido)</string>
