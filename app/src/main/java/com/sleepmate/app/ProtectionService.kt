@@ -1404,9 +1404,19 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val previous = targetAppForeground
         if (previous == active) return
         targetAppForeground = active
-        // Unknown -> inactive is the first confirmed snapshot, not a leave
-        // transition. Keep the startup/recovery notice until the app is entered.
-        if (previous == null && !active) return
+        // Unknown -> inactive is a confirmed foreground snapshot. No detection
+        // teardown is needed, but the recovery notice must not remain visible:
+        // the selected app is now known to be outside the foreground.
+        if (previous == null && !active) {
+            updateNotification(
+                if (postSleepReentryGate.isArmed) {
+                    ProtectionNotice.AwaitingForegroundReentry
+                } else {
+                    ProtectionNotice.TargetAppLeft
+                }
+            )
+            return
+        }
         SleepMateLog.addStructured(
             this,
             eventId = if (active) DiagnosticEventIds.SELECTED_APP_ENTERED_VISIBLE_RANGE else DiagnosticEventIds.ALL_SELECTED_APPS_LEFT_VISIBLE_RANGE,
