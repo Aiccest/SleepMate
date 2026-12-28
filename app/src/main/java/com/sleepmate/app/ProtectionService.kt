@@ -1955,7 +1955,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             when {
                 result != null && result.analysisWindowValid && result.sleepCandidate -> {
                     SleepMateLog.record(this@ProtectionService, getString(R.string.diag_log_camera_sleep_confirmed))
-                    onSleepConfirmed(getString(R.string.diag_value_reason_reliable_bilateral_closed_eye_evidence))
+                    onSleepConfirmed("reliable_bilateral_closed_eye_evidence")
                 }
 
                 result != null && result.analysisWindowValid && result.awakeConfirmed -> {
@@ -4273,7 +4273,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             params = params,
             onProgress = { fraction -> countdown.remainingFraction = fraction },
             onTimeout = {
-                onSleepConfirmed(getString(R.string.diag_value_reason_overlay_prompt_timeout))
+                onSleepConfirmed("overlay_prompt_timeout")
             },
             onFailure = { error ->
                 SleepMateLog.addStructured(
