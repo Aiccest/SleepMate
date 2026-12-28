@@ -115,28 +115,6 @@ object SleepMateLog {
 
     // Experiment diagnostics have their own store, separate from formal protection logs.
     // They remain available while formal protection is disabled.
-    fun addExperiment(context: Context, message: String) {
-        try {
-            if (!shouldAppendExperimentCriticalLog(
-                    isLoggingEnabled(context),
-                    isKeyLogsEnabled(context)
-                )
-            ) return
-            synchronized(experimentLogLock) {
-                appendExperimentEntriesLocked(
-                    context,
-                    listOf(
-                        encodeExperimentRecord(
-                            rawMessage = translateDiagnosticMessage(message)
-                        )
-                    )
-                )
-            }
-        } catch (error: Exception) {
-            reportAppendFailure(error)
-        }
-    }
-
     /**
      * Append a locale-independent experiment event to the separate experiment store.
      * The message is only a fallback; normal display is resolved from eventId and arguments.
@@ -169,28 +147,6 @@ object SleepMateLog {
                         )
                     )
                 )
-            }
-        } catch (error: Exception) {
-            reportAppendFailure(error)
-        }
-    }
-
-    fun addExperimentCameraVerbose(context: Context, message: String) {
-        try {
-            synchronized(experimentLogLock) {
-                if (!shouldAppendExperimentCameraVerboseLog(
-                        isLoggingEnabled(context),
-                        isVerboseCameraDiagnosticsEnabled(context)
-                    )
-                ) return
-                pendingExperimentCameraEntries.add(
-                    encodeExperimentRecord(
-                        rawMessage = translateDiagnosticMessage(message)
-                    )
-                )
-                if (pendingExperimentCameraEntries.size >= CAMERA_LOG_BATCH_SIZE) {
-                    flushExperimentCameraBatchLocked(context)
-                }
             }
         } catch (error: Exception) {
             reportAppendFailure(error)
