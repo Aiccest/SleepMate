@@ -352,7 +352,7 @@
     <string name="diag_arg_home_and_lock_continue">홈 이동 및 잠금 계속</string>
     <string name="diag_arg_home_launch_requested">홈 화면 이동 요청됨</string>
     <string name="diag_arg_is_motion">움직임 감지 여부</string>
-    <string name="diag_arg_last_sensor_event_elapsed_ms">마지막 센서 이벤트 경과 시간</string>
+    <string name="diag_arg_last_sensor_event_elapsed_ms">마지막 센서 이벤트 시점의 경과 실시간 시각</string>
     <string name="diag_arg_last_start_action">마지막 시작 동작</string>
     <string name="diag_arg_last_start_id">마지막 시작 ID</string>
     <string name="diag_arg_latest_activity_key">최근 Activity 키</string>
