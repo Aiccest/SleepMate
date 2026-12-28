@@ -773,4 +773,8 @@
     <string name="diag_event_camera_unknown_eye_cause">Causa desconhecida do estado dos olhos</string>
     <string name="diag_event_camera_eye_frame_diagnostic">Diagnóstico do quadro dos olhos</string>
     <string name="diag_event_camera_eye_decision_evidence">Evidências da decisão do estado dos olhos</string>
+    <string name="diag_arg_active_window_id">ID da janela ativa</string>
+    <string name="diag_arg_stale_callback_count">Contagem de callbacks obsoletos</string>
+    <string name="diag_arg_frame_entry_count">Contagem de entradas de quadros</string>
+    <string name="diag_arg_drop_reason">Motivo do descarte</string>
 </resources>
