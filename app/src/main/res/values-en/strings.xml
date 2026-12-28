@@ -537,4 +537,5 @@
     <string name="diag_arg_granted">Granted</string>
     <string name="diag_event_service_operation_failed">Protection service operation failed</string>
     <string name="diag_arg_step">Step</string>
+    <string name="diag_arg_fallback_minutes">Fallback minutes</string>
 </resources>
