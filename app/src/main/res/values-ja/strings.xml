@@ -748,7 +748,7 @@
     <string name="diag_arg_startup_total_ms">起動合計 (ms)</string>
     <string name="diag_arg_still_delay_ms">静止待機 (ms)</string>
     <string name="diag_arg_duration_ms">継続時間 (ms)</string>
-    <string name="diag_arg_end_reason">終了理由</string>
+    <string name="diag_arg_camera_end_reason">カメラ終了理由</string>
     <string name="diag_event_camera_orientation_reset_reopened">向きのリセットが完了し、フレーム受付を再開しました</string>
     <string name="diag_event_camera_rotation_updated">カメラの向きを更新しました</string>
     <string name="diag_event_camera_display_rotation_update_skipped">画面の向きの更新を送信できませんでした</string>
