@@ -216,8 +216,8 @@
     <string name="diag_reason_face_bounds_outside_image">顔の範囲が画像の外にあります</string>
     <string name="diag_reason_face_bounds_exceed_image">顔の範囲が画像から大きくはみ出しています</string>
     <string name="diag_reason_face_too_small">顔が小さすぎます</string>
-    <string name="diag_event_foreground_monitor_failed">前台監視に失敗</string>
-    <string name="diag_event_foreground_monitor_started">前台監視を開始</string>
+    <string name="diag_event_foreground_monitor_failed">フォアグラウンド監視に失敗</string>
+    <string name="diag_event_foreground_monitor_started">フォアグラウンド監視を開始</string>
     <string name="diag_event_screen_turned_off">画面がオフになった</string>
     <string name="diag_event_screen_off_detection_paused">画面消灯中は検知を一時停止</string>
     <string name="diag_event_screen_turned_on">画面がオンになった</string>
