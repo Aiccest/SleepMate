@@ -513,4 +513,8 @@
     <string name="diag_log_camera_decision_unresolved">Camera result could not be classified reliably; showing the no-camera confirmation prompt. Reason: %1$s</string>
     <string name="diag_log_sleep_prompt_skipped_screen_off">Screen is off; sleep confirmation prompt skipped</string>
     <string name="diag_log_phone_still_showing_prompt">Phone has been still for %1$d ms; showing sleep confirmation prompt</string>
+    <string name="diag_arg_x">X axis</string>
+    <string name="diag_arg_y">Y axis</string>
+    <string name="diag_arg_z">Z axis</string>
+    <string name="diag_arg_running">Service running</string>
 </resources>
