@@ -754,4 +754,5 @@
     <string name="diag_event_camera_display_rotation_update_skipped">화면 방향 업데이트가 제출되지 않음</string>
     <string name="diag_event_camera_physical_orientation_listener_enabled">물리적 방향 리스너 사용</string>
     <string name="diag_event_camera_physical_orientation_listener_unavailable">물리적 방향 리스너를 사용할 수 없음</string>
+    <string name="diag_arg_rotation">회전 값</string>
 </resources>
