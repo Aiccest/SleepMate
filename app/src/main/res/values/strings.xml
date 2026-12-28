@@ -592,4 +592,6 @@
     <string name="diag_value_camera_end_reason_awake">已确认清醒</string>
     <string name="diag_value_camera_end_reason_sleep">已确认可靠的双眼闭合证据</string>
     <string name="diag_value_camera_end_reason_timeout">检测窗口超时或保护流程结束</string>
+    <string name="diag_log_camera_awake_confirmed_evidence">窗口 #%1$d 已确认清醒；规则=%2$s；睁眼帧=%3$d；有效帧=%4$d；未知帧=%5$d；睁眼比例=%6$s%%；未知比例=%7$s%%；决策证据（睁眼/有效/未知）=%8$d/%9$d/%10$d；观察时长=%11$d 毫秒</string>
+    <string name="diag_log_camera_sleep_candidate_evidence">窗口 #%1$d 已判定为睡眠候选；规则=%2$s；闭眼帧=%3$d；有效帧=%4$d；未知帧=%5$d；闭眼比例=%6$s%%；未知比例=%7$s%%；决策证据（闭眼/有效/未知）=%8$d/%9$d/%10$d；观察时长=%11$d 毫秒</string>
 </resources>
