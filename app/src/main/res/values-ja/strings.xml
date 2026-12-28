@@ -562,4 +562,19 @@
     <string name="diag_log_camera_physical_orientation_listener_registration_failed">端末物理方向リスナーの登録に失敗：%1$s：%2$s</string>
     <string name="diag_log_camera_startup_timing">カメラ起動時間：検出器リセット=%1$d ms；プロバイダー要求から準備完了=%2$d ms；準備完了からバインド開始=%3$d ms；バインド=%4$d ms；要求からバインド=%5$d ms；静止から要求=%6$d ms</string>
     <string name="diag_log_camera_exposure_initialization_failed">露出補助の初期化に失敗；CameraX の既定自動露出にフォールバック；正式な ML Kit 検出は継続：%1$s：%2$s</string>
+    <string name="diag_log_camera_experiment_bound">実験カメラをバインド；共有 ML Kit 認識と覚醒証拠判定が有効；保護操作は実行しません</string>
+    <string name="diag_log_camera_formal_bound">前面カメラをバインド；露出能力の検出と画像分析を開始；最大 5 秒のタイマー開始</string>
+    <string name="diag_log_camera_analysis_ended">カメラ分析終了；理由=%1$s；経過時間=%2$d ms</string>
+    <string name="diag_log_experiment_camera_session_ended">実験カメラセッション #%1$d 終了；経過時間=%2$d ms；共有対象と目の証拠を評価；ウィンドウ判定を破棄；保護操作は実行されません</string>
+    <string name="diag_log_camera_window_cancelled">カメラウィンドウ #%1$d をキャンセル：%2$s</string>
+    <string name="diag_log_camera_window_failed">カメラウィンドウ #%1$d 失敗：%2$s：%3$s</string>
+    <string name="diag_log_camera_frame_admission_failed">カメラフレームの受付に失敗：%1$s：%2$s</string>
+    <string name="diag_log_camera_success_callback_failed">ML Kit 成功コールバックの処理に失敗：%1$s：%2$s</string>
+    <string name="diag_log_camera_mlkit_frame_failed">ML Kit フレームに失敗：%1$s：%2$s</string>
+    <string name="diag_log_camera_analyzer_failed_after_submission">タスク送信後に ML Kit アナライザーが失敗：%1$s：%2$s</string>
+    <string name="diag_log_camera_analyzer_failed_before_submission">タスク送信前に ML Kit アナライザーが失敗：%1$s：%2$s</string>
+    <string name="diag_value_camera_end_reason_experiment">実験セッション終了</string>
+    <string name="diag_value_camera_end_reason_awake">覚醒を確認</string>
+    <string name="diag_value_camera_end_reason_sleep">両目の確実な閉眼証拠を確認</string>
+    <string name="diag_value_camera_end_reason_timeout">ウィンドウのタイムアウトまたは保護終了</string>
 </resources>
