@@ -732,7 +732,7 @@
     <string name="diag_event_camera_permission_confirmed">Autorisation de caméra confirmée</string>
     <string name="diag_event_camera_provider_waiting">En attente du fournisseur de caméra</string>
     <string name="diag_event_camera_provider_ready">Fournisseur de caméra prêt</string>
-    <string name="diag_event_camera_binding_front_camera">Connexion de la caméra avant</string>
+    <string name="diag_event_camera_binding_front_camera">Connexion de la caméra frontale</string>
     <string name="diag_event_camera_startup_timing">Temps de démarrage de la caméra</string>
     <string name="diag_event_camera_analysis_ended">Fenêtre d’analyse de la caméra terminée</string>
     <string name="diag_event_experiment_camera_session_ended">Session de caméra expérimentale terminée</string>
