@@ -213,9 +213,7 @@ private val appLanguageOptions = listOf(
     AppLanguageOption("pt-BR", "Português (Brasil)")
 )
 
-private class LanguageScreenState
-
-private class SleepMateApplication : android.app.Application() {
+class SleepMateApplication : android.app.Application() {
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(AppLanguagePreferences.wrapContext(base))
     }
