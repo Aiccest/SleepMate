@@ -754,4 +754,5 @@
     <string name="diag_event_camera_display_rotation_update_skipped">Mise à jour de l’orientation de l’écran non envoyée</string>
     <string name="diag_event_camera_physical_orientation_listener_enabled">Écouteur d’orientation physique activé</string>
     <string name="diag_event_camera_physical_orientation_listener_unavailable">Écouteur d’orientation physique indisponible</string>
+    <string name="diag_arg_rotation">Valeur de rotation</string>
 </resources>
