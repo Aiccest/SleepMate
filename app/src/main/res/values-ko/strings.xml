@@ -550,4 +550,6 @@
     <string name="diag_log_camera_binding_front_camera">선택한 수명 주기 소유자에 전면 카메라 연결 중</string>
     <string name="diag_value_camera_mode_experiment">실험</string>
     <string name="diag_value_camera_mode_formal">정식 모니터링</string>
+    <string name="diag_value_camera_rotation_source_display">디스플레이 회전</string>
+    <string name="diag_value_camera_rotation_source_physical">기기의 물리적 방향</string>
 </resources>
