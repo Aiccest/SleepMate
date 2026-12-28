@@ -777,4 +777,7 @@
     <string name="diag_arg_stale_callback_count">오래된 콜백 수</string>
     <string name="diag_arg_frame_entry_count">프레임 진입 횟수</string>
     <string name="diag_arg_drop_reason">삭제 이유</string>
+    <string name="diag_arg_decision">판정</string>
+    <string name="diag_value_decision_awake_confirmed">깨어 있음 확인</string>
+    <string name="diag_value_decision_sleep_candidate">수면 후보</string>
 </resources>
