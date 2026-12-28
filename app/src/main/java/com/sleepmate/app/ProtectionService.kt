@@ -3816,8 +3816,20 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                 // tasks are drained by the normal window cleanup, but no
                                 // additional camera frames are admitted after confirmation.
                                 cameraWindowAcceptingFrames = false
-                                deferredAwakeConfirmationLog =
-                                    "awake confirmed in window #$windowId: rule=$eyeDecisionReason windowOpen=$bothEyesOpenFramesInWindow windowValid=$reliableEyeFramesInWindow windowUnknown=$unknownEyeFramesInWindow windowAwakePct=${String.format(java.util.Locale.US, "%.1f", windowAwakeRatio * 100f)} windowUnknownPct=${String.format(java.util.Locale.US, "%.1f", windowUnknownRatio * 100f)} decisionEvidenceOpen=$awakeEvidenceOpenFramesInWindow decisionEvidenceValid=$awakeEvidenceReliableFramesInWindow decisionEvidenceUnknown=$awakeEvidenceUnknownFramesInWindow observationMs=$eyeStateDuration"
+                                deferredAwakeConfirmationLog = getString(
+                                    R.string.diag_log_camera_awake_confirmed_evidence,
+                                    windowId,
+                                    eyeDecisionReason ?: "",
+                                    bothEyesOpenFramesInWindow,
+                                    reliableEyeFramesInWindow,
+                                    unknownEyeFramesInWindow,
+                                    String.format(java.util.Locale.US, "%.1f", windowAwakeRatio * 100f),
+                                    String.format(java.util.Locale.US, "%.1f", windowUnknownRatio * 100f),
+                                    awakeEvidenceOpenFramesInWindow,
+                                    awakeEvidenceReliableFramesInWindow,
+                                    awakeEvidenceUnknownFramesInWindow,
+                                    eyeStateDuration
+                                )
                             }
                             if (sleepCandidateReason != null && !sleepCandidateInWindow) {
                                 sleepCandidateInWindow = true
@@ -3825,8 +3837,20 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                 // to end this window early. UNKNOWN and one-eye-closed
                                 // NOT_BOTH_OPEN frames are never counted as sleep evidence.
                                 cameraWindowAcceptingFrames = false
-                                deferredAwakeConfirmationLog =
-                                    "sleep candidate in window #$windowId: rule=$sleepCandidateReason windowClosed=$closedEyeFramesInWindow windowValid=$reliableEyeFramesInWindow windowUnknown=$unknownEyeFramesInWindow windowClosedPct=${String.format(java.util.Locale.US, "%.1f", closedEyeFramesInWindow.toFloat() / reliableEyeFramesInWindow.coerceAtLeast(1) * 100f)} windowUnknownPct=${String.format(java.util.Locale.US, "%.1f", windowUnknownRatio * 100f)} decisionEvidenceClosed=$awakeEvidenceClosedFramesInWindow decisionEvidenceValid=$awakeEvidenceReliableFramesInWindow decisionEvidenceUnknown=$awakeEvidenceUnknownFramesInWindow observationMs=$eyeStateDuration"
+                                deferredAwakeConfirmationLog = getString(
+                                    R.string.diag_log_camera_sleep_candidate_evidence,
+                                    windowId,
+                                    sleepCandidateReason ?: "",
+                                    closedEyeFramesInWindow,
+                                    reliableEyeFramesInWindow,
+                                    unknownEyeFramesInWindow,
+                                    String.format(java.util.Locale.US, "%.1f", closedEyeFramesInWindow.toFloat() / reliableEyeFramesInWindow.coerceAtLeast(1) * 100f),
+                                    String.format(java.util.Locale.US, "%.1f", windowUnknownRatio * 100f),
+                                    awakeEvidenceClosedFramesInWindow,
+                                    awakeEvidenceReliableFramesInWindow,
+                                    awakeEvidenceUnknownFramesInWindow,
+                                    eyeStateDuration
+                                )
                             }
                         }
                         deferredCameraLogMessages.forEach { message ->
