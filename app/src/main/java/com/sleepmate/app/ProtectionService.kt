@@ -3930,14 +3930,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                 (mlKitResultDiagnosticSamplesInWindow.getAndIncrement() < 3 || analyzedFrameCount % 30 == 0)
                             ) {
                                 deferredCameraLogMessages.add(
-                                    "ML Kit face result: window=$windowId frame=$analyzedFrameCount faces=${faces.size} " +
-                                        "input=${proxy.width}x${proxy.height} oriented=${orientedWidth}x${orientedHeight} " +
-                                        "resolutionAtLeast480x360=${maxOf(proxy.width, proxy.height) >= 480 && minOf(proxy.width, proxy.height) >= 360} " +
-                                        "format=${proxy.format} rotation=${proxy.imageInfo.rotationDegrees} " +
-                                        "captureTimestampNs=${proxy.imageInfo.timestamp} " +
-                                        "completionLatencyMs=${(SystemClock.elapsedRealtime() - frameArrivalElapsedMs).coerceAtLeast(0L)} " +
-                                        "mlKitElapsedMs=${detection.elapsedNanos / 1_000_000.0} " +
-                                        "configOrientation=${resources.configuration.orientation} displayRotation=${(getSystemService(Context.WINDOW_SERVICE) as? android.view.WindowManager)?.defaultDisplay?.rotation ?: -1}"
+                                    DiagnosticEventIds.MLKIT_FACE_RESULT to mapOf(
+                                        "detail" to "window=$windowId frame=$analyzedFrameCount faces=${faces.size} " +
+                                            "input=${proxy.width}x${proxy.height} oriented=${orientedWidth}x${orientedHeight} " +
+                                            "resolutionAtLeast480x360=${maxOf(proxy.width, proxy.height) >= 480 && minOf(proxy.width, proxy.height) >= 360} " +
+                                            "format=${proxy.format} rotation=${proxy.imageInfo.rotationDegrees} " +
+                                            "captureTimestampNs=${proxy.imageInfo.timestamp} " +
+                                            "completionLatencyMs=${(SystemClock.elapsedRealtime() - frameArrivalElapsedMs).coerceAtLeast(0L)} " +
+                                            "mlKitElapsedMs=${detection.elapsedNanos / 1_000_000.0} " +
+                                            "configOrientation=${resources.configuration.orientation} displayRotation=${(getSystemService(Context.WINDOW_SERVICE) as? android.view.WindowManager)?.defaultDisplay?.rotation ?: -1}"
+                                    )
                                 )
                             }
 
@@ -3949,7 +3951,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                 eyeDiagnosticSamplesInWindow++
                                 val snapshot = activeDetector.diagnosticSnapshot(faces, orientedWidth, orientedHeight)
                                 deferredCameraLogMessages.add(
-                                    "FACE_BOX window=$windowId sample=$eyeDiagnosticSamplesInWindow frame=$analyzedFrameCount image=${orientedWidth}x${orientedHeight} rotation=$rotation $snapshot"
+                                    DiagnosticEventIds.CAMERA_FACE_BOX to mapOf(
+                                        "detail" to "window=$windowId sample=$eyeDiagnosticSamplesInWindow frame=$analyzedFrameCount image=${orientedWidth}x${orientedHeight} rotation=$rotation $snapshot"
+                                    )
                                 )
                             }
 
@@ -4016,7 +4020,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                         unknownDiagnosticSamplesInWindow++
                                         val targetBox = targetFace?.let { "[${it.left.toInt()},${it.top.toInt()}-${it.right.toInt()},${it.bottom.toInt()}]" } ?: "none"
                                         deferredCameraLogMessages.add(
-                                            "UNKNOWN_CAUSE window=$windowId frame=$analyzedFrameCount cause=$unknownCause faces=${faces.size} accepted=${quality.acceptedFaceCount} targetIndex=${targetIndex ?: "none"} targetBox=$targetBox leftProb=$left rightProb=$right"
+                                            DiagnosticEventIds.CAMERA_UNKNOWN_EYE_CAUSE to mapOf(
+                                                "detail" to "window=$windowId frame=$analyzedFrameCount cause=$unknownCause faces=${faces.size} accepted=${quality.acceptedFaceCount} targetIndex=${targetIndex ?: "none"} targetBox=$targetBox leftProb=$left rightProb=$right"
+                                            )
                                         )
                                     }
                                 }
@@ -4058,7 +4064,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                     "i$index:$state,pL=${face.leftEyeOpenProbability},pR=${face.rightEyeOpenProbability},box=[${face.left.toInt()},${face.top.toInt()}-${face.right.toInt()},${face.bottom.toInt()}]"
                                 }.take(1000)
                                 deferredCameraLogMessages.add(
-                                    "camera frame window=$windowId frame=$analyzedFrameCount image=${orientedWidth}x${orientedHeight} rotation=$rotation faces=${faces.size} accepted=${quality.acceptedFaceCount} class=$frameState windowOpen=$bothEyesOpenFramesInWindow windowValid=$reliableEyeFramesInWindow windowUnknown=$unknownEyeFramesInWindow windowAwakePct=${String.format(java.util.Locale.US, "%.1f", windowAwakeRatio * 100f)} windowUnknownPct=${String.format(java.util.Locale.US, "%.1f", windowUnknownRatio * 100f)} candidates=$faceDetails"
+                                    DiagnosticEventIds.CAMERA_EYE_FRAME_DIAGNOSTIC to mapOf(
+                                        "detail" to "camera frame window=$windowId frame=$analyzedFrameCount image=${orientedWidth}x${orientedHeight} rotation=$rotation faces=${faces.size} accepted=${quality.acceptedFaceCount} class=$frameState windowOpen=$bothEyesOpenFramesInWindow windowValid=$reliableEyeFramesInWindow windowUnknown=$unknownEyeFramesInWindow windowAwakePct=${String.format(java.util.Locale.US, "%.1f", windowAwakeRatio * 100f)} windowUnknownPct=${String.format(java.util.Locale.US, "%.1f", windowUnknownRatio * 100f)} candidates=$faceDetails"
+                                    )
                                 )
                             }
                             val hasMinimumAwakeEvidence =
