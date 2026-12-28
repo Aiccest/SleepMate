@@ -456,7 +456,7 @@
     <string name="diag_value_monitor_reason_unlock">ロック解除後に選択したアプリを再確認</string>
     <string name="diag_value_monitor_reason_app_reopened">アプリを再度開いた</string>
     <string name="diag_value_monitor_reason_service_recovery">サービスの復旧またはアプリ選択の変更</string>
-    <string name="diag_value_monitor_reason_task_removed">最近使ったアプリからアプリを削除</string>
+    <string name="diag_value_monitor_reason_task_removed">最近のタスクからアプリが削除された</string>
     <string name="diag_value_monitor_action_restart">フォアグラウンド監視を再起動</string>
     <string name="diag_value_monitor_action_start_missing_monitor">停止中のフォアグラウンド監視を開始</string>
     <string name="diag_value_selected_state_foreground">フォアグラウンド</string>
