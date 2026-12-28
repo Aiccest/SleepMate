@@ -517,4 +517,10 @@
     <string name="diag_arg_y">Axe Y</string>
     <string name="diag_arg_z">Axe Z</string>
     <string name="diag_arg_running">Service en cours d’exécution</string>
+    <string name="diag_event_notification_channel_created">Canal de notification créé</string>
+    <string name="diag_event_notification_object_built">Objet de notification construit</string>
+    <string name="diag_event_notification_manager_returned">NotificationManager.notify a répondu</string>
+    <string name="diag_arg_elapsed_ms">Temps écoulé (ms)</string>
+    <string name="diag_arg_notify_elapsed_ms">Durée de l’appel (ms)</string>
+    <string name="diag_arg_total_elapsed_ms">Durée totale (ms)</string>
 </resources>
