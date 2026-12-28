@@ -641,4 +641,9 @@
     <string name="diag_value_reason_activity_created">Activity 已创建</string>
     <string name="diag_value_selected_foreground_state_UNKNOWN">未知</string>
     <string name="diag_value_overlay_style_deep_graphite">深石墨灰</string>
+    <string name="diag_value_operation_detection_interval_read">读取检测间隔</string>
+    <string name="diag_value_operation_detection_interval_preferences_open">打开检测间隔设置</string>
+    <string name="diag_value_operation_detection_interval_preference_inspect">检查检测间隔设置</string>
+    <string name="diag_value_operation_detection_interval_previous_value_invalid">上一次检测间隔设置无效</string>
+    <string name="diag_value_operation_detection_interval_preference_commit">提交检测间隔设置</string>
 </resources>
