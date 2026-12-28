@@ -422,7 +422,7 @@
     <string name="diag_event_recovery_notice_requested">보호 복구 알림 요청됨</string>
     <string name="diag_event_recovery_notice_submitted">보호 복구 알림 요청 제출됨</string>
     <string name="diag_event_recovery_notice_failed">보호 복구 알림 게시 실패</string>
-    <string name="diag_arg_previous_created_elapsed">이전 인스턴스 생성 시 경과 시간</string>
+    <string name="diag_arg_previous_created_elapsed">이전 서비스 인스턴스 생성 시점의 경과 실시간 시각</string>
     <string name="diag_arg_pid_changed">프로세스 ID 변경 여부</string>
     <string name="diag_arg_previous_instance">이전 서비스 인스턴스 ID</string>
     <string name="diag_arg_previous_pid">이전 프로세스 ID</string>
