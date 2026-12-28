@@ -125,6 +125,11 @@ internal object DiagnosticEventIds {
     const val CAMERA_ANALYSIS_ENDED = "camera_analysis_ended"
     const val EXPERIMENT_CAMERA_SESSION_ENDED = "experiment_camera_session_ended"
     const val CAMERA_WINDOW_CANCELLED = "camera_window_cancelled"
+    const val CAMERA_ORIENTATION_RESET_REOPENED = "camera_orientation_reset_reopened"
+    const val CAMERA_ROTATION_UPDATED = "camera_rotation_updated"
+    const val CAMERA_DISPLAY_ROTATION_UPDATE_SKIPPED = "camera_display_rotation_update_skipped"
+    const val CAMERA_PHYSICAL_ORIENTATION_LISTENER_ENABLED = "camera_physical_orientation_listener_enabled"
+    const val CAMERA_PHYSICAL_ORIENTATION_LISTENER_UNAVAILABLE = "camera_physical_orientation_listener_unavailable"
 }
 
 internal object DiagnosticEventCategories {
@@ -237,6 +242,11 @@ internal object DiagnosticEventCatalog {
         DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_ANALYSIS_ENDED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.EXPERIMENT_CAMERA_SESSION_ENDED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_WINDOW_CANCELLED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_ORIENTATION_RESET_REOPENED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_ROTATION_UPDATED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_DISPLAY_ROTATION_UPDATE_SKIPPED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_PHYSICAL_ORIENTATION_LISTENER_ENABLED, DiagnosticEventCategories.CAMERA_EXPERIMENT),
+        DiagnosticEventDefinition(DiagnosticEventIds.CAMERA_PHYSICAL_ORIENTATION_LISTENER_UNAVAILABLE, DiagnosticEventCategories.CAMERA_EXPERIMENT),
         DiagnosticEventDefinition(DiagnosticEventIds.SELECTED_APP_REENTERED_DURING_PROTECTION_EXECUTION, DiagnosticEventCategories.PROTECTION_EXECUTION),
         DiagnosticEventDefinition(DiagnosticEventIds.WAITING_FOR_FULL_DETECTION_INTERVAL, DiagnosticEventCategories.DETECTION_SCHEDULE),
         DiagnosticEventDefinition(DiagnosticEventIds.AWAKE_CONFIRMED_BY_USER, DiagnosticEventCategories.PROTECTION_EXECUTION),
