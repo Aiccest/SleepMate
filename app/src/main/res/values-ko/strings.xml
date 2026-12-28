@@ -737,4 +737,16 @@
     <string name="diag_event_camera_analysis_ended">카메라 분석 창 종료</string>
     <string name="diag_event_experiment_camera_session_ended">실험 카메라 세션 종료</string>
     <string name="diag_event_camera_window_cancelled">카메라 창 취소됨</string>
+    <string name="diag_arg_camera_mode">카메라 모드</string>
+    <string name="diag_arg_verbose_enabled">상세 진단 사용</string>
+    <string name="diag_arg_remaining_ms">남은 시간 (ms)</string>
+    <string name="diag_arg_front_camera_available">전면 카메라 사용 가능</string>
+    <string name="diag_arg_detector_reset_ms">감지기 재설정 (ms)</string>
+    <string name="diag_arg_provider_wait_ms">공급자 대기 (ms)</string>
+    <string name="diag_arg_bind_wait_ms">연결 전 대기 (ms)</string>
+    <string name="diag_arg_bind_duration_ms">연결 시간 (ms)</string>
+    <string name="diag_arg_startup_total_ms">전체 시작 시간 (ms)</string>
+    <string name="diag_arg_still_delay_ms">정지 대기 (ms)</string>
+    <string name="diag_arg_duration_ms">지속 시간 (ms)</string>
+    <string name="diag_arg_end_reason">종료 이유</string>
 </resources>
