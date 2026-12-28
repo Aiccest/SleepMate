@@ -2060,6 +2060,18 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (experimentOnly) SleepMateLog.addExperiment(context, message)
             else SleepMateLog.record(context, message)
         }
+        val cameraEvent: (String, Map<String, *>, String) -> Unit = { eventId, arguments, fallbackMessage ->
+            if (experimentOnly) {
+                SleepMateLog.addExperimentStructured(
+                    this,
+                    eventId = eventId,
+                    category = DiagnosticEventCategories.CAMERA_EXPERIMENT,
+                    arguments = arguments
+                )
+            } else {
+                cameraRecord(this, fallbackMessage)
+            }
+        }
         // The previous window closes frame admission before draining. Wait for
         // leases on its active detector session; on timeout, retire that session.
         // Its outstanding Tasks keep their own leases and remain isolated from a
@@ -2214,8 +2226,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         var orientationEventListener: android.view.OrientationEventListener? = null
         var analysisDetached = false
         var frameAdmissionForCleanup: OrientationFrameAdmission? = null
-        cameraRecord(
-            this,
+        cameraEvent(
+            DiagnosticEventIds.CAMERA_WINDOW_OPENING,
+            mapOf(
+                "window_id" to windowId,
+                "camera_mode" to if (experimentOnly) "experiment" else "formal",
+                "verbose_enabled" to shouldCollectVerboseCameraDiagnostics()
+            ),
             getString(
                 R.string.diag_log_camera_window_opening,
                 windowId,
@@ -2224,7 +2241,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             )
         )
         try {
-            cameraRecord(this, getString(R.string.diag_log_camera_permission_granted))
+            cameraEvent(
+                DiagnosticEventIds.CAMERA_PERMISSION_CONFIRMED,
+                emptyMap(),
+                getString(R.string.diag_log_camera_permission_granted)
+            )
             if (shouldCollectVerboseCameraDiagnostics()) {
                 cameraVerboseRecord(this, getString(R.string.diag_log_camera_mlkit_detector_config))
             }
@@ -2232,7 +2253,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 CAMERA_PROVIDER_TIMEOUT_MS -
                     (SystemClock.elapsedRealtime() - providerRequestAtElapsedMs)
                 ).coerceAtLeast(0L)
-            cameraRecord(this, getString(R.string.diag_log_camera_provider_waiting, CAMERA_PROVIDER_TIMEOUT_MS, providerWaitRemainingMs))
+            cameraEvent(
+                DiagnosticEventIds.CAMERA_PROVIDER_WAITING,
+                mapOf("timeout_ms" to CAMERA_PROVIDER_TIMEOUT_MS, "remaining_ms" to providerWaitRemainingMs),
+                getString(R.string.diag_log_camera_provider_waiting, CAMERA_PROVIDER_TIMEOUT_MS, providerWaitRemainingMs)
+            )
             val resolvedProvider = if (future.isDone) {
                 // The provider may have finished while the independent ML Kit reset
                 // was running. Accept that completed result even if the reset itself
@@ -2265,7 +2290,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             provider = resolvedProvider
             val providerReadyAtElapsedMs = SystemClock.elapsedRealtime()
             val frontCameraAvailable = resolvedProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)
-            cameraRecord(this, getString(R.string.diag_log_camera_provider_ready, getString(if (frontCameraAvailable) R.string.diag_value_yes else R.string.diag_value_no)))
+            cameraEvent(
+                DiagnosticEventIds.CAMERA_PROVIDER_READY,
+                mapOf("front_camera_available" to frontCameraAvailable),
+                getString(R.string.diag_log_camera_provider_ready, getString(if (frontCameraAvailable) R.string.diag_value_yes else R.string.diag_value_no))
+            )
 
             if (!frontCameraAvailable) throw IllegalStateException("Front camera is unavailable")
             // Each protection camera window is bound afresh. Read the current display
@@ -2681,7 +2710,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (!windowStillEligible) {
                 throw CancellationException("Camera window was invalidated before CameraX bind")
             }
-            cameraRecord(this, getString(R.string.diag_log_camera_binding_front_camera))
+            cameraEvent(
+                DiagnosticEventIds.CAMERA_BINDING_FRONT_CAMERA,
+                emptyMap(),
+                getString(R.string.diag_log_camera_binding_front_camera)
+            )
             val bindStartedAtElapsedMs = SystemClock.elapsedRealtime()
             val boundCamera = withContext(Dispatchers.Main) {
                 resolvedProvider.bindToLifecycle(
@@ -2691,8 +2724,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 )
             }
             val bindCompletedAtElapsedMs = SystemClock.elapsedRealtime()
-            cameraRecord(
-                this,
+            cameraEvent(
+                DiagnosticEventIds.CAMERA_STARTUP_TIMING,
+                mapOf(
+                    "detector_reset_ms" to detectorResetCompletedAtElapsedMs - detectorResetStartedAtElapsedMs,
+                    "provider_wait_ms" to providerReadyAtElapsedMs - providerRequestAtElapsedMs,
+                    "bind_wait_ms" to bindStartedAtElapsedMs - providerReadyAtElapsedMs,
+                    "bind_duration_ms" to bindCompletedAtElapsedMs - bindStartedAtElapsedMs,
+                    "startup_total_ms" to bindCompletedAtElapsedMs - providerRequestAtElapsedMs,
+                    "still_delay_ms" to if (stillSince > 0L) providerRequestAtElapsedMs - stillSince else -1L
+                ),
                 getString(
                     R.string.diag_log_camera_startup_timing,
                     detectorResetCompletedAtElapsedMs - detectorResetStartedAtElapsedMs,
@@ -2746,8 +2787,18 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             val endedEarlyForAwake = awakeConfirmedInWindow
             val endedEarlyForSleepCandidate = sleepCandidateInWindow
-            cameraRecord(
-                this,
+            val endReason = when {
+                experimentOnly -> "experiment"
+                endedEarlyForAwake -> "awake"
+                endedEarlyForSleepCandidate -> "sleep"
+                else -> "timeout"
+            }
+            cameraEvent(
+                DiagnosticEventIds.CAMERA_ANALYSIS_ENDED,
+                mapOf(
+                    "end_reason" to endReason,
+                    "duration_ms" to windowEndedAtElapsedMs - windowStartedAtElapsedMs
+                ),
                 getString(
                     R.string.diag_log_camera_analysis_ended,
                     getString(when {
@@ -2831,8 +2882,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 maximumWindowGapMs <= MAX_VALID_ANALYSIS_FRAME_GAP_MS &&
                 !cameraTaskDrainTimedOutInWindow
             if (experimentOnly) {
-                cameraRecord(
-                    this,
+                cameraEvent(
+                    DiagnosticEventIds.EXPERIMENT_CAMERA_SESSION_ENDED,
+                    mapOf(
+                        "window_id" to windowId,
+                        "duration_ms" to windowEndedAtElapsedMs - windowStartedAtElapsedMs
+                    ),
                     getString(R.string.diag_log_experiment_camera_session_ended, windowId, windowEndedAtElapsedMs - windowStartedAtElapsedMs)
                 )
             } else if (shouldCollectVerboseCameraDiagnostics()) {
@@ -2878,7 +2933,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 sleepCandidate = sleepCandidateInWindow
             )
         } catch (cancelled: CancellationException) {
-            cameraRecord(this, getString(R.string.diag_log_camera_window_cancelled, windowId, cancelled.message ?: ""))
+            cameraEvent(
+                DiagnosticEventIds.CAMERA_WINDOW_CANCELLED,
+                mapOf("window_id" to windowId, "exception_message" to (cancelled.message ?: "")),
+                getString(R.string.diag_log_camera_window_cancelled, windowId, cancelled.message ?: "")
+            )
             throw cancelled
         } catch (e: Exception) {
             recordCameraExperimentFailure(
