@@ -2015,12 +2015,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         if (leftoverAnalysis != null) {
             val leftoverProvider = activeCameraProvider
             val detached = withContext(NonCancellable + Dispatchers.Main) {
-                runCameraCleanupStep("retry previous analyzer clear before new window") {
+                runCameraCleanupStep("retry_previous_analyzer_clear_before_new_window") {
                     leftoverAnalysis?.clearAnalyzer()
                 }
                 // A successful unbind detaches the use case from CameraX even if
                 // clearAnalyzer itself failed; do not keep a stale active binding.
-                runCameraCleanupStep("retry previous analysis unbind before new window") {
+                runCameraCleanupStep("retry_previous_analysis_unbind_before_new_window") {
                     leftoverProvider?.unbind(leftoverAnalysis)
                         ?: throw IllegalStateException("Previous camera provider reference is unavailable")
                 }
@@ -2667,10 +2667,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // their Tasks cannot contribute results to this window.
             withContext(NonCancellable + Dispatchers.Main) {
                 val closingExposureController = exposureControllerRef.get()
-                runCameraCleanupStep("capture window exposure summary") {
+                runCameraCleanupStep("capture_window_exposure_summary") {
                     exposureSummary = closingExposureController?.summary()
                 }
-                runCameraCleanupStep("close window exposure controller") {
+                runCameraCleanupStep("close_window_exposure_controller") {
                     closingExposureController?.close()
                 }
                 if (activeExposureController === closingExposureController) activeExposureController = null
@@ -2678,10 +2678,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // controller even if CameraX later rejects use-case unbinding.
                 exposureControllerRef.set(null)
                 analysisDetached = analysis?.let { useCase ->
-                    runCameraCleanupStep("clear window analyzer") {
+                    runCameraCleanupStep("clear_window_analyzer") {
                         useCase.clearAnalyzer()
                     }
-                    val analysisUnbound = runCameraCleanupStep("unbind window use cases") {
+                    val analysisUnbound = runCameraCleanupStep("unbind_window_use_cases") {
                         provider?.let { cameraProvider ->
                             cameraProvider.unbind(useCase)
                         } ?: throw IllegalStateException("Window camera provider reference is unavailable")
@@ -2803,7 +2803,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // Disable physical-orientation callbacks before detaching the analyzer so
             // no late sensor event can retarget a later camera window.
             orientationEventListener?.let { listener ->
-                runCameraCleanupStep("disable physical device orientation listener") {
+                runCameraCleanupStep("disable_physical_device_orientation_listener") {
                     listener.disable()
                 }
             }
@@ -2813,7 +2813,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val rotationManager = displayManager
             val rotationListener = displayRotationListener
             if (rotationManager != null && rotationListener != null) {
-                runCameraCleanupStep("unregister display rotation listener") {
+                runCameraCleanupStep("unregister_display_rotation_listener") {
                     rotationManager.unregisterDisplayListener(rotationListener)
                 }
             }
@@ -2824,11 +2824,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 val closingExposureController = exposureControllerRef.get()
                 if (closingExposureController != null) {
                     if (exposureSummary == null) {
-                        runCameraCleanupStep("capture window exposure summary in finally") {
+                        runCameraCleanupStep("capture_window_exposure_summary_in_finally") {
                             exposureSummary = closingExposureController.summary()
                         }
                     }
-                    runCameraCleanupStep("close window exposure controller in finally") {
+                    runCameraCleanupStep("close_window_exposure_controller_in_finally") {
                         closingExposureController.close()
                     }
                     if (activeExposureController === closingExposureController) activeExposureController = null
@@ -2838,8 +2838,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 if (!analysisDetached) {
                     analysis?.let { useCase ->
-                        runCameraCleanupStep("clear window analyzer in finally") { useCase.clearAnalyzer() }
-                        val analysisUnbound = runCameraCleanupStep("unbind window analysis in finally") {
+                        runCameraCleanupStep("clear_window_analyzer_in_finally") { useCase.clearAnalyzer() }
+                        val analysisUnbound = runCameraCleanupStep("unbind_window_analysis_in_finally") {
                             provider?.unbind(useCase)
                                 ?: throw IllegalStateException("Window camera provider reference is unavailable")
                         }
@@ -2858,7 +2858,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 if (!activeSessionLeasesDrained) detectorSessions.retireActive()
             }
             if (experimentOnly) {
-                runCameraCleanupStep("flush experiment camera diagnostics") {
+                runCameraCleanupStep("flush_experiment_camera_diagnostics") {
                     SleepMateLog.flushExperimentCameraBatch(this@ProtectionService)
                 }
             }
@@ -2970,7 +2970,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     cameraAnalysisDetached = activeImageAnalysis == null
                 )
                 if (executorCanStop && !cameraExecutor.isShutdown) {
-                    runCameraCleanupStep("shutdown camera executor") {
+                    runCameraCleanupStep("shutdown_camera_executor") {
                         cameraExecutor.shutdown()
                     }
                 }
@@ -3223,12 +3223,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // an allocation failure while constructing the admission record.
             try {
                 admittedDetectorLease?.let { lease ->
-                    runCameraCleanupStep("release detector lease after admission failure") {
+                    runCameraCleanupStep("release_detector_lease_after_admission_failure") {
                         finishDetectorTask(lease)
                     }
                 }
             } finally {
-                runCameraCleanupStep("close image proxy after admission failure") {
+                runCameraCleanupStep("close_image_proxy_after_admission_failure") {
                     proxy.close()
                 }
             }
@@ -4766,7 +4766,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // Close exposure feedback synchronously before service teardown. An analyzer
         // callback may already have passed frame admission and still be sampling luma;
         // close() prevents it from submitting a control request to the dying camera.
-        runCameraCleanupStep("close exposure controller during service destroy") {
+        runCameraCleanupStep("close_exposure_controller_during_service_destroy") {
             activeExposureController?.close()
         }
         activeExposureController = null
@@ -4774,10 +4774,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // CameraX rejects analyzer detachment, detector shutdown must continue.
         val analysisAtDestroy = activeImageAnalysis
         val providerAtDestroy = activeCameraProvider
-        runCameraCleanupStep("clear analyzer during service destroy") {
+        runCameraCleanupStep("clear_analyzer_during_service_destroy") {
             analysisAtDestroy?.clearAnalyzer()
         }
-        val analysisUnboundAtDestroy = runCameraCleanupStep("unbind analysis during service destroy") {
+        val analysisUnboundAtDestroy = runCameraCleanupStep("unbind_analysis_during_service_destroy") {
             analysisAtDestroy?.let { analysis ->
                 providerAtDestroy?.unbind(analysis)
                     ?: throw IllegalStateException("Active camera provider reference is unavailable during service destroy")
@@ -4810,10 +4810,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val lingeringAnalysis = activeImageAnalysis
             if (lingeringAnalysis != null) {
                 val lingeringProvider = activeCameraProvider
-                val analyzerClearedAfterDestroy = runCameraCleanupStep("retry analyzer clear after lifecycle destroy") {
+                val analyzerClearedAfterDestroy = runCameraCleanupStep("retry_analyzer_clear_after_lifecycle_destroy") {
                     lingeringAnalysis?.clearAnalyzer()
                 }
-                val detachedAfterDestroy = runCameraCleanupStep("retry analysis unbind after lifecycle destroy") {
+                val detachedAfterDestroy = runCameraCleanupStep("retry_analysis_unbind_after_lifecycle_destroy") {
                     lingeringProvider?.unbind(lingeringAnalysis)
                         ?: throw IllegalStateException("Camera provider reference is unavailable after lifecycle destroy")
                 }
@@ -4824,7 +4824,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 val providerReportsDetached = if (
                     !detachedAfterDestroy && !analyzerClearedAfterDestroy && lingeringProvider != null
                 ) {
-                    runCameraCleanupStep("verify analysis detached by destroyed lifecycle") {
+                    runCameraCleanupStep("verify_analysis_detached_by_destroyed_lifecycle") {
                         if (lingeringProvider.isBound(lingeringAnalysis)) {
                             throw IllegalStateException("CameraX still reports the analysis use case as bound")
                         }
