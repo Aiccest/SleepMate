@@ -372,19 +372,17 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             protectionExecutionActive = protectionJob?.isActive == true,
                             sleepAlreadyTriggered = triggered.get()
                         ),
-                        invalidateForeground = {
-                            foregroundRefreshGeneration.incrementAndGet()
-                        },
-                        markForegroundUnknown = {
-                            markForegroundStateUnknown(
-                                reason = "unlock_recheck",
-                                preserveUsageEventState = true
-                            )
-                        },
-                        reconcileForeground = {
-                            reconcileForegroundMonitor(
-                                reason = "unlock",
-                                restartIfActive = true
+                        requestForegroundRefresh = {
+                            // SCREEN_OFF already invalidated the old snapshot. Do not
+                            // cancel an in-flight UsageEvents Binder read on unlock:
+                            // queue an immediate refresh behind it instead.
+                            if (targetAppForeground == null) {
+                                updateNotification(ProtectionNotice.ForegroundStateRecovering)
+                            }
+                            foregroundMonitor.refreshNow()
+                            SleepMateLog.add(
+                                this@ProtectionService,
+                                "用户解锁后请求立即刷新所选应用状态；保留现有查询，不取消并发重启"
                             )
                         }
                     )
