@@ -116,4 +116,29 @@ class DiagnosticLogPresentationTest {
         assertEquals("原始诊断正文：sample_index=7", record.rawMessage)
         assertEquals("7", (record.arguments["sample_index"] as DiagnosticLogValue.NumberValue).value)
     }
+
+    @Test
+    fun structuredOperationValuesCanBeLocalizedWithoutChangingStoredCodes() {
+        val lines = DiagnosticLogPresentation.formatArgumentLines(
+            arguments = mapOf(
+                "operation" to DiagnosticLogValue.Text("selected_app_configuration_read"),
+                "unknown_operation" to DiagnosticLogValue.Text("future_operation")
+            ),
+            labels = mapOf(
+                "operation" to "Operation",
+                "unknown_operation" to "Unknown operation"
+            ),
+            yesLabel = "Yes",
+            noLabel = "No",
+            nullLabel = "Null",
+            valueLabels = mapOf("selected_app_configuration_read" to "Read selected-app configuration")
+        )
+        assertEquals(
+            listOf(
+                "Operation: Read selected-app configuration",
+                "Unknown operation: future_operation"
+            ),
+            lines
+        )
+    }
 }
