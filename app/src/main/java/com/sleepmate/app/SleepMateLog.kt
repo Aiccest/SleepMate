@@ -264,7 +264,9 @@ object SleepMateLog {
             category = category,
             severity = severity,
             arguments = arguments.mapValues { (_, value) -> toDiagnosticLogValue(value) },
-            rawMessage = rawMessage,
+            rawMessage = rawMessage?.let { message ->
+                if (eventId == null) "$timestampPrefix  $message" else message
+            },
             persistenceId = UUID.randomUUID().toString()
         )
         return DiagnosticLogRecordCodec.encodeTimestampPrefixedLine(timestampPrefix, record)
@@ -289,7 +291,13 @@ object SleepMateLog {
     /** Preserve the legacy display API while hiding the storage envelope from callers. */
     fun readExperiment(context: Context): List<String> =
         readExperimentStoredLines(context).map { line ->
-            DiagnosticLogRecordCodec.decodeTimestampPrefixedDisplayLine(line) ?: line
+            val record = DiagnosticLogRecordCodec.decodeOrLegacy(line)
+            if (record.eventId == null) {
+                record.rawMessage ?: line
+            } else {
+                val message = record.rawMessage ?: record.eventId
+                record.timestampMs?.let { "${formatTimestamp(it)}  $message" } ?: message
+            }
         }
 
     /** Decode new structured envelopes and retain old plain-text records unchanged. */
