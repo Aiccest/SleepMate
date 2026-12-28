@@ -1189,8 +1189,6 @@ private fun StrategyScreen(onBack: () -> Unit) {
 private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
     fun readSelectedLogs(): List<DiagnosticLogRecord> = SleepMateLog.readRecords(activity)
     var entries by remember { mutableStateOf(SleepMateLog.readRecords(activity)) }
-    // Refresh while this screen is composed so records written by the foreground
-    // service appear without requiring a filter change or leaving the page.
     LaunchedEffect(activity) {
         activity.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
             while (true) {
@@ -1202,7 +1200,9 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
     }
     var category by rememberSaveable { mutableStateOf("all") }
     var period by rememberSaveable { mutableStateOf("15m") }
+    var categoryMenuExpanded by remember { mutableStateOf(false) }
     var periodMenuExpanded by remember { mutableStateOf(false) }
+    var showLogSettings by remember { mutableStateOf(false) }
     var loggingEnabled by remember { mutableStateOf(SleepMateLog.isLoggingEnabled(activity)) }
     var keyLogsEnabled by remember { mutableStateOf(SleepMateLog.isKeyLogsEnabled(activity)) }
     var verboseRuntimeDiagnostics by remember {
@@ -1219,6 +1219,10 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
         else -> Long.MIN_VALUE
     }
     val filteredEntries = DiagnosticLogPresentation.filter(entries, category, cutoff)
+    val categoryOptions = listOf("all" to R.string.log_category_all, "runtime" to R.string.log_category_runtime, "errors" to R.string.log_category_errors)
+    val periodOptions = listOf("all" to R.string.log_period_all, "5m" to R.string.log_period_5m, "15m" to R.string.log_period_15m, "30m" to R.string.log_period_30m, "1h" to R.string.log_period_1h)
+    val selectedCategoryLabel = categoryOptions.firstOrNull { it.first == category }?.second ?: R.string.log_category_all
+    val selectedPeriodLabel = periodOptions.firstOrNull { it.first == period }?.second ?: R.string.log_period_15m
 
     Column(Modifier.fillMaxSize()) {
         PageHeader(stringResource(R.string.logs_screen), onBack, showBrand = true)
@@ -1227,115 +1231,95 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
         ) {
             Column(
                 Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Spacer(Modifier.weight(1f))
-                    Text(stringResource(R.string.log_master_switch), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Switch(
-                        checked = loggingEnabled,
-                        onCheckedChange = { enabled ->
-                            if (SleepMateLog.setLoggingEnabled(activity, enabled)) {
-                                loggingEnabled = enabled
-                            } else {
-                                android.widget.Toast.makeText(activity, activity.getString(R.string.log_save_failed), android.widget.Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    )
-                }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.log_key_switch), modifier = Modifier.weight(1f))
-                    Switch(
-                        checked = keyLogsEnabled,
-                        onCheckedChange = { enabled ->
-                            if (SleepMateLog.setKeyLogsEnabled(activity, enabled)) {
-                                keyLogsEnabled = enabled
-                            } else {
-                                android.widget.Toast.makeText(activity, activity.getString(R.string.log_key_save_failed), android.widget.Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.log_verbose))
-                    Switch(
-                        checked = verboseRuntimeDiagnostics,
-                        onCheckedChange = { enabled ->
-                            if (SleepMateLog.setVerboseRuntimeDiagnosticsEnabled(activity, enabled)) {
-                                verboseRuntimeDiagnostics = enabled
-                            } else {
-                                android.widget.Toast.makeText(activity, activity.getString(R.string.log_verbose_save_failed), android.widget.Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    )
-                }
-
-                HorizontalDivider(Modifier.padding(vertical = 2.dp))
                 Row(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    listOf("all" to R.string.log_category_all, "runtime" to R.string.log_category_runtime, "errors" to R.string.log_category_errors).forEach { (item, labelRes) ->
-                        FilterChip(
-                            selected = category == item,
-                            onClick = {
-                                category = item
-                                entries = readSelectedLogs()
-                            },
-                            modifier = Modifier.weight(1f),
-                            label = {
-                                Text(stringResource(labelRes), modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                            }
-                        )
+                    OutlinedButton(
+                        onClick = { showLogSettings = true },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+                    ) {
+                        Text(stringResource(R.string.log_settings_button), maxLines = 2, softWrap = true)
                     }
                 }
                 Row(
                     Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(stringResource(R.string.log_time_range), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(12.dp))
-                    Box {
-                        OutlinedButton(onClick = { periodMenuExpanded = true }) {
-                            Text("${stringResource(when (period) { "all" -> R.string.log_period_all; "5m" -> R.string.log_period_5m; "15m" -> R.string.log_period_15m; "30m" -> R.string.log_period_30m; else -> R.string.log_period_1h })}  ▾")
+                    Box(Modifier.weight(1f)) {
+                        OutlinedButton(
+                            onClick = { categoryMenuExpanded = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+                        ) {
+                            Text(stringResource(selectedCategoryLabel), maxLines = 2, softWrap = true)
                         }
                         DropdownMenu(
-                            expanded = periodMenuExpanded,
-                            onDismissRequest = { periodMenuExpanded = false }
+                            expanded = categoryMenuExpanded,
+                            onDismissRequest = { categoryMenuExpanded = false }
                         ) {
-                            listOf("all" to R.string.log_period_all, "5m" to R.string.log_period_5m, "15m" to R.string.log_period_15m, "30m" to R.string.log_period_30m, "1h" to R.string.log_period_1h).forEach { (option, labelRes) ->
+                            categoryOptions.forEach { (option, labelRes) ->
                                 DropdownMenuItem(
                                     text = { Text(stringResource(labelRes)) },
                                     onClick = {
-                                        period = option
-                                        periodMenuExpanded = false
-                                        entries = readSelectedLogs()
+                                        category = option
+                                        categoryMenuExpanded = false
                                     }
                                 )
                             }
                         }
                     }
-                    Spacer(Modifier.weight(1f))
+                    Box(Modifier.weight(1f)) {
+                        OutlinedButton(
+                            onClick = { periodMenuExpanded = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+                        ) {
+                            Text(stringResource(selectedPeriodLabel), maxLines = 2, softWrap = true)
+                        }
+                        DropdownMenu(
+                            expanded = periodMenuExpanded,
+                            onDismissRequest = { periodMenuExpanded = false }
+                        ) {
+                            periodOptions.forEach { (option, labelRes) ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(labelRes)) },
+                                    onClick = {
+                                        period = option
+                                        periodMenuExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
-
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Column(Modifier.fillMaxSize().padding(12.dp)) {
+                    Column(Modifier.fillMaxSize().padding(10.dp)) {
                         Row(
                             Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(stringResource(R.string.log_entries_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                            Spacer(Modifier.weight(1f))
                             Text(
-                                "${stringResource(when (category) { "runtime" -> R.string.log_category_runtime; "errors" -> R.string.log_category_errors; else -> R.string.log_category_all })} · ${stringResource(when (period) { "all" -> R.string.log_period_all; "5m" -> R.string.log_period_5m; "15m" -> R.string.log_period_15m; "30m" -> R.string.log_period_30m; else -> R.string.log_period_1h })}",
+                                stringResource(R.string.log_entries_title),
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                filteredEntries.size.toString(),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        HorizontalDivider(Modifier.padding(vertical = 10.dp))
+                        HorizontalDivider(Modifier.padding(vertical = 6.dp))
                         if (filteredEntries.isEmpty()) {
                             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                                 Text(
@@ -1352,7 +1336,8 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                                     Text(
                                         DiagnosticLogPresentation.displayText(activity, record),
                                         Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                                        style = MaterialTheme.typography.bodySmall
+                                        style = MaterialTheme.typography.bodySmall,
+                                        softWrap = true
                                     )
                                     HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
                                 }
@@ -1360,7 +1345,6 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                         }
                     }
                 }
-
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1377,12 +1361,79 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                             android.widget.Toast.makeText(activity, activity.getString(R.string.log_copy_count, filteredEntries.size), android.widget.Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.weight(1f),
-                        enabled = filteredEntries.isNotEmpty()
-                    ) { Text(stringResource(R.string.log_copy_button)) }
-                    OutlinedButton(onClick = { confirmClear = true }) { Text(stringResource(R.string.log_clear_all)) }
+                        enabled = filteredEntries.isNotEmpty(),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+                    ) {
+                        Text(stringResource(R.string.log_copy_button), maxLines = 2, softWrap = true)
+                    }
+                    OutlinedButton(
+                        onClick = { confirmClear = true },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+                    ) {
+                        Text(stringResource(R.string.log_clear_all), maxLines = 2, softWrap = true)
+                    }
                 }
             }
         }
+    }
+
+    if (showLogSettings) {
+        AlertDialog(
+            onDismissRequest = { showLogSettings = false },
+            title = { Text(stringResource(R.string.log_settings_button)) },
+            text = {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.log_master_switch), modifier = Modifier.weight(1f))
+                        Switch(
+                            checked = loggingEnabled,
+                            onCheckedChange = { enabled ->
+                                if (SleepMateLog.setLoggingEnabled(activity, enabled)) {
+                                    loggingEnabled = enabled
+                                } else {
+                                    android.widget.Toast.makeText(activity, activity.getString(R.string.log_save_failed), android.widget.Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        )
+                    }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.log_key_switch), modifier = Modifier.weight(1f))
+                        Switch(
+                            checked = keyLogsEnabled,
+                            onCheckedChange = { enabled ->
+                                if (SleepMateLog.setKeyLogsEnabled(activity, enabled)) {
+                                    keyLogsEnabled = enabled
+                                } else {
+                                    android.widget.Toast.makeText(activity, activity.getString(R.string.log_key_save_failed), android.widget.Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        )
+                    }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.log_verbose), modifier = Modifier.weight(1f))
+                        Switch(
+                            checked = verboseRuntimeDiagnostics,
+                            onCheckedChange = { enabled ->
+                                if (SleepMateLog.setVerboseRuntimeDiagnosticsEnabled(activity, enabled)) {
+                                    verboseRuntimeDiagnostics = enabled
+                                } else {
+                                    android.widget.Toast.makeText(activity, activity.getString(R.string.log_verbose_save_failed), android.widget.Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showLogSettings = false }) {
+                    Text(stringResource(R.string.close))
+                }
+            }
+        )
     }
 
     if (confirmClear) {
