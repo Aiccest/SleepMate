@@ -54,7 +54,12 @@ class DiagnosticEventCatalogTest {
             DiagnosticEventIds.CAMERA_STARTUP_TIMING,
             DiagnosticEventIds.CAMERA_ANALYSIS_ENDED,
             DiagnosticEventIds.EXPERIMENT_CAMERA_SESSION_ENDED,
-            DiagnosticEventIds.CAMERA_WINDOW_CANCELLED
+            DiagnosticEventIds.CAMERA_WINDOW_CANCELLED,
+            DiagnosticEventIds.CAMERA_ORIENTATION_RESET_REOPENED,
+            DiagnosticEventIds.CAMERA_ROTATION_UPDATED,
+            DiagnosticEventIds.CAMERA_DISPLAY_ROTATION_UPDATE_SKIPPED,
+            DiagnosticEventIds.CAMERA_PHYSICAL_ORIENTATION_LISTENER_ENABLED,
+            DiagnosticEventIds.CAMERA_PHYSICAL_ORIENTATION_LISTENER_UNAVAILABLE
         )
         assertTrue(DiagnosticEventCatalog.byId.keys.containsAll(expected))
     }
