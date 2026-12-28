@@ -600,7 +600,7 @@
     <string name="diag_value_operation_notification_permission_result">Resultado da permissão de notificações</string>
     <string name="diag_value_operation_notification_settings_entry">Abrir configurações de notificações</string>
     <string name="diag_value_operation_notification_state_query">Consultar estado das notificações</string>
-    <string name="diag_value_operation_permission_snapshot">Resumo das permissões</string>
+    <string name="diag_value_operation_permission_snapshot">Instantâneo do estado das permissões</string>
     <string name="diag_value_operation_protection_recovery">Restaurar proteção do sono</string>
     <string name="diag_value_operation_protection_service_start">Iniciar serviço de proteção</string>
     <string name="diag_value_operation_protection_service_stop">Parar serviço de proteção</string>
@@ -633,7 +633,7 @@
     <string name="diag_value_operation_detection_interval_preference_commit">Confirmar preferência do intervalo de detecção</string>
     <string name="diag_value_foreground_reason_refresh_timeout">Tempo limite da consulta do estado em primeiro plano</string>
     <string name="diag_value_foreground_reason_selected_app_configuration_read_failed">Falha ao ler a configuração do aplicativo selecionado</string>
-    <string name="diag_value_foreground_reason_usage_access_unavailable">A permissão de acesso ao uso não está disponível</string>
+    <string name="diag_value_foreground_reason_usage_access_unavailable">A permissão de acesso aos dados de uso não está disponível</string>
     <string name="diag_value_foreground_reason_usage_events_clock_rollback">O relógio do sistema retrocedeu; a linha do tempo de UsageEvents foi interrompida</string>
     <string name="diag_value_foreground_reason_usage_events_query_returned_null">A consulta de UsageEvents retornou null</string>
     <string name="diag_value_foreground_reason_usage_events_query_timed_out">Tempo limite da consulta de UsageEvents</string>
