@@ -777,4 +777,7 @@
     <string name="diag_arg_stale_callback_count">古いコールバック数</string>
     <string name="diag_arg_frame_entry_count">フレーム入力数</string>
     <string name="diag_arg_drop_reason">破棄理由</string>
+    <string name="diag_arg_decision">判定</string>
+    <string name="diag_value_decision_awake_confirmed">覚醒を確認</string>
+    <string name="diag_value_decision_sleep_candidate">睡眠候補</string>
 </resources>
