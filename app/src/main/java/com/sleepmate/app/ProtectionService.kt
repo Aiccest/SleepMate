@@ -1561,7 +1561,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         )
     }
 
-    private fun unregisterMotionSensor(context: String, intervalMinutes: Int? = null) {
+    private fun unregisterMotionSensor(contextCode: String, intervalMinutes: Int? = null) {
         val wasRegistered = sensorRegistered
         val registeredDurationMs = if (sensorRegisteredAtElapsedMs > 0L) {
             (SystemClock.elapsedRealtime() - sensorRegisteredAtElapsedMs).coerceAtLeast(0L)
@@ -1576,7 +1576,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     category = DiagnosticEventCategories.MOTION_SENSOR,
                     message = "",
                     arguments = buildMap {
-                        put("context", context)
+                        put("context", contextCode)
                         put("was_registered", false)
                         intervalMinutes?.let { put("interval_minutes", it) }
                     }
@@ -1612,7 +1612,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 category = DiagnosticEventCategories.MOTION_SENSOR,
                 message = "",
                 arguments = buildMap {
-                    put("context", context)
+                    put("context", contextCode)
                     put("was_registered", true)
                     intervalMinutes?.let { put("interval_minutes", it) }
                     put("unregister_succeeded", unregisterSucceeded)
