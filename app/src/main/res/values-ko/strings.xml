@@ -761,4 +761,5 @@
     <string name="diag_event_camera_mlkit_detector_config">ML Kit 감지기 구성</string>
     <string name="diag_event_camera_exposure_window_summary">카메라 창 노출 요약</string>
     <string name="diag_arg_exposure_summary">노출 요약</string>
+    <string name="diag_event_camera_exposure_diagnostic">카메라 노출 진단 세부정보</string>
 </resources>
