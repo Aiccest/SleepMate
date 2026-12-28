@@ -577,4 +577,19 @@
     <string name="diag_log_camera_physical_orientation_listener_registration_failed">设备物理方向监听器注册失败：%1$s：%2$s</string>
     <string name="diag_log_camera_startup_timing">相机启动耗时：检测器重置=%1$d 毫秒；提供程序请求至就绪=%2$d 毫秒；就绪至开始绑定=%3$d 毫秒；绑定=%4$d 毫秒；请求至绑定=%5$d 毫秒；静止至请求=%6$d 毫秒</string>
     <string name="diag_log_camera_exposure_initialization_failed">曝光辅助初始化失败；降级使用 CameraX 默认自动曝光；正式 ML Kit 检测继续：%1$s：%2$s</string>
+    <string name="diag_log_camera_experiment_bound">实验摄像头已绑定；共享 ML Kit 识别和清醒证据判断已启用；不会执行保护操作</string>
+    <string name="diag_log_camera_formal_bound">前置摄像头已绑定；开始检测曝光能力并启动图像分析；5 秒最长计时开始</string>
+    <string name="diag_log_camera_analysis_ended">相机分析结束；原因=%1$s；耗时=%2$d 毫秒</string>
+    <string name="diag_log_experiment_camera_session_ended">实验摄像头会话 #%1$d 已结束；耗时=%2$d 毫秒；已评估共享目标和眼部证据；丢弃窗口决策；未执行保护操作</string>
+    <string name="diag_log_camera_window_cancelled">相机窗口 #%1$d 已取消：%2$s</string>
+    <string name="diag_log_camera_window_failed">相机窗口 #%1$d 失败：%2$s：%3$s</string>
+    <string name="diag_log_camera_frame_admission_failed">相机帧接纳失败：%1$s：%2$s</string>
+    <string name="diag_log_camera_success_callback_failed">ML Kit 成功回调处理失败：%1$s：%2$s</string>
+    <string name="diag_log_camera_mlkit_frame_failed">ML Kit 帧处理失败：%1$s：%2$s</string>
+    <string name="diag_log_camera_analyzer_failed_after_submission">ML Kit 分析器在任务提交后失败：%1$s：%2$s</string>
+    <string name="diag_log_camera_analyzer_failed_before_submission">ML Kit 分析器在任务提交前失败：%1$s：%2$s</string>
+    <string name="diag_value_camera_end_reason_experiment">实验会话结束</string>
+    <string name="diag_value_camera_end_reason_awake">已确认清醒</string>
+    <string name="diag_value_camera_end_reason_sleep">已确认可靠的双眼闭合证据</string>
+    <string name="diag_value_camera_end_reason_timeout">检测窗口超时或保护流程结束</string>
 </resources>
