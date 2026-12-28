@@ -709,4 +709,5 @@
     <string name="diag_event_experiment_camera_window_failed_retry">Échec de la session caméra de l’expérience ; nouvelle tentative</string>
     <string name="diag_event_experiment_camera_recognition_stopped">La reconnaissance par la caméra expérimentale s’est arrêtée</string>
     <string name="diag_event_experiment_camera_operation_failed">Échec d’une opération de la caméra expérimentale</string>
+    <string name="diag_arg_window_id">ID de fenêtre</string>
 </resources>
