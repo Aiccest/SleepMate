@@ -701,4 +701,8 @@
     <string name="diag_value_step_retry_analyzer_clear_after_lifecycle_destroy">수명 주기 종료 후 분석기 정리 재시도</string>
     <string name="diag_value_step_retry_analysis_unbind_after_lifecycle_destroy">수명 주기 종료 후 분석 바인딩 해제 재시도</string>
     <string name="diag_value_step_verify_analysis_detached_by_destroyed_lifecycle">종료된 수명 주기가 분석 바인딩을 해제했는지 확인</string>
+    <string name="diag_value_camera_decision_reason_no_result">카메라 감지 결과가 없음</string>
+    <string name="diag_value_camera_decision_reason_unknown">알 수 없는 원인</string>
+    <string name="diag_value_camera_decision_reason_invalid_analysis_window">분석 창이 유효하지 않음</string>
+    <string name="diag_value_camera_decision_reason_eye_state_not_reliably_classified">눈 상태를 신뢰할 수 있게 분류하지 못함</string>
 </resources>
