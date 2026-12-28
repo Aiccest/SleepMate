@@ -562,4 +562,19 @@
     <string name="diag_log_camera_physical_orientation_listener_registration_failed">Falló el registro del listener de orientación física: %1$s: %2$s</string>
     <string name="diag_log_camera_startup_timing">Temporización del inicio de cámara: restablecimiento del detector=%1$d ms; solicitud a proveedor hasta listo=%2$d ms; listo hasta inicio de enlace=%3$d ms; enlace=%4$d ms; solicitud hasta enlace=%5$d ms; inmovilidad hasta solicitud=%6$d ms</string>
     <string name="diag_log_camera_exposure_initialization_failed">Falló la inicialización de la ayuda de exposición; se usa la exposición automática predeterminada de CameraX; continúa la detección formal de ML Kit: %1$s: %2$s</string>
+    <string name="diag_log_camera_experiment_bound">Cámara de experimento vinculada; reconocimiento compartido de ML Kit y evidencia de vigilia activos; acciones de protección deshabilitadas</string>
+    <string name="diag_log_camera_formal_bound">Cámara frontal vinculada; detección de capacidad de exposición y análisis iniciados; comienza el temporizador máximo de 5 segundos</string>
+    <string name="diag_log_camera_analysis_ended">Análisis de cámara finalizado; motivo=%1$s; tiempo=%2$d ms</string>
+    <string name="diag_log_experiment_camera_session_ended">Sesión de cámara de experimento #%1$d finalizada; tiempo=%2$d ms; evidencia compartida de objetivo y ojos evaluada; decisión de ventana descartada; no se ejecutaron acciones de protección</string>
+    <string name="diag_log_camera_window_cancelled">Ventana de cámara #%1$d cancelada: %2$s</string>
+    <string name="diag_log_camera_window_failed">Falló la ventana de cámara #%1$d: %2$s: %3$s</string>
+    <string name="diag_log_camera_frame_admission_failed">Falló la admisión del fotograma de cámara: %1$s: %2$s</string>
+    <string name="diag_log_camera_success_callback_failed">Falló el procesamiento de la devolución de llamada exitosa de ML Kit: %1$s: %2$s</string>
+    <string name="diag_log_camera_mlkit_frame_failed">Falló el fotograma de ML Kit: %1$s: %2$s</string>
+    <string name="diag_log_camera_analyzer_failed_after_submission">Falló el analizador de ML Kit después de enviar la tarea: %1$s: %2$s</string>
+    <string name="diag_log_camera_analyzer_failed_before_submission">Falló el analizador de ML Kit antes de enviar la tarea: %1$s: %2$s</string>
+    <string name="diag_value_camera_end_reason_experiment">sesión de experimento finalizada</string>
+    <string name="diag_value_camera_end_reason_awake">vigilia confirmada</string>
+    <string name="diag_value_camera_end_reason_sleep">evidencia fiable de cierre bilateral de ojos</string>
+    <string name="diag_value_camera_end_reason_timeout">tiempo de espera de la ventana o protección</string>
 </resources>
