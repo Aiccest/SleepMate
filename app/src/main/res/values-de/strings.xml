@@ -642,4 +642,24 @@
     <string name="diag_value_foreground_reason_usage_events_query_executor_closed">UsageEvents-Abfrageausführer ist geschlossen</string>
     <string name="diag_value_reason_reliable_bilateral_closed_eye_evidence">Zuverlässiger Nachweis beidseitig geschlossener Augen</string>
     <string name="diag_value_reason_overlay_prompt_timeout">Zeitüberschreitung der Schlafbestätigungsabfrage</string>
+    <string name="diag_value_reason_monitor_loop_failed">Vordergrundüberwachung fehlgeschlagen</string>
+    <string name="diag_value_reason_unlock_recheck">Vordergrundstatus nach dem Entsperren erneut prüfen</string>
+    <string name="diag_value_reason_unlock">Gerät entsperrt</string>
+    <string name="diag_value_reason_refresh_timeout">Zeitüberschreitung bei der Aktualisierung des Vordergrundstatus</string>
+    <string name="diag_value_reason_selected_app_configuration_read_failed">Konfiguration der ausgewählten App konnte nicht gelesen werden</string>
+    <string name="diag_value_reason_device_locked">Gerät ist gesperrt</string>
+    <string name="diag_value_reason_usage_access_unavailable">Nutzungszugriff ist nicht verfügbar</string>
+    <string name="diag_value_reason_usage_events_clock_rollback">Die Systemuhr wurde zurückgestellt; die UsageEvents-Zeitlinie wurde unterbrochen</string>
+    <string name="diag_value_reason_usage_events_query_returned_null">Die UsageEvents-Abfrage lieferte null</string>
+    <string name="diag_value_reason_usage_events_query_timed_out">Zeitüberschreitung bei der UsageEvents-Abfrage</string>
+    <string name="diag_value_reason_usage_events_query_still_running">Die UsageEvents-Abfrage läuft noch</string>
+    <string name="diag_value_reason_usage_events_query_failed">UsageEvents-Abfrage fehlgeschlagen</string>
+    <string name="diag_value_reason_usage_events_query_executor_closed">Der UsageEvents-Abfrageausführer ist geschlossen</string>
+    <string name="diag_value_reason_history_retry_wait">Wartezeit bis zum erneuten Versuch des initialen Verlaufs</string>
+    <string name="diag_value_reason_history_no_active_page">Im Verlauf konnte keine aktive Seite bestätigt werden</string>
+    <string name="diag_value_reason_no_visible_activity">Keine sichtbare Activity konnte bestätigt werden</string>
+    <string name="diag_value_reason_app_reopened">App erneut geöffnet</string>
+    <string name="diag_value_action_restart">Vordergrundüberwachung neu starten</string>
+    <string name="diag_value_action_start_missing_monitor">Fehlende Vordergrundüberwachung starten</string>
+    <string name="diag_arg_detail">Zusätzliche Details</string>
 </resources>
