@@ -538,4 +538,16 @@
     <string name="diag_event_service_operation_failed">Falha em uma operação do serviço de proteção</string>
     <string name="diag_arg_step">Etapa</string>
     <string name="diag_arg_fallback_minutes">Minutos de fallback</string>
+    <string name="diag_log_camera_window_opening">Janela da câmera #%1$d aberta; modo=%2$s; câmera frontal; diagnóstico detalhado=%3$s</string>
+    <string name="diag_log_camera_permission_granted">Permissão da câmera concedida</string>
+    <string name="diag_log_camera_provider_waiting">Aguardando ProcessCameraProvider; tempo limite total=%1$d ms, restante=%2$d ms</string>
+    <string name="diag_log_camera_provider_ready">Provedor da câmera pronto; câmera frontal disponível=%1$s</string>
+    <string name="diag_log_camera_window_invalidated_orientation_reset">Janela da câmera #%1$d invalidada porque a redefinição de orientação não foi concluída</string>
+    <string name="diag_log_camera_orientation_reset_not_submitted">A redefinição de orientação do ML Kit após a rotação %1$s não foi enviada: detector indisponível</string>
+    <string name="diag_log_camera_orientation_reset_timed_out">Tempo limite da redefinição de orientação do ML Kit após %1$d ms; sessão do detector descartada</string>
+    <string name="diag_log_camera_orientation_reset_reopened">Redefinição da orientação da câmera %1$s reaberta; admissão de quadros retomada para a janela #%2$d; duração=%3$d ms</string>
+    <string name="diag_log_camera_rotation_updated">Orientação da câmera %1$s atualizada para %3$d durante a janela #%2$d; admissão de quadros pausada até concluir a redefinição de orientação e evidência de alvo do ML Kit</string>
+    <string name="diag_log_camera_binding_front_camera">Vinculando a câmera frontal ao proprietário do ciclo de vida selecionado</string>
+    <string name="diag_value_camera_mode_experiment">Experimento</string>
+    <string name="diag_value_camera_mode_formal">Monitoramento formal</string>
 </resources>
