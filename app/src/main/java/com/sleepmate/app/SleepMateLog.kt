@@ -124,7 +124,7 @@ object SleepMateLog {
         eventId: String,
         category: String,
         severity: String = "info",
-        arguments: Map<String, *> = emptyMap(),
+        arguments: Map<String, *> = emptyMap<String, Any?>(),
         message: String? = null
     ) {
         if (eventId.isBlank() || category.isBlank()) return
@@ -159,7 +159,7 @@ object SleepMateLog {
         eventId: String,
         category: String,
         severity: String = "info",
-        arguments: Map<String, *> = emptyMap(),
+        arguments: Map<String, *> = emptyMap<String, Any?>(),
         message: String? = null
     ) {
         if (eventId.isBlank() || category.isBlank()) return
@@ -209,7 +209,7 @@ object SleepMateLog {
         eventId: String? = null,
         category: String? = null,
         severity: String = "info",
-        arguments: Map<String, *> = emptyMap(),
+        arguments: Map<String, *> = emptyMap<String, Any?>(),
         rawMessage: String? = null
     ): String {
         val timestampMs = System.currentTimeMillis()
@@ -254,7 +254,7 @@ object SleepMateLog {
         }
 
     /** Decode new structured envelopes and retain old plain-text records unchanged. */
-    fun readExperimentRecords(context: Context): List<DiagnosticLogRecord> =
+    internal fun readExperimentRecords(context: Context): List<DiagnosticLogRecord> =
         readExperimentStoredLines(context).map(DiagnosticLogRecordCodec::decodeOrLegacy)
 
     fun clearExperiment(context: Context) {
@@ -274,7 +274,7 @@ object SleepMateLog {
         eventId: String,
         category: String,
         message: String,
-        arguments: Map<String, *> = emptyMap()
+        arguments: Map<String, *> = emptyMap<String, Any?>()
     ) {
         if (eventId.isBlank() || category.isBlank()) return
         try {
@@ -319,7 +319,7 @@ object SleepMateLog {
         eventId: String,
         category: String,
         message: String,
-        arguments: Map<String, *> = emptyMap()
+        arguments: Map<String, *> = emptyMap<String, Any?>()
     ) {
         if (eventId.isBlank() || category.isBlank()) return
         try {
@@ -501,7 +501,7 @@ object SleepMateLog {
         critical: Boolean = false,
         eventId: String? = null,
         category: String? = null,
-        arguments: Map<String, *> = emptyMap()
+        arguments: Map<String, *> = emptyMap<String, Any?>()
     ) {
         val entry = QueuedEntry(
             id = nextEntryId++,
@@ -769,7 +769,7 @@ object SleepMateLog {
         eventId: String,
         category: String,
         message: String,
-        arguments: Map<String, *> = emptyMap()
+        arguments: Map<String, *> = emptyMap<String, Any?>()
     ) {
         if (eventId.isBlank() || category.isBlank()) return
         try {
@@ -816,7 +816,7 @@ object SleepMateLog {
         eventId: String,
         category: String,
         message: String,
-        arguments: Map<String, *> = emptyMap()
+        arguments: Map<String, *> = emptyMap<String, Any?>()
     ) {
         if (eventId.isBlank() || category.isBlank()) return
         try {
@@ -962,7 +962,7 @@ object SleepMateLog {
      * Envelopes retain their fields and persistence IDs; legacy lines are wrapped
      * verbatim and are never assigned guessed event/category values.
      */
-    fun readRecords(context: Context): List<DiagnosticLogRecord> =
+    internal fun readRecords(context: Context): List<DiagnosticLogRecord> =
         readStoredEntries(context).map { line ->
             val markerIndex = line.lastIndexOf(PERSISTED_ENTRY_ID_MARKER)
             val withoutPersistenceId =

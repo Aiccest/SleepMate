@@ -2064,6 +2064,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         experimentOnly: Boolean = false,
         cameraLifecycleOwner: LifecycleOwner = this
     ): CameraWindowResult = cameraMutex.withLock {
+        var windowId = 0L
         val cameraRecord: (Context, String) -> Unit = { context, message ->
             SleepMateLog.record(context, message)
         }
@@ -2166,7 +2167,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // A failed asynchronous orientation reset invalidates this window even
         // if enough valid frames were accumulated before the failure.
         val cameraWindowInvalidated = AtomicBoolean(false)
-        val windowId = synchronized(cameraWindowStateLock) {
+        windowId = synchronized(cameraWindowStateLock) {
             resetOpenEyeConfirmationLocked()
             analyzedFrameCount = 0
             analyzeFrameEntryCountInWindow = 0
@@ -2258,13 +2259,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         try {
             cameraEvent(
                 DiagnosticEventIds.CAMERA_PERMISSION_CONFIRMED,
-                emptyMap(),
+                emptyMap<String, Any?>(),
                 getString(R.string.diag_log_camera_permission_granted)
             )
             if (shouldCollectVerboseCameraDiagnostics()) {
                 cameraVerboseEvent(
                     DiagnosticEventIds.CAMERA_MLKIT_DETECTOR_CONFIG,
-                    emptyMap(),
+                    emptyMap<String, Any?>(),
                     getString(R.string.diag_log_camera_mlkit_detector_config)
                 )
             }
@@ -2727,7 +2728,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 } else {
                     cameraEvent(
                         DiagnosticEventIds.CAMERA_PHYSICAL_ORIENTATION_LISTENER_UNAVAILABLE,
-                        emptyMap(),
+                        emptyMap<String, Any?>(),
                         getString(R.string.diag_log_camera_physical_orientation_listener_unavailable)
                     )
                 }
@@ -2761,7 +2762,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             cameraEvent(
                 DiagnosticEventIds.CAMERA_BINDING_FRONT_CAMERA,
-                emptyMap(),
+                emptyMap<String, Any?>(),
                 getString(R.string.diag_log_camera_binding_front_camera)
             )
             val bindStartedAtElapsedMs = SystemClock.elapsedRealtime()
@@ -2820,7 +2821,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (experimentOnly) experimentCameraStatus.value = "摄像头已启动，等待首帧识别"
             cameraEvent(
                 DiagnosticEventIds.CAMERA_EXPERIMENT_BOUND,
-                emptyMap(),
+                emptyMap<String, Any?>(),
                 getString(if (experimentOnly) R.string.diag_log_camera_experiment_bound else R.string.diag_log_camera_formal_bound)
             )
 
@@ -3774,8 +3775,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         val orientedWidth = recognizedFrame.frameWidth
                         val orientedHeight = recognizedFrame.frameHeight
                         val faces = detection.faces
-                        val deferredCameraLogMessages = mutableListOf<String>()
+                        val deferredCameraLogMessages = mutableListOf<Pair<String, Map<String, *>>>()
                         var deferredAwakeConfirmationLog: String? = null
+                        var deferredEyeDecisionArguments: Map<String, String>? = null
                         synchronized(cameraWindowStateLock) {
                             if (windowId != cameraWindowId ||
                                 admission.orientationAdmissionGeneration?.let {
