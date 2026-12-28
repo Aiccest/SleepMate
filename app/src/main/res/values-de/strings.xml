@@ -352,7 +352,7 @@
     <string name="diag_arg_home_and_lock_continue">Startbildschirm- und Sperrvorgang fortsetzen</string>
     <string name="diag_arg_home_launch_requested">Startbildschirmaufruf angefordert</string>
     <string name="diag_arg_is_motion">Bewegung erkannt</string>
-    <string name="diag_arg_last_sensor_event_elapsed_ms">Zeit seit dem letzten Sensorereignis</string>
+    <string name="diag_arg_last_sensor_event_elapsed_ms">Zeitstempel des letzten Sensorereignisses (verstrichene Echtzeit)</string>
     <string name="diag_arg_last_start_action">Letzte Startaktion</string>
     <string name="diag_arg_last_start_id">Letzte Start-ID</string>
     <string name="diag_arg_latest_activity_key">Neuester Activity-Schlüssel</string>
