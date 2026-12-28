@@ -705,4 +705,7 @@
     <string name="diag_value_camera_decision_reason_unknown">Unbekannte Ursache</string>
     <string name="diag_value_camera_decision_reason_invalid_analysis_window">Das Analysefenster war ungültig</string>
     <string name="diag_value_camera_decision_reason_eye_state_not_reliably_classified">Der Augenstatus konnte nicht zuverlässig klassifiziert werden</string>
+    <string name="diag_event_experiment_camera_task_cancelled">Experiment-Kameraaufgabe abgebrochen</string>
+    <string name="diag_event_experiment_camera_window_failed_retry">Experiment-Kamerafenster fehlgeschlagen; erneuter Versuch</string>
+    <string name="diag_event_experiment_camera_recognition_stopped">Erkennung der Experimentkamera gestoppt</string>
 </resources>
