@@ -243,7 +243,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // package is no longer authoritative. Never keep sensor work
             // running on the basis of that stale snapshot.
             markForegroundStateUnknown(
-                reason = getString(R.string.diag_value_foreground_reason_monitor_loop_failed, error.javaClass.simpleName),
+                reason = "monitor_loop_failed",
                 notificationReason = ProtectionNotice.ForegroundUnknownReason.RETRYING
             )
         },
@@ -377,13 +377,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         },
                         markForegroundUnknown = {
                             markForegroundStateUnknown(
-                                reason = getString(R.string.diag_value_foreground_reason_unlock_recheck),
+                                reason = "unlock_recheck",
                                 preserveUsageEventState = true
                             )
                         },
                         reconcileForeground = {
                             reconcileForegroundMonitor(
-                                reason = getString(R.string.diag_value_monitor_reason_unlock),
+                                reason = "unlock",
                                 restartIfActive = true
                             )
                         }
@@ -715,7 +715,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             return false
         }
         foregroundRefreshGeneration.incrementAndGet()
-        markForegroundStateUnknown(getString(R.string.diag_value_foreground_reason_refresh_timeout))
+        markForegroundStateUnknown("refresh_timeout")
         return false
     }
 
@@ -730,7 +730,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             MediaAppPreferences.getSelectedPackages(this)
         } catch (error: Exception) {
             SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.SELECTED_APP_CONFIGURATION_READ_FAILED, category = DiagnosticEventCategories.FOREGROUND_STATE, message = "", arguments = mapOf("exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: ""), "selected_foreground_state" to "UNKNOWN", "detection_paused" to true))
-            markForegroundStateUnknown(getString(R.string.diag_value_foreground_reason_selected_app_configuration_read_failed))
+            markForegroundStateUnknown("selected_app_configuration_read_failed")
             return false
         }
         // With no selected targets there is nothing to monitor. Avoid checking
@@ -749,7 +749,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         if (isKeyguardLockedSafely()) {
             markForegroundStateUnknown(
-                reason = getString(R.string.diag_value_foreground_reason_device_locked),
+                reason = "device_locked",
                 resetRecoveryThrottle = true,
                 notificationReason = ProtectionNotice.ForegroundUnknownReason.WAITING_FOR_UNLOCK
             )
@@ -757,7 +757,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         if (!hasUsageAccess()) {
             markForegroundStateUnknown(
-                getString(R.string.diag_value_foreground_reason_usage_access_unavailable),
+                "usage_access_unavailable",
                 resetRecoveryThrottle = true,
                 notificationReason = ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
             )
@@ -779,7 +779,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             )
         ) {
             SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.USAGE_EVENTS_CLOCK_ROLLBACK, category = DiagnosticEventCategories.FOREGROUND_QUERY, message = "", arguments = mapOf("last_query_timestamp_ms" to lastUsageEventQueryAt, "overlap_window_ms" to USAGE_EVENT_OVERLAP_MS, "selected_foreground_state" to "UNKNOWN"))
-            markForegroundStateUnknown(getString(R.string.diag_value_foreground_reason_usage_events_clock_rollback))
+            markForegroundStateUnknown("usage_events_clock_rollback")
             return false
         }
 
@@ -831,7 +831,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             category = DiagnosticEventCategories.FOREGROUND_QUERY,
                             message = ""
                         )
-                        markForegroundStateUnknown(getString(R.string.diag_value_foreground_reason_usage_events_query_returned_null))
+                        markForegroundStateUnknown("usage_events_query_returned_null")
                     }
                     return snapshots
                 }
@@ -845,7 +845,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             arguments = mapOf("query_timeout_ms" to queryTimeoutMs)
                         )
                         markForegroundStateUnknown(
-                            getString(R.string.diag_value_foreground_reason_usage_events_query_timed_out),
+                            "usage_events_query_timed_out",
                             notificationReason = foregroundQueryFailureNotice(outcome)?.reason
                                 ?: ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
                         )
@@ -874,7 +874,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             )
                         }
                         markForegroundStateUnknown(
-                            getString(R.string.diag_value_foreground_reason_usage_events_query_still_running),
+                            "usage_events_query_still_running",
                             notificationReason = foregroundQueryFailureNotice(outcome)?.reason
                                 ?: ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
                         )
@@ -895,7 +895,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         )
                     )
                     markForegroundStateUnknown(
-                        getString(R.string.diag_value_foreground_reason_usage_events_query_failed),
+                        "usage_events_query_failed",
                         notificationReason = foregroundQueryFailureNotice(outcome)?.reason
                             ?: ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
                     )
@@ -904,7 +904,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 UsageEventsQueryExecutor.Outcome.Closed -> {
                     if (screenInteractive && refreshGeneration == foregroundRefreshGeneration.get()) {
                         markForegroundStateUnknown(
-                            getString(R.string.diag_value_foreground_reason_usage_events_query_executor_closed),
+                            "usage_events_query_executor_closed",
                             notificationReason = foregroundQueryFailureNotice(outcome)?.reason
                                 ?: ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS
                         )
@@ -929,7 +929,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 nowElapsedMs - lastInitialUsageRecoveryAttemptElapsedMs < INITIAL_USAGE_RECOVERY_RETRY_MS
             ) {
                 markForegroundStateUnknown(
-                    reason = getString(R.string.diag_value_foreground_reason_history_retry_wait),
+                    reason = "history_retry_wait",
                     notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING
                 )
                 return false
@@ -1010,7 +1010,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     )
                 )
                 markForegroundStateUnknown(
-                    reason = getString(R.string.diag_value_foreground_reason_history_no_active_page),
+                    reason = "history_no_active_page",
                     notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING
                 )
                 // The successful replay is a valid continuation point even when it
@@ -1243,9 +1243,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 .distinct()
                 .sorted()
                 .joinToString(",")
-            val reason = getString(R.string.diag_value_foreground_reason_no_visible_activity, resumedPackages) + getString(R.string.diag_value_foreground_reason_preserve_event_state)
             markForegroundStateUnknown(
-                reason = reason,
+                reason = "no_visible_activity",
+                detail = resumedPackages,
                 notificationReason = ProtectionNotice.ForegroundUnknownReason.RECOVERING,
                 preserveUsageEventState = true
             )
@@ -1352,6 +1352,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     private fun markForegroundStateUnknown(
         reason: String,
+        detail: String? = null,
         resetRecoveryThrottle: Boolean = false,
         notificationReason: ProtectionNotice.ForegroundUnknownReason = ProtectionNotice.ForegroundUnknownReason.RETRYING,
         preserveUsageEventState: Boolean = false
@@ -1383,7 +1384,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             eventId = DiagnosticEventIds.SELECTED_APP_FOREGROUND_STATE_UNKNOWN,
             category = DiagnosticEventCategories.FOREGROUND_STATE,
             message = "",
-            arguments = mapOf("reason" to reason)
+            arguments = buildMap {
+                put("reason", reason)
+                if (!detail.isNullOrBlank()) put("detail", detail)
+            }
         )
         detectionJob?.cancel()
         detectionJob = null
@@ -5175,7 +5179,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // again; otherwise request a normal Service recovery.
                 if (running.value) {
                     activeInstance?.reconcileForegroundMonitor(
-                        reason = context.getString(R.string.diag_value_monitor_reason_app_reopened),
+                        reason = "app_reopened",
                         restartIfActive = false
                     )
                 } else {
