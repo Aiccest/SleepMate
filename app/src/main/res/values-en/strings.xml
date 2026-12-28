@@ -701,4 +701,8 @@
     <string name="diag_value_step_retry_analyzer_clear_after_lifecycle_destroy">Retry clearing analyzer after lifecycle destruction</string>
     <string name="diag_value_step_retry_analysis_unbind_after_lifecycle_destroy">Retry unbinding analysis after lifecycle destruction</string>
     <string name="diag_value_step_verify_analysis_detached_by_destroyed_lifecycle">Verify analysis detached by destroyed lifecycle</string>
+    <string name="diag_value_camera_decision_reason_no_result">No camera result was available</string>
+    <string name="diag_value_camera_decision_reason_unknown">Unknown reason</string>
+    <string name="diag_value_camera_decision_reason_invalid_analysis_window">Analysis window was invalid</string>
+    <string name="diag_value_camera_decision_reason_eye_state_not_reliably_classified">Eye state could not be classified reliably</string>
 </resources>
