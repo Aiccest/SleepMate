@@ -534,4 +534,5 @@
     <string name="diag_arg_app_notifications_enabled">Notifications de l’application activées</string>
     <string name="diag_arg_protection_channel_enabled">Canal de notification de protection activé</string>
     <string name="diag_arg_displayed_granted">Affiché comme accordé</string>
+    <string name="diag_arg_granted">Accordé</string>
 </resources>
