@@ -279,7 +279,7 @@
     <string name="diag_event_protection_execution_cancelled_before_media_pause">メディア一時停止前に保護処理をキャンセル</string>
     <string name="diag_event_sleep_confirmation_ignored_execution_finishing">保護処理の終了中のため重複確認を無視</string>
     <string name="diag_event_home_handler_resolved">既定ホームアプリを特定</string>
-    <string name="diag_event_home_launch_cancelled_before_request">ホーム起動要求前にキャンセル</string>
+    <string name="diag_event_home_launch_cancelled_before_request">ホーム画面への移動要求前にキャンセルされた</string>
     <string name="diag_event_home_confirmation_check">ホーム画面への移動を確認中</string>
     <string name="diag_event_home_not_confirmed_lock_check_continues">ホーム画面への移動を確認できず、ロック確認を継続</string>
     <string name="diag_event_device_lock_cancelled_before_request">画面ロック要求前にキャンセル</string>
