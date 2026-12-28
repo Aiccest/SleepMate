@@ -777,4 +777,7 @@
     <string name="diag_arg_stale_callback_count">Contagem de callbacks obsoletos</string>
     <string name="diag_arg_frame_entry_count">Contagem de entradas de quadros</string>
     <string name="diag_arg_drop_reason">Motivo do descarte</string>
+    <string name="diag_arg_decision">Decisão</string>
+    <string name="diag_value_decision_awake_confirmed">Vigília confirmada</string>
+    <string name="diag_value_decision_sleep_candidate">Candidato a sono</string>
 </resources>
