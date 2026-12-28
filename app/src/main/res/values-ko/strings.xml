@@ -590,4 +590,5 @@
     <string name="diag_log_camera_mlkit_detector_config">ML Kit 얼굴 감지기 구성: 공유 MlKitFaceDetector; 성능=FAST; 랜드마크=ALL; 분류=ALL; 윤곽=NONE; 입력=CameraX MediaImage 또는 제한된 저조도 NV21; 회전 메타데이터 및 증거 기반 90도 회전 복구</string>
     <string name="diag_log_camera_exposure_window_summary">카메라 노출 창 요약: %1$s</string>
     <string name="diag_log_camera_frame_enhancement">프레임 향상: 창=%1$d; 프레임=%2$d; 진단=%3$s; 모드=%4$s; 준비=%5$sms; 샘플링=%6$sms; Gamma/CLAHE=%7$sms; NV21 패킹=%8$sms</string>
+    <string name="diag_value_unavailable">사용할 수 없음</string>
 </resources>
