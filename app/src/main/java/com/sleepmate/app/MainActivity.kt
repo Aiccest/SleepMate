@@ -86,7 +86,7 @@ private object ThemePreferences {
                 ThemeMode.SYSTEM
             }
         } catch (error: Exception) {
-            android.util.Log.e("SleepMate", "Unable to read theme preference; using system theme", error)
+            SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "theme_preference_read", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             ThemeMode.SYSTEM
         }
     }
@@ -95,20 +95,20 @@ private object ThemePreferences {
         val preferences = try {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         } catch (error: Exception) {
-            android.util.Log.e("SleepMate", "Unable to open theme preferences", error)
+            SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "theme_preferences_open", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             return false
         }
         val hadStoredValue = try {
             preferences.contains(KEY_THEME_MODE)
         } catch (error: Exception) {
-            android.util.Log.e("SleepMate", "Unable to inspect theme preference", error)
+            SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "theme_preference_inspect", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             return false
         }
         val previousValue = try {
             preferences.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name)
         } catch (error: Exception) {
             // Permit an explicit theme choice to replace a wrong-typed/corrupt value.
-            android.util.Log.w("SleepMate", "Previous theme preference is invalid; rollback baseline uses system theme", error)
+            SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "theme_preference_invalid", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             ThemeMode.SYSTEM.name
         }
 
@@ -129,12 +129,12 @@ private object ThemePreferences {
                 .commit()
             if (committed) true else {
                 restorePreviousValue()
-                android.util.Log.e("SleepMate", "Unable to commit theme preference")
+                SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "theme_preference_commit"))
                 false
             }
         } catch (error: Exception) {
             restorePreviousValue()
-            android.util.Log.e("SleepMate", "Unable to save theme preference", error)
+            SleepMateLog.addStructuredCritical(context, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "theme_preference_save", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             false
         }
     }
@@ -161,10 +161,7 @@ class MainActivity : ComponentActivity() {
 
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         notificationsGranted = granted
-        SleepMateLog.record(
-            this,
-            "notification permission result granted=$granted sdk=${Build.VERSION.SDK_INT} rationale=${shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS)}"
-        )
+        SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.MAIN_ACTIVITY_STATE_SNAPSHOT, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "notification_permission_result", "granted" to granted, "sdk" to Build.VERSION.SDK_INT, "rationale" to shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS)))
         refreshPermissions()
     }
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -183,12 +180,7 @@ class MainActivity : ComponentActivity() {
         } catch (error: Exception) {
             // Automatic recovery is best-effort. A platform/OEM rejection must
             // not crash the UI or overwrite the user's persisted desired state.
-            SleepMateLog.add(
-                this,
-                "${reason}时自动恢复保护失败；保留原保护开启状态，等待后续重试：" +
-                    "${error.javaClass.simpleName}: ${error.message ?: "no_message"}"
-            )
-            android.util.Log.w("SleepMate", "$reason automatic protection recovery failed", error)
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "protection_recovery", "reason" to reason, "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             ProtectionService.notifyRecoveryRequired(this, ProtectionNotice.RecoveryReason.SYSTEM_REJECTED_START)
         }
     }
@@ -238,10 +230,7 @@ class MainActivity : ComponentActivity() {
                 .getNotificationChannel(ProtectionService.PROTECTION_NOTIFICATION_CHANNEL_ID)
             channel == null || channel.importance != NotificationManager.IMPORTANCE_NONE
         } catch (error: Exception) {
-            SleepMateLog.record(
-                this,
-                "notification channel state query FAILED error=${error.javaClass.simpleName}:${error.message ?: "no_message"}"
-            )
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "notification_channel_query", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             false
         }
     }
@@ -251,7 +240,7 @@ class MainActivity : ComponentActivity() {
         val appNotificationsEnabled = try {
             androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()
         } catch (e: Exception) {
-            SleepMateLog.record(this, "notification enabled-state query FAILED error=${e.javaClass.simpleName}:${e.message ?: "no_message"}")
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "notification_state_query", "exception_class" to e.javaClass.simpleName, "exception_message" to (e.message ?: "")))
             false
         }
         val postNotificationsPermissionGranted = Build.VERSION.SDK_INT < 33 ||
@@ -261,12 +250,9 @@ class MainActivity : ComponentActivity() {
             postNotificationsPermissionGranted &&
             protectionChannelEnabled
         if (previousNotificationsGranted != notificationsGranted) {
-            SleepMateLog.record(this, "notification availability state changed $previousNotificationsGranted -> $notificationsGranted sdk=${Build.VERSION.SDK_INT}")
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.MAIN_ACTIVITY_STATE_SNAPSHOT, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "notification_availability_changed", "previous_state" to previousNotificationsGranted, "current_state" to notificationsGranted, "sdk" to Build.VERSION.SDK_INT))
         }
-        SleepMateLog.record(
-            this,
-            "permission snapshot notification sdk=${Build.VERSION.SDK_INT} postNotificationsPermission=$postNotificationsPermissionGranted appNotificationsEnabled=$appNotificationsEnabled protectionChannelEnabled=$protectionChannelEnabled displayedGranted=$notificationsGranted"
-        )
+        SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.MAIN_ACTIVITY_STATE_SNAPSHOT, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "permission_snapshot", "sdk" to Build.VERSION.SDK_INT, "post_notifications_permission" to postNotificationsPermissionGranted, "app_notifications_enabled" to appNotificationsEnabled, "protection_channel_enabled" to protectionChannelEnabled, "displayed_granted" to notificationsGranted))
         val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         adminActive = dpm.isAdminActive(ComponentName(this, SleepGuardAdminReceiver::class.java))
         val ops = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
@@ -380,7 +366,7 @@ class MainActivity : ComponentActivity() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                SleepMateLog.record(this@MainActivity, "launchable app loading FAILED error=${e.javaClass.simpleName}:${e.message ?: "no_message"}")
+                SleepMateLog.addStructured(this@MainActivity, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "launchable_app_loading", "exception_class" to e.javaClass.simpleName, "exception_message" to (e.message ?: "")))
             } finally {
                 pendingApps?.forEach { app ->
                     try {
@@ -402,16 +388,13 @@ class MainActivity : ComponentActivity() {
     fun requestNotificationsIfNeeded() {
         val runtimePermissionGranted = Build.VERSION.SDK_INT < 33 ||
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        SleepMateLog.record(
-            this,
-            "notification settings entry sdk=${Build.VERSION.SDK_INT} runtimePermissionGranted=$runtimePermissionGranted notificationsAvailable=$notificationsGranted"
-        )
+        SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.MAIN_ACTIVITY_STATE_SNAPSHOT, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "notification_settings_entry", "sdk" to Build.VERSION.SDK_INT, "post_notifications_permission" to runtimePermissionGranted, "displayed_granted" to notificationsGranted))
         if (Build.VERSION.SDK_INT >= 33 && !runtimePermissionGranted) {
-            SleepMateLog.record(this, "notification runtime permission request launch")
+            
             try {
                 notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             } catch (e: Exception) {
-                SleepMateLog.record(this, "notification permission request launch FAILED error=${e.javaClass.simpleName}:${e.message ?: "no_message"}")
+                SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "notification_permission_request", "exception_class" to e.javaClass.simpleName, "exception_message" to (e.message ?: "")))
                 throw e
             }
             return
@@ -438,7 +421,7 @@ class MainActivity : ComponentActivity() {
         if (notificationSettingsIntent != null) {
             openSystemSettings(notificationSettingsIntent, getString(R.string.settings_app_notifications))
         } else {
-            SleepMateLog.record(this, "notification settings request skipped reason=notifications_already_available")
+            
         }
     }
     private fun openSystemSettings(intent: Intent, failureLabel: String) {
@@ -500,10 +483,7 @@ private fun SleepMateApp(activity: MainActivity) {
             try {
                 MediaAppPreferences.getSelectedPackages(activity)
             } catch (error: Exception) {
-                SleepMateLog.add(
-                    activity,
-                    "监测应用选择配置无法读取；界面暂以空选择显示，正式检测保持暂停，等待用户重新保存选择：${error.javaClass.simpleName}: ${error.message}"
-                )
+                SleepMateLog.addStructured(activity, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "selected_app_configuration_read", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
                 emptySet()
             }
         )
@@ -513,11 +493,7 @@ private fun SleepMateApp(activity: MainActivity) {
         try {
             MediaAppPreferences.saveSelectedPackages(activity, updated)
         } catch (error: Exception) {
-            SleepMateLog.add(
-                activity,
-                "保存监测应用选择失败；保留界面原有选择，未向保护服务发布未持久化的配置：${error.javaClass.simpleName}: ${error.message}"
-            )
-            android.util.Log.e("SleepMate", "Unable to save selected media apps", error)
+            SleepMateLog.addStructured(activity, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "selected_app_configuration_save", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             android.widget.Toast.makeText(
                 activity,
                 activity.getString(R.string.toast_selection_save_failed),
@@ -536,11 +512,7 @@ private fun SleepMateApp(activity: MainActivity) {
                         .setAction(ProtectionService.ACTION_SELECTION_CHANGED)
                 )
             } catch (error: Exception) {
-                SleepMateLog.add(
-                    activity,
-                    "监测应用选择已保存，但立即通知保护服务失败；服务后续前台轮询会重新读取配置：${error.javaClass.simpleName}: ${error.message}"
-                )
-                android.util.Log.w("SleepMate", "Unable to notify protection service about selected apps", error)
+                SleepMateLog.addStructured(activity, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "selected_app_change_notification", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
             }
         }
     }
@@ -588,11 +560,7 @@ private fun SleepMateApp(activity: MainActivity) {
                             try {
                                 ProtectionService.start(activity)
                             } catch (error: Exception) {
-                                SleepMateLog.add(
-                                    activity,
-                                    "保护启动失败；未确认开启状态已持久化：${error.javaClass.simpleName}: ${error.message}"
-                                )
-                                android.util.Log.e("SleepMate", "Unable to start protection service", error)
+                                SleepMateLog.addStructured(activity, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "protection_service_start", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
                                 // Publish only if the explicit start intent remains
                                 // enabled and no service actually reached foreground.
                                 ProtectionService.notifyRecoveryRequired(activity, ProtectionNotice.RecoveryReason.SYSTEM_REJECTED_START)
@@ -615,11 +583,7 @@ private fun SleepMateApp(activity: MainActivity) {
                                 ).show()
                             }
                         } catch (error: Exception) {
-                            SleepMateLog.add(
-                                activity,
-                                "停止保护服务请求失败：${error.javaClass.simpleName}: ${error.message}"
-                            )
-                            android.util.Log.e("SleepMate", "Unable to stop protection service", error)
+                            SleepMateLog.addStructured(activity, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "protection_service_stop", "exception_class" to error.javaClass.simpleName, "exception_message" to (error.message ?: "")))
                             android.widget.Toast.makeText(
                                 activity,
                                 activity.getString(R.string.toast_protection_stop_failed),
@@ -817,13 +781,10 @@ private fun HomeScreen(
                     enabled = !running,
                     onValueChangeFinished = {
                         if (DetectionIntervalPreferences.saveMinutes(activity, intervalMinutes)) {
-                            SleepMateLog.record(activity, "detection interval preference saved minutes=$intervalMinutes")
+                            
                         } else {
                             intervalMinutes = DetectionIntervalPreferences.getMinutes(activity)
-                            SleepMateLog.add(
-                                activity,
-                                "检测间隔配置保存失败；界面已恢复为当前可读取的配置值"
-                            )
+                            SleepMateLog.addStructured(activity, eventId = DiagnosticEventIds.MAIN_ACTIVITY_OPERATION_FAILED, category = DiagnosticEventCategories.LIFECYCLE, message = "", arguments = mapOf("operation" to "detection_interval_preference_save"))
                             android.widget.Toast.makeText(
                                 activity,
                                 activity.getString(R.string.toast_interval_save_failed),
