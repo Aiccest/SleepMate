@@ -550,4 +550,6 @@
     <string name="diag_log_camera_binding_front_camera">Vinculando la cámara frontal al propietario del ciclo de vida seleccionado</string>
     <string name="diag_value_camera_mode_experiment">Experimento</string>
     <string name="diag_value_camera_mode_formal">Supervisión formal</string>
+    <string name="diag_value_camera_rotation_source_display">rotación de pantalla</string>
+    <string name="diag_value_camera_rotation_source_physical">orientación física del dispositivo</string>
 </resources>
