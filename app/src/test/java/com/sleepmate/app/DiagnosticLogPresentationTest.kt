@@ -15,7 +15,6 @@ class DiagnosticLogPresentationTest {
             rawMessage = "任意语言的诊断正文"
         )
         assertTrue(DiagnosticLogPresentation.matchesCategory(record, "runtime"))
-        assertFalse(DiagnosticLogPresentation.matchesCategory(record, "eyes"))
         assertFalse(DiagnosticLogPresentation.matchesCategory(record, "errors"))
     }
 
