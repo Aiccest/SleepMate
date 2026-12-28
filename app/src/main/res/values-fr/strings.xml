@@ -33,7 +33,6 @@
     <string name="home_notifications">Affichage des notifications de protection</string>
     <string name="home_notifications_available">Disponible</string>
     <string name="home_notifications_unavailable">Indisponible</string>
-    <string name="home_camera">Accès à la caméra</string>
     <string name="home_usage">Accès aux données d’utilisation</string>
     <string name="home_overlay">Afficher par-dessus les autres applications</string>
     <string name="home_admin">Administrateur de l’appareil</string>
@@ -53,21 +52,15 @@
     <string name="test_lock_description">Le test du verrouillage de l’écran nécessite l’autorisation d’administrateur de l’appareil.</string>
     <string name="strategy_permissions">À quoi servent les autorisations</string>
     <string name="strategy_notification">Service de premier plan : affiche la notification du service de protection du sommeil.</string>
-    <string name="strategy_camera">Caméra : utilise brièvement la caméra frontale. Les images sont traitées localement ; aucune image ni donnée faciale n’est envoyée.</string>
     <string name="strategy_usage">Accès aux données d’utilisation : vérifie si une application sélectionnée reste visible à l’écran, y compris en écran partagé ou dans une fenêtre flottante, afin de déterminer quand surveiller ou mettre en pause.</string>
-    <string name="strategy_overlay_camera">Superposition : affiche une confirmation si le résultat de l’analyse par caméra n’est pas concluant.</string>
     <string name="strategy_overlay_no_camera">Superposition : affiche « Êtes-vous toujours réveillé ? »</string>
     <string name="strategy_admin">Administrateur de l’appareil : verrouille l’écran lorsque les conditions de protection sont réunies. Sans activation, le verrouillage automatique n’est pas disponible.</string>
     <string name="strategy_workflow">Fonctionnement</string>
     <string name="strategy_step1">1. Début : la surveillance fonctionne tant qu’au moins une application sélectionnée est visible, au premier plan, en écran partagé ou dans une fenêtre flottante. Elle est mise en pause lorsque toutes les applications sélectionnées sont masquées ou que l’écran s’éteint.</string>
-    <string name="strategy_step2_camera">2. Immobilité : après l’intervalle défini, la détection par caméra commence après environ 8 secondes d’immobilité continue et dure 5 secondes maximum.</string>
     <string name="strategy_step2_no_camera">2. Immobilité : après l’intervalle, la confirmation apparaît après environ 8 secondes d’immobilité continue et attend 10 secondes maximum.</string>
-    <string name="strategy_step3_camera">3. Vérification du sommeil : si les yeux ouverts sont confirmés, les vérifications périodiques continuent ; des indices fiables de fermeture des yeux déclenchent la protection. Si le résultat n’est pas concluant, une demande de confirmation s’affiche pendant 10 secondes maximum.</string>
     <string name="strategy_step3_no_camera">3. Confirmation : touchez « Je suis toujours réveillé » pour reprendre les vérifications. Sans réponse avant la fin du délai, la protection démarre.</string>
-    <string name="strategy_step4_camera">4. Économie d’énergie : sans réponse, SleepMate tente de mettre la lecture multimédia en pause et de revenir à l’écran d’accueil. Si l’accès administrateur de l’appareil est activé, SleepMate tente également de verrouiller l’écran. La caméra et les capteurs de mouvement sont ensuite arrêtés.</string>
     <string name="strategy_step4_no_camera">4. Économie d’énergie : sans réponse, SleepMate tente de mettre la lecture multimédia en pause et de revenir à l’écran d’accueil. Si l’accès administrateur de l’appareil est activé, SleepMate tente également de verrouiller l’écran.</string>
     <string name="strategy_privacy">Confidentialité et limites du système</string>
-    <string name="strategy_privacy_camera">La caméra n’est activée brièvement que si les conditions sont réunies. La reconnaissance est locale ; aucune image ni donnée faciale n’est envoyée.</string>
     <string name="strategy_privacy_no_camera">Les confirmations de sommeil et les états de surveillance sont traités localement. Les données personnelles d’utilisation et les données de sommeil ne sont pas envoyées. Lorsque la journalisation des diagnostics est activée, les journaux sont stockés sur cet appareil. Ils peuvent contenir les identifiants de paquet et d’Activity de l’application sélectionnée, des horodatages ainsi que des détails sur l’état technique ou les erreurs. Vous pouvez les consulter, les copier ou les effacer dans les journaux d’exécution. En cas d’erreur interne lors de l’écriture, de la lecture ou du paramétrage des journaux de diagnostic, l’application peut également inscrire les informations d’erreur et la trace de pile de l’exception dans le journal système Android (Logcat). Certains enregistrements de l’état au premier plan peuvent également contenir les identifiants de paquet ou d’Activity d’autres applications impliquées dans un changement d’état, comme l’application d’accueil. Lorsque les diagnostics détaillés d’exécution sont activés, certains échantillons de capteur peuvent également contenir les mesures des axes X, Y et Z de l’accéléromètre, la norme d’accélération calculée et les variations par rapport à un vecteur de référence, ainsi que les seuils de détection des mouvements. Ces informations sont stockées uniquement sur l’appareil et ne sont pas envoyées. Certains enregistrements du cycle de vie du service peuvent également contenir l’identifiant du processus de l’application, l’identifiant de démarrage du service et des identifiants temporaires d’instance du service. Il s’agit de données de diagnostic d’exécution, et non d’identifiants permanents de l’appareil. Les entrées de diagnostic peuvent également contenir le type d’exception et les messages d’erreur renvoyés par le système. En cas de défaillance du stockage des journaux de diagnostic lui-même, des traces de pile d’exception peuvent aussi être écrites dans Android Logcat. Effacer les journaux dans l’application n’efface pas Logcat. Les journaux sont stockés dans les SharedPreferences privés de l’application et ne sont pas chiffrés séparément par celle-ci. Leur accès est limité par le bac à sable des applications Android.</string>
     <string name="strategy_interval_limit">L’intervalle initial est une durée d’attente ; le système ne peut pas détecter précisément les touchers ou pressions pendant ce temps.</string>
     <string name="strategy_system_limit">Le fonctionnement en mode multifenêtre et les politiques du fabricant en arrière-plan peuvent affecter la détection de l’état des applications, l’affichage des superpositions et le fonctionnement en arrière-plan.</string>
@@ -77,21 +70,17 @@
     <string name="about_project_status">État du projet</string>
     <string name="about_project_status_text">L’état des tests, d’Android Lint et de la compilation ARM64 dépend de la CI de cette branche. Les tests complets sur appareils réels ne sont pas terminés.</string>
     <string name="about_privacy">Confidentialité</string>
-    <string name="about_privacy_camera">La caméra n’est activée brièvement qu’une fois les conditions d’immobilité réunies. Les images et la reconnaissance faciale sont traitées localement ; aucune image capturée ni donnée faciale n’est envoyée.</string>
     <string name="about_privacy_no_camera">Les confirmations de sommeil et les états de surveillance sont traités localement. Les données personnelles d’utilisation et les données de détection du sommeil ne sont pas envoyées. Lorsque la journalisation des diagnostics est activée, les journaux sont stockés sur cet appareil. Ils peuvent contenir les identifiants de paquet et d’Activity de l’application sélectionnée, des horodatages ainsi que des détails sur l’état technique ou les erreurs. Vous pouvez les consulter, les copier ou les effacer dans les journaux d’exécution. En cas d’erreur interne lors de l’écriture, de la lecture ou du paramétrage des journaux de diagnostic, l’application peut également inscrire les informations d’erreur et la trace de pile de l’exception dans le journal système Android (Logcat). Certains enregistrements de l’état au premier plan peuvent également contenir les identifiants de paquet ou d’Activity d’autres applications impliquées dans un changement d’état, comme l’application d’accueil. Lorsque les diagnostics détaillés d’exécution sont activés, certains échantillons de capteur peuvent également contenir les mesures des axes X, Y et Z de l’accéléromètre, la norme d’accélération calculée et les variations par rapport à un vecteur de référence, ainsi que les seuils de détection des mouvements. Ces informations sont stockées uniquement sur l’appareil et ne sont pas envoyées. Certains enregistrements du cycle de vie du service peuvent également contenir l’identifiant du processus de l’application, l’identifiant de démarrage du service et des identifiants temporaires d’instance du service. Il s’agit de données de diagnostic d’exécution, et non d’identifiants permanents de l’appareil. Les entrées de diagnostic peuvent également contenir le type d’exception et les messages d’erreur renvoyés par le système. En cas de défaillance du stockage des journaux de diagnostic lui-même, des traces de pile d’exception peuvent aussi être écrites dans Android Logcat. Effacer les journaux dans l’application n’efface pas Logcat. Les journaux sont stockés dans les SharedPreferences privés de l’application et ne sont pas chiffrés séparément par celle-ci. Leur accès est limité par le bac à sable des applications Android.</string>
     <string name="about_learn_more">En savoir plus sur SleepMate</string>
     <string name="unknown">Inconnue</string>
     <string name="content_description_app_icon">Icône de l’application</string>
     <string name="theme_entry_subtitle">Suivre le système ou choisir le mode clair ou sombre</string>
-    <string name="recognition_experiment">Test de reconnaissance</string>
-    <string name="recognition_experiment_subtitle">Utilise le même système de reconnaissance par caméra que la surveillance</string>
     <string name="logs">Journaux d’exécution</string>
     <string name="logs_subtitle">Consultez les derniers journaux pour diagnostiquer un problème</string>
     <string name="about">À propos de SleepMate</string>
     <string name="about_subtitle">Objectif, version, confidentialité et informations sur le projet</string>
     <string name="tagline">Dormez sereinement et laissez aussi votre téléphone se reposer.</string>
     <string name="logs_screen">Journaux d’exécution</string>
-    <string name="log_source_experiment">Test de reconnaissance</string>
     <string name="log_source_protection">Service de protection</string>
     <string name="log_master_switch">Journalisation</string>
     <string name="log_save_failed">Impossible d’enregistrer le réglage de la journalisation. Réessayez.</string>
@@ -99,11 +88,8 @@
     <string name="log_key_save_failed">Impossible d’enregistrer le réglage des journaux essentiels. Réessayez.</string>
     <string name="log_verbose">Diagnostic détaillé de l’exécution</string>
     <string name="log_verbose_save_failed">Impossible d’enregistrer le réglage des diagnostics détaillés. Réessayez.</string>
-    <string name="log_camera_diagnostics">Diagnostic image par image</string>
-    <string name="log_camera_save_failed">Impossible d’enregistrer le réglage des diagnostics de la caméra. Réessayez.</string>
     <string name="log_category_all">Toutes</string>
     <string name="log_category_runtime">Exécution</string>
-    <string name="log_category_eyes">Yeux</string>
     <string name="log_category_errors">Erreurs</string>
     <string name="log_time_range">Période</string>
     <string name="log_period_all">Tout l’historique</string>
@@ -117,7 +103,6 @@
     <string name="log_copy_count">%1$d entrées filtrées copiées</string>
     <string name="log_copy_button">Copier les journaux filtrés</string>
     <string name="log_clear_all">Effacer les journaux de la source sélectionnée</string>
-    <string name="log_clear_camera_title">Effacer les journaux du test de reconnaissance ?</string>
     <string name="log_clear_protection_title">Effacer les journaux de protection ?</string>
     <string name="log_clear_no_camera_title">Effacer les journaux d’exécution ?</string>
     <string name="log_clear_explanation">Seules les entrées de la source de journaux actuellement sélectionnée seront supprimées ; les filtres de catégorie et de période ne modifient pas le contenu supprimé.</string>
@@ -149,38 +134,11 @@
     <string name="toast_interval_save_failed">Impossible d’enregistrer l’intervalle de détection. Réessayez plus tard.</string>
     <string name="home_usage_access_missing">L’accès aux données d’utilisation n’est pas autorisé ; l’état de l’application sélectionnée ne peut pas être détecté.</string>
     <string name="home_interval_minutes">%1$d min</string>
-    <string name="home_interval_description_camera">Cet intervalle sert à l’attente initiale et aux vérifications régulières. Après environ 8 secondes d’immobilité continue, la détection par caméra démarre pendant 5 secondes maximum.</string>
     <string name="home_interval_description_no_camera">Cet intervalle sert à l’attente initiale et aux vérifications régulières. Après environ 8 secondes d’immobilité continue, la confirmation de sommeil s’affiche et attend une réponse pendant 10 secondes maximum.</string>
     <string name="home_interval_running_warning">L’intervalle ne peut pas être modifié pendant l’exécution de la protection. Arrêtez la protection avant de le modifier.</string>
     <string name="home_admin_permission_help">L’autorisation d’administrateur de l’appareil permet de verrouiller l’écran dans le cadre de la protection du sommeil. La surveillance reste possible sans elle. Lorsque la protection se déclenche, SleepMate tente toujours de mettre la lecture multimédia en pause et de revenir à l’écran d’accueil, mais ne peut pas verrouiller automatiquement l’écran.</string>
     <string name="home_overlay_permission_help">L’autorisation de superposition sert à afficher la confirmation de sommeil ; elle n’est pas nécessaire au démarrage de la protection. Si elle est révoquée pendant le fonctionnement, la confirmation ne peut plus s’afficher et la détection réessaie selon l’intervalle défini.</string>
     <string name="app_icon_content_description">Icône de %1$s</string>
-    <string name="recognition_experiment_protection_active">La protection normale est active. Le test de reconnaissance est temporairement indisponible.</string>
-    <string name="recognition_experiment_camera_permission_title">Autorisation de la caméra requise</string>
-    <string name="recognition_experiment_camera_permission_text">Après autorisation, la page de test utilise le même système de reconnaissance par caméra que la surveillance normale. Elle ignore les conditions d’application au premier plan et d’immobilité, et n’exécute aucune action de protection normale.</string>
-    <string name="recognition_experiment_grant_camera">Autoriser la caméra</string>
-    <string name="recognition_experiment_camera_description">La page de test utilise le même système de reconnaissance par caméra que la surveillance normale. Elle n’attend pas les conditions de démarrage de la surveillance et ne met pas les médias en pause, ne revient pas à l’écran d’accueil et ne verrouille pas l’écran.</string>
-    <string name="recognition_experiment_frame_description">Image de reconnaissance actuelle</string>
-    <string name="experiment_status_waiting_service">En attente de la connexion au service</string>
-    <string name="experiment_status_waiting_camera">En attente du démarrage de la caméra</string>
-    <string name="experiment_status_protection_active">La protection normale est active. Le test est temporairement indisponible.</string>
-    <string name="experiment_status_camera_permission">Autorisation de la caméra requise</string>
-    <string name="experiment_status_connected">Service de test connecté</string>
-    <string name="experiment_status_connection_interrupted">Connexion au service interrompue ; en attente de reconnexion</string>
-    <string name="experiment_status_camera_paused">Caméra en pause</string>
-    <string name="experiment_status_reconnecting">Liaison au service perdue ; reconnexion en cours…</string>
-    <string name="experiment_status_disconnected">Non connecté</string>
-    <string name="experiment_status_connecting">Connexion au service de reconnaissance par caméra…</string>
-    <string name="experiment_status_bind_failed">Impossible de se connecter au service de la caméra</string>
-    <string name="experiment_status_start_failed">Échec du démarrage du test : %1$s</string>
-    <string name="experiment_status_protection_running">La protection normale est en cours</string>
-    <string name="experiment_status_protection_switching">L’état de la protection normale change ; le test par caméra est temporairement indisponible</string>
-    <string name="experiment_status_camera_starting">Démarrage de la caméra…</string>
-    <string name="experiment_status_camera_unavailable">Caméra temporairement indisponible ; en attente du rétablissement</string>
-    <string name="experiment_status_camera_failed">Échec du démarrage ou de la reconnaissance par caméra : %1$s</string>
-    <string name="experiment_status_waiting_first_frame">Caméra démarrée ; en attente de la première image</string>
-    <string name="experiment_status_recognizing">Caméra démarrée ; reconnaissance en cours</string>
-    <string name="experiment_status_protection_started">Protection normale démarrée</string>
     <string name="unknown_error">Erreur inconnue</string>
     <string name="overlay_title">Êtes-vous toujours réveillé ?</string>
     <string name="overlay_detail">Touchez le bouton ci-dessous pour confirmer que vous êtes toujours réveillé</string>
@@ -188,34 +146,21 @@
     <string name="overlay_seconds_unit">s</string>
     <string name="diag_input_frame">Image d’entrée</string>
     <string name="diag_recognition_frame">Repère détecté</string>
-    <string name="diag_face_accepted">Visages / OK</string>
     <string name="diag_target">Cible</string>
-    <string name="diag_left_eye_probability">Prob. œil gauche</string>
-    <string name="diag_right_eye_probability">Prob. œil droit</string>
-    <string name="diag_mlkit_duration">Temps ML Kit</string>
     <string name="diag_recognition_status">État de la reconnaissance</string>
     <string name="diag_unknown_reason">Cause inconnue</string>
-    <string name="diag_camerax_rotation">Angle CameraX</string>
     <string name="diag_evidence_orientation">Sens du repère</string>
     <string name="diag_recovery_attempts">Récupérations</string>
     <string name="diag_candidate">Candidat F%1$d</string>
     <string name="diag_passed">Accepté</string>
     <string name="diag_candidate_validation">Test du candidat</string>
-    <string name="diag_no_face_detected">Aucun visage détecté</string>
     <string name="diag_none">Aucun</string>
     <string name="diag_frame_unknown">Inconnu</string>
     <string name="diag_frame_open">Les deux yeux ouverts</string>
     <string name="diag_frame_closed">Les deux yeux fermés</string>
     <string name="diag_frame_not_both_open">Au moins un œil n’est pas ouvert</string>
-    <string name="diag_reason_no_face">Aucun visage détecté</string>
-    <string name="diag_reason_face_rejected">Visage rejeté lors de la validation</string>
     <string name="diag_reason_no_unique_target">Impossible d’identifier un visage cible unique</string>
-    <string name="diag_reason_eye_probability_invalid">Probabilités de l’état des yeux invalides</string>
     <string name="diag_reason_invalid_frame_dimensions">Dimensions de l’image invalides</string>
-    <string name="diag_reason_invalid_face_bounds">Limites du visage invalides</string>
-    <string name="diag_reason_face_bounds_outside_image">Visage entièrement hors de l’image</string>
-    <string name="diag_reason_face_bounds_exceed_image">Limites du visage trop largement hors de l’image</string>
-    <string name="diag_reason_face_too_small">Visage trop petit</string>
     <string name="diag_event_foreground_monitor_failed">Échec de la surveillance au premier plan</string>
     <string name="diag_event_foreground_monitor_started">Surveillance au premier plan démarrée</string>
     <string name="diag_event_screen_turned_off">Écran éteint</string>
@@ -487,7 +432,6 @@
     <string name="diag_value_sensor_unregistration_replace_listener">Supprimer l’ancien écouteur avant d’enregistrer le nouveau</string>
     <string name="diag_value_sensor_unregistration_keyguard_locked">Appareil verrouillé ; attendre le déverrouillage</string>
     <string name="diag_value_sensor_unregistration_phone_activity">Activité de l’appareil détectée ; attendre encore %1$d minutes</string>
-    <string name="diag_value_sensor_unregistration_camera_finished">Vérification par caméra terminée ; planifier le prochain cycle selon le résultat</string>
     <string name="diag_value_sensor_unregistration_interval_incomplete">L’intervalle complet de détection n’est pas encore écoulé ; continuer à attendre</string>
     <string name="diag_value_sensor_unregistration_sample_invalid">Données du capteur de mouvement invalides ; réessayer après l’intervalle configuré</string>
     <string name="diag_value_sensor_unregistration_overlay_permission">Autorisation de superposition indisponible ; réessayer après l’intervalle configuré</string>
@@ -497,20 +441,8 @@
     <string name="diag_value_sensor_unregistration_sleep_confirmed">Sommeil confirmé ; mettre le média en pause et revenir à l’écran d’accueil</string>
     <string name="diag_value_sensor_unregistration_service_destroyed">Service de protection détruit ; arrêter le service</string>
     <string name="diag_value_sensor_unregistration_service_cleanup">Effectuer un second nettoyage pendant la destruction du service de protection ; arrêter le service</string>
-    <string name="diag_value_experiment_cancel_screen_off">Écran éteint</string>
-    <string name="diag_value_experiment_cancel_protection_takeover">La protection officielle a pris le contrôle de la caméra</string>
-    <string name="diag_value_experiment_cancel_observer_replaced">L’observateur de la page d’expérimentation a été remplacé par une nouvelle page</string>
-    <string name="diag_value_experiment_cancel_observer_stopped">Page d’expérimentation arrêtée ou détachée</string>
-    <string name="diag_experiment_camera_task_cancelled">Tâche de caméra expérimentale annulée ; motif : %1$s</string>
-    <string name="diag_experiment_camera_window_failed_retry">Échec de la fenêtre de caméra expérimentale ; nouvelle tentative dans 5 secondes : %1$s : %2$s</string>
-    <string name="diag_experiment_camera_recognition_stopped">Reconnaissance par caméra expérimentale arrêtée : %1$s : %2$s</string>
     <string name="diag_arg_idle_duration_ms">Durée d’inactivité</string>
     <string name="diag_arg_sensor_check_timestamp_ms">Horodatage de vérification du capteur</string>
-    <string name="diag_log_camera_round_started">Cycle d’analyse de la caméra démarré ; durée maximale d’analyse : %1$d ms</string>
-    <string name="diag_log_camera_round_technical_failure">Erreur technique dans la fenêtre d’analyse de la caméra : %1$s</string>
-    <string name="diag_log_camera_sleep_confirmed">Les données de la caméra confirment le sommeil : indices fiables de fermeture des deux yeux</string>
-    <string name="diag_log_camera_awake_confirmed">Les deux yeux sont confirmés ouverts ; prochaine vérification dans %1$d minutes</string>
-    <string name="diag_log_camera_decision_unresolved">Le résultat de la caméra n’a pas pu être classé de manière fiable ; affichage de la confirmation sans caméra. Motif : %1$s</string>
     <string name="diag_log_sleep_prompt_skipped_screen_off">Écran éteint ; confirmation du sommeil ignorée</string>
     <string name="diag_log_phone_still_showing_prompt">Le téléphone est resté immobile pendant %1$d ms ; affichage de la confirmation du sommeil</string>
     <string name="diag_arg_x">Axe X</string>
@@ -538,60 +470,7 @@
     <string name="diag_event_service_operation_failed">Échec d’une opération du service de protection</string>
     <string name="diag_arg_step">Étape</string>
     <string name="diag_arg_fallback_minutes">Minutes de secours</string>
-    <string name="diag_log_camera_window_opening">Fenêtre caméra #%1$d ouverte ; mode=%2$s ; caméra avant ; diagnostics détaillés=%3$s</string>
-    <string name="diag_log_camera_permission_granted">Autorisation de la caméra accordée</string>
-    <string name="diag_log_camera_provider_waiting">En attente de ProcessCameraProvider ; délai total=%1$d ms, restant=%2$d ms</string>
-    <string name="diag_log_camera_provider_ready">Fournisseur de caméra prêt ; caméra avant disponible=%1$s</string>
-    <string name="diag_log_camera_window_invalidated_orientation_reset">Fenêtre caméra #%1$d invalidée, car la réinitialisation de l’orientation n’est pas terminée</string>
-    <string name="diag_log_camera_orientation_reset_not_submitted">Réinitialisation de l’orientation ML Kit après la rotation %1$s non soumise : détecteur indisponible</string>
-    <string name="diag_log_camera_orientation_reset_timed_out">Délai de réinitialisation de l’orientation ML Kit dépassé après %1$d ms ; session du détecteur retirée</string>
-    <string name="diag_log_camera_orientation_reset_reopened">Réinitialisation de l’orientation caméra %1$s rouverte ; admission des images reprise pour la fenêtre #%2$d ; durée=%3$d ms</string>
-    <string name="diag_log_camera_rotation_updated">Orientation caméra %1$s mise à jour vers %3$d pendant la fenêtre #%2$d ; admission des images suspendue jusqu’à la réinitialisation de l’orientation ML Kit et des preuves de cible</string>
-    <string name="diag_log_camera_binding_front_camera">Association de la caméra avant au propriétaire du cycle de vie sélectionné</string>
-    <string name="diag_value_camera_mode_experiment">Expérience</string>
-    <string name="diag_value_camera_mode_formal">Surveillance normale</string>
-    <string name="diag_value_camera_rotation_source_display">rotation de l’écran</string>
-    <string name="diag_value_camera_rotation_source_physical">orientation physique de l’appareil</string>
-    <string name="diag_log_camera_orientation_reset_submission_failed">Impossible de soumettre la réinitialisation de l’orientation ML Kit après la rotation caméra %1$s : %2$s : %3$s</string>
-    <string name="diag_log_camera_orientation_reset_failed">Échec de la réinitialisation de l’orientation ML Kit après la rotation caméra %1$s au bout de %2$d ms : %3$s : %4$s</string>
-    <string name="diag_log_camera_display_rotation_update_skipped">Mise à jour de la rotation de l’écran ignorée, car l’exécuteur caméra s’arrête pour la fenêtre #%1$d</string>
-    <string name="diag_log_camera_display_rotation_listener_registration_failed">Échec de l’enregistrement du listener de rotation de l’écran ; conservation de la rotation définie lors de l’association : %1$s : %2$s</string>
-    <string name="diag_log_camera_physical_orientation_update_skipped">Mise à jour de l’orientation physique ignorée, car l’exécuteur caméra s’arrête pour la fenêtre #%1$d</string>
-    <string name="diag_log_camera_physical_orientation_listener_enabled">Listener d’orientation physique activé pour la fenêtre caméra #%1$d</string>
-    <string name="diag_log_camera_physical_orientation_listener_unavailable">Listener d’orientation physique indisponible ; le listener de rotation de l’écran reste actif</string>
-    <string name="diag_log_camera_physical_orientation_listener_registration_failed">Échec de l’enregistrement du listener d’orientation physique : %1$s : %2$s</string>
-    <string name="diag_log_camera_startup_timing">Durées de démarrage caméra : réinitialisation du détecteur=%1$d ms ; requête fournisseur jusqu’à disponibilité=%2$d ms ; disponibilité jusqu’au début de l’association=%3$d ms ; association=%4$d ms ; requête jusqu’à association=%5$d ms ; immobilité jusqu’à requête=%6$d ms</string>
-    <string name="diag_log_camera_exposure_initialization_failed">Échec de l’initialisation de l’assistance à l’exposition ; utilisation de l’exposition automatique par défaut de CameraX ; la détection ML Kit formelle continue : %1$s : %2$s</string>
-    <string name="diag_log_camera_experiment_bound">Caméra d’expérience associée ; reconnaissance ML Kit partagée et preuves d’éveil actives ; actions de protection désactivées</string>
-    <string name="diag_log_camera_formal_bound">Caméra avant associée ; détection des capacités d’exposition et analyse démarrées ; minuterie maximale de 5 secondes lancée</string>
-    <string name="diag_log_camera_analysis_ended">Analyse caméra terminée ; motif=%1$s ; durée=%2$d ms</string>
-    <string name="diag_log_experiment_camera_session_ended">Session caméra d’expérience #%1$d terminée ; durée=%2$d ms ; preuves partagées de cible et des yeux évaluées ; décision de fenêtre ignorée ; aucune action de protection exécutée</string>
-    <string name="diag_log_camera_window_cancelled">Fenêtre caméra #%1$d annulée : %2$s</string>
-    <string name="diag_log_camera_window_failed">Échec de la fenêtre caméra #%1$d : %2$s : %3$s</string>
-    <string name="diag_log_camera_frame_admission_failed">Échec de l’admission de l’image caméra : %1$s : %2$s</string>
-    <string name="diag_log_camera_success_callback_failed">Échec du traitement du rappel de réussite ML Kit : %1$s : %2$s</string>
-    <string name="diag_log_camera_mlkit_frame_failed">Échec de l’image ML Kit : %1$s : %2$s</string>
-    <string name="diag_log_camera_analyzer_failed_after_submission">Échec de l’analyseur ML Kit après soumission de la tâche : %1$s : %2$s</string>
-    <string name="diag_log_camera_analyzer_failed_before_submission">Échec de l’analyseur ML Kit avant soumission de la tâche : %1$s : %2$s</string>
-    <string name="diag_value_camera_end_reason_experiment">session d’expérience terminée</string>
-    <string name="diag_value_camera_end_reason_awake">éveil confirmé</string>
-    <string name="diag_value_camera_end_reason_sleep">preuve fiable de fermeture bilatérale des yeux</string>
-    <string name="diag_value_camera_end_reason_timeout">expiration de la fenêtre ou protection</string>
-    <string name="diag_log_camera_awake_confirmed_evidence">Éveil confirmé dans la fenêtre #%1$d ; règle=%2$s ; images yeux ouverts=%3$d ; valides=%4$d ; inconnues=%5$d ; ratio ouvert=%6$s%% ; ratio inconnu=%7$s%% ; preuves de décision (ouvertes/valides/inconnues)=%8$d/%9$d/%10$d ; observation=%11$d ms</string>
-    <string name="diag_log_camera_sleep_candidate_evidence">Candidat de sommeil dans la fenêtre #%1$d ; règle=%2$s ; images yeux fermés=%3$d ; valides=%4$d ; inconnues=%5$d ; ratio fermé=%6$s%% ; ratio inconnu=%7$s%% ; preuves de décision (fermées/valides/inconnues)=%8$d/%9$d/%10$d ; observation=%11$d ms</string>
-    <string name="diag_log_camera_exposure_capture_feedback_failed">Échec du retour de capture de l’exposition ; la détection caméra continue : %1$s : %2$s</string>
-    <string name="diag_log_camera_exposure_busy_frame_sampling_failed">Échec de l’échantillonnage de l’exposition sur une image avec détecteur occupé : %1$s : %2$s</string>
-    <string name="diag_log_camera_analyzer_stale_callback">Rappel obsolète de l’analyseur caméra ; fenêtre du rappel=%1$d ; fenêtre active=%2$d ; total=%3$d</string>
-    <string name="diag_log_camera_analyzer_frame_dropped">Image rejetée par l’analyseur caméra ; fenêtre=%1$d ; image=%2$d ; motif=%3$s</string>
-    <string name="diag_log_camera_analyzer_frame_rejected">Image refusée par l’analyseur caméra ; fenêtre=%1$d ; motif=%2$s</string>
-    <string name="diag_log_camera_input_diagnostic_failed">Échec du diagnostic d’entrée caméra : %1$s : %2$s</string>
-    <string name="diag_log_camera_exposure_frame_feedback_failed">Échec de l’échantillonnage/retour de l’exposition ; la détection ML Kit formelle continue pour cette image : %1$s : %2$s</string>
-    <string name="diag_log_camera_input_image_null">Diagnostic d’entrée caméra : ImageProxy.image est nul ; taille=%1$d×%2$d ; format=%3$d ; rotation=%4$d ; plans=%5$d</string>
-    <string name="diag_log_camera_mlkit_detector_config">Configuration du détecteur de visages ML Kit : MlKitFaceDetector partagé ; performances=FAST ; repères=ALL ; classification=ALL ; contours=NONE ; entrée=CameraX MediaImage ou NV21 basse lumière limité ; métadonnées de rotation et récupération de quart de tour fondée sur les preuves</string>
-    <string name="diag_log_camera_exposure_window_summary">Résumé de la fenêtre d’exposition caméra : %1$s</string>
-    <string name="diag_log_camera_frame_enhancement">Amélioration d’image : fenêtre=%1$d ; image=%2$d ; diagnostic=%3$s ; mode=%4$s ; préparation=%5$s ms ; échantillonnage=%6$s ms ; Gamma/CLAHE=%7$s ms ; empaquetage NV21=%8$s ms</string>
     <string name="diag_value_unavailable">Indisponible</string>
-    <string name="diag_value_operation_camera_permission_result">Résultat de l’autorisation de la caméra</string>
     <string name="diag_value_operation_detection_interval_preference_save">Enregistrer la préférence d’intervalle de détection</string>
     <string name="diag_value_operation_launchable_app_loading">Charger les applications lançables</string>
     <string name="diag_value_operation_notification_availability_changed">Disponibilité des notifications modifiée</string>
@@ -613,11 +492,7 @@
     <string name="diag_value_operation_theme_preference_read">Lire la préférence de thème</string>
     <string name="diag_value_operation_theme_preference_save">Enregistrer la préférence de thème</string>
     <string name="diag_value_operation_theme_preferences_open">Ouvrir les préférences de thème</string>
-    <string name="diag_value_operation_camera_cleanup_step">Étape de nettoyage de la caméra</string>
-    <string name="diag_value_operation_experiment_camera_protection_state_read">Lire l’état de protection caméra de l’expérience</string>
     <string name="diag_value_operation_foreground_notification_cleanup">Nettoyer la notification au premier plan</string>
-    <string name="diag_value_operation_mlkit_terminal_waiter_start">Démarrer l’attente de fin de ML Kit</string>
-    <string name="diag_value_operation_mlkit_terminal_waiter_unavailable">Attente de fin de ML Kit indisponible</string>
     <string name="diag_value_operation_notification_clear_after_stop">Effacer la notification après l’arrêt</string>
     <string name="diag_value_operation_protection_desired_state_invalid">État de protection souhaité invalide</string>
     <string name="diag_value_operation_protection_desired_state_read">Lire l’état de protection souhaité</string>
@@ -640,7 +515,6 @@
     <string name="diag_value_foreground_reason_usage_events_query_still_running">La requête UsageEvents est toujours en cours</string>
     <string name="diag_value_foreground_reason_usage_events_query_failed">Échec de la requête ou de la lecture de UsageEvents</string>
     <string name="diag_value_foreground_reason_usage_events_query_executor_closed">L’exécuteur de requêtes UsageEvents est fermé</string>
-    <string name="diag_value_reason_reliable_bilateral_closed_eye_evidence">Preuve fiable de fermeture des deux yeux obtenue</string>
     <string name="diag_value_reason_overlay_prompt_timeout">Délai d’attente de la demande de confirmation du sommeil dépassé</string>
     <string name="diag_value_reason_monitor_loop_failed">Échec de la boucle de surveillance au premier plan</string>
     <string name="diag_value_reason_unlock_recheck">Revérifier l’état au premier plan après le déverrouillage</string>
@@ -668,7 +542,6 @@
     <string name="diag_value_context_replace_listener">Remplacement de l’écouteur du capteur</string>
     <string name="diag_value_context_keyguard_locked">Appareil verrouillé</string>
     <string name="diag_value_context_phone_activity">Activité du téléphone détectée</string>
-    <string name="diag_value_context_camera_finished">Vérification de la caméra terminée</string>
     <string name="diag_value_context_interval_incomplete">L’intervalle d’attente n’est pas encore terminé</string>
     <string name="diag_value_context_sample_invalid">Échantillon du capteur invalide</string>
     <string name="diag_value_context_overlay_permission">Autorisation de superposition manquante</string>
@@ -679,30 +552,4 @@
     <string name="diag_value_context_service_destroyed">Service de protection détruit</string>
     <string name="diag_value_context_service_cleanup">Nettoyage du service de protection</string>
     <string name="diag_arg_interval_minutes">Intervalle (minutes)</string>
-    <string name="diag_value_step_retry_previous_analyzer_clear_before_new_window">Réessayer de supprimer l’analyseur précédent avant la fenêtre suivante</string>
-    <string name="diag_value_step_retry_previous_analysis_unbind_before_new_window">Réessayer de dissocier l’analyse précédente avant la fenêtre suivante</string>
-    <string name="diag_value_step_capture_window_exposure_summary">Capturer le résumé d’exposition de cette fenêtre</string>
-    <string name="diag_value_step_close_window_exposure_controller">Fermer le contrôleur d’exposition de cette fenêtre</string>
-    <string name="diag_value_step_clear_window_analyzer">Supprimer l’analyseur de cette fenêtre</string>
-    <string name="diag_value_step_unbind_window_use_cases">Dissocier les cas d’utilisation de cette fenêtre</string>
-    <string name="diag_value_step_disable_physical_device_orientation_listener">Désactiver l’écouteur d’orientation de l’appareil physique</string>
-    <string name="diag_value_step_unregister_display_rotation_listener">Désinscrire l’écouteur de rotation de l’écran</string>
-    <string name="diag_value_step_capture_window_exposure_summary_in_finally">Capturer le résumé d’exposition de la fenêtre pendant le nettoyage</string>
-    <string name="diag_value_step_close_window_exposure_controller_in_finally">Fermer le contrôleur d’exposition de la fenêtre pendant le nettoyage</string>
-    <string name="diag_value_step_clear_window_analyzer_in_finally">Supprimer l’analyseur de la fenêtre pendant le nettoyage</string>
-    <string name="diag_value_step_unbind_window_analysis_in_finally">Dissocier l’analyse de la fenêtre pendant le nettoyage</string>
-    <string name="diag_value_step_flush_experiment_camera_diagnostics">Vider les diagnostics de la caméra expérimentale</string>
-    <string name="diag_value_step_shutdown_camera_executor">Arrêter l’exécuteur de la caméra</string>
-    <string name="diag_value_step_release_detector_lease_after_admission_failure">Libérer le bail du détecteur après l’échec de l’admission de la tâche</string>
-    <string name="diag_value_step_close_image_proxy_after_admission_failure">Fermer le proxy d’image après l’échec de l’admission de la tâche</string>
-    <string name="diag_value_step_close_exposure_controller_during_service_destroy">Fermer le contrôleur d’exposition lors de la destruction du service</string>
-    <string name="diag_value_step_clear_analyzer_during_service_destroy">Supprimer l’analyseur lors de la destruction du service</string>
-    <string name="diag_value_step_unbind_analysis_during_service_destroy">Dissocier l’analyse lors de la destruction du service</string>
-    <string name="diag_value_step_retry_analyzer_clear_after_lifecycle_destroy">Réessayer de supprimer l’analyseur après la destruction du cycle de vie</string>
-    <string name="diag_value_step_retry_analysis_unbind_after_lifecycle_destroy">Réessayer de dissocier l’analyse après la destruction du cycle de vie</string>
-    <string name="diag_value_step_verify_analysis_detached_by_destroyed_lifecycle">Vérifier que le cycle de vie détruit a dissocié l’analyse</string>
-    <string name="diag_value_camera_decision_reason_no_result">Aucun résultat de la caméra n’a été obtenu</string>
-    <string name="diag_value_camera_decision_reason_unknown">Cause inconnue</string>
-    <string name="diag_value_camera_decision_reason_invalid_analysis_window">La fenêtre d’analyse n’était pas valide</string>
-    <string name="diag_value_camera_decision_reason_eye_state_not_reliably_classified">L’état des yeux n’a pas pu être classé de manière fiable</string>
 </resources>

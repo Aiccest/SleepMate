@@ -33,7 +33,6 @@
     <string name="home_notifications">保護通知の表示</string>
     <string name="home_notifications_available">表示可能</string>
     <string name="home_notifications_unavailable">表示不可</string>
-    <string name="home_camera">カメラへのアクセス</string>
     <string name="home_usage">使用状況へのアクセス</string>
     <string name="home_overlay">他のアプリの上に表示</string>
     <string name="home_admin">デバイス管理者</string>
@@ -53,21 +52,15 @@
     <string name="test_lock_description">画面ロックのテストにはデバイス管理者権限が必要です。</string>
     <string name="strategy_permissions">権限の用途</string>
     <string name="strategy_notification">フォアグラウンドサービス：睡眠保護サービスの通知を表示します。</string>
-    <string name="strategy_camera">カメラ：前面カメラで短時間認識します。画像は端末内で処理し、映像や顔データは送信しません。</string>
     <string name="strategy_usage">使用状況へのアクセス：選択したアプリが画面上に表示されているか（分割画面や小窓を含む）を確認し、監視の開始・一時停止を判断します。</string>
-    <string name="strategy_overlay_camera">オーバーレイ：カメラ認識で判断できない場合に確認画面を表示します。</string>
     <string name="strategy_overlay_no_camera">オーバーレイ：「まだ起きていますか？」と確認します。</string>
     <string name="strategy_admin">デバイス管理者：保護条件を満たすと画面をロックします。無効の場合は自動ロックできません。</string>
     <string name="strategy_workflow">動作の流れ</string>
     <string name="strategy_step1">1. 開始：選択アプリが前面または分割画面・小窓で表示中に監視します。すべて非表示または画面消灯で一時停止します。</string>
-    <string name="strategy_step2_camera">2. 静止検知：設定間隔の後、約8秒間連続して静止するとカメラ認識を開始します。最大5秒です。</string>
     <string name="strategy_step2_no_camera">2. 静止検知：設定間隔の後、約8秒間連続して静止すると確認画面を表示し、最大10秒待ちます。</string>
-    <string name="strategy_step3_camera">3. 睡眠確認：両目が開いていると確認できた場合は定期確認を続け、目を閉じていることを示す信頼できる証拠があれば保護を開始します。判断できない場合は確認画面を最大10秒表示します。</string>
     <string name="strategy_step3_no_camera">3. 睡眠確認：「まだ起きています」をタップすると確認を再開します。制限時間内に応答がなければ保護を開始します。</string>
-    <string name="strategy_step4_camera">4. 省電力：応答がなければメディア再生の一時停止とホーム画面への移動を試みます。デバイス管理者権限が有効な場合は、画面ロックも試みます。その後カメラとモーションセンサーを停止します。</string>
     <string name="strategy_step4_no_camera">4. 省電力：応答がなければメディア再生の一時停止とホーム画面への移動を試みます。デバイス管理者権限が有効な場合は、画面ロックも試みます。</string>
     <string name="strategy_privacy">プライバシーとシステム上の制限</string>
-    <string name="strategy_privacy_camera">カメラは監視条件を満たした場合のみ短時間使用します。認識は端末内で行い、映像や顔データは送信しません。</string>
     <string name="strategy_privacy_no_camera">睡眠確認と監視状態は端末内で処理し、個人の使用記録や睡眠データは送信しません。 診断ログを有効にすると、ログは端末内に保存されます。選択したアプリのパッケージ名や Activity 識別情報、タイムスタンプ、技術的な状態やエラーの詳細が含まれる場合があります。実行ログで確認、コピー、消去できます。 診断ログの書き込み、読み取り、設定処理で内部エラーが発生した場合、エラー情報と例外スタックトレースが Android のシステムログ（Logcat）にも記録されることがあります。 一部のフォアグラウンド状態記録には、ホームアプリなど、状態遷移に関係する他のアプリのパッケージ名や Activity 識別情報も含まれる場合があります。 実行時の詳細診断を有効にすると、一部のセンサーサンプルに、加速度センサーの X・Y・Z 軸の値、計算された加速度の大きさと基準ベクトルからの変化量、運動判定のしきい値が含まれる場合があります。これらの情報は端末内にのみ保存され、送信されません。 一部のサービスライフサイクル記録には、アプリのプロセス ID、サービス起動 ID、一時的なサービスインスタンス識別情報も含まれる場合があります。これらは実行時の診断情報であり、永続的な端末識別子ではありません。 診断記録には、例外の種類やシステムが返したエラーメッセージが含まれる場合もあります。診断ログの保存処理自体に障害が発生した場合、例外のスタックトレースが Android Logcat に出力されることもあります。アプリ内でログを消去しても、Logcat は消去されません。 ログはアプリ専用の SharedPreferences に保存され、アプリ独自の追加暗号化は行いません。アクセスは Android のアプリサンドボックスによって制限されます。</string>
     <string name="strategy_interval_limit">初回の間隔は待機時間を示すだけで、その間のタッチやボタン操作を正確に判断できません。</string>
     <string name="strategy_system_limit">マルチウィンドウ動作やメーカーのバックグラウンド管理により、アプリ状態の検出やオーバーレイ表示に影響する場合があります。</string>
@@ -77,21 +70,17 @@
     <string name="about_project_status">プロジェクトの状態</string>
     <string name="about_project_status_text">自動テスト、Android Lint、ARM64 Release ビルドの状態は現在のブランチの CI 結果によります。実機での全面検証は未完了です。</string>
     <string name="about_privacy">プライバシー</string>
-    <string name="about_privacy_camera">カメラは静止条件を満たした後のみ短時間使用します。画像と顔認識は端末内で処理し、映像や顔データは送信しません。</string>
     <string name="about_privacy_no_camera">睡眠確認と監視状態は端末内で処理し、個人の使用記録や睡眠データは送信しません。 診断ログを有効にすると、ログは端末内に保存されます。選択したアプリのパッケージ名や Activity 識別情報、タイムスタンプ、技術的な状態やエラーの詳細が含まれる場合があります。実行ログで確認、コピー、消去できます。 診断ログの書き込み、読み取り、設定処理で内部エラーが発生した場合、エラー情報と例外スタックトレースが Android のシステムログ（Logcat）にも記録されることがあります。 一部のフォアグラウンド状態記録には、ホームアプリなど、状態遷移に関係する他のアプリのパッケージ名や Activity 識別情報も含まれる場合があります。 実行時の詳細診断を有効にすると、一部のセンサーサンプルに、加速度センサーの X・Y・Z 軸の値、計算された加速度の大きさと基準ベクトルからの変化量、運動判定のしきい値が含まれる場合があります。これらの情報は端末内にのみ保存され、送信されません。 一部のサービスライフサイクル記録には、アプリのプロセス ID、サービス起動 ID、一時的なサービスインスタンス識別情報も含まれる場合があります。これらは実行時の診断情報であり、永続的な端末識別子ではありません。 診断記録には、例外の種類やシステムが返したエラーメッセージが含まれる場合もあります。診断ログの保存処理自体に障害が発生した場合、例外のスタックトレースが Android Logcat に出力されることもあります。アプリ内でログを消去しても、Logcat は消去されません。 ログはアプリ専用の SharedPreferences に保存され、アプリ独自の追加暗号化は行いません。アクセスは Android のアプリサンドボックスによって制限されます。</string>
     <string name="about_learn_more">SleepMate について</string>
     <string name="unknown">不明</string>
     <string name="content_description_app_icon">アプリアイコン</string>
     <string name="theme_entry_subtitle">システム設定に従うか、ライト／ダークを選択</string>
-    <string name="recognition_experiment">認識テスト</string>
-    <string name="recognition_experiment_subtitle">監視機能と同じカメラ認識処理を使用</string>
     <string name="logs">実行ログ</string>
     <string name="logs_subtitle">最近のログを確認して問題を調べます</string>
     <string name="about">SleepMate について</string>
     <string name="about_subtitle">目的、バージョン、プライバシー、プロジェクト情報</string>
     <string name="tagline">安心して眠り、スマートフォンにも休息を。</string>
     <string name="logs_screen">実行ログ</string>
-    <string name="log_source_experiment">認識テスト</string>
     <string name="log_source_protection">保護サービス</string>
     <string name="log_master_switch">ログ記録</string>
     <string name="log_save_failed">ログ設定を保存できませんでした。再試行してください。</string>
@@ -99,11 +88,8 @@
     <string name="log_key_save_failed">重要ログの設定を保存できませんでした。再試行してください。</string>
     <string name="log_verbose">実行時の詳細診断</string>
     <string name="log_verbose_save_failed">詳細診断の設定を保存できませんでした。再試行してください。</string>
-    <string name="log_camera_diagnostics">カメラのフレーム別診断</string>
-    <string name="log_camera_save_failed">カメラ診断の設定を保存できませんでした。再試行してください。</string>
     <string name="log_category_all">すべて</string>
     <string name="log_category_runtime">実行</string>
-    <string name="log_category_eyes">目</string>
     <string name="log_category_errors">エラー</string>
     <string name="log_time_range">期間</string>
     <string name="log_period_all">全期間</string>
@@ -117,7 +103,6 @@
     <string name="log_copy_count">絞り込んだログを %1$d 件コピーしました</string>
     <string name="log_copy_button">表示中のログをコピー</string>
     <string name="log_clear_all">選択したソースのログを消去</string>
-    <string name="log_clear_camera_title">認識テストのログを削除しますか？</string>
     <string name="log_clear_protection_title">保護ログを削除しますか？</string>
     <string name="log_clear_no_camera_title">実行ログを削除しますか？</string>
     <string name="log_clear_explanation">現在選択中のログソースのログだけを削除します。分類や期間の絞り込みは削除範囲に影響しません。</string>
@@ -149,38 +134,11 @@
     <string name="toast_interval_save_failed">検出間隔を保存できませんでした。後でもう一度お試しください。</string>
     <string name="home_usage_access_missing">使用状況へのアクセス権限がないため、選択したアプリの状態を確認できません。</string>
     <string name="home_interval_minutes">%1$d分</string>
-    <string name="home_interval_description_camera">この間隔は初回の待機と通常の再確認に使用されます。約8秒間連続して静止するとカメラ検出を開始し、1回につき最大5秒間実行します。</string>
     <string name="home_interval_description_no_camera">この間隔は初回の待機と通常の再確認に使用されます。約8秒間連続して静止すると睡眠確認画面を表示し、最大10秒間応答を待ちます。</string>
     <string name="home_interval_running_warning">保護の実行中は間隔を変更できません。変更するには保護を停止してください。</string>
     <string name="home_admin_permission_help">デバイス管理者権限は、睡眠保護の一環として画面をロックするために使用します。無効でも監視は可能です。保護が作動した際はメディア再生の一時停止とホーム画面への移動を試みますが、自動で画面をロックすることはできません。</string>
     <string name="home_overlay_permission_help">オーバーレイ権限は睡眠確認画面の表示に使用します。睡眠保護の開始には必要ありません。保護の実行中に権限が取り消されると確認画面を表示できず、設定した間隔で検出を再試行します。</string>
     <string name="app_icon_content_description">%1$sのアイコン</string>
-    <string name="recognition_experiment_protection_active">正式な保護機能が実行中のため、認識テストは一時的に利用できません。</string>
-    <string name="recognition_experiment_camera_permission_title">カメラの権限が必要です</string>
-    <string name="recognition_experiment_camera_permission_text">許可すると、テスト画面では正式な監視と同じカメラ認識処理を使用します。前面アプリと静止状態の待機条件は適用されず、正式な保護動作は実行しません。</string>
-    <string name="recognition_experiment_grant_camera">カメラを許可</string>
-    <string name="recognition_experiment_camera_description">テスト画面では正式な監視と同じカメラ認識処理を使用します。正式な監視条件を待たず、メディアの一時停止、ホーム画面への移動、画面ロックは実行しません。</string>
-    <string name="recognition_experiment_frame_description">現在の認識フレーム</string>
-    <string name="experiment_status_waiting_service">サービスへの接続を待っています</string>
-    <string name="experiment_status_waiting_camera">カメラの起動を待っています</string>
-    <string name="experiment_status_protection_active">正式な保護機能が実行中のため、テストは一時的に利用できません。</string>
-    <string name="experiment_status_camera_permission">カメラの権限が必要です</string>
-    <string name="experiment_status_connected">テストサービスに接続しました</string>
-    <string name="experiment_status_connection_interrupted">サービス接続が中断されました。再接続を待っています</string>
-    <string name="experiment_status_camera_paused">カメラは一時停止中です</string>
-    <string name="experiment_status_reconnecting">サービスとのバインドが失われました。再接続しています…</string>
-    <string name="experiment_status_disconnected">未接続</string>
-    <string name="experiment_status_connecting">カメラ認識サービスに接続しています…</string>
-    <string name="experiment_status_bind_failed">カメラサービスに接続できませんでした</string>
-    <string name="experiment_status_start_failed">テストを開始できませんでした：%1$s</string>
-    <string name="experiment_status_protection_running">正式な保護機能が実行中です</string>
-    <string name="experiment_status_protection_switching">正式な保護機能の状態を切り替えています。カメラテストは一時的に利用できません</string>
-    <string name="experiment_status_camera_starting">カメラを起動しています…</string>
-    <string name="experiment_status_camera_unavailable">カメラを一時的に利用できません。復旧を待っています</string>
-    <string name="experiment_status_camera_failed">カメラの起動または認識に失敗しました：%1$s</string>
-    <string name="experiment_status_waiting_first_frame">カメラが起動しました。最初のフレームを待っています</string>
-    <string name="experiment_status_recognizing">カメラが起動し、認識中です</string>
-    <string name="experiment_status_protection_started">正式な保護機能が起動しました</string>
     <string name="unknown_error">不明なエラー</string>
     <string name="overlay_title">まだ起きていますか？</string>
     <string name="overlay_detail">下のボタンをタップして、起きていることを確認してください</string>
@@ -188,34 +146,21 @@
     <string name="overlay_seconds_unit">秒</string>
     <string name="diag_input_frame">入力フレーム</string>
     <string name="diag_recognition_frame">検出座標系</string>
-    <string name="diag_face_accepted">顔 / 合格</string>
     <string name="diag_target">対象</string>
-    <string name="diag_left_eye_probability">左目の確率</string>
-    <string name="diag_right_eye_probability">右目の確率</string>
-    <string name="diag_mlkit_duration">ML Kit の処理時間</string>
     <string name="diag_recognition_status">認識状態</string>
     <string name="diag_unknown_reason">不明な理由</string>
-    <string name="diag_camerax_rotation">CameraX 回転</string>
     <string name="diag_evidence_orientation">座標系の向き</string>
     <string name="diag_recovery_attempts">復旧回数</string>
     <string name="diag_candidate">候補 F%1$d</string>
     <string name="diag_passed">合格</string>
     <string name="diag_candidate_validation">候補チェック</string>
-    <string name="diag_no_face_detected">顔が検出されませんでした</string>
     <string name="diag_none">なし</string>
     <string name="diag_frame_unknown">不明</string>
     <string name="diag_frame_open">両目が開いている</string>
     <string name="diag_frame_closed">両目が閉じている</string>
     <string name="diag_frame_not_both_open">両目が同時に開いていない</string>
-    <string name="diag_reason_no_face">顔が検出されませんでした</string>
-    <string name="diag_reason_face_rejected">顔の検証に不合格</string>
     <string name="diag_reason_no_unique_target">対象の顔を1つに特定できません</string>
-    <string name="diag_reason_eye_probability_invalid">目の状態の確率が無効</string>
     <string name="diag_reason_invalid_frame_dimensions">画像サイズが無効</string>
-    <string name="diag_reason_invalid_face_bounds">顔の境界が無効</string>
-    <string name="diag_reason_face_bounds_outside_image">顔の範囲が画像の外にあります</string>
-    <string name="diag_reason_face_bounds_exceed_image">顔の範囲が画像から大きくはみ出しています</string>
-    <string name="diag_reason_face_too_small">顔が小さすぎます</string>
     <string name="diag_event_foreground_monitor_failed">フォアグラウンド監視に失敗</string>
     <string name="diag_event_foreground_monitor_started">フォアグラウンド監視を開始</string>
     <string name="diag_event_screen_turned_off">画面がオフになった</string>
@@ -487,7 +432,6 @@
     <string name="diag_value_sensor_unregistration_replace_listener">新しいリスナーを登録する前に古いリスナーを解除</string>
     <string name="diag_value_sensor_unregistration_keyguard_locked">端末がロック中；ロック解除を待機</string>
     <string name="diag_value_sensor_unregistration_phone_activity">端末の動きを検出；さらに %1$d 分待機</string>
-    <string name="diag_value_sensor_unregistration_camera_finished">カメラ検出終了；結果に基づいて次のラウンドをスケジュール</string>
     <string name="diag_value_sensor_unregistration_interval_incomplete">検出間隔がまだ完了していない；残り時間を待機</string>
     <string name="diag_value_sensor_unregistration_sample_invalid">モーションセンサーのデータが無効；設定した間隔後に再試行</string>
     <string name="diag_value_sensor_unregistration_overlay_permission">オーバーレイ権限が利用できない；設定した間隔後に再試行</string>
@@ -497,20 +441,8 @@
     <string name="diag_value_sensor_unregistration_sleep_confirmed">睡眠を確認；メディアを一時停止してホーム画面に戻る</string>
     <string name="diag_value_sensor_unregistration_service_destroyed">保護サービスが破棄された；サービスを停止</string>
     <string name="diag_value_sensor_unregistration_service_cleanup">保護サービスの破棄中に2回目のクリーンアップを実行；サービスを停止</string>
-    <string name="diag_value_experiment_cancel_screen_off">画面オフ</string>
-    <string name="diag_value_experiment_cancel_protection_takeover">正式な保護機能がカメラの使用を引き継いだ</string>
-    <string name="diag_value_experiment_cancel_observer_replaced">実験ページのオブザーバーが新しいページに置き換えられた</string>
-    <string name="diag_value_experiment_cancel_observer_stopped">実験ページが停止またはバインド解除された</string>
-    <string name="diag_experiment_camera_task_cancelled">実験カメラタスクをキャンセル；理由：%1$s</string>
-    <string name="diag_experiment_camera_window_failed_retry">実験カメラウィンドウに失敗；5 秒後に再試行：%1$s：%2$s</string>
-    <string name="diag_experiment_camera_recognition_stopped">実験カメラ認識を停止：%1$s：%2$s</string>
     <string name="diag_arg_idle_duration_ms">静止時間</string>
     <string name="diag_arg_sensor_check_timestamp_ms">センサー確認タイムスタンプ</string>
-    <string name="diag_log_camera_round_started">カメラ分析ラウンドを開始；最大分析時間：%1$d ms</string>
-    <string name="diag_log_camera_round_technical_failure">カメラ分析ウィンドウで技術的なエラーが発生：%1$s</string>
-    <string name="diag_log_camera_sleep_confirmed">カメラの証拠で睡眠を確認：両目が確実に閉じている証拠あり</string>
-    <string name="diag_log_camera_awake_confirmed">両目が開いていることを確認；%1$d 分後に再確認</string>
-    <string name="diag_log_camera_decision_unresolved">カメラ結果を確実に分類できないため、カメラなし確認画面を表示。理由：%1$s</string>
     <string name="diag_log_sleep_prompt_skipped_screen_off">画面オフのため睡眠確認画面をスキップ</string>
     <string name="diag_log_phone_still_showing_prompt">端末が %1$d ms 静止；睡眠確認画面を表示</string>
     <string name="diag_arg_x">X 軸</string>
@@ -538,60 +470,7 @@
     <string name="diag_event_service_operation_failed">保護サービスの操作に失敗</string>
     <string name="diag_arg_step">手順</string>
     <string name="diag_arg_fallback_minutes">フォールバック分数</string>
-    <string name="diag_log_camera_window_opening">カメラウィンドウ #%1$d を開始；モード=%2$s；前面カメラ；詳細診断=%3$s</string>
-    <string name="diag_log_camera_permission_granted">カメラ権限が許可されました</string>
-    <string name="diag_log_camera_provider_waiting">ProcessCameraProvider を待機中；合計タイムアウト=%1$d ms、残り=%2$d ms</string>
-    <string name="diag_log_camera_provider_ready">カメラプロバイダー準備完了；前面カメラ利用可能=%1$s</string>
-    <string name="diag_log_camera_window_invalidated_orientation_reset">方向リセットが完了しなかったため、カメラウィンドウ #%1$d を無効化</string>
-    <string name="diag_log_camera_orientation_reset_not_submitted">%1$s 回転後の ML Kit 方向リセットを送信できません：検出器を利用できません</string>
-    <string name="diag_log_camera_orientation_reset_timed_out">ML Kit 方向リセットが %1$d ms でタイムアウト；検出器セッションを破棄</string>
-    <string name="diag_log_camera_orientation_reset_reopened">カメラの %1$s 方向リセットが再開；ウィンドウ #%2$d のフレーム受付を再開；リセット時間=%3$d ms</string>
-    <string name="diag_log_camera_rotation_updated">ウィンドウ #%2$d 中にカメラの %1$s 方向を %3$d に更新；ML Kit の方向と対象証拠のリセット完了までフレーム受付を一時停止</string>
-    <string name="diag_log_camera_binding_front_camera">選択されたライフサイクル所有者に前面カメラをバインド中</string>
-    <string name="diag_value_camera_mode_experiment">実験</string>
-    <string name="diag_value_camera_mode_formal">正式監視</string>
-    <string name="diag_value_camera_rotation_source_display">画面の回転</string>
-    <string name="diag_value_camera_rotation_source_physical">端末の物理的な向き</string>
-    <string name="diag_log_camera_orientation_reset_submission_failed">カメラの %1$s 回転後に ML Kit 方向リセットを送信できませんでした：%2$s：%3$s</string>
-    <string name="diag_log_camera_orientation_reset_failed">カメラの %1$s 回転後の ML Kit 方向リセットに失敗（%2$d ms）：%3$s：%4$s</string>
-    <string name="diag_log_camera_display_rotation_update_skipped">カメラウィンドウ #%1$d のディスプレイ回転更新をスキップ；カメラ実行器が終了中</string>
-    <string name="diag_log_camera_display_rotation_listener_registration_failed">ディスプレイ回転リスナーの登録に失敗；バインド時のターゲット回転を維持：%1$s：%2$s</string>
-    <string name="diag_log_camera_physical_orientation_update_skipped">カメラウィンドウ #%1$d の物理方向更新をスキップ；カメラ実行器が終了中</string>
-    <string name="diag_log_camera_physical_orientation_listener_enabled">カメラウィンドウ #%1$d の端末物理方向リスナーを有効化</string>
-    <string name="diag_log_camera_physical_orientation_listener_unavailable">端末物理方向リスナーを利用できません；ディスプレイ回転リスナーは引き続き有効</string>
-    <string name="diag_log_camera_physical_orientation_listener_registration_failed">端末物理方向リスナーの登録に失敗：%1$s：%2$s</string>
-    <string name="diag_log_camera_startup_timing">カメラ起動時間：検出器リセット=%1$d ms；プロバイダー要求から準備完了=%2$d ms；準備完了からバインド開始=%3$d ms；バインド=%4$d ms；要求からバインド=%5$d ms；静止から要求=%6$d ms</string>
-    <string name="diag_log_camera_exposure_initialization_failed">露出補助の初期化に失敗；CameraX の既定自動露出にフォールバック；正式な ML Kit 検出は継続：%1$s：%2$s</string>
-    <string name="diag_log_camera_experiment_bound">実験カメラをバインド；共有 ML Kit 認識と覚醒証拠判定が有効；保護操作は実行しません</string>
-    <string name="diag_log_camera_formal_bound">前面カメラをバインド；露出能力の検出と画像分析を開始；最大 5 秒のタイマー開始</string>
-    <string name="diag_log_camera_analysis_ended">カメラ分析終了；理由=%1$s；経過時間=%2$d ms</string>
-    <string name="diag_log_experiment_camera_session_ended">実験カメラセッション #%1$d 終了；経過時間=%2$d ms；共有対象と目の証拠を評価；ウィンドウ判定を破棄；保護操作は実行されません</string>
-    <string name="diag_log_camera_window_cancelled">カメラウィンドウ #%1$d をキャンセル：%2$s</string>
-    <string name="diag_log_camera_window_failed">カメラウィンドウ #%1$d 失敗：%2$s：%3$s</string>
-    <string name="diag_log_camera_frame_admission_failed">カメラフレームの受付に失敗：%1$s：%2$s</string>
-    <string name="diag_log_camera_success_callback_failed">ML Kit 成功コールバックの処理に失敗：%1$s：%2$s</string>
-    <string name="diag_log_camera_mlkit_frame_failed">ML Kit フレームに失敗：%1$s：%2$s</string>
-    <string name="diag_log_camera_analyzer_failed_after_submission">タスク送信後に ML Kit アナライザーが失敗：%1$s：%2$s</string>
-    <string name="diag_log_camera_analyzer_failed_before_submission">タスク送信前に ML Kit アナライザーが失敗：%1$s：%2$s</string>
-    <string name="diag_value_camera_end_reason_experiment">実験セッション終了</string>
-    <string name="diag_value_camera_end_reason_awake">覚醒を確認</string>
-    <string name="diag_value_camera_end_reason_sleep">両目の確実な閉眼証拠を確認</string>
-    <string name="diag_value_camera_end_reason_timeout">ウィンドウのタイムアウトまたは保護終了</string>
-    <string name="diag_log_camera_awake_confirmed_evidence">ウィンドウ #%1$d で覚醒を確認；ルール=%2$s；開眼フレーム=%3$d；有効=%4$d；不明=%5$d；開眼率=%6$s%%；不明率=%7$s%%；判定証拠（開眼/有効/不明）=%8$d/%9$d/%10$d；観察時間=%11$d ms</string>
-    <string name="diag_log_camera_sleep_candidate_evidence">ウィンドウ #%1$d で睡眠候補；ルール=%2$s；閉眼フレーム=%3$d；有効=%4$d；不明=%5$d；閉眼率=%6$s%%；不明率=%7$s%%；判定証拠（閉眼/有効/不明）=%8$d/%9$d/%10$d；観察時間=%11$d ms</string>
-    <string name="diag_log_camera_exposure_capture_feedback_failed">露出キャプチャのフィードバックに失敗；カメラ検出を継続：%1$s：%2$s</string>
-    <string name="diag_log_camera_exposure_busy_frame_sampling_failed">検出器ビジー時のフレーム露出サンプリングに失敗：%1$s：%2$s</string>
-    <string name="diag_log_camera_analyzer_stale_callback">カメラアナライザーの古いコールバック；コールバックウィンドウ=%1$d；アクティブウィンドウ=%2$d；合計=%3$d</string>
-    <string name="diag_log_camera_analyzer_frame_dropped">カメラアナライザーがフレームを破棄；ウィンドウ=%1$d；フレーム=%2$d；理由=%3$s</string>
-    <string name="diag_log_camera_analyzer_frame_rejected">カメラアナライザーがフレームを拒否；ウィンドウ=%1$d；理由=%2$s</string>
-    <string name="diag_log_camera_input_diagnostic_failed">カメラ入力診断に失敗：%1$s：%2$s</string>
-    <string name="diag_log_camera_exposure_frame_feedback_failed">露出フレームのサンプリング/フィードバックに失敗；このフレームの正式な ML Kit 検出は継続：%1$s：%2$s</string>
-    <string name="diag_log_camera_input_image_null">カメラ入力診断：ImageProxy.image が null；サイズ=%1$d×%2$d；形式=%3$d；回転=%4$d；プレーン数=%5$d</string>
-    <string name="diag_log_camera_mlkit_detector_config">ML Kit 顔検出器の設定：共有 MlKitFaceDetector；性能=FAST；ランドマーク=ALL；分類=ALL；輪郭=NONE；入力=CameraX MediaImage または制限付き低照度 NV21；回転メタデータと証拠に基づく 90 度回転復旧</string>
-    <string name="diag_log_camera_exposure_window_summary">カメラ露出ウィンドウの概要：%1$s</string>
-    <string name="diag_log_camera_frame_enhancement">フレーム強調：ウィンドウ=%1$d；フレーム=%2$d；診断=%3$s；モード=%4$s；準備=%5$s ms；サンプリング=%6$s ms；Gamma/CLAHE=%7$s ms；NV21 パッキング=%8$s ms</string>
     <string name="diag_value_unavailable">利用不可</string>
-    <string name="diag_value_operation_camera_permission_result">カメラ権限の結果</string>
     <string name="diag_value_operation_detection_interval_preference_save">検出間隔の設定を保存</string>
     <string name="diag_value_operation_launchable_app_loading">起動可能なアプリ一覧を読み込み</string>
     <string name="diag_value_operation_notification_availability_changed">通知の利用可否が変更</string>
@@ -613,11 +492,7 @@
     <string name="diag_value_operation_theme_preference_read">テーマ設定を読み込み</string>
     <string name="diag_value_operation_theme_preference_save">テーマ設定を保存</string>
     <string name="diag_value_operation_theme_preferences_open">テーマ設定を開く</string>
-    <string name="diag_value_operation_camera_cleanup_step">カメラのクリーンアップ手順</string>
-    <string name="diag_value_operation_experiment_camera_protection_state_read">実験画面のカメラ保護状態を読み込み</string>
     <string name="diag_value_operation_foreground_notification_cleanup">フォアグラウンド通知を整理</string>
-    <string name="diag_value_operation_mlkit_terminal_waiter_start">ML Kit 終了待機を開始</string>
-    <string name="diag_value_operation_mlkit_terminal_waiter_unavailable">ML Kit 終了待機を利用不可</string>
     <string name="diag_value_operation_notification_clear_after_stop">停止後に通知を消去</string>
     <string name="diag_value_operation_protection_desired_state_invalid">保護の希望状態が無効</string>
     <string name="diag_value_operation_protection_desired_state_read">保護の希望状態を読み込み</string>
@@ -640,7 +515,6 @@
     <string name="diag_value_foreground_reason_usage_events_query_still_running">UsageEvents の照会がまだ実行中</string>
     <string name="diag_value_foreground_reason_usage_events_query_failed">UsageEvents の照会または読み取りに失敗</string>
     <string name="diag_value_foreground_reason_usage_events_query_executor_closed">UsageEvents クエリ実行器が終了</string>
-    <string name="diag_value_reason_reliable_bilateral_closed_eye_evidence">両目の確実な閉眼証拠を取得</string>
     <string name="diag_value_reason_overlay_prompt_timeout">睡眠確認プロンプトがタイムアウト</string>
     <string name="diag_value_reason_monitor_loop_failed">フォアグラウンド監視ループに失敗</string>
     <string name="diag_value_reason_unlock_recheck">ロック解除後にフォアグラウンド状態を再確認</string>
@@ -668,7 +542,6 @@
     <string name="diag_value_context_replace_listener">センサーリスナーの置き換え</string>
     <string name="diag_value_context_keyguard_locked">デバイスがロック中</string>
     <string name="diag_value_context_phone_activity">端末の動きを検出</string>
-    <string name="diag_value_context_camera_finished">カメラ検出終了</string>
     <string name="diag_value_context_interval_incomplete">待機時間がまだ終了していない</string>
     <string name="diag_value_context_sample_invalid">センサーサンプルが無効</string>
     <string name="diag_value_context_overlay_permission">オーバーレイ権限がない</string>
@@ -679,30 +552,4 @@
     <string name="diag_value_context_service_destroyed">保護サービス終了</string>
     <string name="diag_value_context_service_cleanup">保護サービスのクリーンアップ</string>
     <string name="diag_arg_interval_minutes">間隔（分）</string>
-    <string name="diag_value_step_retry_previous_analyzer_clear_before_new_window">次のウィンドウの前に前のアナライザーのクリアを再試行</string>
-    <string name="diag_value_step_retry_previous_analysis_unbind_before_new_window">次のウィンドウの前に前の分析のバインド解除を再試行</string>
-    <string name="diag_value_step_capture_window_exposure_summary">このウィンドウの露出概要を記録</string>
-    <string name="diag_value_step_close_window_exposure_controller">このウィンドウの露出コントローラーを閉じる</string>
-    <string name="diag_value_step_clear_window_analyzer">このウィンドウのアナライザーをクリア</string>
-    <string name="diag_value_step_unbind_window_use_cases">このウィンドウのユースケースのバインドを解除</string>
-    <string name="diag_value_step_disable_physical_device_orientation_listener">物理デバイスの向きリスナーを無効化</string>
-    <string name="diag_value_step_unregister_display_rotation_listener">画面回転リスナーの登録を解除</string>
-    <string name="diag_value_step_capture_window_exposure_summary_in_finally">クリーンアップ時にウィンドウの露出概要を記録</string>
-    <string name="diag_value_step_close_window_exposure_controller_in_finally">クリーンアップ時にウィンドウの露出コントローラーを閉じる</string>
-    <string name="diag_value_step_clear_window_analyzer_in_finally">クリーンアップ時にウィンドウのアナライザーをクリア</string>
-    <string name="diag_value_step_unbind_window_analysis_in_finally">クリーンアップ時にウィンドウ分析のバインドを解除</string>
-    <string name="diag_value_step_flush_experiment_camera_diagnostics">実験用カメラの診断ログをフラッシュ</string>
-    <string name="diag_value_step_shutdown_camera_executor">カメラ実行器を終了</string>
-    <string name="diag_value_step_release_detector_lease_after_admission_failure">タスクの受け入れ失敗後に検出器のリースを解放</string>
-    <string name="diag_value_step_close_image_proxy_after_admission_failure">タスクの受け入れ失敗後に画像プロキシを閉じる</string>
-    <string name="diag_value_step_close_exposure_controller_during_service_destroy">サービス破棄時に露出コントローラーを閉じる</string>
-    <string name="diag_value_step_clear_analyzer_during_service_destroy">サービス破棄時にアナライザーをクリア</string>
-    <string name="diag_value_step_unbind_analysis_during_service_destroy">サービス破棄時に分析のバインドを解除</string>
-    <string name="diag_value_step_retry_analyzer_clear_after_lifecycle_destroy">ライフサイクル破棄後にアナライザーのクリアを再試行</string>
-    <string name="diag_value_step_retry_analysis_unbind_after_lifecycle_destroy">ライフサイクル破棄後に分析のバインド解除を再試行</string>
-    <string name="diag_value_step_verify_analysis_detached_by_destroyed_lifecycle">破棄されたライフサイクルによって分析のバインドが解除されたか確認</string>
-    <string name="diag_value_camera_decision_reason_no_result">カメラの検出結果がありません</string>
-    <string name="diag_value_camera_decision_reason_unknown">原因不明</string>
-    <string name="diag_value_camera_decision_reason_invalid_analysis_window">解析ウィンドウが無効でした</string>
-    <string name="diag_value_camera_decision_reason_eye_state_not_reliably_classified">目の状態を確実に分類できませんでした</string>
 </resources>

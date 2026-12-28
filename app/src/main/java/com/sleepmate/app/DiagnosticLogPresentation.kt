@@ -9,7 +9,7 @@ import java.util.Locale
  * Presentation and filtering rules for both structured and legacy diagnostic records.
  *
  * New records are classified from stable metadata. Text heuristics are retained only
- * for pre-migration records and the camera experiment log, which is still legacy text.
+ * for pre-migration records.
  */
 internal object DiagnosticLogPresentation {
     private val structuredErrorEventIds = setOf(
@@ -40,27 +40,6 @@ internal object DiagnosticLogPresentation {
         DiagnosticEventIds.SERVICE_OPERATION_FAILED
     )
 
-    fun isEyeDiagnostic(record: DiagnosticLogRecord): Boolean {
-        if (record.eventId != null) return record.category == "eyes"
-        val line = record.rawMessage.orEmpty()
-        return line.contains("确认睁眼比例") ||
-            line.contains("本轮检测已确认清醒") ||
-            line.contains("双眼同时达到睁眼标准") ||
-            line.contains("双眼同时睁开") ||
-            line.contains("双眼未同时达到睁眼标准") ||
-            line.contains("技术性无效") ||
-            line.contains("双眼睁开帧数") ||
-            line.contains("awake confirmed in window") ||
-            line.contains("openFrames=") ||
-            line.contains("validEyeFrames=") ||
-            line.contains("unknownEyeFrames=") ||
-            line.contains("awakeRatio=") ||
-            line.contains("awakePct=") ||
-            line.contains("lastLeft=") ||
-            line.contains("lastRight=") ||
-            Regex("""\bclass=(?:OPEN|NOT_BOTH_OPEN|TECHNICAL_INVALID)\b""").containsMatchIn(line)
-    }
-
     fun isError(record: DiagnosticLogRecord): Boolean {
         if (record.eventId != null) {
             val failedSensorRegistration =
@@ -88,11 +67,9 @@ internal object DiagnosticLogPresentation {
     }
 
     fun matchesCategory(record: DiagnosticLogRecord, category: String): Boolean {
-        val eyeDiagnostic = isEyeDiagnostic(record)
         val error = isError(record)
         return when (category) {
-            "runtime" -> !eyeDiagnostic && !error
-            "eyes" -> eyeDiagnostic
+            "runtime" -> !error
             "errors" -> error
             else -> true
         }

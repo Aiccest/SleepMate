@@ -33,7 +33,6 @@
     <string name="home_notifications">Anzeige der Schutzbenachrichtigungen</string>
     <string name="home_notifications_available">Verfügbar</string>
     <string name="home_notifications_unavailable">Nicht verfügbar</string>
-    <string name="home_camera">Kamerazugriff</string>
     <string name="home_usage">Zugriff auf Nutzungsdaten</string>
     <string name="home_overlay">Über anderen Apps einblenden</string>
     <string name="home_admin">Geräteadministrator</string>
@@ -53,21 +52,15 @@
     <string name="test_lock_description">Der Sperrtest erfordert Geräteadministratorrechte.</string>
     <string name="strategy_permissions">Wofür die Berechtigungen benötigt werden</string>
     <string name="strategy_notification">Vordergrunddienst: zeigt die Benachrichtigung des Schlafschutzdienstes an.</string>
-    <string name="strategy_camera">Kamera: nutzt kurz die Frontkamera. Bilder werden lokal verarbeitet; Aufnahmen und Gesichtsdaten werden nicht hochgeladen.</string>
     <string name="strategy_usage">Zugriff auf Nutzungsdaten: Prüft, ob eine ausgewählte App weiterhin auf dem Bildschirm sichtbar ist – auch in geteilter Ansicht oder einem schwebenden Fenster – und steuert danach die Überwachung.</string>
-    <string name="strategy_overlay_camera">Overlay: zeigt bei unklarem Kameraergebnis eine Rückfrage.</string>
     <string name="strategy_overlay_no_camera">Overlay: zeigt die Frage „Bist du noch wach?“</string>
     <string name="strategy_admin">Geräteadministrator: sperrt den Bildschirm, wenn die Schutzbedingungen erfüllt sind. Ohne Aktivierung ist keine automatische Bildschirmsperre möglich.</string>
     <string name="strategy_workflow">Ablauf</string>
     <string name="strategy_step1">1. Start: Die Überwachung läuft, solange mindestens eine ausgewählte App im Vordergrund, im geteilten Bildschirm oder in einem schwebenden Fenster sichtbar ist. Sie wird pausiert, wenn alle ausgewählten Apps ausgeblendet sind oder der Bildschirm ausgeschaltet wird.</string>
-    <string name="strategy_step2_camera">2. Stillstand: Nach dem festgelegten Intervall startet die Kameraerkennung, sobald sich das Smartphone etwa 8 Sekunden lang ununterbrochen nicht bewegt hat. Sie dauert höchstens 5 Sekunden.</string>
     <string name="strategy_step2_no_camera">2. Stillstand: Nach dem festgelegten Intervall erscheint die Rückfrage nach etwa 8 Sekunden durchgehender Bewegungslosigkeit. Sie bleibt höchstens 10 Sekunden sichtbar.</string>
-    <string name="strategy_step3_camera">3. Schlafprüfung: Wenn offene Augen zuverlässig erkannt werden, werden die regelmäßigen Prüfungen fortgesetzt. Zuverlässige Hinweise auf geschlossene Augen starten den Schutz. Ist das Ergebnis nicht eindeutig, erscheint bis zu 10 Sekunden lang eine Rückfrage.</string>
     <string name="strategy_step3_no_camera">3. Schlafprüfung: Tippe auf „Ich bin noch wach“, um erneut zu prüfen. Ohne Reaktion startet der Schutz nach Ablauf der Wartezeit.</string>
-    <string name="strategy_step4_camera">4. Energiesparen: Ohne Reaktion versucht SleepMate, die Medienwiedergabe zu pausieren und zum Startbildschirm zurückzukehren. Wenn der Geräteadministrator aktiviert ist, versucht SleepMate außerdem, den Bildschirm zu sperren. Anschließend werden Kamera und Bewegungssensoren gestoppt.</string>
     <string name="strategy_step4_no_camera">4. Energiesparen: Ohne Reaktion versucht SleepMate, die Medienwiedergabe zu pausieren und zum Startbildschirm zurückzukehren. Wenn der Geräteadministrator aktiviert ist, versucht SleepMate außerdem, den Bildschirm zu sperren.</string>
     <string name="strategy_privacy">Datenschutz und Systemgrenzen</string>
-    <string name="strategy_privacy_camera">Die Kamera wird nur kurz aktiviert, wenn die Überwachungsbedingungen erfüllt sind. Die Erkennung erfolgt lokal; weder Aufnahmen noch Gesichtsdaten werden hochgeladen.</string>
     <string name="strategy_privacy_no_camera">Schlafbestätigungen und Überwachungsstatus werden lokal verarbeitet. Persönliche Nutzungs- oder Schlafdaten werden nicht hochgeladen. Wenn die Diagnoseprotokollierung aktiviert ist, werden die Protokolle auf diesem Gerät gespeichert. Sie können Paket- und Activity-Kennungen der ausgewählten App, Zeitstempel sowie technische Status- und Fehlerdetails enthalten. Unter Laufzeitprotokolle können Sie sie ansehen, kopieren oder löschen. Wenn beim internen Schreiben, Lesen oder Konfigurieren der Diagnoselogs ein Fehler auftritt, kann die App die Fehlerinformationen und den Ausnahme-Stacktrace auch in das Android-Systemprotokoll (Logcat) schreiben. Einige Protokolle zum Vordergrundstatus können auch Paket- oder Activity-Kennungen anderer Apps enthalten, die an einem Zustandswechsel beteiligt sind, etwa des Startbildschirms. Wenn die ausführliche Laufzeitdiagnose aktiviert ist, können einige Sensorstichproben auch die X-, Y- und Z-Achsenwerte des Beschleunigungssensors, den berechneten Beschleunigungsbetrag und die Änderungen gegenüber einem Referenzvektor sowie die Bewegungserkennungsschwellenwerte enthalten. Diese Informationen werden nur auf dem Gerät gespeichert und nicht hochgeladen. Einige Protokolle zum Dienstlebenszyklus können außerdem die Prozess-ID der App, die Dienststart-ID und temporäre Kennungen der Dienstinstanz enthalten. Dies sind Laufzeitdiagnosedaten und keine dauerhaften Gerätekennungen. Diagnoseeinträge können auch Ausnahmetypen und vom System zurückgegebene Fehlermeldungen enthalten. Wenn die Speicherung der Diagnoseprotokolle selbst fehlschlägt, können Ausnahme-Stacktraces auch in Android Logcat geschrieben werden. Das Löschen von Protokollen in der App löscht Logcat nicht. Die Protokolle werden in den privaten SharedPreferences der App gespeichert und von der App nicht zusätzlich verschlüsselt. Der Zugriff wird durch die Android-App-Sandbox eingeschränkt.</string>
     <string name="strategy_interval_limit">Das erste Intervall ist nur eine Wartezeit. Das System erkennt Berührungen oder Tastendrücke darin nicht zuverlässig.</string>
     <string name="strategy_system_limit">Mehrfensterverhalten und die Hintergrundrichtlinien des Herstellers können die Erkennung des App-Status, die Anzeige von Overlays und den Betrieb im Hintergrund beeinflussen.</string>
@@ -77,21 +70,17 @@
     <string name="about_project_status">Projektstatus</string>
     <string name="about_project_status_text">Der Status von Tests, Android Lint und ARM64-Release richtet sich nach den CI-Ergebnissen dieses Branches. Vollständige Gerätetests stehen noch aus.</string>
     <string name="about_privacy">Datenschutz</string>
-    <string name="about_privacy_camera">Die Kamera wird erst kurz aktiviert, wenn die Bedingungen für den Stillstand erfüllt sind. Bilder und Gesichtserkennung werden lokal verarbeitet; weder Aufnahmen noch Gesichtsdaten werden hochgeladen.</string>
     <string name="about_privacy_no_camera">Schlafbestätigungen und Überwachungsstatus werden lokal verarbeitet. Persönliche Nutzungs- und Schlafdaten werden nicht hochgeladen. Wenn die Diagnoseprotokollierung aktiviert ist, werden die Protokolle auf diesem Gerät gespeichert. Sie können Paket- und Activity-Kennungen der ausgewählten App, Zeitstempel sowie technische Status- und Fehlerdetails enthalten. Unter Laufzeitprotokolle können Sie sie ansehen, kopieren oder löschen. Wenn beim internen Schreiben, Lesen oder Konfigurieren der Diagnoselogs ein Fehler auftritt, kann die App die Fehlerinformationen und den Ausnahme-Stacktrace auch in das Android-Systemprotokoll (Logcat) schreiben. Einige Protokolle zum Vordergrundstatus können auch Paket- oder Activity-Kennungen anderer Apps enthalten, die an einem Zustandswechsel beteiligt sind, etwa des Startbildschirms. Wenn die ausführliche Laufzeitdiagnose aktiviert ist, können einige Sensorstichproben auch die X-, Y- und Z-Achsenwerte des Beschleunigungssensors, den berechneten Beschleunigungsbetrag und die Änderungen gegenüber einem Referenzvektor sowie die Bewegungserkennungsschwellenwerte enthalten. Diese Informationen werden nur auf dem Gerät gespeichert und nicht hochgeladen. Einige Protokolle zum Dienstlebenszyklus können außerdem die Prozess-ID der App, die Dienststart-ID und temporäre Kennungen der Dienstinstanz enthalten. Dies sind Laufzeitdiagnosedaten und keine dauerhaften Gerätekennungen. Diagnoseeinträge können auch Ausnahmetypen und vom System zurückgegebene Fehlermeldungen enthalten. Wenn die Speicherung der Diagnoseprotokolle selbst fehlschlägt, können Ausnahme-Stacktraces auch in Android Logcat geschrieben werden. Das Löschen von Protokollen in der App löscht Logcat nicht. Die Protokolle werden in den privaten SharedPreferences der App gespeichert und von der App nicht zusätzlich verschlüsselt. Der Zugriff wird durch die Android-App-Sandbox eingeschränkt.</string>
     <string name="about_learn_more">Mehr über SleepMate</string>
     <string name="unknown">Unbekannt</string>
     <string name="content_description_app_icon">App-Symbol</string>
     <string name="theme_entry_subtitle">Systemeinstellung übernehmen oder Hell/Dunkel wählen</string>
-    <string name="recognition_experiment">Erkennungstest</string>
-    <string name="recognition_experiment_subtitle">Verwendet dieselbe Kameraerkennung wie die Überwachung</string>
     <string name="logs">Laufzeitprotokolle</string>
     <string name="logs_subtitle">Letzte Einträge zur Fehlersuche anzeigen</string>
     <string name="about">Über SleepMate</string>
     <string name="about_subtitle">Zweck, Versionsstatus, Datenschutz und Projektinformationen</string>
     <string name="tagline">Schlaf gut – und gönn auch deinem Smartphone eine Pause.</string>
     <string name="logs_screen">Laufzeitprotokolle</string>
-    <string name="log_source_experiment">Erkennungstest</string>
     <string name="log_source_protection">Schutzdienst</string>
     <string name="log_master_switch">Protokollierung</string>
     <string name="log_save_failed">Protokolleinstellung konnte nicht gespeichert werden. Bitte erneut versuchen.</string>
@@ -99,11 +88,8 @@
     <string name="log_key_save_failed">Einstellung für wichtige Protokolle konnte nicht gespeichert werden. Bitte erneut versuchen.</string>
     <string name="log_verbose">Detaillierte Laufzeitdiagnose</string>
     <string name="log_verbose_save_failed">Diagnoseeinstellung konnte nicht gespeichert werden. Bitte erneut versuchen.</string>
-    <string name="log_camera_diagnostics">Kameradiagnose für jedes Einzelbild</string>
-    <string name="log_camera_save_failed">Kameradiagnose-Einstellung konnte nicht gespeichert werden. Bitte erneut versuchen.</string>
     <string name="log_category_all">Alle</string>
     <string name="log_category_runtime">Laufzeit</string>
-    <string name="log_category_eyes">Augen</string>
     <string name="log_category_errors">Fehler</string>
     <string name="log_time_range">Zeitraum</string>
     <string name="log_period_all">Gesamter Zeitraum</string>
@@ -117,7 +103,6 @@
     <string name="log_copy_count">%1$d gefilterte Einträge kopiert</string>
     <string name="log_copy_button">Gefilterte Protokolle kopieren</string>
     <string name="log_clear_all">Protokolle der ausgewählten Quelle löschen</string>
-    <string name="log_clear_camera_title">Protokolle des Erkennungstests löschen?</string>
     <string name="log_clear_protection_title">Schutzprotokolle löschen?</string>
     <string name="log_clear_no_camera_title">Laufzeitprotokolle löschen?</string>
     <string name="log_clear_explanation">Es werden nur die Einträge der aktuell ausgewählten Protokollquelle gelöscht; Kategorie- und Zeitfilter beeinflussen den Löschumfang nicht.</string>
@@ -149,38 +134,11 @@
     <string name="toast_interval_save_failed">Das Erkennungsintervall konnte nicht gespeichert werden. Bitte versuche es später erneut.</string>
     <string name="home_usage_access_missing">Ohne Zugriff auf Nutzungsdaten kann der Status der ausgewählten App nicht erkannt werden.</string>
     <string name="home_interval_minutes">%1$d Min.</string>
-    <string name="home_interval_description_camera">Dieses Intervall gilt für die anfängliche Wartezeit und regelmäßige Prüfungen. Nach etwa 8 Sekunden durchgehender Bewegungslosigkeit startet die Kameraerkennung für höchstens 5 Sekunden.</string>
     <string name="home_interval_description_no_camera">Dieses Intervall gilt für die anfängliche Wartezeit und regelmäßige Prüfungen. Nach etwa 8 Sekunden durchgehender Bewegungslosigkeit erscheint die Schlafbestätigung und wartet höchstens 10 Sekunden auf eine Reaktion.</string>
     <string name="home_interval_running_warning">Das Intervall kann während des laufenden Schutzes nicht geändert werden. Beende den Schutz, bevor du es anpasst.</string>
     <string name="home_admin_permission_help">Die Geräteadministratorberechtigung ermöglicht das Sperren des Bildschirms im Rahmen des Schlafschutzes. Die Überwachung funktioniert auch ohne sie. Wird der Schutz ausgelöst, versucht SleepMate weiterhin, die Medienwiedergabe zu pausieren und zum Startbildschirm zurückzukehren; den Bildschirm kann es jedoch nicht automatisch sperren.</string>
     <string name="home_overlay_permission_help">Die Overlay-Berechtigung wird benötigt, um die Schlafbestätigung anzuzeigen, nicht jedoch zum Starten des Schlafschutzes. Wird sie während des Betriebs entzogen, kann die Rückfrage nicht angezeigt werden; die Erkennung wird im eingestellten Intervall erneut versucht.</string>
     <string name="app_icon_content_description">Symbol von %1$s</string>
-    <string name="recognition_experiment_protection_active">Der reguläre Schlafschutz läuft. Der Erkennungstest ist vorübergehend nicht verfügbar.</string>
-    <string name="recognition_experiment_camera_permission_title">Kameraberechtigung erforderlich</string>
-    <string name="recognition_experiment_camera_permission_text">Nach der Freigabe verwendet der Test dieselbe Kameraerkennung wie die reguläre Überwachung. Die Bedingungen für Vordergrund-App und Stillstand werden übersprungen; reguläre Schutzaktionen werden nicht ausgeführt.</string>
-    <string name="recognition_experiment_grant_camera">Kamerazugriff erlauben</string>
-    <string name="recognition_experiment_camera_description">Der Test verwendet dieselbe Kameraerkennung wie die reguläre Überwachung. Er wartet nicht auf die Startbedingungen der Überwachung und pausiert keine Medien, kehrt nicht zum Startbildschirm zurück und sperrt den Bildschirm nicht.</string>
-    <string name="recognition_experiment_frame_description">Aktuelles Erkennungsbild</string>
-    <string name="experiment_status_waiting_service">Warten auf die Dienstverbindung</string>
-    <string name="experiment_status_waiting_camera">Warten auf den Kamerastart</string>
-    <string name="experiment_status_protection_active">Der reguläre Schutz läuft. Der Test ist vorübergehend nicht verfügbar.</string>
-    <string name="experiment_status_camera_permission">Kameraberechtigung erforderlich</string>
-    <string name="experiment_status_connected">Testdienst verbunden</string>
-    <string name="experiment_status_connection_interrupted">Dienstverbindung unterbrochen; erneuter Verbindungsaufbau wird abgewartet</string>
-    <string name="experiment_status_camera_paused">Kamera pausiert</string>
-    <string name="experiment_status_reconnecting">Dienstbindung verloren; erneute Verbindung wird hergestellt…</string>
-    <string name="experiment_status_disconnected">Nicht verbunden</string>
-    <string name="experiment_status_connecting">Verbindung zum Kameraerkennungsdienst wird hergestellt…</string>
-    <string name="experiment_status_bind_failed">Verbindung zum Kameradienst nicht möglich</string>
-    <string name="experiment_status_start_failed">Teststart fehlgeschlagen: %1$s</string>
-    <string name="experiment_status_protection_running">Der reguläre Schutz läuft</string>
-    <string name="experiment_status_protection_switching">Der Status des regulären Schutzes wird geändert; der Kameratest ist vorübergehend nicht verfügbar</string>
-    <string name="experiment_status_camera_starting">Kamera wird gestartet…</string>
-    <string name="experiment_status_camera_unavailable">Kamera vorübergehend nicht verfügbar; Wiederherstellung wird abgewartet</string>
-    <string name="experiment_status_camera_failed">Kamerastart oder Erkennung fehlgeschlagen: %1$s</string>
-    <string name="experiment_status_waiting_first_frame">Kamera gestartet; erstes Bild wird erwartet</string>
-    <string name="experiment_status_recognizing">Kamera gestartet; Erkennung läuft</string>
-    <string name="experiment_status_protection_started">Regulärer Schutz gestartet</string>
     <string name="unknown_error">Unbekannter Fehler</string>
     <string name="overlay_title">Bist du noch wach?</string>
     <string name="overlay_detail">Tippe unten auf die Schaltfläche, um zu bestätigen, dass du noch wach bist</string>
@@ -188,34 +146,21 @@
     <string name="overlay_seconds_unit">s</string>
     <string name="diag_input_frame">Eingabebild</string>
     <string name="diag_recognition_frame">Erkennungsrahmen</string>
-    <string name="diag_face_accepted">Gesichter / ok</string>
     <string name="diag_target">Ziel</string>
-    <string name="diag_left_eye_probability">Wkt. linkes Auge</string>
-    <string name="diag_right_eye_probability">Wkt. rechtes Auge</string>
-    <string name="diag_mlkit_duration">ML-Kit-Zeit</string>
     <string name="diag_recognition_status">Erkennungsstatus</string>
     <string name="diag_unknown_reason">Unbekannte Ursache</string>
-    <string name="diag_camerax_rotation">CameraX-Winkel</string>
     <string name="diag_evidence_orientation">Koordinatenlage</string>
     <string name="diag_recovery_attempts">Wiederanläufe</string>
     <string name="diag_candidate">Kandidat F%1$d</string>
     <string name="diag_passed">Bestanden</string>
     <string name="diag_candidate_validation">Kandidatentest</string>
-    <string name="diag_no_face_detected">Kein Gesicht erkannt</string>
     <string name="diag_none">Keine</string>
     <string name="diag_frame_unknown">Unbekannt</string>
     <string name="diag_frame_open">Beide Augen offen</string>
     <string name="diag_frame_closed">Beide Augen geschlossen</string>
     <string name="diag_frame_not_both_open">Mindestens ein Auge nicht offen</string>
-    <string name="diag_reason_no_face">Kein Gesicht erkannt</string>
-    <string name="diag_reason_face_rejected">Gesicht bei der Prüfung abgelehnt</string>
     <string name="diag_reason_no_unique_target">Kein eindeutiges Zielgesicht</string>
-    <string name="diag_reason_eye_probability_invalid">Ungültige Wahrscheinlichkeitswerte für den Augenstatus</string>
     <string name="diag_reason_invalid_frame_dimensions">Ungültige Bildabmessungen</string>
-    <string name="diag_reason_invalid_face_bounds">Ungültige Gesichtsgrenzen</string>
-    <string name="diag_reason_face_bounds_outside_image">Gesichtsgrenzen liegen außerhalb des Bildes</string>
-    <string name="diag_reason_face_bounds_exceed_image">Gesichtsgrenzen ragen zu weit über das Bild hinaus</string>
-    <string name="diag_reason_face_too_small">Gesicht zu klein</string>
     <string name="diag_event_foreground_monitor_failed">Vordergrundüberwachung fehlgeschlagen</string>
     <string name="diag_event_foreground_monitor_started">Vordergrundüberwachung gestartet</string>
     <string name="diag_event_screen_turned_off">Bildschirm ausgeschaltet</string>
@@ -487,7 +432,6 @@
     <string name="diag_value_sensor_unregistration_replace_listener">Alten Listener vor der Registrierung eines neuen entfernen</string>
     <string name="diag_value_sensor_unregistration_keyguard_locked">Gerät ist gesperrt; auf Entsperren warten</string>
     <string name="diag_value_sensor_unregistration_phone_activity">Gerätebewegung erkannt; weitere %1$d Minuten warten</string>
-    <string name="diag_value_sensor_unregistration_camera_finished">Kameraprüfung beendet; nächste Runde anhand des Ergebnisses planen</string>
     <string name="diag_value_sensor_unregistration_interval_incomplete">Vollständiges Erkennungsintervall noch nicht erreicht; weiter warten</string>
     <string name="diag_value_sensor_unregistration_sample_invalid">Bewegungssensordaten ungültig; nach dem konfigurierten Intervall erneut versuchen</string>
     <string name="diag_value_sensor_unregistration_overlay_permission">Overlay-Berechtigung nicht verfügbar; nach dem konfigurierten Intervall erneut versuchen</string>
@@ -497,20 +441,8 @@
     <string name="diag_value_sensor_unregistration_sleep_confirmed">Schlaf bestätigt; Medien pausieren und zum Startbildschirm zurückkehren</string>
     <string name="diag_value_sensor_unregistration_service_destroyed">Schutzdienst zerstört; Dienst beenden</string>
     <string name="diag_value_sensor_unregistration_service_cleanup">Zweite Bereinigung während der Zerstörung des Schutzdienstes; Dienst beenden</string>
-    <string name="diag_value_experiment_cancel_screen_off">Bildschirm ausgeschaltet</string>
-    <string name="diag_value_experiment_cancel_protection_takeover">Der reguläre Schutz hat die Kameranutzung übernommen</string>
-    <string name="diag_value_experiment_cancel_observer_replaced">Beobachter der Experimentseite durch eine neue Seite ersetzt</string>
-    <string name="diag_value_experiment_cancel_observer_stopped">Experimentseite gestoppt oder Verbindung aufgehoben</string>
-    <string name="diag_experiment_camera_task_cancelled">Experiment-Kameraaufgabe abgebrochen; Grund: %1$s</string>
-    <string name="diag_experiment_camera_window_failed_retry">Experiment-Kamerafenster fehlgeschlagen; neuer Versuch in 5 Sekunden: %1$s: %2$s</string>
-    <string name="diag_experiment_camera_recognition_stopped">Experiment-Kameraerkennung gestoppt: %1$s: %2$s</string>
     <string name="diag_arg_idle_duration_ms">Dauer der Inaktivität</string>
     <string name="diag_arg_sensor_check_timestamp_ms">Zeitstempel der Sensorsprüfung</string>
-    <string name="diag_log_camera_round_started">Kameraprüfrunde gestartet; maximale Analysedauer: %1$d ms</string>
-    <string name="diag_log_camera_round_technical_failure">Technischer Fehler im Kameraanalysefenster: %1$s</string>
-    <string name="diag_log_camera_sleep_confirmed">Kameradaten bestätigen Schlaf: zuverlässige beidseitige Hinweise auf geschlossene Augen</string>
-    <string name="diag_log_camera_awake_confirmed">Beide Augen sind nachweislich geöffnet; nächste Prüfung in %1$d Minuten</string>
-    <string name="diag_log_camera_decision_unresolved">Kameradaten konnten nicht zuverlässig klassifiziert werden; Bestätigungsdialog ohne Kamera wird angezeigt. Grund: %1$s</string>
     <string name="diag_log_sleep_prompt_skipped_screen_off">Bildschirm ist ausgeschaltet; Schlafbestätigungsdialog übersprungen</string>
     <string name="diag_log_phone_still_showing_prompt">Telefon war %1$d ms ruhig; Schlafbestätigungsdialog wird angezeigt</string>
     <string name="diag_arg_x">X-Achse</string>
@@ -538,60 +470,7 @@
     <string name="diag_event_service_operation_failed">Fehler bei einer Schutzdienstoperation</string>
     <string name="diag_arg_step">Schritt</string>
     <string name="diag_arg_fallback_minutes">Fallback-Minuten</string>
-    <string name="diag_log_camera_window_opening">Kamerafenster #%1$d geöffnet; Modus=%2$s; Frontkamera; ausführliche Diagnose=%3$s</string>
-    <string name="diag_log_camera_permission_granted">Kameraberechtigung erteilt</string>
-    <string name="diag_log_camera_provider_waiting">Warte auf ProcessCameraProvider; Gesamtzeitlimit=%1$d ms, verbleibend=%2$d ms</string>
-    <string name="diag_log_camera_provider_ready">Kameraprovider bereit; Frontkamera verfügbar=%1$s</string>
-    <string name="diag_log_camera_window_invalidated_orientation_reset">Kamerafenster #%1$d ungültig, da die Orientierungszurücksetzung nicht abgeschlossen wurde</string>
-    <string name="diag_log_camera_orientation_reset_not_submitted">ML-Kit-Orientierungszurücksetzung nach Drehung %1$s nicht eingereicht: Detektor nicht verfügbar</string>
-    <string name="diag_log_camera_orientation_reset_timed_out">Zeitlimit für ML-Kit-Orientierungszurücksetzung nach %1$d ms überschritten; Detektorsitzung stillgelegt</string>
-    <string name="diag_log_camera_orientation_reset_reopened">Zurücksetzung der Kameraausrichtung %1$s wieder geöffnet; Frame-Zulassung für Fenster #%2$d fortgesetzt; Zurücksetzungszeit=%3$d ms</string>
-    <string name="diag_log_camera_rotation_updated">Kameraausrichtung %1$s in Fenster #%2$d auf %3$d aktualisiert; Frame-Zulassung pausiert, bis die ML-Kit-Ausrichtung und Zielnachweise zurückgesetzt sind</string>
-    <string name="diag_log_camera_binding_front_camera">Frontkamera wird an den ausgewählten Lifecycle-Eigentümer gebunden</string>
-    <string name="diag_value_camera_mode_experiment">Experiment</string>
-    <string name="diag_value_camera_mode_formal">Reguläre Überwachung</string>
-    <string name="diag_value_camera_rotation_source_display">Displaydrehung</string>
-    <string name="diag_value_camera_rotation_source_physical">physische Geräteausrichtung</string>
-    <string name="diag_log_camera_orientation_reset_submission_failed">ML-Kit-Orientierungszurücksetzung nach Kameradrehung %1$s konnte nicht eingereicht werden: %2$s: %3$s</string>
-    <string name="diag_log_camera_orientation_reset_failed">ML-Kit-Orientierungszurücksetzung nach Kameradrehung %1$s nach %2$d ms fehlgeschlagen: %3$s: %4$s</string>
-    <string name="diag_log_camera_display_rotation_update_skipped">Anzeige-Drehungsaktualisierung übersprungen, da der Kamera-Executor für Fenster #%1$d heruntergefahren wird</string>
-    <string name="diag_log_camera_display_rotation_listener_registration_failed">Registrierung des Anzeige-Drehungslisteners fehlgeschlagen; Zielrotation vom Bindungszeitpunkt bleibt erhalten: %1$s: %2$s</string>
-    <string name="diag_log_camera_physical_orientation_update_skipped">Aktualisierung der physischen Ausrichtung übersprungen, da der Kamera-Executor für Fenster #%1$d heruntergefahren wird</string>
-    <string name="diag_log_camera_physical_orientation_listener_enabled">Listener für physische Geräteausrichtung für Kamerafenster #%1$d aktiviert</string>
-    <string name="diag_log_camera_physical_orientation_listener_unavailable">Listener für physische Geräteausrichtung nicht verfügbar; Anzeige-Drehungslistener bleibt aktiv</string>
-    <string name="diag_log_camera_physical_orientation_listener_registration_failed">Registrierung des Listeners für physische Geräteausrichtung fehlgeschlagen: %1$s: %2$s</string>
-    <string name="diag_log_camera_startup_timing">Kamerastartzeiten: Detektor-Reset=%1$d ms; Provider-Anforderung bis bereit=%2$d ms; bereit bis Bindungsstart=%3$d ms; Bindung=%4$d ms; Anforderung bis Bindung=%5$d ms; Stillstand bis Anforderung=%6$d ms</string>
-    <string name="diag_log_camera_exposure_initialization_failed">Initialisierung der Belichtungshilfe fehlgeschlagen; CameraX-Standardautomatik wird verwendet; formale ML-Kit-Erkennung läuft weiter: %1$s: %2$s</string>
-    <string name="diag_log_camera_experiment_bound">Experimentkamera gebunden; gemeinsame ML-Kit-Erkennung und Wachheitsnachweis aktiv; Schutzaktionen deaktiviert</string>
-    <string name="diag_log_camera_formal_bound">Frontkamera gebunden; Belichtungsfähigkeitserkennung und Bildanalyse gestartet; maximale Dauer von 5 Sekunden beginnt</string>
-    <string name="diag_log_camera_analysis_ended">Kameraanalyse beendet; Grund=%1$s; Dauer=%2$d ms</string>
-    <string name="diag_log_experiment_camera_session_ended">Experiment-Kamerasitzung #%1$d beendet; Dauer=%2$d ms; gemeinsame Ziel- und Augennachweise ausgewertet; Fensterentscheidung verworfen; keine Schutzaktionen ausgeführt</string>
-    <string name="diag_log_camera_window_cancelled">Kamerafenster #%1$d abgebrochen: %2$s</string>
-    <string name="diag_log_camera_window_failed">Kamerafenster #%1$d fehlgeschlagen: %2$s: %3$s</string>
-    <string name="diag_log_camera_frame_admission_failed">Aufnahme eines Kamerabilds fehlgeschlagen: %1$s: %2$s</string>
-    <string name="diag_log_camera_success_callback_failed">Verarbeitung des ML-Kit-Erfolgsrückrufs fehlgeschlagen: %1$s: %2$s</string>
-    <string name="diag_log_camera_mlkit_frame_failed">ML-Kit-Frame fehlgeschlagen: %1$s: %2$s</string>
-    <string name="diag_log_camera_analyzer_failed_after_submission">ML-Kit-Analyzer nach Aufgabenübermittlung fehlgeschlagen: %1$s: %2$s</string>
-    <string name="diag_log_camera_analyzer_failed_before_submission">ML-Kit-Analyzer vor Aufgabenübermittlung fehlgeschlagen: %1$s: %2$s</string>
-    <string name="diag_value_camera_end_reason_experiment">Experiment-Sitzung beendet</string>
-    <string name="diag_value_camera_end_reason_awake">Wachheit bestätigt</string>
-    <string name="diag_value_camera_end_reason_sleep">Zuverlässiger beidseitiger Augenschluss bestätigt</string>
-    <string name="diag_value_camera_end_reason_timeout">Zeitlimit des Fensters oder Schutzende</string>
-    <string name="diag_log_camera_awake_confirmed_evidence">Wachheit in Fenster #%1$d bestätigt; Regel=%2$s; offene Frames=%3$d; gültige Frames=%4$d; unbekannte Frames=%5$d; Öffnungsrate=%6$s%%; Unbekannt-Rate=%7$s%%; Entscheidungsnachweis (offen/gültig/unbekannt)=%8$d/%9$d/%10$d; Beobachtung=%11$d ms</string>
-    <string name="diag_log_camera_sleep_candidate_evidence">Schlafkandidat in Fenster #%1$d; Regel=%2$s; geschlossene Frames=%3$d; gültige Frames=%4$d; unbekannte Frames=%5$d; Schließungsrate=%6$s%%; Unbekannt-Rate=%7$s%%; Entscheidungsnachweis (geschlossen/gültig/unbekannt)=%8$d/%9$d/%10$d; Beobachtung=%11$d ms</string>
-    <string name="diag_log_camera_exposure_capture_feedback_failed">Belichtungsaufnahme-Rückmeldung fehlgeschlagen; Kameraerkennung wird fortgesetzt: %1$s: %2$s</string>
-    <string name="diag_log_camera_exposure_busy_frame_sampling_failed">Belichtungsabtastung bei ausgelastetem Detektor fehlgeschlagen: %1$s: %2$s</string>
-    <string name="diag_log_camera_analyzer_stale_callback">Veralteter Rückruf des Kamera-Analyzers; Rückruffenster=%1$d; aktives Fenster=%2$d; gesamt=%3$d</string>
-    <string name="diag_log_camera_analyzer_frame_dropped">Frame des Kamera-Analyzers verworfen; Fenster=%1$d; Frame=%2$d; Grund=%3$s</string>
-    <string name="diag_log_camera_analyzer_frame_rejected">Frame des Kamera-Analyzers abgelehnt; Fenster=%1$d; Grund=%2$s</string>
-    <string name="diag_log_camera_input_diagnostic_failed">Kameraeingangsdiagnose fehlgeschlagen: %1$s: %2$s</string>
-    <string name="diag_log_camera_exposure_frame_feedback_failed">Belichtungsabtastung/-rückmeldung fehlgeschlagen; formale ML-Kit-Erkennung wird für diesen Frame fortgesetzt: %1$s: %2$s</string>
-    <string name="diag_log_camera_input_image_null">Kameraeingangsdiagnose: ImageProxy.image ist null; Größe=%1$d×%2$d; Format=%3$d; Drehung=%4$d; Ebenen=%5$d</string>
-    <string name="diag_log_camera_mlkit_detector_config">ML-Kit-Gesichtsdetektorkonfiguration: gemeinsamer MlKitFaceDetector; Leistung=FAST; Landmarken=ALLE; Klassifizierung=ALLE; Konturen=KEINE; Eingabe=CameraX MediaImage oder begrenztes Low-Light-NV21; Rotationsmetadaten und evidenzgesteuerte Vierteldrehungswiederherstellung</string>
-    <string name="diag_log_camera_exposure_window_summary">Kamera-Belichtungsfenster-Zusammenfassung: %1$s</string>
-    <string name="diag_log_camera_frame_enhancement">Frame-Verbesserung: Fenster=%1$d; Frame=%2$d; Diagnose=%3$s; Modus=%4$s; Vorbereitung=%5$s ms; Abtastung=%6$s ms; Gamma/CLAHE=%7$s ms; NV21-Packen=%8$s ms</string>
     <string name="diag_value_unavailable">Nicht verfügbar</string>
-    <string name="diag_value_operation_camera_permission_result">Ergebnis der Kameraberechtigung</string>
     <string name="diag_value_operation_detection_interval_preference_save">Erkennungsintervall-Einstellung speichern</string>
     <string name="diag_value_operation_launchable_app_loading">Startbare Apps laden</string>
     <string name="diag_value_operation_notification_availability_changed">Verfügbarkeit von Benachrichtigungen geändert</string>
@@ -613,11 +492,7 @@
     <string name="diag_value_operation_theme_preference_read">Designeinstellung lesen</string>
     <string name="diag_value_operation_theme_preference_save">Designeinstellung speichern</string>
     <string name="diag_value_operation_theme_preferences_open">Designeinstellungen öffnen</string>
-    <string name="diag_value_operation_camera_cleanup_step">Kamerasäuberungsschritt</string>
-    <string name="diag_value_operation_experiment_camera_protection_state_read">Kameraschutzstatus des Experiments lesen</string>
     <string name="diag_value_operation_foreground_notification_cleanup">Vordergrundbenachrichtigung bereinigen</string>
-    <string name="diag_value_operation_mlkit_terminal_waiter_start">ML-Kit-Abschlusswarter starten</string>
-    <string name="diag_value_operation_mlkit_terminal_waiter_unavailable">ML-Kit-Abschlusswarter nicht verfügbar</string>
     <string name="diag_value_operation_notification_clear_after_stop">Benachrichtigung nach dem Stoppen löschen</string>
     <string name="diag_value_operation_protection_desired_state_invalid">Gewünschter Schutzzustand ungültig</string>
     <string name="diag_value_operation_protection_desired_state_read">Gewünschten Schutzzustand lesen</string>
@@ -640,7 +515,6 @@
     <string name="diag_value_foreground_reason_usage_events_query_still_running">UsageEvents-Abfrage läuft noch</string>
     <string name="diag_value_foreground_reason_usage_events_query_failed">UsageEvents-Abfrage oder -Lesen fehlgeschlagen</string>
     <string name="diag_value_foreground_reason_usage_events_query_executor_closed">UsageEvents-Abfrageausführer ist geschlossen</string>
-    <string name="diag_value_reason_reliable_bilateral_closed_eye_evidence">Zuverlässiger Nachweis beidseitig geschlossener Augen</string>
     <string name="diag_value_reason_overlay_prompt_timeout">Zeitüberschreitung der Schlafbestätigungsabfrage</string>
     <string name="diag_value_reason_monitor_loop_failed">Vordergrundüberwachung fehlgeschlagen</string>
     <string name="diag_value_reason_unlock_recheck">Vordergrundstatus nach dem Entsperren erneut prüfen</string>
@@ -668,7 +542,6 @@
     <string name="diag_value_context_replace_listener">Sensor-Listener wird ersetzt</string>
     <string name="diag_value_context_keyguard_locked">Gerät gesperrt</string>
     <string name="diag_value_context_phone_activity">Telefonaktivität erkannt</string>
-    <string name="diag_value_context_camera_finished">Kameraprüfung abgeschlossen</string>
     <string name="diag_value_context_interval_incomplete">Warteintervall noch nicht abgeschlossen</string>
     <string name="diag_value_context_sample_invalid">Ungültige Sensormessung</string>
     <string name="diag_value_context_overlay_permission">Overlay-Berechtigung fehlt</string>
@@ -679,30 +552,4 @@
     <string name="diag_value_context_service_destroyed">Schutzdienst zerstört</string>
     <string name="diag_value_context_service_cleanup">Bereinigung des Schutzdienstes</string>
     <string name="diag_arg_interval_minutes">Intervall (Minuten)</string>
-    <string name="diag_value_step_retry_previous_analyzer_clear_before_new_window">Vor dem nächsten Fenster das Entfernen des vorherigen Analysators erneut versuchen</string>
-    <string name="diag_value_step_retry_previous_analysis_unbind_before_new_window">Vor dem nächsten Fenster das Aufheben der vorherigen Analysebindung erneut versuchen</string>
-    <string name="diag_value_step_capture_window_exposure_summary">Belichtungszusammenfassung für dieses Fenster erfassen</string>
-    <string name="diag_value_step_close_window_exposure_controller">Belichtungssteuerung dieses Fensters schließen</string>
-    <string name="diag_value_step_clear_window_analyzer">Analysator dieses Fensters entfernen</string>
-    <string name="diag_value_step_unbind_window_use_cases">Anwendungsfälle dieses Fensters entbinden</string>
-    <string name="diag_value_step_disable_physical_device_orientation_listener">Orientierungslistener des physischen Geräts deaktivieren</string>
-    <string name="diag_value_step_unregister_display_rotation_listener">Listener für Bildschirmdrehung abmelden</string>
-    <string name="diag_value_step_capture_window_exposure_summary_in_finally">Belichtungszusammenfassung des Fensters während der Bereinigung erfassen</string>
-    <string name="diag_value_step_close_window_exposure_controller_in_finally">Belichtungssteuerung des Fensters während der Bereinigung schließen</string>
-    <string name="diag_value_step_clear_window_analyzer_in_finally">Analysator des Fensters während der Bereinigung entfernen</string>
-    <string name="diag_value_step_unbind_window_analysis_in_finally">Analysebindung des Fensters während der Bereinigung aufheben</string>
-    <string name="diag_value_step_flush_experiment_camera_diagnostics">Diagnosedaten der Experimentkamera schreiben</string>
-    <string name="diag_value_step_shutdown_camera_executor">Kamera-Executor herunterfahren</string>
-    <string name="diag_value_step_release_detector_lease_after_admission_failure">Detektor-Lease nach fehlgeschlagener Aufgabenaufnahme freigeben</string>
-    <string name="diag_value_step_close_image_proxy_after_admission_failure">Bild-Proxy nach fehlgeschlagener Aufgabenaufnahme schließen</string>
-    <string name="diag_value_step_close_exposure_controller_during_service_destroy">Belichtungssteuerung beim Zerstören des Dienstes schließen</string>
-    <string name="diag_value_step_clear_analyzer_during_service_destroy">Analysator beim Zerstören des Dienstes entfernen</string>
-    <string name="diag_value_step_unbind_analysis_during_service_destroy">Analysebindung beim Zerstören des Dienstes aufheben</string>
-    <string name="diag_value_step_retry_analyzer_clear_after_lifecycle_destroy">Entfernen des Analysators nach Zerstörung des Lebenszyklus erneut versuchen</string>
-    <string name="diag_value_step_retry_analysis_unbind_after_lifecycle_destroy">Aufheben der Analysebindung nach Zerstörung des Lebenszyklus erneut versuchen</string>
-    <string name="diag_value_step_verify_analysis_detached_by_destroyed_lifecycle">Prüfen, ob der zerstörte Lebenszyklus die Analysebindung gelöst hat</string>
-    <string name="diag_value_camera_decision_reason_no_result">Es lag kein Kameraergebnis vor</string>
-    <string name="diag_value_camera_decision_reason_unknown">Unbekannte Ursache</string>
-    <string name="diag_value_camera_decision_reason_invalid_analysis_window">Das Analysefenster war ungültig</string>
-    <string name="diag_value_camera_decision_reason_eye_state_not_reliably_classified">Der Augenstatus konnte nicht zuverlässig klassifiziert werden</string>
 </resources>

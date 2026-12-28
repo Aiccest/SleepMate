@@ -48,16 +48,17 @@ class DiagnosticLogPresentationTest {
     }
 
     @Test
-    fun legacyEyeAndErrorHeuristicsRemainAvailable() {
-        val eye = DiagnosticLogRecordCodec.fromLegacyLine(
-            "2026-12-27 21:00:00.000  awake confirmed in window openFrames=3"
+    fun legacyRuntimeAndErrorHeuristicsRemainAvailable() {
+        val runtime = DiagnosticLogRecordCodec.fromLegacyLine(
+            "2026-12-27 21:00:00.000  phone became still"
         )
         val error = DiagnosticLogRecordCodec.fromLegacyLine(
             "2026-12-27 21:00:01.000  设备锁定失败：权限未启用"
         )
-        assertTrue(DiagnosticLogPresentation.matchesCategory(eye, "eyes"))
+        assertTrue(DiagnosticLogPresentation.matchesCategory(runtime, "runtime"))
+        assertFalse(DiagnosticLogPresentation.matchesCategory(runtime, "errors"))
         assertTrue(DiagnosticLogPresentation.matchesCategory(error, "errors"))
-        assertFalse(DiagnosticLogPresentation.matchesCategory(eye, "runtime"))
+        assertFalse(DiagnosticLogPresentation.matchesCategory(error, "runtime"))
     }
 
     @Test

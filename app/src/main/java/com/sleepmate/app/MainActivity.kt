@@ -1227,7 +1227,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                             Text(stringResource(R.string.log_entries_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Spacer(Modifier.weight(1f))
                             Text(
-                                "${stringResource(when (category) { "runtime" -> R.string.log_category_runtime; "eyes" -> R.string.log_category_eyes; "errors" -> R.string.log_category_errors; else -> R.string.log_category_all })} · ${stringResource(when (period) { "all" -> R.string.log_period_all; "5m" -> R.string.log_period_5m; "15m" -> R.string.log_period_15m; "30m" -> R.string.log_period_30m; else -> R.string.log_period_1h })}",
+                                "${stringResource(when (category) { "runtime" -> R.string.log_category_runtime; "errors" -> R.string.log_category_errors; else -> R.string.log_category_all })} · ${stringResource(when (period) { "all" -> R.string.log_period_all; "5m" -> R.string.log_period_5m; "15m" -> R.string.log_period_15m; "30m" -> R.string.log_period_30m; else -> R.string.log_period_1h })}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
