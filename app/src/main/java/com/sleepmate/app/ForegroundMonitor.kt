@@ -13,7 +13,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * Owns screen-session reconciliation scheduling without owning detection policy.
  * Successful refreshes wait for explicit lifecycle events; failures get a bounded retry.
  */
-internal class ForegroundMonitor(
+internal class ScreenSessionMonitor(
     private val scope: CoroutineScope,
     private val isScreenInteractive: () -> Boolean,
     private val refresh: suspend () -> Unit,
