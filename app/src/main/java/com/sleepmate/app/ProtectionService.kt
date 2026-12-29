@@ -149,7 +149,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private val staleAnalyzerCallbackCount = AtomicLong(0L)
     @Volatile private var triggeredDropCountInWindow = 0
     @Volatile private var screenOffDropCountInWindow = 0
-    @Volatile private var targetForegroundDropCountInWindow = 0
+    @Volatile private var screenSessionIneligibleDropCountInWindow = 0
     @Volatile private var detectorUnavailableCountInWindow = 0
     @Volatile private var orientationResetDropCountInWindow = 0
     @Volatile private var detectorBusyDropCountInWindow = 0
@@ -1086,7 +1086,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             analyzeFrameEntryCountInWindow = 0
             triggeredDropCountInWindow = 0
             screenOffDropCountInWindow = 0
-            targetForegroundDropCountInWindow = 0
+            screenSessionIneligibleDropCountInWindow = 0
             detectorUnavailableCountInWindow = 0
             orientationResetDropCountInWindow = 0
             detectorBusyDropCountInWindow = 0
@@ -1764,7 +1764,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this,
                     "camera window #$windowId summary: valid=$windowValid verboseCameraDiagnostics=${shouldCollectVerboseCameraDiagnostics()} frames=$analyzedFrameCount " +
                         "analyzeEntries=$analyzeFrameEntryCountInWindow " +
-                        "drops(staleCallbacksTotal=${staleAnalyzerCallbackCount.get()},triggered=$triggeredDropCountInWindow,screenOff=$screenOffDropCountInWindow,targetBackground=$targetForegroundDropCountInWindow) " +
+                        "drops(staleCallbacksTotal=${staleAnalyzerCallbackCount.get()},triggered=$triggeredDropCountInWindow,screenOff=$screenOffDropCountInWindow,screenSessionIneligible=$screenSessionIneligibleDropCountInWindow) " +
                         "detectorUnavailable=$detectorUnavailableCountInWindow imageNull=$imageNullCountInWindow " +
                         "admissionDrops(orientationReset=$orientationResetDropCountInWindow,detectorBusy=$detectorBusyDropCountInWindow) " +
                         "mlKit(submitted=$mlKitSubmittedCountInWindow,success=$mlKitSuccessCountInWindow,failed=$mlKitFailureCountInWindow,complete=$mlKitCompleteCountInWindow) " +
@@ -2205,12 +2205,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         triggered.get() -> "protection_triggered"
                         !screenInteractive || !deviceInteractive -> "screen_off"
                         experimentOnly && (!canRunExperimentCamera(this@ProtectionService) || experimentLifecycleOwner == null) -> "experiment_owner_inactive"
-                        (!experimentOnly && !shouldAdmitForegroundCameraFrame(
+                        (!experimentOnly && !shouldAdmitScreenSessionFrame(
                             screenInteractive = screenInteractive,
                             deviceInteractive = deviceInteractive,
                             screenSessionEligible = screenSessionEligible == true,
                             keyguardLocked = keyguardLocked
-                        )) || (experimentOnly && keyguardLocked) -> "target_not_foreground"
+                        )) || (experimentOnly && keyguardLocked) -> "screen_session_ineligible"
                         // Keep single-flight sampling: do not queue stale camera frames behind an unfinished inference.
                         detectorSessions.activeLeaseCount() > 0 -> "detector_busy"
                         else -> null
@@ -2221,7 +2221,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             "detector_busy" -> detectorBusyDropCountInWindow++
                             "protection_triggered" -> triggeredDropCountInWindow++
                             "screen_off" -> screenOffDropCountInWindow++
-                            "target_not_foreground" -> targetForegroundDropCountInWindow++
+                            "screen_session_ineligible" -> screenSessionIneligibleDropCountInWindow++
                         }
                         CameraFrameAdmission(dropReason, null, frameEntryCount)
                     } else {
@@ -3945,7 +3945,7 @@ internal fun shouldExecuteDeviceAdminLock(
     protectionJobActive = protectionJobActive,
     stopPending = stopPending
 ) && adminActive
-internal fun shouldAdmitForegroundCameraFrame(
+internal fun shouldAdmitScreenSessionFrame(
     screenInteractive: Boolean,
     deviceInteractive: Boolean,
     screenSessionEligible: Boolean,
