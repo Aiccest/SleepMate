@@ -298,7 +298,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
                 Intent.ACTION_SCREEN_OFF -> {
-                    val lockConfirmedByScreenOff = pendingDeviceLockConfirmation
+                    val lockConfirmedByScreenOff = pendingDeviceLockConfirmation &&
+                        isDeviceLockConfirmedNow() == true
                     if (lockConfirmedByScreenOff) {
                         pendingDeviceLockConfirmation = false
                         pendingDeviceLockConfirmationJob?.cancel()
@@ -671,6 +672,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         (getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager)?.isKeyguardLocked ?: true
     } catch (_: Exception) {
         true
+    }
+
+    // A screen-off broadcast alone is not enough: confirm both non-interactive
+    // display state and a locked keyguard before treating lockNow() as successful.
+    private fun isDeviceLockConfirmedNow(): Boolean? = try {
+        val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return null
+        val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager ?: return null
+        !powerManager.isInteractive && keyguardManager.isKeyguardLocked
+    } catch (_: Exception) {
+        null
     }
 
     private fun startForegroundMonitor() {
@@ -4954,9 +4965,20 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             pendingDeviceLockConfirmationJob = scope.launch {
                 delay(DEVICE_LOCK_SCREEN_OFF_CONFIRMATION_TIMEOUT_MS)
                 if (!pendingDeviceLockConfirmation) return@launch
+                val lockConfirmed = isDeviceLockConfirmedNow() == true
                 pendingDeviceLockConfirmation = false
                 pendingDeviceLockConfirmationJob = null
                 if (!isProtectionDesired(this@ProtectionService) || lifecycleRequests.isStopPending()) return@launch
+                if (lockConfirmed) {
+                    SleepMateLog.addStructured(
+                        this@ProtectionService,
+                        eventId = DiagnosticEventIds.DEVICE_LOCK_REQUESTED,
+                        category = DiagnosticEventCategories.PROTECTION_EXECUTION,
+                        message = "",
+                        arguments = mapOf("lock_now_invoked" to true, "screen_off_confirmed" to true, "confirmation_source" to "state_recheck", "reentry_gate_armed" to false)
+                    )
+                    return@launch
+                }
                 postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this@ProtectionService))
                 updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
                 SleepMateLog.addStructured(
