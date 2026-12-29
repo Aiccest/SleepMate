@@ -18,7 +18,6 @@ import android.hardware.SensorManager
 import android.os.Build
 import android.os.IBinder
 import android.app.AppOpsManager
-import android.app.usage.UsageEvents
 import android.os.Process
 import android.media.AudioManager
 import android.os.PowerManager
@@ -36,7 +35,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
-import java.util.LinkedHashSet
 
 import android.app.ActivityManager
 import android.content.pm.PackageManager
@@ -174,22 +172,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var runtimeInitialized = false
 
     @Volatile private var targetAppForeground: Boolean? = null
-    private var lastForegroundPackage: String? = null
-    private var lastForegroundEventTimestamp = 0L
-    private var lastUsageEventQueryAt = 0L
-    private var lastInitialUsageRecoveryAttemptElapsedMs = 0L
-    // Shared lifecycle state for startup replay and incremental UsageEvents.
-    private var usageActivityState = UsageActivityState()
-    // Read-only correlation window for STOPPED diagnostics; never consulted by the reducer or protection decisions.
-    private data class StoppedEventDiagnosticWindow(
-        val eventTimeMs: Long,
-        val deadlineMs: Long
-    )
-    private val stoppedEventDiagnosticWindows = LinkedHashMap<String, StoppedEventDiagnosticWindow>()
-    // Older resumed records can become stale when an OEM/force-stop path omits PAUSED.
-    private val latestResumedActivityKey get() = usageActivityState.latestActivityKey
-    private val processedUsageEvents = LinkedHashSet<String>()
-    private var lastLoggedForegroundSnapshot: String? = null
     private var lastStartAction: String = "尚未收到启动请求"
     private var lastStartId: Int = 0
     private var sensorRegistered = false
@@ -212,48 +194,25 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var detectionJob: Job? = null
     private var protectionJob: Job? = null
     private var awakeCheckOverlayController: AwakeCheckOverlayController? = null
-    // Foreground refresh can be requested by both the monitor and service reconciliation.
-    // Keep state reconstruction serialized while UsageEvents I/O runs off the main thread.
-    private val foregroundRefreshMutex = Mutex()
-    // Invalidates results whose UsageEvents read overlapped a screen-off or target change.
-    private val foregroundRefreshGeneration = AtomicLong(0L)
-    private val usageEventsQueryExecutor = ProcessUsageEventsQueryExecutor.instance
-    // Owns only the polling coroutine; UsageEvents reconstruction and protection
-    // state transitions remain in this Service until they can be extracted intact.
+    // Owns screen-session eligibility scheduling for whole-device protection.
     private val foregroundMonitor = ForegroundMonitor(
         scope = scope,
         isScreenInteractive = { screenInteractive },
-        currentRefreshGeneration = { foregroundRefreshGeneration.get() },
         refresh = {
-            refreshForegroundState()
+            refreshScreenSessionEligibility()
             Unit
         },
         onUnexpectedFailure = { error ->
-            SleepMateLog.add(
-                this,
-                "前台监测循环异常；前台状态转为未知并暂停检测，稍后重试：${error.javaClass.simpleName}: ${error.message}"
-            )
-            Log.e(TAG, "前台应用监测循环执行失败", error)
-            // An unexpected query/reducer failure means the cached foreground
-            // package is no longer authoritative. Never keep sensor work
-            // running on the basis of that stale snapshot.
-            markForegroundStateUnknown(
-                reason = "前台监测循环异常：${error.javaClass.simpleName}",
-                notificationReason = ProtectionNotice.ForegroundUnknownReason.RETRYING
-            )
+            SleepMateLog.add(this, "整机屏幕状态协调异常；稍后重试：${error.javaClass.simpleName}: ${error.message}")
+            Log.e(TAG, "Whole-device screen-state reconciliation failed", error)
+            setTargetAppForeground(false)
         },
         targetAppForeground = { targetAppForeground },
         onHeartbeat = {
-            SleepMateLog.add(
-                this,
-                "前台监测循环心跳（仅表示协程仍在运行）；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；心跳回调已触发；屏幕亮起=$screenInteractive；前台状态已确认=${targetAppForeground != null}；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage"
-            )
+            SleepMateLog.add(this, "整机监测调度心跳；屏幕亮起=$screenInteractive；会话可检测=$targetAppForeground")
         },
         onStarted = {
-            SleepMateLog.add(
-                this,
-                "前台应用监测循环已启动；心跳日志间隔=${MONITOR_HEARTBEAT_LOG_INTERVAL_MS / 60_000L}分钟；屏幕亮起=$screenInteractive"
-            )
+            SleepMateLog.add(this, "整机监测调度已启动；屏幕亮起=$screenInteractive")
         },
         onNotStarted = {
             SleepMateLog.add(this, "未启动前台监测循环：屏幕处于关闭状态")
@@ -270,20 +229,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             when (intent?.action) {
                 Intent.ACTION_SCREEN_OFF -> {
                     SleepMateLog.add(this@ProtectionService, "屏幕关闭广播；结束本次连续亮屏计时并暂停整机检测")
-                    foregroundRefreshGeneration.incrementAndGet()
                     screenInteractive = false
                     lastActivityAt = 0L
                     resetScreenOnDurationTracking()
                     // Screen-off ends the current whole-device session. Invalidate eligibility
                     // so no work from the previous screen-on session can continue.
                     targetAppForeground = null
-                    // Events are not polled while the screen is off. Force a fresh
-                    // bounded history reconstruction when monitoring resumes.
-                    lastUsageEventQueryAt = 0L
-                    lastInitialUsageRecoveryAttemptElapsedMs = 0L
-                    lastForegroundEventTimestamp = 0L
-                    usageActivityState = UsageActivityState()
-                    processedUsageEvents.clear()
                     stopForegroundMonitor()
                     // A confirmed-sleep execution is already committed. Screen-off
                     // pauses monitoring, but must not cancel its HOME/lock sequence.
@@ -309,10 +260,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     // Its first refresh is asynchronous, so avoid duplicate scheduling.
                     if (running.value) {
                         // The monitor's first refresh is asynchronous. Do not publish
-                        // the cached targetAppForeground value here: screen-off has
-                        // deliberately invalidated it to unknown, so doing so can overwrite
-                        // the recovery result with a stale "left selected app" notice.
-                        updateNotification(ProtectionNotice.ForegroundStateRecovering)
                         startForegroundMonitor()
                     } else if (experimentLifecycleOwner != null) {
                         startExperimentCamera()
@@ -331,16 +278,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             sleepAlreadyTriggered = triggered.get()
                         ),
                         requestForegroundRefresh = {
-                            // SCREEN_OFF already invalidated the old snapshot. Do not
-                            // cancel an in-flight UsageEvents Binder read on unlock:
-                            // queue an immediate refresh behind it instead.
-                            if (targetAppForeground == null) {
-                                updateNotification(ProtectionNotice.ForegroundStateRecovering)
-                            }
                             foregroundMonitor.refreshNow()
                             SleepMateLog.add(
                                 this@ProtectionService,
-                                "用户解锁后请求立即刷新所选应用状态；保留现有查询，不取消并发重启"
+                                "用户解锁后请求立即协调整机屏幕状态"
                             )
                         }
                     )
@@ -472,13 +413,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             // A new formal start begins a fresh screen-session eligibility cycle.
             targetAppForeground = null
-            lastUsageEventQueryAt = 0L
-            lastInitialUsageRecoveryAttemptElapsedMs = 0L
-            lastForegroundEventTimestamp = 0L
-            usageActivityState = UsageActivityState()
-            processedUsageEvents.clear()
-            lastForegroundPackage = null
-            lastLoggedForegroundSnapshot = null
         }
         val deliveredStartRequestId = intent
             ?.getLongExtra(EXTRA_START_REQUEST_ID, -1L)
@@ -564,7 +498,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             intent.action == ACTION_RECOVER ||
             intent.action == ACTION_SELECTION_CHANGED
         if (requiresImmediateForegroundRefresh) {
-            foregroundRefreshGeneration.incrementAndGet()
             reconcileForegroundMonitor("整机保护服务恢复")
         } else {
             startForegroundMonitor()
@@ -577,12 +510,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             )
         }
         return START_STICKY
-    }
-
-    private fun hasUsageAccess(): Boolean {
-        val ops = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
-        return try { ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), packageName) == AppOpsManager.MODE_ALLOWED }
-        catch (_: Exception) { false }
     }
 
     // Foreground polling is periodic, so it cannot be the only lock-screen gate.
@@ -627,152 +554,38 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         foregroundMonitor.stop()
     }
 
-    private suspend fun refreshForegroundState(queryTimeoutMs: Long = USAGE_EVENTS_QUERY_TIMEOUT_MS): Boolean {
-        if (screenInteractive && isKeyguardLockedSafely()) {
-            stopDetectionWhileKeyguardLocked()
+    private suspend fun refreshScreenSessionEligibility(): Boolean {
+        if (!screenInteractive) {
+            setTargetAppForeground(false)
             return false
         }
-        val refreshGeneration = foregroundRefreshGeneration.get()
-        val refreshDeadlineElapsedMs = SystemClock.elapsedRealtime() + queryTimeoutMs
-        var acquiredRefreshMutex = false
-        val refreshed = withTimeoutOrNull(queryTimeoutMs) {
-            foregroundRefreshMutex.withLock {
-                acquiredRefreshMutex = true
-                refreshForegroundStateLocked(refreshDeadlineElapsedMs)
-            }
-        }
-        if (screenInteractive && isKeyguardLockedSafely()) {
-            stopDetectionWhileKeyguardLocked()
-            return false
-        }
-        if (refreshed != null) return refreshed
-        // A caller that only timed out waiting for the mutex does not own the
-        // active query and must not invalidate its result or publish unknown.
-        if (!acquiredRefreshMutex || refreshGeneration != foregroundRefreshGeneration.get()) {
-            return false
-        }
-        foregroundRefreshGeneration.incrementAndGet()
-        markForegroundStateUnknown("前台状态查询执行超时")
-        return false
-    }
-
-    private suspend fun refreshForegroundStateLocked(refreshDeadlineElapsedMs: Long): Boolean {
-        if (!screenInteractive) return false
         if (isKeyguardLockedSafely()) {
             stopDetectionWhileKeyguardLocked()
             return false
         }
-
-        // Whole-device mode: the foreground package is deliberately irrelevant.
-        // Keep the existing eligibility flag for downstream lifecycle guards, but
-        // admit every unlocked, interactive screen session without UsageEvents.
-        lastForegroundPackage = null
         setTargetAppForeground(true)
         return true
-    }
-
-    private fun logSelectedForegroundSnapshot(selected: Set<String>, phase: String) {
-        val selectedVisibleKeys = usageActivityState.visibleActivityKeys
-            .filter { it.substringBefore('\u0000') in selected }
-        val selectedResumedKeys = usageActivityState.resumedActivityKeys
-            .filter { it.substringBefore('\u0000') in selected }
-        val selectedPausedVisibleKeys = usageActivityState.pausedVisibleActivityKeys
-            .filter { it.substringBefore('\u0000') in selected }
-        val latestResumed = latestResumedActivityKey
-            ?.replace('\u0000', '/')
-            ?: "none"
-        val selectedForegroundState = resolveSelectedAppForegroundState(
-            usageActivityState.visibleActivityKeys,
-            usageActivityState.latestActivityKey,
-            selected
-        )
-        val stoppedDiagnosticSnapshot = stoppedEventDiagnosticWindows.entries.joinToString(",") { (key, window) ->
-            "${key.replace('\u0000', '/')}@${window.eventTimeMs}->${window.deadlineMs}"
-        }
-        SleepMateLog.add(
-            this,
-            "fgSnapshot phase=$phase; selectedVisibleKeys=$selectedVisibleKeys; " +
-                "selectedResumedKeys=$selectedResumedKeys; " +
-                "selectedPausedVisibleKeys=$selectedPausedVisibleKeys; " +
-                "latestResumed=$latestResumed; selectedAppState=${when (selectedForegroundState) {
-                    SelectedAppForegroundState.FOREGROUND -> "1"
-                    SelectedAppForegroundState.VISIBLE_NOT_FOREGROUND -> "假1"
-                    SelectedAppForegroundState.NOT_VISIBLE -> "0"
-                    SelectedAppForegroundState.UNKNOWN -> "未知"
-                }}; targetAppForeground=$targetAppForeground; stoppedDiagnostics=[$stoppedDiagnosticSnapshot]"
-        )
-    }
-
-    private fun markForegroundStateUnknown(
-        reason: String,
-        resetRecoveryThrottle: Boolean = false,
-        notificationReason: ProtectionNotice.ForegroundUnknownReason = ProtectionNotice.ForegroundUnknownReason.RETRYING,
-        preserveUsageEventState: Boolean = false
-    ) {
-        val wasKnown = targetAppForeground != null
-        targetAppForeground = null
-        if (!preserveUsageEventState) {
-            // Query failures break the event timeline and require a bounded replay.
-            // A valid event stream with no decisive foreground page (multi-resume or
-            // no RESUMED Activity) is not a query failure; retain its reducer state
-            // and incremental anchor while waiting for the next lifecycle event.
-            lastUsageEventQueryAt = 0L
-            lastForegroundEventTimestamp = 0L
-            if (resetRecoveryThrottle) lastInitialUsageRecoveryAttemptElapsedMs = 0L
-            usageActivityState = UsageActivityState()
-            processedUsageEvents.clear()
-        }
-        val hasActiveDetectionResources =
-            wasKnown || detectionJob?.isActive == true || cameraJob?.isActive == true || awakeCheckOverlayController?.isShowing == true || sensorRegistered
-        if (!hasActiveDetectionResources) {
-            // The first foreground query can fail before any known state exists.
-            // Avoid repeating teardown/logging when there is nothing to stop, but
-            // do not skip cleanup if an earlier platform unregister failed.
-            updateNotification(ProtectionNotice.ForegroundStateUnknown(notificationReason))
-            return
-        }
-        SleepMateLog.add(this, "所选应用前台状态变为未知：$reason；暂停检测但不判定为用户离开应用")
-        detectionJob?.cancel()
-        detectionJob = null
-        cameraJob?.cancel()
-        // Unknown is not proof that the user left the selected app; dismiss any prompt until foreground state is known again.
-        dismissSleepPrompt()
-        if (sensorRegistered) {
-            unregisterMotionSensor("前台状态未知", "暂停新检测")
-        }
-        updateNotification(ProtectionNotice.ForegroundStateUnknown(notificationReason))
     }
 
     private fun setTargetAppForeground(active: Boolean) {
         val previous = targetAppForeground
         if (previous == active) return
         targetAppForeground = active
-        // Unknown -> inactive is a confirmed foreground snapshot. No detection
-        // teardown is needed, but the recovery notice must not remain visible:
-        // the selected app is now known to be outside the foreground.
-        if (previous == null && !active) {
-            updateNotification(ProtectionNotice.TargetAppLeft)
-            return
-        }
-        SleepMateLog.add(this, if (active) "屏幕会话进入可监测状态；恢复整机睡眠检测" else "屏幕会话离开可监测状态；暂停整机睡眠检测")
+        SleepMateLog.add(
+            this,
+            if (active) "屏幕会话进入可检测状态；恢复整机睡眠检测"
+            else "屏幕会话不可检测；暂停整机睡眠检测"
+        )
         if (active) {
-            // Do not restart detection while the one-shot protection sequence is active.
-            if (protectionJob?.isActive == true) {
-                SleepMateLog.add(this, "屏幕重新进入可监测状态；睡眠处理流程仍在运行，不重置本轮状态")
-                return
-            }
+            if (protectionJob?.isActive == true) return
             scheduleDetectionAfterScreenOn()
         } else {
             detectionJob?.cancel()
+            detectionJob = null
             cameraJob?.cancel()
             dismissSleepPrompt()
-            unregisterMotionSensor("离开所选应用", "暂停检测")
-            // Once formal protection has been queued, leaving the selected app must not
-            // clear its triggered state or cancel the HOME/lock sequence.
-            if (protectionJob?.isCompleted != false) {
-                triggered.set(false)
-            }
-            updateNotification(ProtectionNotice.TargetAppLeft)
+            unregisterMotionSensor("屏幕会话不可检测", "暂停检测")
+            if (protectionJob?.isCompleted != false) triggered.set(false)
         }
     }
 
@@ -902,7 +715,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         if (sensorRegistered) {
             unregisterMotionSensor("锁屏状态", "等待用户解锁")
         }
-        targetAppForeground = null
+        targetAppForeground = false
         if (hadDetectionWork) {
             SleepMateLog.add(this, "锁屏仍处于显示状态；检测已停止，等待用户解锁")
         }
@@ -3948,11 +3761,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         const val ACTION_RECOVER = "com.sleepmate.app.RECOVER"
         const val ACTION_SELECTION_CHANGED = "com.sleepmate.app.SELECTION_CHANGED"
 
-        // Selection is persisted before ACTION_SELECTION_CHANGED is delivered.
-        // Reject an in-flight UsageEvents read that captured the previous targets.
-        fun invalidateForegroundRefreshForSelectionChange() {
-            activeInstance?.foregroundRefreshGeneration?.incrementAndGet()
-        }
         private const val ACTIVE_FOREGROUND_POLL_MS = 2500L
         private const val IDLE_FOREGROUND_POLL_MS = 4500L
         private const val MOTION_SENSOR_SAMPLING_PERIOD_US = 300_000
@@ -3970,9 +3778,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val CAMERA_PROVIDER_TIMEOUT_MS = 10_000L
         private const val CAMERA_TASK_DRAIN_TIMEOUT_MS = 5_000L
         private const val PHONE_STILL_REQUIRED_MS = 8000L
-        private const val INITIAL_USAGE_EVENT_HISTORY_WINDOW_MS = 60 * 60 * 1000L
-        private const val INITIAL_USAGE_RECOVERY_RETRY_MS = 15_000L
-        private const val USAGE_EVENT_OVERLAP_MS = 5_000L
         const val MONITOR_HEARTBEAT_LOG_INTERVAL_MS = 5 * 60_000L
         private const val SENSOR_INITIAL_SAMPLE_TIMEOUT_MS = 10_000L
         private const val SENSOR_EVENT_STALE_TIMEOUT_MS = 5_000L
@@ -3984,10 +3789,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val TAG = "SleepMate"
         // Keep the existing channel ID so Android retains user-controlled notification settings.
         const val PROTECTION_NOTIFICATION_CHANNEL_ID = "sleepguard_protection"
-        private const val USAGE_EVENTS_QUERY_TIMEOUT_MS = 8_000L
-        private const val USAGE_EVENTS_QUERY_RETURN_MARGIN_MS = 100L
-        private const val USAGE_EVENT_LOG_SAMPLE_LIMIT = 10
-        private const val USAGE_EVENTS_STUCK_RECOVERY_MS = 30_000L
         private const val NOTIFICATION_ID = 1001
 
         private fun requestServiceStart(
