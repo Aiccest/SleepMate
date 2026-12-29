@@ -57,7 +57,7 @@
     <string name="strategy_usage">사용 정보 접근: 선택한 앱이 화면에 계속 표시되는지(분할 화면 또는 팝업 창 포함) 확인하여 모니터링 시작 또는 일시 중지를 결정합니다.</string>
     <string name="strategy_overlay_camera">오버레이: 카메라 인식이 불확실할 때 확인 화면을 표시합니다.</string>
     <string name="strategy_overlay_no_camera">오버레이: ‘아직 깨어 있나요?’ 확인 화면을 표시합니다.</string>
-    <string name="strategy_admin">기기 관리자: 보호 조건이 충족되면 화면을 잠급니다. 비활성화하면 자동 잠금이 불가능합니다.</string>
+    <string name="strategy_admin">기기 관리자 권한: 보호 조건이 충족되면 화면을 잠급니다. 비활성화하면 자동 잠금이 불가능합니다.</string>
     <string name="strategy_workflow">작동 방식</string>
     <string name="strategy_step1">1. 시작: 선택한 앱이 포그라운드 또는 분할 화면·팝업 창에 보일 때 모니터링합니다. 모두 숨겨지거나 화면이 꺼지면 일시 중지합니다.</string>
     <string name="strategy_step2_camera">2. 정지 감지: 설정 간격 후 약 8초 동안 계속 정지하면 카메라 인식을 시작하며 최대 5초 진행합니다.</string>
