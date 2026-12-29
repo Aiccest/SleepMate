@@ -35,7 +35,7 @@
     <string name="home_notifications_unavailable">Indisponible</string>
     <string name="home_camera">Accès à la caméra</string>
     <string name="home_usage">Accès aux données d’utilisation</string>
-    <string name="home_overlay">Afficher par-dessus les autres applications</string>
+    <string name="home_overlay">Superposition</string>
     <string name="home_admin">Administrateur de l’appareil</string>
     <string name="home_granted">Autorisé</string>
     <string name="home_not_granted">Non autorisé</string>
