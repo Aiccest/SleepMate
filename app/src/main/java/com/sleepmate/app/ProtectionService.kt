@@ -203,6 +203,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var lastActivityAt = 0L
     private var stillSince = 0L
     private var serviceCreatedAtElapsed = 0L
+    private var screenOnSinceElapsedMs = 0L
+    private var screenOnDurationJob: Job? = null
     private val triggered = AtomicBoolean(false)
     private val postSleepReentryGate = PostSleepForegroundReentryGate()
 
@@ -270,6 +272,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     SleepMateLog.add(this@ProtectionService, "屏幕关闭广播；暂停前台应用监测")
                     foregroundRefreshGeneration.incrementAndGet()
                     screenInteractive = false
+                    resetScreenOnDurationTracking()
+                    // A new screen-on session must be eligible after the next unlock,
+                    // including after HOME-only sleep handling.
+                    postSleepReentryGate.clear()
                     // Foreground state is no longer trustworthy while the screen is
                     // off: UsageEvents are not polled during this period. Invalidate
                     // the cached boolean so a failed screen-on query cannot restart
@@ -299,7 +305,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 Intent.ACTION_SCREEN_ON -> {
                     screenInteractive = true
-                    SleepMateLog.add(this@ProtectionService, "屏幕亮起广播；检查并恢复前台应用监测")
+                    startScreenOnDurationTracking()
+                    SleepMateLog.add(this@ProtectionService, "屏幕亮起广播；开始本次连续亮屏计时并恢复整机监测")
                     // Keep permission reconciliation alive even when Usage
                     // Access is currently revoked; refreshForegroundState will
                     // remain unknown until a successful query becomes possible.
@@ -388,6 +395,27 @@ class ProtectionService : LifecycleService(), SensorEventListener {
      * after foreground promotion; the visible experiment Activity may also bind
      * the service without starting a foreground service.
      */
+    private fun startScreenOnDurationTracking() {
+        if (!screenInteractive || screenOnSinceElapsedMs > 0L) return
+        screenOnSinceElapsedMs = SystemClock.elapsedRealtime()
+        screenOnDurationMs.value = 0L
+        screenOnDurationJob?.cancel()
+        screenOnDurationJob = scope.launch {
+            while (isActive && screenInteractive && screenOnSinceElapsedMs > 0L) {
+                screenOnDurationMs.value =
+                    (SystemClock.elapsedRealtime() - screenOnSinceElapsedMs).coerceAtLeast(0L)
+                delay(1_000L)
+            }
+        }
+    }
+
+    private fun resetScreenOnDurationTracking() {
+        screenOnDurationJob?.cancel()
+        screenOnDurationJob = null
+        screenOnSinceElapsedMs = 0L
+        screenOnDurationMs.value = 0L
+    }
+
     private fun initializeRuntimeIfNeeded() {
         if (runtimeInitialized) return
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
@@ -403,6 +431,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         screenReceiverRegistered = true
         screenInteractive = (getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
+        // If protection starts while the display is already on, the original
+        // screen-on broadcast timestamp is unavailable; start conservatively now.
+        if (screenInteractive) startScreenOnDurationTracking()
         runtimeInitialized = true
     }
 
@@ -629,32 +660,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             stopDetectionWhileKeyguardLocked()
             return false
         }
-        val refreshGeneration = foregroundRefreshGeneration.get()
-        val selected = try {
-            MediaAppPreferences.getSelectedPackages(this)
-        } catch (error: Exception) {
-            SleepMateLog.add(
-                this,
-                "所选应用配置读取失败：${error.javaClass.simpleName}: ${error.message}；前台状态转为未知，暂停检测并稍后重试"
-            )
-            Log.e(TAG, "读取所选监测应用配置失败", error)
-            markForegroundStateUnknown("所选应用配置读取异常")
-            return false
-        }
-        // With no selected targets there is nothing to monitor. Avoid checking
-        // Usage Access/keyguard state or replaying UsageEvents until a target exists.
-        if (selected.isEmpty()) {
-            postSleepReentryGate.clear()
-            lastUsageEventQueryAt = 0L
-            lastInitialUsageRecoveryAttemptElapsedMs = 0L
-            lastForegroundEventTimestamp = 0L
-            usageActivityState = UsageActivityState()
-            processedUsageEvents.clear()
-            lastForegroundPackage = null
-            lastLoggedForegroundSnapshot = null
-            setTargetAppForeground(false)
-            return true
-        }
+        // Whole-device mode: once the screen is interactive and unlocked, every
+        // foreground app is eligible. Do not query UsageEvents or require Usage Access.
+        lastForegroundPackage = null
+        setTargetAppForeground(true)
+        return true
         if (isKeyguardLockedSafely()) {
             markForegroundStateUnknown(
                 reason = "设备仍处于锁屏状态",
@@ -1634,8 +1644,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             ) {
                 return@launch
             }
-            val targetPackage = lastForegroundPackage ?: return@launch
-
             val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
             val result = roundResult
             when {
@@ -4214,6 +4222,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // Teardown must proceed even if critical diagnostics cannot be persisted.
         }
         running.value = false
+        resetScreenOnDurationTracking()
         // Every service job is a child of this scope; cancel them in one place.
         scope.cancel()
         dismissSleepPrompt()
@@ -4404,6 +4413,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     companion object {
         val running = MutableStateFlow(false)
+        val screenOnDurationMs = MutableStateFlow(0L)
         val protectionDesired = MutableStateFlow<Boolean?>(null)
         // Shared lifecycle request state is isolated in a pure Kotlin coordinator
         // so production transitions and JVM tests exercise the same implementation.
