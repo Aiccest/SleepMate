@@ -48,10 +48,10 @@
     <string name="home_notifications">通知权限</string>
     <string name="home_notifications_available">可正常显示</string>
     <string name="home_notifications_unavailable">无法显示</string>
-    <string name="home_camera">授权摄像头</string>
-    <string name="home_usage">开启使用情况访问</string>
+    <string name="home_camera">摄像头权限</string>
+    <string name="home_usage">使用情况访问权限</string>
     <string name="home_overlay">悬浮窗权限</string>
-    <string name="home_admin">设备管理应用权限</string>
+    <string name="home_admin">设备管理权限</string>
     <string name="home_granted">已授权</string>
     <string name="home_not_granted">未授权</string>
     <string name="home_refresh">刷新权限状态</string>
