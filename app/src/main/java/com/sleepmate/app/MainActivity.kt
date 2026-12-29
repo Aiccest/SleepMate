@@ -952,10 +952,6 @@ private fun HomeScreen(
                 PermissionLine(
                     stringResource(R.string.home_notifications),
                     activity.notificationsGranted,
-                    statusOverride = stringResource(
-                        if (activity.notificationsGranted) R.string.home_notifications_available
-                        else R.string.home_notifications_unavailable
-                    ),
                     // Android 13+ may need the runtime permission; older versions
                     // can still have app notifications disabled in system settings.
                     onClick = if (!activity.notificationsGranted) {
