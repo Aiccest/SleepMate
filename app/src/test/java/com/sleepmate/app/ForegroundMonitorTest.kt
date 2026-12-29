@@ -6,7 +6,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class ForegroundMonitorTest {
+class ScreenSessionMonitorTest {
     @Test
     fun refreshRequestedDuringPollRunsImmediatelyAfterCurrentPollCompletes() = runBlocking {
         val firstPollStarted = CompletableDeferred<Unit>()
@@ -14,7 +14,7 @@ class ForegroundMonitorTest {
         val secondPollStarted = CompletableDeferred<Unit>()
         var pollCount = 0
 
-        val monitor = ForegroundMonitor(
+        val monitor = ScreenSessionMonitor(
             scope = this,
             isScreenInteractive = { true },
             refresh = {
@@ -51,7 +51,7 @@ class ForegroundMonitorTest {
         val pollStarted = CompletableDeferred<Unit>()
         var pollCount = 0
 
-        val monitor = ForegroundMonitor(
+        val monitor = ScreenSessionMonitor(
             scope = this,
             isScreenInteractive = { true },
             refresh = {
@@ -88,7 +88,7 @@ class ForegroundMonitorTest {
         var attempts = 0
         var failures = 0
 
-        val monitor = ForegroundMonitor(
+        val monitor = ScreenSessionMonitor(
             scope = this,
             isScreenInteractive = { true },
             refresh = {
@@ -134,7 +134,7 @@ class ForegroundMonitorTest {
         val finishFirstPoll = CompletableDeferred<Unit>()
         val restartedPoll = CompletableDeferred<Unit>()
 
-        val monitor = ForegroundMonitor(
+        val monitor = ScreenSessionMonitor(
             scope = this,
             isScreenInteractive = { screenInteractive },
             refresh = {
@@ -176,7 +176,7 @@ class ForegroundMonitorTest {
     @Test
     fun refreshNowStartsMonitorWhenItIsNotRunning() = runBlocking {
         val firstPollStarted = CompletableDeferred<Unit>()
-        val monitor = ForegroundMonitor(
+        val monitor = ScreenSessionMonitor(
             scope = this,
             isScreenInteractive = { true },
             refresh = { firstPollStarted.complete(Unit) },
