@@ -30,11 +30,11 @@
     <string name="home_stopped">중지됨</string>
     <string name="home_stop">보호 중지</string>
     <string name="home_permission_status">권한 상태</string>
-    <string name="home_notifications">보호 알림 표시</string>
+    <string name="home_notifications">알림 권한</string>
     <string name="home_notifications_available">표시 가능</string>
     <string name="home_notifications_unavailable">표시 불가</string>
     <string name="home_usage">사용 정보 접근</string>
-    <string name="home_overlay">다른 앱 위에 표시</string>
+    <string name="home_overlay">다른 앱 위에 표시 권한</string>
     <string name="home_admin">기기 관리자</string>
     <string name="home_granted">허용됨</string>
     <string name="home_not_granted">허용되지 않음</string>
