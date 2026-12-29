@@ -470,7 +470,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         )
         val isServiceRecreation = intent == null || intent.action == ACTION_RECOVER
         if (isServiceRecreation || intent?.action == ACTION_START) {
-            if (intent?.action == ACTION_START) postSleepReentryGate.clear()
+            if (intent?.action == ACTION_START) {
+                postSleepReentryGate.clear()
+                resetScreenOnDurationTracking()
+            }
             // A new formal start must rebuild foreground state instead of reusing
             // an Activity cursor left by an earlier protection session.
             targetAppForeground = null
@@ -554,6 +557,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             return START_NOT_STICKY
         }
         initializeRuntimeIfNeeded()
+        if (screenInteractive) startScreenOnDurationTracking()
         // A recovery or target-selection change needs a fresh query now, not
         // after the current monitor's polling delay. Reconcile by restarting
         // the single monitor loop; it owns the immediate query and retry path.
@@ -3668,7 +3672,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     return
                 }
                 triggered.set(false)
-                postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this))
+                postSleepReentryGate.arm(setOf(packageName))
                 updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
                 SleepMateLog.add(this, "HOME-only睡眠处理：未能执行设备管理员锁屏；屏幕仍亮，门闩保持检测暂停，等待所选应用离开可见范围或从假1变为真1")
                 return
