@@ -34,7 +34,7 @@
     <string name="home_notifications_available">Disponible</string>
     <string name="home_notifications_unavailable">No disponible</string>
     <string name="home_usage">Acceso a los datos de uso</string>
-    <string name="home_overlay">Mostrar sobre otras aplicaciones</string>
+    <string name="home_overlay">Superposición</string>
     <string name="home_admin">Administrador del dispositivo</string>
     <string name="home_granted">Permitido</string>
     <string name="home_not_granted">No permitido</string>
