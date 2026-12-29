@@ -276,7 +276,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             protectionExecutionActive = protectionJob?.isActive == true,
                             sleepAlreadyTriggered = triggered.get()
                         ),
-                        requestForegroundRefresh = {
+                        requestScreenStateRefresh = {
                             foregroundMonitor.refreshNow()
                             SleepMateLog.add(
                                 this@ProtectionService,
@@ -492,11 +492,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // A recovery or target-selection change needs a fresh query now, not
         // after the current monitor's polling delay. Reconcile by restarting
         // the single monitor loop; it owns the immediate query and retry path.
-        val requiresImmediateForegroundRefresh = intent == null ||
+        val requiresImmediateScreenStateRefresh = intent == null ||
             intent.action == ACTION_START ||
-            intent.action == ACTION_RECOVER ||
-            intent.action == ACTION_SELECTION_CHANGED
-        if (requiresImmediateForegroundRefresh) {
+            intent.action == ACTION_RECOVER
+        if (requiresImmediateScreenStateRefresh) {
             reconcileForegroundMonitor("整机保护服务恢复")
         } else {
             startForegroundMonitor()
@@ -3758,7 +3757,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
         const val ACTION_START = "com.sleepmate.app.START"
         const val ACTION_RECOVER = "com.sleepmate.app.RECOVER"
-        const val ACTION_SELECTION_CHANGED = "com.sleepmate.app.SELECTION_CHANGED"
+
 
         private const val ACTIVE_FOREGROUND_POLL_MS = 2500L
         private const val IDLE_FOREGROUND_POLL_MS = 4500L
