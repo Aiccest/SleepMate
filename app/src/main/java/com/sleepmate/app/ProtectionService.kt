@@ -269,17 +269,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
                 Intent.ACTION_SCREEN_OFF -> {
-                    SleepMateLog.add(this@ProtectionService, "屏幕关闭广播；暂停前台应用监测")
+                    SleepMateLog.add(this@ProtectionService, "屏幕关闭广播；结束本次连续亮屏计时并暂停整机检测")
                     foregroundRefreshGeneration.incrementAndGet()
                     screenInteractive = false
                     resetScreenOnDurationTracking()
                     // A new screen-on session must be eligible after the next unlock,
                     // including after HOME-only sleep handling.
                     postSleepReentryGate.clear()
-                    // Foreground state is no longer trustworthy while the screen is
-                    // off: UsageEvents are not polled during this period. Invalidate
-                    // the cached boolean so a failed screen-on query cannot restart
-                    // detection using a package that was foreground before screen-off.
+                    // Screen-off ends the current whole-device session. Invalidate eligibility
+                    // so no work from the previous screen-on session can continue.
                     targetAppForeground = null
                     // Events are not polled while the screen is off. Force a fresh
                     // bounded history reconstruction when monitoring resumes.
@@ -307,11 +305,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     screenInteractive = true
                     startScreenOnDurationTracking()
                     SleepMateLog.add(this@ProtectionService, "屏幕亮起广播；开始本次连续亮屏计时并恢复整机监测")
-                    // Keep permission reconciliation alive even when Usage
-                    // Access is currently revoked; refreshForegroundState will
-                    // remain unknown until a successful query becomes possible.
-                    // A newly started monitor performs its first refresh asynchronously;
-                    // avoid issuing a second query or rescheduling the same detection.
+                    // The monitor now reconciles only screen-interactive and keyguard state;
+                    // it does not query the foreground package or require Usage Access.
+                    // Its first refresh is asynchronous, so avoid duplicate scheduling.
                     if (running.value) {
                         // The monitor's first refresh is asynchronous. Do not publish
                         // the cached targetAppForeground value here: screen-off has
@@ -472,8 +468,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 postSleepReentryGate.clear()
                 resetScreenOnDurationTracking()
             }
-            // A new formal start must rebuild foreground state instead of reusing
-            // an Activity cursor left by an earlier protection session.
+            // A new formal start begins a fresh screen-session eligibility cycle.
             targetAppForeground = null
             lastUsageEventQueryAt = 0L
             lastInitialUsageRecoveryAttemptElapsedMs = 0L
@@ -565,7 +560,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             intent.action == ACTION_SELECTION_CHANGED
         if (requiresImmediateForegroundRefresh) {
             foregroundRefreshGeneration.incrementAndGet()
-            reconcileForegroundMonitor("服务恢复/应用列表变更")
+            reconcileForegroundMonitor("整机保护服务恢复")
         } else {
             startForegroundMonitor()
         }
@@ -760,20 +755,20 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             )
             return
         }
-        SleepMateLog.add(this, if (active) "所选监测应用进入前台；恢复睡眠检测" else "已离开全部所选监测应用；暂停睡眠检测")
+        SleepMateLog.add(this, if (active) "屏幕会话进入可监测状态；恢复整机睡眠检测" else "屏幕会话离开可监测状态；暂停整机睡眠检测")
         if (active) {
             if (postSleepReentryGate.isArmed) {
                 updateNotification(ProtectionNotice.AwaitingForegroundReentry)
-                SleepMateLog.add(this, "睡眠处理后检测保持暂停；等待所选应用离开可见范围或从假1变为真1")
+                SleepMateLog.add(this, "睡眠处理后检测保持暂停；等待屏幕熄灭并再次点亮")
                 return
             }
             // A foreground transition after sleep has been confirmed must
             // not erase that commitment or restart detection during HOME/lock.
             if (protectionJob?.isActive == true) {
-                SleepMateLog.add(this, "所选应用重新进入前台；省电执行流程仍在运行，不重置本轮状态")
+                SleepMateLog.add(this, "屏幕重新进入可监测状态；睡眠处理流程仍在运行，不重置本轮状态")
                 return
             }
-            scheduleDetectionAfterSelectedAppEntry()
+            scheduleDetectionAfterScreenOn()
         } else {
             detectionJob?.cancel()
             cameraJob?.cancel()
@@ -795,11 +790,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     /**
-     * Shared scheduling path for a normal 0→1 entry and a post-sleep fake-1→1
-     * re-entry. The caller has already established that the selected app is
-     * visible and the sleep execution is no longer active.
+     * Shared scheduling path for a new unlocked screen-on session and post-sleep
+     * recovery. The caller has established whole-device eligibility.
      */
-    private fun scheduleDetectionAfterSelectedAppEntry() {
+    private fun scheduleDetectionAfterScreenOn() {
         if (!screenInteractive || targetAppForeground != true || protectionJob?.isActive == true) return
         lastActivityAt = SystemClock.elapsedRealtime()
         stillSince = 0L
