@@ -57,7 +57,7 @@
     <string name="strategy_usage">Zugriff auf Nutzungsdaten: Prüft, ob eine ausgewählte App weiterhin auf dem Bildschirm sichtbar ist – auch in geteilter Ansicht oder einem schwebenden Fenster – und steuert danach die Überwachung.</string>
     <string name="strategy_overlay_camera">Overlay: zeigt bei unklarem Kameraergebnis eine Rückfrage.</string>
     <string name="strategy_overlay_no_camera">Overlay: zeigt die Frage „Bist du noch wach?“</string>
-    <string name="strategy_admin">Geräteadministrator: sperrt den Bildschirm, wenn die Schutzbedingungen erfüllt sind. Ohne Aktivierung ist keine automatische Bildschirmsperre möglich.</string>
+    <string name="strategy_admin">Geräteadministratorberechtigung: Sperrt den Bildschirm, wenn die Schutzbedingungen erfüllt sind. Ohne Aktivierung ist keine automatische Bildschirmsperre möglich.</string>
     <string name="strategy_workflow">Ablauf</string>
     <string name="strategy_step1">1. Start: Die Überwachung läuft, solange mindestens eine ausgewählte App im Vordergrund, im geteilten Bildschirm oder in einem schwebenden Fenster sichtbar ist. Sie wird pausiert, wenn alle ausgewählten Apps ausgeblendet sind oder der Bildschirm ausgeschaltet wird.</string>
     <string name="strategy_step2_camera">2. Stillstand: Nach dem festgelegten Intervall startet die Kameraerkennung, sobald sich das Smartphone etwa 8 Sekunden lang ununterbrochen nicht bewegt hat. Sie dauert höchstens 5 Sekunden.</string>
