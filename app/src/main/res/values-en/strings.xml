@@ -33,9 +33,9 @@
     <string name="home_notifications">Notification permission</string>
     <string name="home_notifications_available">Available</string>
     <string name="home_notifications_unavailable">Unavailable</string>
-    <string name="home_usage">Usage Access</string>
+    <string name="home_usage">Usage access permission</string>
     <string name="home_overlay">Overlay permission</string>
-    <string name="home_admin">Device administrator</string>
+    <string name="home_admin">Device admin permission</string>
     <string name="home_granted">Allowed</string>
     <string name="home_not_granted">Not allowed</string>
     <string name="home_refresh">Refresh permission status</string>
