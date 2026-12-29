@@ -64,7 +64,7 @@ data class InstalledMonitorApp(
 )
 
 private enum class Screen {
-    HOME, SETTINGS, MONITOR_APPS, STRATEGY, ABOUT, LOGS, THEME, RECOGNITION_EXPERIMENT
+    HOME, SETTINGS, STRATEGY, ABOUT, LOGS, THEME, RECOGNITION_EXPERIMENT
 }
 
 private enum class ThemeMode(val label: String) {
@@ -235,7 +235,7 @@ class MainActivity : ComponentActivity() {
         restoreProtectionSafely("Activity恢复前台")
         // Package/icon enumeration is needed on return from external settings,
         // not during the initial permission snapshot or every protection start.
-        refreshPermissions(refreshAppList = true)
+        refreshPermissions()
     }
 
     private fun isProtectionNotificationChannelEnabled(): Boolean {
