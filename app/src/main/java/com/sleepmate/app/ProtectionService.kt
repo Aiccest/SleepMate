@@ -596,7 +596,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         stillSince = 0L
         triggered.set(false)
         val minutes = DetectionIntervalPreferences.getMinutes(this)
-        updateNotification(ProtectionNotice.TargetAppEntered(minutes), forceRefresh = true)
+        updateNotification(ProtectionNotice.ScreenSessionStarted(minutes), forceRefresh = true)
         val intervalMs = DetectionIntervalPreferences.getIntervalMs(this)
         val elapsedSinceSessionStart = (SystemClock.elapsedRealtime() - lastActivityAt).coerceAtLeast(0L)
         scheduleDetection((intervalMs - elapsedSinceSessionStart).coerceAtLeast(0L), requireIdle = true)
