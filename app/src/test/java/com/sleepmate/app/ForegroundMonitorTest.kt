@@ -17,7 +17,6 @@ class ForegroundMonitorTest {
         val monitor = ForegroundMonitor(
             scope = this,
             isScreenInteractive = { true },
-            currentRefreshGeneration = { 0L },
             refresh = {
                 pollCount++
                 when (pollCount) {
@@ -29,7 +28,7 @@ class ForegroundMonitorTest {
                 }
             },
             onUnexpectedFailure = { throw it },
-            targetAppForeground = { null },
+            screenSessionEligible = { null },
             onHeartbeat = {},
             onStarted = {},
             onNotStarted = {},
@@ -60,13 +59,12 @@ class ForegroundMonitorTest {
         val monitor = ForegroundMonitor(
             scope = this,
             isScreenInteractive = { true },
-            currentRefreshGeneration = { 0L },
             refresh = {
                 pollCount++
                 pollStarted.complete(Unit)
             },
             onUnexpectedFailure = { throw it },
-            targetAppForeground = { true },
+            screenSessionEligible = { true },
             onHeartbeat = {},
             onStarted = {},
             onNotStarted = {},
@@ -104,7 +102,6 @@ class ForegroundMonitorTest {
         val monitor = ForegroundMonitor(
             scope = this,
             isScreenInteractive = { true },
-            currentRefreshGeneration = { 0L },
             refresh = {
                 attempts++
                 when (attempts) {
@@ -116,7 +113,7 @@ class ForegroundMonitorTest {
                 }
             },
             onUnexpectedFailure = { failures++ },
-            targetAppForeground = { true },
+            screenSessionEligible = { true },
             onHeartbeat = {},
             onStarted = {},
             onNotStarted = {},
@@ -157,7 +154,6 @@ class ForegroundMonitorTest {
         val monitor = ForegroundMonitor(
             scope = this,
             isScreenInteractive = { screenInteractive },
-            currentRefreshGeneration = { 0L },
             refresh = {
                 pollCount++
                 when (pollCount) {
@@ -169,7 +165,7 @@ class ForegroundMonitorTest {
                 }
             },
             onUnexpectedFailure = { throw it },
-            targetAppForeground = { true },
+            screenSessionEligible = { true },
             onHeartbeat = {},
             onStarted = {},
             onNotStarted = {},
@@ -206,10 +202,9 @@ class ForegroundMonitorTest {
         val monitor = ForegroundMonitor(
             scope = this,
             isScreenInteractive = { true },
-            currentRefreshGeneration = { 0L },
             refresh = { firstPollStarted.complete(Unit) },
             onUnexpectedFailure = { throw it },
-            targetAppForeground = { null },
+            screenSessionEligible = { null },
             onHeartbeat = {},
             onStarted = {},
             onNotStarted = {},
