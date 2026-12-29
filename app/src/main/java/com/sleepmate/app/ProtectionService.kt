@@ -203,7 +203,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var lastActivityAt = 0L
     private var stillSince = 0L
     private var serviceCreatedAtElapsed = 0L
-    private var screenOnSinceElapsedMs = 0L
+    private val screenOnSessionTracker = ScreenOnSessionTracker { SystemClock.elapsedRealtime() }
     private var screenOnDurationJob: Job? = null
     private val triggered = AtomicBoolean(false)
     private val postSleepReentryGate = PostSleepForegroundReentryGate()
@@ -396,14 +396,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
      * the service without starting a foreground service.
      */
     private fun startScreenOnDurationTracking() {
-        if (!screenInteractive || screenOnSinceElapsedMs > 0L) return
-        screenOnSinceElapsedMs = SystemClock.elapsedRealtime()
-        screenOnDurationMs.value = 0L
+        if (!screenInteractive || screenOnSessionTracker.isTracking) return
+        screenOnDurationMs.value = screenOnSessionTracker.start()
         screenOnDurationJob?.cancel()
         screenOnDurationJob = scope.launch {
-            while (isActive && screenInteractive && screenOnSinceElapsedMs > 0L) {
-                screenOnDurationMs.value =
-                    (SystemClock.elapsedRealtime() - screenOnSinceElapsedMs).coerceAtLeast(0L)
+            while (isActive && screenInteractive && screenOnSessionTracker.isTracking) {
+                screenOnDurationMs.value = screenOnSessionTracker.elapsedDurationMs()
                 delay(1_000L)
             }
         }
@@ -412,7 +410,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private fun resetScreenOnDurationTracking() {
         screenOnDurationJob?.cancel()
         screenOnDurationJob = null
-        screenOnSinceElapsedMs = 0L
+        screenOnSessionTracker.reset()
         screenOnDurationMs.value = 0L
     }
 
@@ -921,6 +919,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         if (sensorRegistered) {
             unregisterMotionSensor("锁屏状态", "等待用户解锁")
         }
+        targetAppForeground = null
         if (hadDetectionWork) {
             SleepMateLog.add(this, "锁屏仍处于显示状态；检测已停止，等待用户解锁")
         }
