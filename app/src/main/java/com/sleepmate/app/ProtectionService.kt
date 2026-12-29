@@ -1873,7 +1873,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
             val stillFor = if (stillSince == 0L) 0L else sensorCheckNow - stillSince
             if (stillFor < PHONE_STILL_REQUIRED_MS) {
-                updateNotification(ProtectionNotice.PhoneStill)
                 scheduleDetection((PHONE_STILL_REQUIRED_MS - stillFor).coerceAtLeast(1000L), requireIdle)
                 return@launch
             }
