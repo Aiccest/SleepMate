@@ -6,8 +6,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -21,9 +19,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -37,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,23 +41,11 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
-
-data class InstalledMonitorApp(
-    val packageName: String,
-    val label: String,
-    val icon: Bitmap
-)
 
 private enum class Screen {
-    HOME, SETTINGS, MONITOR_APPS, STRATEGY, ABOUT, LOGS, THEME, RECOGNITION_EXPERIMENT
+    HOME, SETTINGS, STRATEGY, ABOUT, LOGS, THEME, RECOGNITION_EXPERIMENT
 }
 
 private enum class ThemeMode(val label: String) {
@@ -145,13 +127,6 @@ class MainActivity : ComponentActivity() {
     var overlayPermissionGranted by mutableStateOf(false)
     var notificationsGranted by mutableStateOf(true)
     var cameraGranted by mutableStateOf(false)
-    var installedMonitorApps by mutableStateOf<List<InstalledMonitorApp>>(emptyList())
-    var appsLoading by mutableStateOf(false)
-    private var appLoadJob: Job? = null
-    private val appListRefreshRequests = AppListRefreshRequests()
-    // Icons removed from the published app list stay owned until Activity teardown,
-    // avoiding recycling a Bitmap that Compose may still be drawing from the previous frame.
-    private val retiredAppIconBitmaps = ArrayList<Bitmap>()
     var onSystemHomePressed: (() -> Unit)? = null
 
     override fun onUserLeaveHint() {
@@ -199,31 +174,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        appListRefreshRequests.clear()
-        appLoadJob?.cancel()
-        appLoadJob = null
-        try {
-            super.onDestroy()
-        } finally {
-            // Compose has been disposed with the Activity. Release both currently
-            // published icons and icons retired by earlier app-list refreshes.
-            retiredAppIconBitmaps.forEach { bitmap ->
-                try {
-                    bitmap.takeIf { !it.isRecycled }?.recycle()
-                } catch (_: Exception) {
-                    // Continue releasing the remaining launcher icons.
-                }
-            }
-            installedMonitorApps.forEach { app ->
-                try {
-                    app.icon.takeIf { !it.isRecycled }?.recycle()
-                } catch (_: Exception) {
-                    // Continue releasing the remaining launcher icons.
-                }
-            }
-            retiredAppIconBitmaps.clear()
-            installedMonitorApps = emptyList()
-        }
+        super.onDestroy()
     }
 
     override fun onResume() {
@@ -253,7 +204,7 @@ class MainActivity : ComponentActivity() {
 
     fun requestCamera() = cameraPermission.launch(android.Manifest.permission.CAMERA)
 
-    fun refreshPermissions(refreshAppList: Boolean = false) {
+    fun refreshPermissions() {
         cameraGranted = checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
         val previousNotificationsGranted = notificationsGranted
         val appNotificationsEnabled = try {
@@ -278,129 +229,6 @@ class MainActivity : ComponentActivity() {
         val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         adminActive = dpm.isAdminActive(ComponentName(this, SleepGuardAdminReceiver::class.java))
         overlayPermissionGranted = Settings.canDrawOverlays(this)
-        if (refreshAppList) loadLaunchableApps()
-    }
-
-    @Suppress("DEPRECATION")
-    private fun loadLaunchableApps() {
-        if (appsLoading) {
-            // Preserve refresh requests received during a slow package/icon query.
-            // Repeated requests coalesce into one follow-up query after publication.
-            appListRefreshRequests.markPending()
-            return
-        }
-        appLoadJob?.cancel()
-        appLoadJob = lifecycleScope.launch {
-            appsLoading = true
-            // Keep ownership until the completed list is published to Activity state.
-            // withContext can finish its IO block and still report cancellation before
-            // returning the result to this coroutine.
-            var pendingApps: List<InstalledMonitorApp>? = null
-            try {
-                val apps = withContext(Dispatchers.IO) {
-                    val ownedApps = ArrayList<InstalledMonitorApp>()
-                    try {
-                        val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                        packageManager.queryIntentActivities(launcherIntent, 0)
-                            // Keep one launcher Activity per package before allocating native icon bitmaps.
-                            .distinctBy { it.activityInfo?.packageName }
-                            .forEach { info ->
-                                // Package/icon loading is synchronous inside this IO block.
-                                // Observe cancellation between packages instead of finishing
-                                // an obsolete full scan after Activity recreation.
-                                currentCoroutineContext().ensureActive()
-                                val appPackage = info.activityInfo?.packageName ?: return@forEach
-                                if (appPackage == packageName) return@forEach
-                                var ownedBitmap: Bitmap? = null
-                                try {
-                                    val drawable = info.loadIcon(packageManager)
-                                    val width = 96
-                                    val bitmap = Bitmap.createBitmap(width, width, Bitmap.Config.ARGB_8888)
-                                    ownedBitmap = bitmap
-                                    val canvas = Canvas(bitmap)
-                                    drawable.setBounds(0, 0, width, width)
-                                    drawable.draw(canvas)
-                                    val appLabel = info.loadLabel(packageManager)?.toString()?.ifBlank { appPackage } ?: appPackage
-                                    ownedApps += InstalledMonitorApp(
-                                        packageName = appPackage,
-                                        label = appLabel,
-                                        icon = bitmap
-                                    )
-                                    ownedBitmap = null
-                                } catch (error: Throwable) {
-                                    try {
-                                        ownedBitmap?.takeIf { !it.isRecycled }?.recycle()
-                                    } catch (_: Exception) {
-                                        // Preserve the original icon-loading failure.
-                                    }
-                                    if (error is CancellationException || error is Error) throw error
-                                }
-                            }
-                        val sortedApps = ownedApps.sortedBy { it.label.lowercase() }
-                        pendingApps = sortedApps
-                        // Ownership has moved to pendingApps; the outer finally block
-                        // now handles cancellation before publication to Compose state.
-                        ownedApps.clear()
-                        sortedApps
-                    } catch (error: Throwable) {
-                        ownedApps.forEach { app ->
-                            try {
-                                app.icon.takeIf { !it.isRecycled }?.recycle()
-                            } catch (_: Exception) {
-                                // Continue releasing the remaining icons.
-                            }
-                        }
-                        throw error
-                    }
-                }
-                // Reuse existing icons for packages that remain in the list. A refresh
-                // must not orphan the previous list's native Bitmaps or replace every
-                // icon with a second allocation for the same installed application.
-                val previousByPackage = installedMonitorApps.associateBy { it.packageName }.toMutableMap()
-                val publishedApps = ArrayList<InstalledMonitorApp>(apps.size)
-                apps.forEach { loadedApp ->
-                    val previousApp = previousByPackage.remove(loadedApp.packageName)
-                    if (previousApp != null) {
-                        try {
-                            loadedApp.icon.takeIf { !it.isRecycled }?.recycle()
-                        } catch (_: Exception) {
-                            // Reusing the previous icon is still safe if this redundant
-                            // newly loaded bitmap cannot be recycled.
-                        }
-                        publishedApps += loadedApp.copy(icon = previousApp.icon)
-                    } else {
-                        publishedApps += loadedApp
-                    }
-                }
-                // Removed-package icons are no longer displayed, but retain ownership
-                // until Activity teardown so an already-recorded Compose draw cannot
-                // race with Bitmap.recycle().
-                previousByPackage.values.forEach { retiredAppIconBitmaps += it.icon }
-                installedMonitorApps = publishedApps
-                // Transfer Bitmap ownership only after the new list is published.
-                // If state publication fails, pendingApps still owns every new icon
-                // and the finally block can release them.
-                pendingApps = null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                SleepMateLog.record(this@MainActivity, "launchable app loading FAILED error=${e.javaClass.simpleName}:${e.message ?: "no_message"}")
-            } finally {
-                pendingApps?.forEach { app ->
-                    try {
-                        app.icon.takeIf { !it.isRecycled }?.recycle()
-                    } catch (_: Exception) {
-                        // One failed recycle must not prevent releasing other icons.
-                    }
-                }
-                appsLoading = false
-                if (appListRefreshRequests.consumePending() &&
-                    !isFinishing && !isDestroyed && !isChangingConfigurations
-                ) {
-                    loadLaunchableApps()
-                }
-            }
-        }
     }
 
     fun requestNotificationsIfNeeded() {
@@ -602,8 +430,6 @@ private fun SleepMateApp(activity: MainActivity) {
                         }
                     }
                 )
-                // Older saved UI state may still contain the retired app-selection route.
-                Screen.MONITOR_APPS -> { screen = Screen.HOME.name }
                 Screen.STRATEGY -> StrategyScreen(onBack = { screen = Screen.SETTINGS.name })
                 Screen.ABOUT -> AboutScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
                 Screen.LOGS -> LogsScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
@@ -920,127 +746,6 @@ private fun SettingsEntry(title: String, subtitle: String, onClick: () -> Unit) 
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text("›", style = MaterialTheme.typography.headlineMedium)
-        }
-    }
-}
-
-@Composable
-private fun MonitorAppsScreen(
-    activity: MainActivity,
-    selectedPackages: Set<String>,
-    onBack: () -> Unit,
-    onSelectionChanged: (Set<String>) -> Unit
-) {
-    var query by rememberSaveable { mutableStateOf("") }
-    val allApps = activity.installedMonitorApps
-    val sortedApps = remember(allApps, selectedPackages) {
-        allApps.sortedWith(
-            compareByDescending<InstalledMonitorApp> { it.packageName in selectedPackages }
-                .thenBy { it.label.lowercase() }
-        )
-    }
-    val listState = rememberLazyListState()
-    val filteredApps = remember(sortedApps, query) {
-        if (query.isBlank()) sortedApps
-        else sortedApps.filter {
-            it.label.contains(query.trim(), ignoreCase = true) ||
-                it.packageName.contains(query.trim(), ignoreCase = true)
-        }
-    }
-
-    Column(
-        Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        PageHeader("监测应用管理", onBack, showBrand = true)
-        PageContentCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("搜索应用名称或包名") },
-                singleLine = true,
-                trailingIcon = {
-                    if (query.isNotEmpty()) TextButton(onClick = { query = "" }) { Text("清除") }
-                }
-            )
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "所选应用可见时启动监测",
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text("已选 ${selectedPackages.size} 个", style = MaterialTheme.typography.labelLarge)
-                TextButton(
-                    onClick = { activity.refreshPermissions(refreshAppList = true) },
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                ) { Text("刷新") }
-            }
-        }
-
-        Card(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp)) {
-            when {
-                activity.appsLoading -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
-                }
-                filteredApps.isEmpty() -> {
-                    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                        Text(if (allApps.isEmpty()) "没有读取到可启动的应用，请刷新。" else "没有找到匹配的应用。")
-                    }
-                }
-                else -> {
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-                    ) {
-                        items(filteredApps, key = { it.packageName }) { app ->
-                            val selected = app.packageName in selectedPackages
-                            Row(
-                                Modifier.fillMaxWidth()
-                                    .clickable {
-                                        val viewportIndex = listState.firstVisibleItemIndex
-                                        val viewportOffset = listState.firstVisibleItemScrollOffset
-                                        val updated = selectedPackages.toMutableSet()
-                                        if (selected) updated.remove(app.packageName) else updated.add(app.packageName)
-                                        listState.requestScrollToItem(viewportIndex, viewportOffset)
-                                        onSelectionChanged(updated)
-                                    }
-                                    .padding(vertical = 9.dp, horizontal = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Image(
-                                    bitmap = app.icon.asImageBitmap(),
-                                    contentDescription = app.label + " 图标",
-                                    modifier = Modifier.size(42.dp),
-                                    contentScale = ContentScale.Fit
-                                )
-                                Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(app.label, style = MaterialTheme.typography.bodyLarge)
-                                    Text(app.packageName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                                Checkbox(checked = selected, onCheckedChange = null)
-                            }
-                            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
-                        }
-                    }
-                }
-            }
-        }
-        if (selectedPackages.isEmpty()) {
-            Text(
-                "当前没有选择任何应用，不会启动睡眠监测。",
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
-            )
         }
     }
 }
