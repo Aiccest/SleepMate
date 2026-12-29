@@ -206,19 +206,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             Log.e(TAG, "Whole-device screen-state reconciliation failed", error)
             setScreenSessionEligible(false)
         },
-        screenSessionEligible = { screenSessionEligible },
-        onHeartbeat = {
-            SleepMateLog.add(this, "整机监测调度心跳；屏幕亮起=$screenInteractive；会话可检测=$screenSessionEligible")
-        },
         onStarted = {
             SleepMateLog.add(this, "整机监测调度已启动；屏幕亮起=$screenInteractive")
         },
         onNotStarted = {
             SleepMateLog.add(this, "未启动整机监测调度：屏幕处于关闭状态")
         },
-        heartbeatIntervalMs = MONITOR_HEARTBEAT_LOG_INTERVAL_MS,
-        activePollIntervalMs = ACTIVE_FOREGROUND_POLL_MS,
-        idlePollIntervalMs = IDLE_FOREGROUND_POLL_MS,
+        retryIntervalMs = MONITOR_RETRY_INTERVAL_MS,
         // Whole-device mode has no foreground-app transitions to poll. Service
         // start, screen-on and unlock events explicitly request reconciliation.
         eventDriven = true
@@ -3758,8 +3752,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         const val ACTION_RECOVER = "com.sleepmate.app.RECOVER"
 
 
-        private const val ACTIVE_FOREGROUND_POLL_MS = 2500L
-        private const val IDLE_FOREGROUND_POLL_MS = 4500L
+        private const val MONITOR_RETRY_INTERVAL_MS = 4500L
         private const val MOTION_SENSOR_SAMPLING_PERIOD_US = 300_000
         private const val MOTION_SENSOR_MAX_REPORT_LATENCY_US = 0
         private const val MIN_VALID_ANALYZED_FRAMES = 5
@@ -3775,7 +3768,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val CAMERA_PROVIDER_TIMEOUT_MS = 10_000L
         private const val CAMERA_TASK_DRAIN_TIMEOUT_MS = 5_000L
         private const val PHONE_STILL_REQUIRED_MS = 8000L
-        const val MONITOR_HEARTBEAT_LOG_INTERVAL_MS = 5 * 60_000L
         private const val SENSOR_INITIAL_SAMPLE_TIMEOUT_MS = 10_000L
         private const val SENSOR_EVENT_STALE_TIMEOUT_MS = 5_000L
         private const val INVALID_SENSOR_SAMPLE_LOG_INTERVAL_MS = 5_000L
