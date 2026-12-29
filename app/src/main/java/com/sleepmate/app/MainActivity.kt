@@ -959,24 +959,24 @@ private fun HomeScreen(
                 PermissionLine(stringResource(R.string.home_camera), activity.cameraGranted) {
                     activity.requestCamera()
                 }
-                PermissionLine(stringResource(R.string.home_usage), activity.usageAccessGranted) {
-                    activity.openUsageAccess()
-                }
                 PermissionLine(stringResource(R.string.home_overlay), activity.overlayPermissionGranted) {
                     activity.openOverlayPermission()
+                }
+                PermissionLine(stringResource(R.string.home_usage), activity.usageAccessGranted) {
+                    activity.openUsageAccess()
                 }
                 PermissionLine(stringResource(R.string.home_admin), activity.adminActive) {
                     activity.openAdminActivation()
                 }
                 Text(
+                    stringResource(R.string.home_overlay_permission_help),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (activity.overlayPermissionGranted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
+                )
+                Text(
                     stringResource(R.string.home_admin_permission_help),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (activity.adminActive) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
-                )
-                Text(
-                    stringResource(R.string.home_overlay_permission_help),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 TextButton(onClick = { activity.refreshPermissions() }, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.home_refresh)) }
             }
