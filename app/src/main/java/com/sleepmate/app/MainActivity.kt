@@ -611,12 +611,6 @@ private fun SleepMateApp(activity: MainActivity) {
                         }
                     }
                 )
-                Screen.MONITOR_APPS -> MonitorAppsScreen(
-                    activity = activity,
-                    selectedPackages = selectedPackages,
-                    onBack = { screen = Screen.SETTINGS.name },
-                    onSelectionChanged = ::updateSelection
-                )
                 Screen.STRATEGY -> StrategyScreen(onBack = { screen = Screen.SETTINGS.name })
                 Screen.ABOUT -> AboutScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
                 Screen.LOGS -> LogsScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
@@ -836,9 +830,6 @@ private fun HomeScreen(
                 )
                 PermissionLine("授权摄像头", activity.cameraGranted) {
                     activity.requestCamera()
-                }
-                PermissionLine("开启使用情况访问", activity.usageAccessGranted) {
-                    activity.openUsageAccess()
                 }
                 PermissionLine("允许显示在其他应用上层", activity.overlayPermissionGranted) {
                     activity.openOverlayPermission()
