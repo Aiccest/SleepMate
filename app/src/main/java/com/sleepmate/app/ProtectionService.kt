@@ -215,7 +215,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         retryIntervalMs = MONITOR_RETRY_INTERVAL_MS,
         // Whole-device mode has no foreground-app transitions to poll. Service
         // start, screen-on and unlock events explicitly request reconciliation.
-        eventDriven = true
     )
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
