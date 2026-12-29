@@ -831,9 +831,17 @@ private fun HomeScreen(
                 PermissionLine("授权摄像头", activity.cameraGranted) {
                     activity.requestCamera()
                 }
+                PermissionLine("使用情况访问（可选）", activity.usageAccessGranted) {
+                    activity.openUsageAccess()
+                }
                 PermissionLine("允许显示在其他应用上层", activity.overlayPermissionGranted) {
                     activity.openOverlayPermission()
                 }
+                Text(
+                    "使用情况访问仅用于睡眠处理后确认是否已返回桌面，不参与整机监测，也不会阻止保护启动。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 PermissionLine("设备管理应用权限", activity.adminActive) {
                     activity.openAdminActivation()
                 }
