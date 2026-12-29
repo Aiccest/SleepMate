@@ -3979,7 +3979,3 @@ internal fun isCameraAnalysisDetached(
 
 internal fun tryAcquireSleepConfirmation(triggered: AtomicBoolean): Boolean =
     triggered.compareAndSet(false, true)
-    freshResumedEvent: Boolean,
-    latestResumedPackage: String?,
-    homePackage: String
-): Boolean = usageQuerySucceeded && freshResumedEvent && latestResumedPackage == homePackage
