@@ -51,7 +51,7 @@
     <string name="home_camera">摄像头权限</string>
     <string name="home_usage">使用情况访问权限</string>
     <string name="home_overlay">悬浮窗权限</string>
-    <string name="home_admin">设备管理权限</string>
+    <string name="home_admin">设备管理员权限</string>
     <string name="home_granted">已授权</string>
     <string name="home_not_granted">未授权</string>
     <string name="home_refresh">刷新权限状态</string>
@@ -72,7 +72,7 @@
     <string name="strategy_usage">使用情况访问：判断所选应用是否仍显示在屏幕上，包括分屏或小窗中的可见状态，以决定何时监测或暂停。</string>
     <string name="strategy_overlay_camera">悬浮窗：摄像头识别结果不可靠时，显示“你还醒着吗？”确认叠层。</string>
     <string name="strategy_overlay_no_camera">悬浮窗：显示“你还醒着吗？”确认叠层。</string>
-    <string name="strategy_admin">设备管理员：符合保护条件后锁定屏幕。未启用时无法自动锁屏。</string>
+    <string name="strategy_admin">设备管理员权限：符合保护条件后锁定屏幕。未启用时无法自动锁屏。</string>
     <string name="strategy_workflow">工作流程</string>
     <string name="strategy_step1">1. 进入监测：所选应用在前台或分屏、小窗中可见时启动；全部不可见或屏幕熄灭时暂停。</string>
     <string name="strategy_step2_camera">2. 静止检测：按设定间隔等待，连续静止约8秒后启动摄像头识别，每轮最多5秒。</string>
