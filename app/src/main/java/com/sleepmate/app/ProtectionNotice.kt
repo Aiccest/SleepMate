@@ -29,20 +29,20 @@ internal sealed class ProtectionNotice {
 internal object ProtectionNoticeText {
     fun render(notice: ProtectionNotice): String = when (notice) {
         ProtectionNotice.WaitingForMonitoringConditions -> "睡眠保护已启动，正在等待监测条件"
-        ProtectionNotice.ForegroundStateRecovering -> "正在恢复所选应用状态；确认前暂不启动检测"
+        ProtectionNotice.ForegroundStateRecovering -> "正在恢复整机保护状态；确认前暂不启动检测"
         is ProtectionNotice.ForegroundStateUnknown -> when (notice.reason) {
             ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS ->
-                "无法确认所选应用状态；请检查使用情况访问权限"
+                "暂时无法确认设备监测状态；请检查系统权限"
             ProtectionNotice.ForegroundUnknownReason.RETRYING ->
-                "暂时无法确认所选应用状态；正在重试"
+                "暂时无法确认设备状态；正在重试"
             ProtectionNotice.ForegroundUnknownReason.WAITING_FOR_UNLOCK ->
-                "屏幕已锁定；解锁后重新确认所选应用状态"
+                "屏幕已锁定；解锁后恢复整机监测"
             ProtectionNotice.ForegroundUnknownReason.RECOVERING ->
-                "正在恢复所选应用状态；确认前暂不启动检测"
+                "正在恢复整机保护状态；确认前暂不启动检测"
         }
-        ProtectionNotice.TargetAppLeft -> "已离开所选应用，睡眠检测已暂停"
-        ProtectionNotice.AwaitingForegroundReentry -> "睡眠处理后检测已暂停；等待所选应用状态明确变化"
-        is ProtectionNotice.TargetAppEntered -> "已进入所选应用；${notice.intervalMinutes}分钟后启动静止检测"
+        ProtectionNotice.TargetAppLeft -> "整机睡眠检测已暂停"
+        ProtectionNotice.AwaitingForegroundReentry -> "睡眠处理后检测已暂停；等待设备活动恢复"
+        is ProtectionNotice.TargetAppEntered -> "本次亮屏已开始计时；${notice.intervalMinutes}分钟后启动静止检测"
         ProtectionNotice.PhoneStill -> "手机已静止，等待连续静止约8秒"
         is ProtectionNotice.PhoneActive -> "检测到手机活动；传感器已停止，${notice.intervalMinutes}分钟后重新检测"
         ProtectionNotice.OverlayPermissionRequired -> "需要允许显示在其他应用上层，才能显示睡眠确认提示"
