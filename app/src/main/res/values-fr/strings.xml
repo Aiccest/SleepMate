@@ -57,7 +57,7 @@
     <string name="strategy_usage">Accès aux données d’utilisation : vérifie si une application sélectionnée reste visible à l’écran, y compris en écran partagé ou dans une fenêtre flottante, afin de déterminer quand surveiller ou mettre en pause.</string>
     <string name="strategy_overlay_camera">Superposition : affiche une confirmation si le résultat de l’analyse par caméra n’est pas concluant.</string>
     <string name="strategy_overlay_no_camera">Superposition : affiche « Êtes-vous toujours réveillé ? »</string>
-    <string name="strategy_admin">Administrateur de l’appareil : verrouille l’écran lorsque les conditions de protection sont réunies. Sans activation, le verrouillage automatique n’est pas disponible.</string>
+    <string name="strategy_admin">Autorisation d’administrateur de l’appareil : verrouille l’écran lorsque les conditions de protection sont réunies. Sans activation, le verrouillage automatique n’est pas disponible.</string>
     <string name="strategy_workflow">Fonctionnement</string>
     <string name="strategy_step1">1. Début : la surveillance fonctionne tant qu’au moins une application sélectionnée est visible, au premier plan, en écran partagé ou dans une fenêtre flottante. Elle est mise en pause lorsque toutes les applications sélectionnées sont masquées ou que l’écran s’éteint.</string>
     <string name="strategy_step2_camera">2. Immobilité : après l’intervalle défini, la détection par caméra commence après environ 8 secondes d’immobilité continue et dure 5 secondes maximum.</string>
