@@ -153,7 +153,7 @@
     <string name="home_interval_description_no_camera">Dieses Intervall gilt für die anfängliche Wartezeit und regelmäßige Prüfungen. Nach etwa 8 Sekunden durchgehender Bewegungslosigkeit erscheint die Schlafbestätigung und wartet höchstens 10 Sekunden auf eine Reaktion.</string>
     <string name="home_interval_running_warning">Das Intervall kann während des laufenden Schutzes nicht geändert werden. Beende den Schutz, bevor du es anpasst.</string>
     <string name="home_admin_permission_help">Die Geräteadministratorberechtigung ermöglicht das Sperren des Bildschirms im Rahmen des Schlafschutzes. Die Überwachung funktioniert auch ohne sie. Wird der Schutz ausgelöst, versucht SleepMate weiterhin, die Medienwiedergabe zu pausieren und zum Startbildschirm zurückzukehren; den Bildschirm kann es jedoch nicht automatisch sperren.</string>
-    <string name="home_overlay_permission_help">Die Overlay-Berechtigung wird benötigt, um die Schlafbestätigung anzuzeigen, nicht jedoch zum Starten des Schlafschutzes. Wird sie während des Betriebs entzogen, kann die Rückfrage nicht angezeigt werden; die Erkennung wird im eingestellten Intervall erneut versucht.</string>
+    <string name="home_overlay_permission_help">Die Overlay-Berechtigung wird für die Schlafbestätigung benötigt. Ohne sie kann der Schlafschutz nicht aktiviert werden.</string>
     <string name="app_icon_content_description">Symbol von %1$s</string>
     <string name="recognition_experiment_protection_active">Der reguläre Schlafschutz läuft. Der Erkennungstest ist vorübergehend nicht verfügbar.</string>
     <string name="recognition_experiment_camera_permission_title">Kameraberechtigung erforderlich</string>
