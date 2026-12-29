@@ -505,55 +505,7 @@ private fun SleepMateApp(activity: MainActivity) {
         ThemeMode.DARK -> true
     }
     val running by ProtectionService.running.collectAsState()
-    var selectedPackages by remember {
-        mutableStateOf(
-            try {
-                MediaAppPreferences.getSelectedPackages(activity)
-            } catch (error: Exception) {
-                SleepMateLog.add(
-                    activity,
-                    "监测应用选择配置无法读取；界面暂以空选择显示，正式检测保持暂停，等待用户重新保存选择：${error.javaClass.simpleName}: ${error.message}"
-                )
-                emptySet()
-            }
-        )
-    }
-
-    fun updateSelection(updated: Set<String>) {
-        try {
-            MediaAppPreferences.saveSelectedPackages(activity, updated)
-        } catch (error: Exception) {
-            SleepMateLog.add(
-                activity,
-                "保存监测应用选择失败；保留界面原有选择，未向保护服务发布未持久化的配置：${error.javaClass.simpleName}: ${error.message}"
-            )
-            android.util.Log.e("SleepMate", "Unable to save selected media apps", error)
-            android.widget.Toast.makeText(
-                activity,
-                "监测应用选择保存失败，请检查存储状态后重试",
-                android.widget.Toast.LENGTH_LONG
-            ).show()
-            return
-        }
-        selectedPackages = updated
-        if (ProtectionService.running.value) {
-            // Invalidate a refresh that captured the previous selection before
-            // ACTION_SELECTION_CHANGED is queued to the service.
-            ProtectionService.invalidateForegroundRefreshForSelectionChange()
-            try {
-                activity.startService(
-                    Intent(activity, ProtectionService::class.java)
-                        .setAction(ProtectionService.ACTION_SELECTION_CHANGED)
-                )
-            } catch (error: Exception) {
-                SleepMateLog.add(
-                    activity,
-                    "监测应用选择已保存，但立即通知保护服务失败；服务后续前台轮询会重新读取配置：${error.javaClass.simpleName}: ${error.message}"
-                )
-                android.util.Log.w("SleepMate", "Unable to notify protection service about selected apps", error)
-            }
-        }
-    }
+    val screenOnDurationMs by ProtectionService.screenOnDurationMs.collectAsState()
 
     MaterialTheme(colorScheme = if (useDarkTheme) darkColorScheme() else lightColorScheme()) {
         val statusBarColor = MaterialTheme.colorScheme.background.toArgb()
@@ -575,18 +527,11 @@ private fun SleepMateApp(activity: MainActivity) {
                 Screen.HOME -> HomeScreen(
                     activity = activity,
                     running = running,
-                    selectedCount = selectedPackages.size,
+                    screenOnDurationMs = screenOnDurationMs,
                     onSettings = { screen = Screen.SETTINGS.name },
                     onStart = {
                         activity.refreshPermissions()
-                        if (selectedPackages.isEmpty()) {
-                            android.widget.Toast.makeText(
-                                activity,
-                                "请先选择需要监测的应用。",
-                                android.widget.Toast.LENGTH_LONG
-                            ).show()
-                        } else if (!activity.cameraGranted) activity.requestCamera()
-                        else if (!activity.usageAccessGranted) activity.openUsageAccess()
+                        if (!activity.cameraGranted) activity.requestCamera()
                         else if (!activity.overlayPermissionGranted) activity.openOverlayPermission()
                         else {
                             if (!activity.adminActive) {
@@ -641,7 +586,6 @@ private fun SleepMateApp(activity: MainActivity) {
                 )
                 Screen.SETTINGS -> SettingsScreen(
                     onBack = { screen = Screen.HOME.name },
-                    onMonitorApps = { screen = Screen.MONITOR_APPS.name },
                     onStrategy = { screen = Screen.STRATEGY.name },
                     onAbout = { screen = Screen.ABOUT.name },
                     onLogs = { screen = Screen.LOGS.name },
@@ -735,11 +679,19 @@ private fun PageContentCard(
     }
 }
 
+private fun formatDuration(durationMs: Long): String {
+    val totalSeconds = (durationMs / 1_000L).coerceAtLeast(0L)
+    val hours = totalSeconds / 3_600L
+    val minutes = (totalSeconds % 3_600L) / 60L
+    val seconds = totalSeconds % 60L
+    return String.format(Locale.ROOT, "%02d:%02d:%02d", hours, minutes, seconds)
+}
+
 @Composable
 private fun HomeScreen(
     activity: MainActivity,
     running: Boolean,
-    selectedCount: Int,
+    screenOnDurationMs: Long,
     onSettings: () -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit
@@ -817,12 +769,12 @@ private fun HomeScreen(
                         Text("停止保护", maxLines = 1, softWrap = false)
                     }
                 }
-                Text("已选择 $selectedCount 个应用保护", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (running && !activity.usageAccessGranted) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("本次连续亮屏", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        "尚未获得使用情况访问权限，暂时无法识别前台应用。",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
+                        if (running) formatDuration(screenOnDurationMs) else "保护未运行",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
                 Slider(
@@ -912,7 +864,7 @@ private fun HomeScreen(
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("系统运行提示", style = MaterialTheme.typography.titleMedium)
                 Text("小米 / Redmi 等系统建议为 SleepMate 开启自启动、允许后台弹出界面，并将电池策略设为无限制。")
-                Text("应用列表只显示具有桌面启动入口的已安装应用；前台识别依赖 Android 使用情况访问权限；部分系统可能延迟更新应用切换状态。", style = MaterialTheme.typography.bodySmall)
+                Text("保护范围覆盖整部手机；切换应用不会重置本次连续亮屏计时。屏幕熄灭后计时清零，再次亮屏重新开始。", style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -949,7 +901,6 @@ private fun PermissionLine(
 @Composable
 private fun SettingsScreen(
     onBack: () -> Unit,
-    onMonitorApps: () -> Unit,
     onStrategy: () -> Unit,
     onAbout: () -> Unit,
     onLogs: () -> Unit,
@@ -963,7 +914,6 @@ private fun SettingsScreen(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SettingsEntry("监测应用管理", "选择需要纳入睡眠保护的应用", onMonitorApps)
             SettingsEntry("低功耗监测策略", "查看监测流程、权限用途与隐私限制", onStrategy)
             SettingsEntry("外观主题", "跟随系统或手动选择浅色、深色", onTheme)
             SettingsEntry("识别实验", "直接调用正式监测使用的摄像头识别链", onRecognitionExperiment)
