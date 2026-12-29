@@ -12,7 +12,6 @@ internal sealed class ProtectionNotice {
     data object TargetAppLeft : ProtectionNotice()
     data object AwaitingForegroundReentry : ProtectionNotice()
     data class TargetAppEntered(val intervalMinutes: Int) : ProtectionNotice()
-    data object PhoneStill : ProtectionNotice()
     data class PhoneActive(val intervalMinutes: Int) : ProtectionNotice()
     data object OverlayPermissionRequired : ProtectionNotice()
     data class AwakeConfirmed(val intervalMinutes: Int) : ProtectionNotice()
@@ -35,7 +34,6 @@ internal object ProtectionNoticeText {
         ProtectionNotice.TargetAppLeft -> R.string.notice_target_left
         ProtectionNotice.AwaitingForegroundReentry -> R.string.notice_awaiting_reentry
         is ProtectionNotice.TargetAppEntered -> R.string.notice_target_entered
-        ProtectionNotice.PhoneStill -> R.string.notice_phone_still
         is ProtectionNotice.PhoneActive -> R.string.notice_phone_active
         ProtectionNotice.OverlayPermissionRequired -> R.string.notice_overlay_permission
         is ProtectionNotice.AwakeConfirmed -> R.string.notice_awake_confirmed
