@@ -3683,7 +3683,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             Log.e(TAG, "返回桌面诊断：设备管理员锁屏失败", e)
             SleepMateLog.add(this, "HOME-only睡眠处理：设备管理员锁屏调用失败：${e.javaClass.simpleName}: ${e.message}；保持检测暂停，等待所选应用离开可见范围或从假1变为真1")
             triggered.set(false)
-            postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this))
+            postSleepReentryGate.arm(setOf(packageName))
             updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
         }
     }
