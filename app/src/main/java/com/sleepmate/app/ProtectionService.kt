@@ -365,7 +365,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         )
         val isServiceRecreation = intent == null || intent.action == ACTION_RECOVER
         if (isServiceRecreation || intent?.action == ACTION_START) {
-            if (intent?.action == ACTION_START) postSleepReentryGate.clear()
+            if (intent?.action == ACTION_START) {
+                postSleepReentryGate.clear()
+                screenOnForegroundRecoveryPending = false
+            }
             // A new formal start must rebuild foreground state instead of reusing
             // an Activity cursor left by an earlier protection session.
             targetAppForeground = null
