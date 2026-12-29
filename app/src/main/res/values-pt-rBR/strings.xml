@@ -57,7 +57,7 @@
     <string name="strategy_usage">Acesso aos dados de uso: verifica se um app selecionado continua visível na tela, inclusive em tela dividida ou janela flutuante, para decidir quando monitorar ou pausar.</string>
     <string name="strategy_overlay_camera">Sobreposição: exibe uma confirmação se o resultado da análise pela câmera não for conclusivo.</string>
     <string name="strategy_overlay_no_camera">Sobreposição: mostra “Você ainda está acordado?”</string>
-    <string name="strategy_admin">Administrador do dispositivo: bloqueia a tela quando as condições de proteção são atendidas. Se estiver desativado, não será possível bloquear a tela automaticamente.</string>
+    <string name="strategy_admin">Permissão de administrador do dispositivo: bloqueia a tela quando as condições de proteção são atendidas. Se estiver desativada, não será possível bloquear a tela automaticamente.</string>
     <string name="strategy_workflow">Como funciona</string>
     <string name="strategy_step1">1. Início: o monitoramento funciona enquanto pelo menos um app selecionado estiver visível, em primeiro plano, em tela dividida ou em uma janela flutuante. Ele é pausado quando todos os apps selecionados ficam ocultos ou a tela é desligada.</string>
     <string name="strategy_step2_camera">2. Imobilidade: após o intervalo definido, o reconhecimento pela câmera começa depois de cerca de 8 segundos de imobilidade contínua e dura no máximo 5 segundos.</string>
