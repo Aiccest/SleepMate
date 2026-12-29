@@ -30,7 +30,8 @@ internal class ForegroundMonitor(
     private val heartbeatIntervalMs: Long,
     private val activePollIntervalMs: Long,
     private val idlePollIntervalMs: Long,
-    private val elapsedRealtime: () -> Long = { SystemClock.elapsedRealtime() }
+    private val elapsedRealtime: () -> Long = { SystemClock.elapsedRealtime() },
+    private val eventDriven: Boolean = false
 ) {
     private var job: Job? = null
     private var lastHeartbeatAtElapsedMs = 0L
@@ -51,6 +52,7 @@ internal class ForegroundMonitor(
 
         lastHeartbeatAtElapsedMs = elapsedRealtime()
         job = scope.launch {
+            var lastRefreshFailed = false
             while (isActive) {
                 val refreshGeneration = currentRefreshGeneration()
                 try {
@@ -65,6 +67,7 @@ internal class ForegroundMonitor(
                         continue
                     }
                     onUnexpectedFailure(error)
+                    lastRefreshFailed = true
                 }
 
                 val now = elapsedRealtime()
@@ -72,15 +75,25 @@ internal class ForegroundMonitor(
                     lastHeartbeatAtElapsedMs = now
                     onHeartbeat()
                 }
-                val pollIntervalMs = if (targetAppForeground() == true) {
-                    activePollIntervalMs
-                } else {
-                    idlePollIntervalMs
-                }
-                // A lifecycle refresh request wakes the loop without cancelling
-                // the current refresh or starting a competing UsageEvents query.
-                withTimeoutOrNull(pollIntervalMs) {
+                if (eventDriven && !lastRefreshFailed) {
+                    // Whole-device eligibility changes only at service/screen/unlock
+                    // lifecycle boundaries. After a successful refresh, sleep until
+                    // one of those explicit events requests another reconciliation.
                     refreshRequests.receive()
+                } else {
+                    val retryIntervalMs = if (eventDriven) {
+                        idlePollIntervalMs
+                    } else if (targetAppForeground() == true) {
+                        activePollIntervalMs
+                    } else {
+                        idlePollIntervalMs
+                    }
+                    // In event-driven mode the timeout is only a bounded recovery
+                    // retry after an unexpected failure, never a routine poll.
+                    withTimeoutOrNull(retryIntervalMs) {
+                        refreshRequests.receive()
+                    }
+                    lastRefreshFailed = false
                 }
             }
         }
