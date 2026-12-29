@@ -268,7 +268,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         },
         heartbeatIntervalMs = MONITOR_HEARTBEAT_LOG_INTERVAL_MS,
         activePollIntervalMs = ACTIVE_FOREGROUND_POLL_MS,
-        idlePollIntervalMs = IDLE_FOREGROUND_POLL_MS
+        idlePollIntervalMs = IDLE_FOREGROUND_POLL_MS,
+        // Whole-device mode has no foreground-app transitions to poll. Service
+        // start, screen-on and unlock events explicitly request reconciliation.
+        eventDriven = true
     )
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
