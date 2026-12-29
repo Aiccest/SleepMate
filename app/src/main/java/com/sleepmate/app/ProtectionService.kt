@@ -235,6 +235,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             // cancel an in-flight UsageEvents Binder read on unlock:
                             // queue an immediate refresh behind it instead.
                             if (targetAppForeground == null) {
+                                screenOnForegroundRecoveryPending = true
                                 updateNotification(ProtectionNotice.ForegroundStateRecovering)
                             }
                             foregroundMonitor.refreshNow()
@@ -568,6 +569,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             processedUsageEvents.clear()
             lastForegroundPackage = null
             lastLoggedForegroundSnapshot = null
+            screenOnForegroundRecoveryPending = false
             setTargetAppForeground(false)
             return true
         }
