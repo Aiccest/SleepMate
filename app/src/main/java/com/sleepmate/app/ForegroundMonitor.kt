@@ -39,14 +39,14 @@ internal class ForegroundMonitor(
         if (isActive) return
 
         job = scope.launch {
-            while (isActive) {
+            while (isActive && isScreenInteractive()) {
                 var refreshFailed = false
                 try {
                     refresh()
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
-                    if (!isScreenInteractive()) continue
+                    if (!isScreenInteractive()) break
                     onUnexpectedFailure(error)
                     refreshFailed = true
                 }
