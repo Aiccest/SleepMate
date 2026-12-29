@@ -57,7 +57,7 @@
     <string name="strategy_usage">Acceso a los datos de uso: comprueba si una aplicación seleccionada sigue visible en la pantalla, también en pantalla dividida o en una ventana flotante, para decidir cuándo supervisar o pausar.</string>
     <string name="strategy_overlay_camera">Superposición: muestra una confirmación si el resultado del análisis de la cámara no es concluyente.</string>
     <string name="strategy_overlay_no_camera">Superposición: muestra «¿Sigues despierto?»</string>
-    <string name="strategy_admin">Administrador del dispositivo: bloquea la pantalla cuando se cumplen las condiciones de protección. Si está desactivado, no se puede bloquear automáticamente.</string>
+    <string name="strategy_admin">Permiso de administrador del dispositivo: bloquea la pantalla cuando se cumplen las condiciones de protección. Si está desactivado, no se puede bloquear automáticamente.</string>
     <string name="strategy_workflow">Cómo funciona</string>
     <string name="strategy_step1">1. Inicio: la supervisión se mantiene mientras al menos una aplicación seleccionada esté visible, ya sea en primer plano, en pantalla dividida o en una ventana flotante. Se pausa cuando todas las aplicaciones seleccionadas quedan ocultas o se apaga la pantalla.</string>
     <string name="strategy_step2_camera">2. Inmovilidad: una vez transcurrido el intervalo establecido, el reconocimiento mediante la cámara comienza tras unos 8 segundos de inmovilidad continua y dura un máximo de 5 segundos.</string>
