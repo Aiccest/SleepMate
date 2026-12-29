@@ -45,11 +45,11 @@
     <string name="home_stopped">已停止</string>
     <string name="home_stop">停止保护</string>
     <string name="home_permission_status">权限状态</string>
-    <string name="home_notifications">保护通知显示</string>
+    <string name="home_notifications">通知权限</string>
     <string name="home_notifications_available">可正常显示</string>
     <string name="home_notifications_unavailable">无法显示</string>
     <string name="home_usage">开启使用情况访问</string>
-    <string name="home_overlay">悬浮窗</string>
+    <string name="home_overlay">悬浮窗权限</string>
     <string name="home_admin">设备管理应用权限</string>
     <string name="home_granted">已授权</string>
     <string name="home_not_granted">未授权</string>
