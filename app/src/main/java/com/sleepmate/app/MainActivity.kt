@@ -64,7 +64,7 @@ data class InstalledMonitorApp(
 )
 
 private enum class Screen {
-    HOME, SETTINGS, STRATEGY, ABOUT, LOGS, THEME, RECOGNITION_EXPERIMENT
+    HOME, SETTINGS, MONITOR_APPS, STRATEGY, ABOUT, LOGS, THEME, RECOGNITION_EXPERIMENT
 }
 
 private enum class ThemeMode(val label: String) {
@@ -611,6 +611,8 @@ private fun SleepMateApp(activity: MainActivity) {
                         }
                     }
                 )
+                // Older saved UI state may still contain the retired app-selection route.
+                Screen.MONITOR_APPS -> { screen = Screen.HOME.name }
                 Screen.STRATEGY -> StrategyScreen(onBack = { screen = Screen.SETTINGS.name })
                 Screen.ABOUT -> AboutScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
                 Screen.LOGS -> LogsScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
@@ -1072,22 +1074,22 @@ private fun StrategyScreen(onBack: () -> Unit) {
                 Text("权限用途说明", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("运行通知：用于显示睡眠保护前台服务的运行通知。")
                 Text("摄像头权限：用于短时前置摄像头识别。图像仅在本机处理，不会上传摄像头画面或人脸数据。")
-                Text("使用情况访问：用于判断所选应用是否处于前台，或在分屏、小窗中仍然可见，以便确定睡眠监测的启动和暂停时机。")
+                Text("使用情况访问（可选）：仅用于睡眠处理后确认是否已返回桌面；不参与整机监测或保护启动条件。")
                 Text("悬浮窗权限：用于摄像头识别结果不可靠时，显示“你还醒着吗？”确认叠层。")
                 Text("设备管理员权限：用于确认符合保护条件后锁定屏幕。未启用时无法自动锁屏。")
             }
             PageContentCard {
                 Text("工作流程", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("1. 进入监测：仅当所选应用处于前台，或在分屏、小窗中仍可见时启动监测；全部不可见或屏幕熄灭时暂停。")
-                Text("2. 静止检测：按设定间隔等待，手机连续静止约8秒后启动摄像头识别，单轮最多5秒。")
+                Text("1. 连续亮屏计时：屏幕点亮开始本次计时，熄灭后清零；切换应用不会重置。达到设定间隔后进入静止检测，锁屏期间暂停实际检测，解锁后按剩余时间继续。")
+                Text("2. 静止检测：手机活动后重新等待完整检测间隔；随后连续静止约8秒，启动原有摄像头识别流程，单轮最多5秒。")
                 Text("3. 睡眠确认：确认双眼睁开则按间隔复查；获得可靠闭眼证据则进入保护流程；结果不可靠时显示确认叠层，等待响应最多10秒。")
                 Text("4. 省电处理：未响应时尝试暂停媒体、返回桌面并锁屏（需要设备管理员权限）；处理结束后停止摄像头和运动传感器。")
             }
             PageContentCard {
                 Text("隐私与系统限制", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("摄像头仅在满足监测条件后短时启用，识别过程在本机完成，不上传摄像头画面或人脸数据。")
-                Text("首次等待间隔仅表示等待时长，系统无法准确判断期间是否发生过触摸或按键操作。")
-                Text("系统多窗口行为及厂商后台管理策略可能影响应用状态识别、叠层显示和后台运行。")
+                Text("连续亮屏时长不等同于实际使用时长；系统以屏幕状态和运动传感器作为监测依据。")
+                Text("系统锁屏状态、传感器可用性及厂商后台管理策略可能影响监测、叠层显示和后台运行。")
             }
         }
     }
