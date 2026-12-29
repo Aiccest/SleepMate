@@ -53,7 +53,7 @@ class ForegroundMonitorSequenceTest {
         applyLifecycle(activities, UsageEvents.Event.ACTIVITY_RESUMED, "selected", "Reader")
         applyDecision(published, isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected")))
         assertEquals(
-            "已进入所选应用；5分钟后启动静止检测",
+            "本次亮屏已开始计时；5分钟后启动静止检测",
             ProtectionNoticeText.render(published.notice)
         )
 
@@ -67,7 +67,7 @@ class ForegroundMonitorSequenceTest {
             applyDecision(published, selectedStillVisible)
             assertEquals(true, published.selectedActive)
             assertEquals(
-                "已进入所选应用；5分钟后启动静止检测",
+                "本次亮屏已开始计时；5分钟后启动静止检测",
                 ProtectionNoticeText.render(published.notice)
             )
 
@@ -102,7 +102,7 @@ class ForegroundMonitorSequenceTest {
         applyDecision(published, selectedStillActive)
         assertEquals(true, published.selectedActive)
         assertEquals(
-            "已进入所选应用；5分钟后启动静止检测",
+            "本次亮屏已开始计时；5分钟后启动静止检测",
             ProtectionNoticeText.render(published.notice)
         )
 
@@ -124,7 +124,7 @@ class ForegroundMonitorSequenceTest {
 
         assertEquals(false, published.selectedActive)
         assertEquals(
-            "已离开所选应用，睡眠检测已暂停",
+            "整机睡眠检测已暂停",
             ProtectionNoticeText.render(published.notice)
         )
     }
@@ -137,7 +137,7 @@ class ForegroundMonitorSequenceTest {
             notice
         )
         assertEquals(
-            "暂时无法确认所选应用状态；正在重试",
+            "暂时无法确认设备状态；正在重试",
             ProtectionNoticeText.render(notice!!)
         )
     }
@@ -159,7 +159,7 @@ class ForegroundMonitorSequenceTest {
         )
         applyDecision(published, isSelectedAppVisible(activities.visibleActivityKeys, setOf("selected")))
         assertEquals(
-            "已进入所选应用；5分钟后启动静止检测",
+            "本次亮屏已开始计时；5分钟后启动静止检测",
             ProtectionNoticeText.render(published.notice)
         )
 
@@ -169,7 +169,7 @@ class ForegroundMonitorSequenceTest {
         assertEquals(false, confirmedOther)
         applyDecision(published, confirmedOther)
         assertEquals(
-            "已离开所选应用，睡眠检测已暂停",
+            "整机睡眠检测已暂停",
             ProtectionNoticeText.render(published.notice)
         )
     }
@@ -198,7 +198,7 @@ class ForegroundMonitorSequenceTest {
         assertEquals(false, selectedVisible)
         applyDecision(published, selectedVisible)
         assertEquals(
-            "已离开所选应用，睡眠检测已暂停",
+            "整机睡眠检测已暂停",
             ProtectionNoticeText.render(published.notice)
         )
     }
@@ -230,7 +230,7 @@ class ForegroundMonitorSequenceTest {
                 notice
             )
             assertEquals(
-                "暂时无法确认所选应用状态；正在重试",
+                "暂时无法确认设备状态；正在重试",
                 ProtectionNoticeText.render(notice!!)
             )
         }
