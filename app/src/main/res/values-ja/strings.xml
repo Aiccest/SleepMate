@@ -30,11 +30,11 @@
     <string name="home_stopped">停止中</string>
     <string name="home_stop">保護を停止</string>
     <string name="home_permission_status">権限の状態</string>
-    <string name="home_notifications">保護通知の表示</string>
+    <string name="home_notifications">通知権限</string>
     <string name="home_notifications_available">表示可能</string>
     <string name="home_notifications_unavailable">表示不可</string>
     <string name="home_usage">使用状況へのアクセス</string>
-    <string name="home_overlay">他アプリ上に表示</string>
+    <string name="home_overlay">他アプリ上への表示権限</string>
     <string name="home_admin">デバイス管理者</string>
     <string name="home_granted">許可済み</string>
     <string name="home_not_granted">未許可</string>
