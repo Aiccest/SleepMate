@@ -171,7 +171,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var screenReceiverRegistered = false
     private var runtimeInitialized = false
 
-    @Volatile private var targetAppForeground: Boolean? = null
+    @Volatile private var screenSessionEligible: Boolean? = null
     private var lastStartAction: String = "尚未收到启动请求"
     private var lastStartId: Int = 0
     private var sensorRegistered = false
@@ -207,9 +207,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             Log.e(TAG, "Whole-device screen-state reconciliation failed", error)
             setTargetAppForeground(false)
         },
-        targetAppForeground = { targetAppForeground },
+        screenSessionEligible = { screenSessionEligible },
         onHeartbeat = {
-            SleepMateLog.add(this, "整机监测调度心跳；屏幕亮起=$screenInteractive；会话可检测=$targetAppForeground")
+            SleepMateLog.add(this, "整机监测调度心跳；屏幕亮起=$screenInteractive；会话可检测=$screenSessionEligible")
         },
         onStarted = {
             SleepMateLog.add(this, "整机监测调度已启动；屏幕亮起=$screenInteractive")
@@ -234,7 +234,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     resetScreenOnDurationTracking()
                     // Screen-off ends the current whole-device session. Invalidate eligibility
                     // so no work from the previous screen-on session can continue.
-                    targetAppForeground = null
+                    screenSessionEligible = null
                     stopForegroundMonitor()
                     // A confirmed-sleep execution is already committed. Screen-off
                     // pauses monitoring, but must not cancel its HOME/lock sequence.
@@ -412,7 +412,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 resetScreenOnDurationTracking()
             }
             // A new formal start begins a fresh screen-session eligibility cycle.
-            targetAppForeground = null
+            screenSessionEligible = null
         }
         val deliveredStartRequestId = intent
             ?.getLongExtra(EXTRA_START_REQUEST_ID, -1L)
@@ -568,9 +568,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private fun setTargetAppForeground(active: Boolean) {
-        val previous = targetAppForeground
+        val previous = screenSessionEligible
         if (previous == active) return
-        targetAppForeground = active
+        screenSessionEligible = active
         SleepMateLog.add(
             this,
             if (active) "屏幕会话进入可检测状态；恢复整机睡眠检测"
@@ -594,7 +594,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
      * recovery. The caller has established whole-device eligibility.
      */
     private fun scheduleDetectionAfterScreenOn() {
-        if (!screenInteractive || targetAppForeground != true || protectionJob?.isActive == true) return
+        if (!screenInteractive || screenSessionEligible != true || protectionJob?.isActive == true) return
         if (lastActivityAt == 0L) lastActivityAt = SystemClock.elapsedRealtime()
         stillSince = 0L
         triggered.set(false)
@@ -715,7 +715,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         if (sensorRegistered) {
             unregisterMotionSensor("锁屏状态", "等待用户解锁")
         }
-        targetAppForeground = false
+        screenSessionEligible = false
         if (hadDetectionWork) {
             SleepMateLog.add(this, "锁屏仍处于显示状态；检测已停止，等待用户解锁")
         }
@@ -727,7 +727,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             return
         }
         // Ignore late callbacks after the accelerometer has been unregistered.
-        if (!sensorRegistered || !screenInteractive || targetAppForeground != true || triggered.get() ||
+        if (!sensorRegistered || !screenInteractive || screenSessionEligible != true || triggered.get() ||
             event?.sensor?.type != Sensor.TYPE_ACCELEROMETER || !motionSensorAccuracyReliable
         ) return
         // SensorEvent.timestamp uses the elapsed-realtime time base. Ignore samples
@@ -976,8 +976,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 if (!triggered.get()) unregisterMotionSensor("摄像头检测结束", "根据检测结果安排下一轮")
             }
 
-            if (!isActive || !screenInteractive || targetAppForeground == null ||
-                targetAppForeground != true || isKeyguardLockedSafely() || triggered.get()
+            if (!isActive || !screenInteractive || screenSessionEligible == null ||
+                screenSessionEligible != true || isKeyguardLockedSafely() || triggered.get()
             ) {
                 return@launch
             }
@@ -1611,7 +1611,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 windowId == cameraWindowId &&
                     cameraWindowAcceptingFrames &&
                     screenInteractive &&
-                    (experimentOnly || targetAppForeground == true) &&
+                    (experimentOnly || screenSessionEligible == true) &&
                     (!experimentOnly || (isExperimentCameraOwnerActive(cameraLifecycleOwner) && canRunExperimentCamera(this))) &&
                     !isKeyguardLockedSafely() &&
                     !triggered.get()
@@ -2220,7 +2220,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         (!experimentOnly && !shouldAdmitForegroundCameraFrame(
                             screenInteractive = screenInteractive,
                             deviceInteractive = deviceInteractive,
-                            targetAppForeground = targetAppForeground == true,
+                            screenSessionEligible = screenSessionEligible == true,
                             keyguardLocked = keyguardLocked
                         )) || (experimentOnly && keyguardLocked) -> "target_not_foreground"
                         // Keep single-flight sampling: do not queue stale camera frames behind an unfinished inference.
@@ -2634,7 +2634,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                 return@synchronized
                             }
                             if ((!experimentOnly &&
-                                    (!screenInteractive || targetAppForeground == null || targetAppForeground != true)) ||
+                                    (!screenInteractive || screenSessionEligible == null || screenSessionEligible != true)) ||
                                 (experimentOnly && !canRunExperimentCamera(this@ProtectionService)) ||
                                 triggered.get() || awakeConfirmedInWindow || sleepCandidateInWindow
                             ) return@synchronized
@@ -2934,17 +2934,17 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         SleepMateLog.addVerbose(
             this,
             "detection scheduled delayMs=${delayMs.coerceAtLeast(0L)} requireIdle=$requireIdle " +
-                "foreground=$targetAppForeground screenOn=$screenInteractive"
+                "foreground=$screenSessionEligible screenOn=$screenInteractive"
         )
         detectionJob?.cancel()
-        if (!screenInteractive || targetAppForeground != true || triggered.get()) return
+        if (!screenInteractive || screenSessionEligible != true || triggered.get()) return
         if (isKeyguardLockedSafely()) {
             stopDetectionWhileKeyguardLocked()
             return
         }
         detectionJob = scope.launch {
             delay(delayMs.coerceAtLeast(0L))
-            if (!screenInteractive || targetAppForeground != true || triggered.get()) return@launch
+            if (!screenInteractive || screenSessionEligible != true || triggered.get()) return@launch
             if (isKeyguardLockedSafely()) {
                 stopDetectionWhileKeyguardLocked()
                 return@launch
@@ -3047,7 +3047,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     /** Shows a non-camera confirmation overlay after the normal idle + stillness gates. */
     private fun showSleepPrompt() {
-        if (!screenInteractive || targetAppForeground != true || triggered.get()) return
+        if (!screenInteractive || screenSessionEligible != true || triggered.get()) return
         if (isKeyguardLockedSafely()) {
             stopDetectionWhileKeyguardLocked()
             return
@@ -3199,7 +3199,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
         awake.setOnClickListener {
             awakeCheckOverlayController?.dismiss()
-            if (!isProtectionDesired(this) || !screenInteractive || targetAppForeground != true || isKeyguardLockedSafely()) return@setOnClickListener
+            if (!isProtectionDesired(this) || !screenInteractive || screenSessionEligible != true || isKeyguardLockedSafely()) return@setOnClickListener
             triggered.set(false); lastActivityAt = SystemClock.elapsedRealtime(); stillSince = 0L
             unregisterMotionSensor("用户确认仍然清醒", "按设定间隔重新等待")
             val interval = DetectionIntervalPreferences.getIntervalMs(this)
@@ -3295,7 +3295,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // cancellation, and failures that never reach the lock attempt.
 
             scope.launch(Dispatchers.Main.immediate) {
-                if (!triggered.get() && screenInteractive && targetAppForeground == true &&
+                if (!triggered.get() && screenInteractive && screenSessionEligible == true &&
                     isProtectionDesired(this@ProtectionService)
                 ) {
                     val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
@@ -3458,7 +3458,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val serviceRunning = running.value
         SleepMateLog.addCritical(
             this,
-            "SleepMate最近任务被划掉；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；startAction=$lastStartAction；startId=$lastStartId；期望保持开启=$protectionDesired；服务运行中=$serviceRunning；监测循环活动=${foregroundMonitor.isActive}；屏幕亮起=$screenInteractive；目标应用前台=$targetAppForeground；最近识别=$lastForegroundPackage；rootAction=${rootIntent?.action}"
+            "SleepMate最近任务被划掉；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；startAction=$lastStartAction；startId=$lastStartId；期望保持开启=$protectionDesired；服务运行中=$serviceRunning；监测循环活动=${foregroundMonitor.isActive}；屏幕亮起=$screenInteractive；屏幕会话可检测=$screenSessionEligible；rootAction=${rootIntent?.action}"
         )
         if (protectionDesired && serviceRunning && screenInteractive) {
             reconcileForegroundMonitor("最近任务移除")
@@ -3962,9 +3962,9 @@ internal fun shouldExecuteDeviceAdminLock(
 internal fun shouldAdmitForegroundCameraFrame(
     screenInteractive: Boolean,
     deviceInteractive: Boolean,
-    targetAppForeground: Boolean,
+    screenSessionEligible: Boolean,
     keyguardLocked: Boolean
-): Boolean = screenInteractive && deviceInteractive && targetAppForeground && !keyguardLocked
+): Boolean = screenInteractive && deviceInteractive && screenSessionEligible && !keyguardLocked
 
 internal fun shouldShutdownCameraExecutor(
     inFlightDetectorTasks: Int,
