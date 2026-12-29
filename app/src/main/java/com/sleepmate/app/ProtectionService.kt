@@ -2386,7 +2386,17 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
             }
             if (!lockRequested) {
-                if (currentJob?.isActive != true || lifecycleRequests.isStopPending()) {
+                val reentryGateArmed = lifecycleRequests.withLock {
+                    if (currentJob?.isActive != true || lifecycleRequests.isStopPending()) {
+                        false
+                    } else {
+                        triggered.set(false)
+                        postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this))
+                        updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
+                        true
+                    }
+                }
+                if (!reentryGateArmed) {
                     SleepMateLog.addStructured(
                         this,
                         eventId = DiagnosticEventIds.DEVICE_LOCK_CANCELLED_BEFORE_REQUEST,
@@ -2396,9 +2406,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     )
                     return
                 }
-                triggered.set(false)
-                postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this))
-                updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
                 SleepMateLog.addStructured(
                     this,
                     eventId = DiagnosticEventIds.DEVICE_LOCK_NOT_REQUESTED,
@@ -2411,10 +2418,17 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.DEVICE_LOCK_REQUESTED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("lock_now_invoked" to true))
             triggered.set(false)
         } catch (e: Exception) {
-            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.DEVICE_LOCK_FAILED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("exception_class" to e.javaClass.simpleName, "exception_message" to (e.message ?: ""), "reentry_gate_armed" to true))
-            triggered.set(false)
-            postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this))
-            updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
+            val reentryGateArmed = lifecycleRequests.withLock {
+                if (currentJob?.isActive != true || lifecycleRequests.isStopPending()) {
+                    false
+                } else {
+                    triggered.set(false)
+                    postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this))
+                    updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
+                    true
+                }
+            }
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.DEVICE_LOCK_FAILED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("exception_class" to e.javaClass.simpleName, "exception_message" to (e.message ?: ""), "reentry_gate_armed" to reentryGateArmed))
         }
     }
 
