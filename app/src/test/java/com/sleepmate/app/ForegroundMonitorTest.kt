@@ -51,6 +51,48 @@ class ForegroundMonitorTest {
         }
     }
 
+
+    @Test
+    fun eventDrivenMonitorWaitsForExplicitRefreshAfterSuccessfulPoll() = runBlocking {
+        val pollStarted = CompletableDeferred<Unit>()
+        var pollCount = 0
+
+        val monitor = ForegroundMonitor(
+            scope = this,
+            isScreenInteractive = { true },
+            currentRefreshGeneration = { 0L },
+            refresh = {
+                pollCount++
+                pollStarted.complete(Unit)
+            },
+            onUnexpectedFailure = { throw it },
+            targetAppForeground = { true },
+            onHeartbeat = {},
+            onStarted = {},
+            onNotStarted = {},
+            heartbeatIntervalMs = 10L,
+            activePollIntervalMs = 10L,
+            idlePollIntervalMs = 50L,
+            elapsedRealtime = { 0L },
+            eventDriven = true
+        )
+
+        try {
+            monitor.start()
+            withTimeout(1_000L) { pollStarted.await() }
+            kotlinx.coroutines.delay(120L)
+            assertTrue("successful event-driven monitor must not poll periodically", pollCount == 1)
+
+            monitor.refreshNow()
+            withTimeout(1_000L) {
+                while (pollCount < 2) kotlinx.coroutines.delay(1L)
+            }
+            assertTrue(pollCount == 2)
+        } finally {
+            monitor.stop()
+        }
+    }
+
     @Test
     fun refreshNowStartsMonitorWhenItIsNotRunning() = runBlocking {
         val firstPollStarted = CompletableDeferred<Unit>()
