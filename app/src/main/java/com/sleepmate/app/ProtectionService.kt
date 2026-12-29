@@ -209,6 +209,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     @Volatile private var lastProtectionNoticeText: String? = null
     // Distinguishes screen-on recovery from a brand-new protection startup.
     @Volatile private var screenOnForegroundRecoveryPending = false
+    // lockNow() returning is only a request; SCREEN_OFF confirms the device actually locked.
+    @Volatile private var pendingDeviceLockConfirmation = false
+    private var pendingDeviceLockConfirmationJob: Job? = null
 
     private var detectionJob: Job? = null
     private var protectionJob: Job? = null
@@ -295,12 +298,18 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
                 Intent.ACTION_SCREEN_OFF -> {
+                    val lockConfirmedByScreenOff = pendingDeviceLockConfirmation
+                    if (lockConfirmedByScreenOff) {
+                        pendingDeviceLockConfirmation = false
+                        pendingDeviceLockConfirmationJob?.cancel()
+                        pendingDeviceLockConfirmationJob = null
+                    }
                     SleepMateLog.addStructured(
                         this@ProtectionService,
                         eventId = DiagnosticEventIds.SCREEN_TURNED_OFF,
                         category = DiagnosticEventCategories.SCREEN_STATE,
                         message = "",
-                        arguments = mapOf("screen_interactive" to false)
+                        arguments = mapOf("screen_interactive" to false, "device_lock_confirmed_by_screen_off" to lockConfirmedByScreenOff)
                     )
                     foregroundRefreshGeneration.incrementAndGet()
                     screenInteractive = false
@@ -528,6 +537,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (intent?.action == ACTION_START) {
                 postSleepReentryGate.clear()
                 screenOnForegroundRecoveryPending = false
+                pendingDeviceLockConfirmation = false
+                pendingDeviceLockConfirmationJob?.cancel()
+                pendingDeviceLockConfirmationJob = null
             }
             // A new formal start must rebuild foreground state instead of reusing
             // an Activity cursor left by an earlier protection session.
@@ -4908,6 +4920,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     )
                 ).also { allowed ->
                     if (allowed) {
+                        pendingDeviceLockConfirmation = true
                         dpm.lockNow()
                     }
                 }
@@ -4935,9 +4948,29 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 )
                 return
             }
-            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.DEVICE_LOCK_REQUESTED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("lock_now_invoked" to true))
+            SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.DEVICE_LOCK_REQUESTED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("lock_now_invoked" to true, "screen_off_confirmation_pending" to true))
             triggered.set(false)
+            pendingDeviceLockConfirmationJob?.cancel()
+            pendingDeviceLockConfirmationJob = scope.launch {
+                delay(DEVICE_LOCK_SCREEN_OFF_CONFIRMATION_TIMEOUT_MS)
+                if (!pendingDeviceLockConfirmation) return@launch
+                pendingDeviceLockConfirmation = false
+                pendingDeviceLockConfirmationJob = null
+                if (!isProtectionDesired(this@ProtectionService) || lifecycleRequests.isStopPending()) return@launch
+                postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this@ProtectionService))
+                updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
+                SleepMateLog.addStructured(
+                    this@ProtectionService,
+                    eventId = DiagnosticEventIds.DEVICE_LOCK_REQUESTED,
+                    category = DiagnosticEventCategories.PROTECTION_EXECUTION,
+                    message = "",
+                    arguments = mapOf("lock_now_invoked" to true, "screen_off_confirmed" to false, "reentry_gate_armed" to true)
+                )
+            }
         } catch (e: Exception) {
+            pendingDeviceLockConfirmation = false
+            pendingDeviceLockConfirmationJob?.cancel()
+            pendingDeviceLockConfirmationJob = null
             SleepMateLog.addStructured(this, eventId = DiagnosticEventIds.DEVICE_LOCK_FAILED, category = DiagnosticEventCategories.PROTECTION_EXECUTION, message = "", arguments = mapOf("exception_class" to e.javaClass.simpleName, "exception_message" to (e.message ?: ""), "reentry_gate_armed" to true))
             triggered.set(false)
             postSleepReentryGate.arm(MediaAppPreferences.getSelectedPackages(this))
@@ -5418,6 +5451,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val USAGE_EVENTS_QUERY_RETURN_MARGIN_MS = 100L
         private const val USAGE_EVENT_LOG_SAMPLE_LIMIT = 10
         private const val HOME_CONFIRMATION_TIMEOUT_MS = 1_500L
+        private const val DEVICE_LOCK_SCREEN_OFF_CONFIRMATION_TIMEOUT_MS = 3_000L
         private const val USAGE_EVENTS_STUCK_RECOVERY_MS = 30_000L
         private const val NOTIFICATION_ID = 1001
 
