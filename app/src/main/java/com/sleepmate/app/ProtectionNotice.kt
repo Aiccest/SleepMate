@@ -32,7 +32,7 @@ internal object ProtectionNoticeText {
         ProtectionNotice.ForegroundStateRecovering -> "正在恢复整机保护状态；确认前暂不启动检测"
         is ProtectionNotice.ForegroundStateUnknown -> when (notice.reason) {
             ProtectionNotice.ForegroundUnknownReason.CHECK_USAGE_ACCESS ->
-                "暂时无法确认设备监测状态；请检查系统权限"
+                "暂时无法确认整机监测状态；请检查系统权限"
             ProtectionNotice.ForegroundUnknownReason.RETRYING ->
                 "暂时无法确认设备状态；正在重试"
             ProtectionNotice.ForegroundUnknownReason.WAITING_FOR_UNLOCK ->
@@ -41,7 +41,7 @@ internal object ProtectionNoticeText {
                 "正在恢复整机保护状态；确认前暂不启动检测"
         }
         ProtectionNotice.TargetAppLeft -> "整机睡眠检测已暂停"
-        ProtectionNotice.AwaitingForegroundReentry -> "睡眠处理后检测已暂停；等待设备活动恢复"
+        ProtectionNotice.AwaitingForegroundReentry -> "本轮睡眠处理后已暂停；屏幕熄灭并再次点亮后恢复"
         is ProtectionNotice.TargetAppEntered -> "本次亮屏已开始计时；${notice.intervalMinutes}分钟后启动静止检测"
         ProtectionNotice.PhoneStill -> "手机已静止，等待连续静止约8秒"
         is ProtectionNotice.PhoneActive -> "检测到手机活动；传感器已停止，${notice.intervalMinutes}分钟后重新检测"
