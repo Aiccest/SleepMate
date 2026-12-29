@@ -17,7 +17,6 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
 import android.os.IBinder
-import android.app.AppOpsManager
 import android.os.Process
 import android.media.AudioManager
 import android.os.PowerManager
@@ -205,7 +204,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         onUnexpectedFailure = { error ->
             SleepMateLog.add(this, "整机屏幕状态协调异常；稍后重试：${error.javaClass.simpleName}: ${error.message}")
             Log.e(TAG, "Whole-device screen-state reconciliation failed", error)
-            setTargetAppForeground(false)
+            setScreenSessionEligible(false)
         },
         screenSessionEligible = { screenSessionEligible },
         onHeartbeat = {
@@ -215,7 +214,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             SleepMateLog.add(this, "整机监测调度已启动；屏幕亮起=$screenInteractive")
         },
         onNotStarted = {
-            SleepMateLog.add(this, "未启动前台监测循环：屏幕处于关闭状态")
+            SleepMateLog.add(this, "未启动整机监测调度：屏幕处于关闭状态")
         },
         heartbeatIntervalMs = MONITOR_HEARTBEAT_LOG_INTERVAL_MS,
         activePollIntervalMs = ACTIVE_FOREGROUND_POLL_MS,
@@ -550,24 +549,24 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private fun stopForegroundMonitor() {
-        if (foregroundMonitor.hasJob) SleepMateLog.add(this, "前台应用监测循环已请求停止/暂停")
+        if (foregroundMonitor.hasJob) SleepMateLog.add(this, "整机监测调度已请求停止/暂停")
         foregroundMonitor.stop()
     }
 
     private suspend fun refreshScreenSessionEligibility(): Boolean {
         if (!screenInteractive) {
-            setTargetAppForeground(false)
+            setScreenSessionEligible(false)
             return false
         }
         if (isKeyguardLockedSafely()) {
             stopDetectionWhileKeyguardLocked()
             return false
         }
-        setTargetAppForeground(true)
+        setScreenSessionEligible(true)
         return true
     }
 
-    private fun setTargetAppForeground(active: Boolean) {
+    private fun setScreenSessionEligible(active: Boolean) {
         val previous = screenSessionEligible
         if (previous == active) return
         screenSessionEligible = active
@@ -3288,7 +3287,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // Publish the job before it can run so a foreground-state callback cannot
         // clear the trigger in the small launch/assignment race. Reconcile only
         // after completion: the selected app may return while this job is still
-        // active, in which case setTargetAppForeground() deliberately defers restart.
+        // active, in which case setScreenSessionEligible() deliberately defers restart.
         protectionJob = job
         job.invokeOnCompletion {
             // Release focus on every terminal path, including early returns,
