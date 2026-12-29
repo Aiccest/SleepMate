@@ -33,9 +33,9 @@
     <string name="home_notifications">Benachrichtigungsberechtigung</string>
     <string name="home_notifications_available">Verfügbar</string>
     <string name="home_notifications_unavailable">Nicht verfügbar</string>
-    <string name="home_usage">Zugriff auf Nutzungsdaten</string>
+    <string name="home_usage">Berechtigung für Nutzungsdatenzugriff</string>
     <string name="home_overlay">Berechtigung für Overlays</string>
-    <string name="home_admin">Geräteadministrator</string>
+    <string name="home_admin">Geräteadministratorberechtigung</string>
     <string name="home_granted">Erlaubt</string>
     <string name="home_not_granted">Nicht erlaubt</string>
     <string name="home_refresh">Berechtigungsstatus aktualisieren</string>
