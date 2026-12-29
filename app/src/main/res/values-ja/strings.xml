@@ -137,7 +137,7 @@
     <string name="home_interval_description_no_camera">この間隔は初回の待機と通常の再確認に使用されます。約8秒間連続して静止すると睡眠確認画面を表示し、最大10秒間応答を待ちます。</string>
     <string name="home_interval_running_warning">保護の実行中は間隔を変更できません。変更するには保護を停止してください。</string>
     <string name="home_admin_permission_help">デバイス管理者権限は、睡眠保護の一環として画面をロックするために使用します。無効でも監視は可能です。保護が作動した際はメディア再生の一時停止とホーム画面への移動を試みますが、自動で画面をロックすることはできません。</string>
-    <string name="home_overlay_permission_help">オーバーレイ権限は睡眠確認画面の表示に使用します。睡眠保護の開始には必要ありません。保護の実行中に権限が取り消されると確認画面を表示できず、設定した間隔で検出を再試行します。</string>
+    <string name="home_overlay_permission_help">オーバーレイ権限は睡眠確認画面の表示に必要です。未許可の場合、睡眠保護を有効にできません。</string>
     <string name="app_icon_content_description">%1$sのアイコン</string>
     <string name="unknown_error">不明なエラー</string>
     <string name="overlay_title">まだ起きていますか？</string>
