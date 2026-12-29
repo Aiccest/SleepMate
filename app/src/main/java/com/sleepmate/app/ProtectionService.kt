@@ -19,7 +19,6 @@ import android.os.Build
 import android.os.IBinder
 import android.app.AppOpsManager
 import android.app.usage.UsageEvents
-import android.app.usage.UsageStatsManager
 import android.os.Process
 import android.media.AudioManager
 import android.os.PowerManager
@@ -129,11 +128,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val targetIndex: Int?, val diagnosticItems: List<Pair<String, String>>, val frameBitmap: Bitmap
     )
     private data class CameraWindowResult(val analysisWindowValid: Boolean, val awakeConfirmed: Boolean, val sleepCandidate: Boolean)
-    private data class HomeForegroundSnapshot(
-        val querySucceeded: Boolean,
-        val latestResumedPackage: String?,
-        val latestResumedAtWallClockMs: Long
-    )
     private data class CameraFrameAdmission(
         val dropReason: String?, val detector: SharedMlKitDetectionCore?, val frameEntryCount: Int,
         val detectorLease: DetectorSessionPool.Lease<SharedMlKitDetectionCore>? = null,
@@ -211,7 +205,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private val screenOnSessionTracker = ScreenOnSessionTracker { SystemClock.elapsedRealtime() }
     private var screenOnDurationJob: Job? = null
     private val triggered = AtomicBoolean(false)
-    private val postSleepReentryGate = PostSleepForegroundReentryGate()
 
     @Volatile private var screenInteractive = true
     @Volatile private var lastProtectionNoticeText: String? = null
@@ -225,7 +218,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     // Invalidates results whose UsageEvents read overlapped a screen-off or target change.
     private val foregroundRefreshGeneration = AtomicLong(0L)
     private val usageEventsQueryExecutor = ProcessUsageEventsQueryExecutor.instance
-    private val usageEventsSnapshotReader = UsageEventsSnapshotReader(usageEventsQueryExecutor)
     // Owns only the polling coroutine; UsageEvents reconstruction and protection
     // state transitions remain in this Service until they can be extracted intact.
     private val foregroundMonitor = ForegroundMonitor(
@@ -282,9 +274,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     screenInteractive = false
                     lastActivityAt = 0L
                     resetScreenOnDurationTracking()
-                    // A new screen-on session must be eligible after the next unlock,
-                    // including after HOME-only sleep handling.
-                    postSleepReentryGate.clear()
                     // Screen-off ends the current whole-device session. Invalidate eligibility
                     // so no work from the previous screen-on session can continue.
                     targetAppForeground = null
@@ -478,7 +467,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val isServiceRecreation = intent == null || intent.action == ACTION_RECOVER
         if (isServiceRecreation || intent?.action == ACTION_START) {
             if (intent?.action == ACTION_START) {
-                postSleepReentryGate.clear()
                 lastActivityAt = 0L
                 resetScreenOnDurationTracking()
             }
@@ -763,24 +751,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // teardown is needed, but the recovery notice must not remain visible:
         // the selected app is now known to be outside the foreground.
         if (previous == null && !active) {
-            updateNotification(
-                if (postSleepReentryGate.isArmed) {
-                    ProtectionNotice.AwaitingForegroundReentry
-                } else {
-                    ProtectionNotice.TargetAppLeft
-                }
-            )
+            updateNotification(ProtectionNotice.TargetAppLeft)
             return
         }
         SleepMateLog.add(this, if (active) "屏幕会话进入可监测状态；恢复整机睡眠检测" else "屏幕会话离开可监测状态；暂停整机睡眠检测")
         if (active) {
-            if (postSleepReentryGate.isArmed) {
-                updateNotification(ProtectionNotice.AwaitingForegroundReentry)
-                SleepMateLog.add(this, "睡眠处理后检测保持暂停；等待屏幕熄灭并再次点亮")
-                return
-            }
-            // A foreground transition after sleep has been confirmed must
-            // not erase that commitment or restart detection during HOME/lock.
+            // Do not restart detection while the one-shot protection sequence is active.
             if (protectionJob?.isActive == true) {
                 SleepMateLog.add(this, "屏幕重新进入可监测状态；睡眠处理流程仍在运行，不重置本轮状态")
                 return
@@ -796,13 +772,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (protectionJob?.isCompleted != false) {
                 triggered.set(false)
             }
-            updateNotification(
-                if (postSleepReentryGate.isArmed) {
-                    ProtectionNotice.AwaitingForegroundReentry
-                } else {
-                    ProtectionNotice.TargetAppLeft
-                }
-            )
+            updateNotification(ProtectionNotice.TargetAppLeft)
         }
     }
 
@@ -3512,8 +3482,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // cancellation, and failures that never reach the lock attempt.
 
             scope.launch(Dispatchers.Main.immediate) {
-                if (!postSleepReentryGate.isArmed &&
-                    !triggered.get() && screenInteractive && targetAppForeground == true &&
+                if (!triggered.get() && screenInteractive && targetAppForeground == true &&
                     isProtectionDesired(this@ProtectionService)
                 ) {
                     val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
@@ -3535,8 +3504,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         SleepMateLog.record(this, "sleep confirmed reason=$reason")
         if (!launchProtectionExecution()) {
-            // A previous execution can still be in its final completion window
-            // after releasing the trigger (for example, HOME-only handling).
             // Do not leave a newly acquired trigger latched without a new job.
             triggered.compareAndSet(true, false)
             SleepMateLog.add(this, "保护任务仍在结束；忽略本次重复睡眠确认 reason=$reason")
@@ -3577,96 +3544,38 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // Cancellation during this wait must end the protection sequence.
         delay(MEDIA_PAUSE_SETTLE_MS)
         val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
-        Log.i(TAG, "返回桌面诊断：已确认睡眠；当前前台=$lastForegroundPackage；目标应用在前台=$targetAppForeground")
-        SleepMateLog.add(this, "确认睡眠；当前前台=$lastForegroundPackage；目标应用前台=$targetAppForeground")
-
+        val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         val homeIntent = Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_HOME)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-        val homeHandler = homeIntent.resolveActivity(packageManager)
-        Log.i(TAG, "返回桌面诊断：解析到的默认桌面=$homeHandler")
-        SleepMateLog.add(this, "解析到的默认桌面=$homeHandler")
 
-        var returnedToLauncher = false
+        // Returning to HOME is best-effort. Do not query UsageEvents or wait for
+        // launcher confirmation; proceed directly to the single lock attempt.
         try {
-            if (homeHandler == null) {
-                throw android.content.ActivityNotFoundException("No HOME activity resolved")
-            }
-            // HOME is best-effort only. Failure to switch apps must never prevent
-            // an authorized device-admin lock after sleep has been confirmed.
-            homeIntent.component = homeHandler
-            val homeRequestAt = System.currentTimeMillis()
-            var homeRequestElapsedAt = 0L
-            val homeRequestAllowed = lifecycleRequests.withLock {
-                shouldContinueProtectionExecution(
-                    protectionJobActive = currentJob?.isActive == true,
-                    stopPending = lifecycleRequests.isStopPending()
-                ).also { allowed ->
-                    if (allowed) {
+            val homeHandler = homeIntent.resolveActivity(packageManager)
+            if (homeHandler != null) {
+                homeIntent.component = homeHandler
+                lifecycleRequests.withLock {
+                    if (shouldContinueProtectionExecution(
+                            protectionJobActive = currentJob?.isActive == true,
+                            stopPending = lifecycleRequests.isStopPending()
+                        )
+                    ) {
                         startActivity(homeIntent)
-                        homeRequestElapsedAt = SystemClock.elapsedRealtime()
+                        SleepMateLog.add(this, "已发起返回桌面请求；不等待或确认桌面状态")
                     }
                 }
-            }
-            if (!homeRequestAllowed) {
-                SleepMateLog.add(this, "HOME请求前检测到用户停止保护或执行任务已取消；结束本轮流程")
-                return
-            }
-            Log.i(TAG, "返回桌面诊断：已调用默认桌面跳转且未发生异常")
-            SleepMateLog.add(this, "已向默认桌面发送明确组件跳转请求；等待确认前台切换")
-
-            var attemptedConfirmationQuery = false
-            for (checkAtMs in listOf(500L, 1_000L)) {
-                val elapsedSinceHomeRequestMs =
-                    SystemClock.elapsedRealtime() - homeRequestElapsedAt
-                if (attemptedConfirmationQuery && elapsedSinceHomeRequestMs > checkAtMs) continue
-                if (elapsedSinceHomeRequestMs < checkAtMs) {
-                    delay(checkAtMs - elapsedSinceHomeRequestMs)
-                }
-                val remainingConfirmationMs =
-                    HOME_CONFIRMATION_TIMEOUT_MS -
-                        (SystemClock.elapsedRealtime() - homeRequestElapsedAt)
-                if (remainingConfirmationMs <= 0L) break
-
-                // The 1.5-second limit covers both mutex waiting and the UsageEvents
-                // read. A slow first check must not extend the HOME/lock sequence.
-                val homeSnapshot = readHomeForegroundSnapshot(
-                    startTime = (homeRequestAt - USAGE_EVENT_OVERLAP_MS).coerceAtLeast(0L),
-                    timeoutMs = remainingConfirmationMs
-                )
-                attemptedConfirmationQuery = true
-                val elapsedAfterQueryMs =
-                    SystemClock.elapsedRealtime() - homeRequestElapsedAt
-                val usageQuerySucceeded = homeSnapshot.querySucceeded
-                val freshLauncherEvent = homeSnapshot.latestResumedAtWallClockMs > homeRequestAt
-                val latestResumedPackage = homeSnapshot.latestResumedPackage
-                returnedToLauncher = isHomeLauncherConfirmed(
-                    usageQuerySucceeded = usageQuerySucceeded,
-                    freshResumedEvent = freshLauncherEvent,
-                    latestResumedPackage = latestResumedPackage,
-                    homePackage = homeHandler.packageName
-                )
-                val message = "发出HOME请求后${elapsedAfterQueryMs}毫秒（计划检查点=${checkAtMs}毫秒）：识别的可见应用=$lastForegroundPackage；最新恢复页面=${latestResumedPackage ?: "无"}；默认桌面=${homeHandler.packageName}；UsageStats查询成功=$usageQuerySucceeded；HOME请求后新恢复事件=$freshLauncherEvent；已回桌面=$returnedToLauncher；屏幕亮起=$screenInteractive"
-                Log.i(TAG, "返回桌面诊断：$message")
-                SleepMateLog.add(this, message)
-                if (returnedToLauncher) break
+            } else {
+                SleepMateLog.add(this, "未解析到默认桌面；仍继续执行一次设备管理员锁屏")
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e(TAG, "返回桌面诊断：返回桌面尝试失败；仍将检查锁屏条件", e)
-            SleepMateLog.add(this, "返回桌面尝试失败：${e.javaClass.simpleName}: ${e.message}；继续检查锁屏条件")
-        }
-
-        if (!returnedToLauncher) {
-            SleepMateLog.add(this, "未确认返回桌面；仍按设计继续执行自动锁屏")
-        } else {
-            SleepMateLog.add(this, "已确认返回桌面")
+            Log.w(TAG, "返回桌面请求失败；继续尝试锁屏", e)
+            SleepMateLog.add(this, "返回桌面请求失败：${e.javaClass.simpleName}: ${e.message}；继续尝试锁屏")
         }
 
         try {
-            // Check the one permission required for locking at the moment we lock.
-            // User stop and job cancellation are serialized with this call.
             val lockRequested = lifecycleRequests.withLock {
                 shouldExecuteDeviceAdminLock(
                     protectionJobActive = currentJob?.isActive == true,
@@ -3675,9 +3584,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         ComponentName(this, SleepGuardAdminReceiver::class.java)
                     )
                 ).also { allowed ->
-                    if (allowed) {
-                        dpm.lockNow()
-                    }
+                    if (allowed) dpm.lockNow()
                 }
             }
             if (!lockRequested) {
@@ -3685,54 +3592,18 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     SleepMateLog.add(this, "最终锁屏前检测到用户停止保护或执行任务已取消；结束本轮流程")
                     return
                 }
-                triggered.set(false)
-                postSleepReentryGate.arm(setOf(packageName))
-                updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
-                SleepMateLog.add(this, "HOME-only睡眠处理：未能执行设备管理员锁屏；屏幕仍亮，门闩保持检测暂停，等待所选应用离开可见范围或从假1变为真1")
-                return
+                SleepMateLog.add(this, "设备管理员锁屏未执行（管理员未激活）；本轮保护流程结束，恢复正常间隔检测")
+            } else {
+                SleepMateLog.add(this, "设备管理员锁屏请求已调用")
             }
-            SleepMateLog.add(this, "设备管理员锁屏请求已调用")
-            triggered.set(false)
         } catch (e: Exception) {
-            Log.e(TAG, "返回桌面诊断：设备管理员锁屏失败", e)
-            SleepMateLog.add(this, "HOME-only睡眠处理：设备管理员锁屏调用失败：${e.javaClass.simpleName}: ${e.message}；保持检测暂停，等待所选应用离开可见范围或从假1变为真1")
+            Log.e(TAG, "设备管理员锁屏失败；本轮保护流程结束", e)
+            SleepMateLog.add(this, "设备管理员锁屏调用失败：${e.javaClass.simpleName}: ${e.message}；本轮保护流程结束，恢复正常间隔检测")
+        } finally {
+            // Exactly one protection attempt per confirmed-sleep event. If the
+            // display remains interactive, the completion handler schedules the
+            // ordinary configured detection interval again.
             triggered.set(false)
-            postSleepReentryGate.arm(setOf(packageName))
-            updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
-        }
-    }
-
-    private suspend fun readHomeForegroundSnapshot(
-        startTime: Long,
-        timeoutMs: Long
-    ): HomeForegroundSnapshot {
-        if (!hasUsageAccess()) {
-            return HomeForegroundSnapshot(false, null, 0L)
-        }
-        val outcome = withContext(Dispatchers.IO) {
-            val queryManager = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-            usageEventsSnapshotReader.read(
-                queryManager = queryManager,
-                startTime = startTime,
-                endTime = System.currentTimeMillis(),
-                timeoutMs = timeoutMs.coerceAtLeast(1L),
-                sampleLimit = USAGE_EVENT_LOG_SAMPLE_LIMIT,
-                onQuerySummary = { summary -> SleepMateLog.add(this@ProtectionService, summary) }
-            )
-        }
-        return when (outcome) {
-            is UsageEventsQueryExecutor.Outcome.Success<*> -> {
-                val snapshots = outcome.value as? List<UsageEventSnapshot>
-                val latestResumed = snapshots.orEmpty()
-                    .filter { isUsageActivityResumedEvent(it.eventType, Build.VERSION.SDK_INT) }
-                    .maxByOrNull { it.timestamp }
-                HomeForegroundSnapshot(
-                    querySucceeded = true,
-                    latestResumedPackage = latestResumed?.packageName,
-                    latestResumedAtWallClockMs = latestResumed?.timestamp ?: 0L
-                )
-            }
-            else -> HomeForegroundSnapshot(false, null, 0L)
         }
     }
 
@@ -4117,7 +3988,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val USAGE_EVENTS_QUERY_TIMEOUT_MS = 8_000L
         private const val USAGE_EVENTS_QUERY_RETURN_MARGIN_MS = 100L
         private const val USAGE_EVENT_LOG_SAMPLE_LIMIT = 10
-        private const val HOME_CONFIRMATION_TIMEOUT_MS = 1_500L
         private const val USAGE_EVENTS_STUCK_RECOVERY_MS = 30_000L
         private const val NOTIFICATION_ID = 1001
 
@@ -4310,8 +4180,6 @@ internal fun isCameraAnalysisDetached(
 
 internal fun tryAcquireSleepConfirmation(triggered: AtomicBoolean): Boolean =
     triggered.compareAndSet(false, true)
-internal fun isHomeLauncherConfirmed(
-    usageQuerySucceeded: Boolean,
     freshResumedEvent: Boolean,
     latestResumedPackage: String?,
     homePackage: String
