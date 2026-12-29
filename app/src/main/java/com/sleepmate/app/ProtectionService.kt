@@ -3544,7 +3544,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // Cancellation during this wait must end the protection sequence.
         delay(MEDIA_PAUSE_SETTLE_MS)
         val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
-        val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         val homeIntent = Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_HOME)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
