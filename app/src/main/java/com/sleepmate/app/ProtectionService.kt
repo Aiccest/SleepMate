@@ -3718,8 +3718,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             )
         }
         return when (outcome) {
-            is UsageEventsQueryExecutor.Outcome.Success -> {
-                val latestResumed = outcome.value.orEmpty()
+            is UsageEventsQueryExecutor.Outcome.Success<*> -> {
+                val snapshots = outcome.value as? List<UsageEventSnapshot>
+                val latestResumed = snapshots.orEmpty()
                     .filter { isUsageActivityResumedEvent(it.eventType, Build.VERSION.SDK_INT) }
                     .maxByOrNull { it.timestamp }
                 HomeForegroundSnapshot(
