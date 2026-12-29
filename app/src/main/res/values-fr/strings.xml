@@ -153,7 +153,7 @@
     <string name="home_interval_description_no_camera">Cet intervalle sert à l’attente initiale et aux vérifications régulières. Après environ 8 secondes d’immobilité continue, la confirmation de sommeil s’affiche et attend une réponse pendant 10 secondes maximum.</string>
     <string name="home_interval_running_warning">L’intervalle ne peut pas être modifié pendant l’exécution de la protection. Arrêtez la protection avant de le modifier.</string>
     <string name="home_admin_permission_help">L’autorisation d’administrateur de l’appareil permet de verrouiller l’écran dans le cadre de la protection du sommeil. La surveillance reste possible sans elle. Lorsque la protection se déclenche, SleepMate tente toujours de mettre la lecture multimédia en pause et de revenir à l’écran d’accueil, mais ne peut pas verrouiller automatiquement l’écran.</string>
-    <string name="home_overlay_permission_help">L’autorisation de superposition sert à afficher la confirmation de sommeil ; elle n’est pas nécessaire au démarrage de la protection. Si elle est révoquée pendant le fonctionnement, la confirmation ne peut plus s’afficher et la détection réessaie selon l’intervalle défini.</string>
+    <string name="home_overlay_permission_help">L’autorisation de superposition est nécessaire pour afficher la confirmation de sommeil. Sans elle, la protection du sommeil ne peut pas être activée.</string>
     <string name="app_icon_content_description">Icône de %1$s</string>
     <string name="recognition_experiment_protection_active">La protection normale est active. Le test de reconnaissance est temporairement indisponible.</string>
     <string name="recognition_experiment_camera_permission_title">Autorisation de la caméra requise</string>
