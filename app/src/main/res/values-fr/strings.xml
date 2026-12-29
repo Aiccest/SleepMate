@@ -54,7 +54,7 @@
     <string name="strategy_notification">Service de premier plan : affiche la notification du service de protection du sommeil.</string>
     <string name="strategy_usage">Accès aux données d’utilisation : vérifie si une application sélectionnée reste visible à l’écran, y compris en écran partagé ou dans une fenêtre flottante, afin de déterminer quand surveiller ou mettre en pause.</string>
     <string name="strategy_overlay_no_camera">Superposition : affiche « Êtes-vous toujours réveillé ? »</string>
-    <string name="strategy_admin">Administrateur de l’appareil : verrouille l’écran lorsque les conditions de protection sont réunies. Sans activation, le verrouillage automatique n’est pas disponible.</string>
+    <string name="strategy_admin">Autorisation d’administrateur de l’appareil : verrouille l’écran lorsque les conditions de protection sont réunies. Sans activation, le verrouillage automatique n’est pas disponible.</string>
     <string name="strategy_workflow">Fonctionnement</string>
     <string name="strategy_step1">1. Début : la surveillance fonctionne tant qu’au moins une application sélectionnée est visible, au premier plan, en écran partagé ou dans une fenêtre flottante. Elle est mise en pause lorsque toutes les applications sélectionnées sont masquées ou que l’écran s’éteint.</string>
     <string name="strategy_step2_no_camera">2. Immobilité : après l’intervalle, la confirmation apparaît après environ 8 secondes d’immobilité continue et attend 10 secondes maximum.</string>
