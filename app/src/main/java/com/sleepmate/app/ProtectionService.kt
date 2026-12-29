@@ -676,12 +676,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     // A screen-off broadcast alone is not enough: confirm both non-interactive
     // display state and a locked keyguard before treating lockNow() as successful.
-    private fun isDeviceLockConfirmedNow(): Boolean? = try {
-        val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return null
-        val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager ?: return null
-        !powerManager.isInteractive && keyguardManager.isKeyguardLocked
-    } catch (_: Exception) {
-        null
+    private fun isDeviceLockConfirmedNow(): Boolean? {
+        return try {
+            val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return null
+            val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager ?: return null
+            !powerManager.isInteractive && keyguardManager.isKeyguardLocked
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun startForegroundMonitor() {
