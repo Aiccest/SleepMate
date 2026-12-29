@@ -35,7 +35,7 @@
     <string name="home_notifications_unavailable">Unavailable</string>
     <string name="home_usage">Usage access permission</string>
     <string name="home_overlay">Overlay permission</string>
-    <string name="home_admin">Device admin permission</string>
+    <string name="home_admin">Device administrator permission</string>
     <string name="home_granted">Allowed</string>
     <string name="home_not_granted">Not allowed</string>
     <string name="home_refresh">Refresh permission status</string>
@@ -54,7 +54,7 @@
     <string name="strategy_notification">Foreground service: displays the sleep-protection service notification.</string>
     <string name="strategy_usage">Usage Access: checks whether a selected app remains visible on screen, including in split-screen or a floating window, to determine when to monitor or pause.</string>
     <string name="strategy_overlay_no_camera">Overlay: displays the “Are you still awake?” prompt.</string>
-    <string name="strategy_admin">Device administrator: locks the screen when protection conditions are met. Automatic locking is unavailable if disabled.</string>
+    <string name="strategy_admin">Device administrator permission: locks the screen when protection conditions are met. Automatic locking is unavailable if disabled.</string>
     <string name="strategy_workflow">How it works</string>
     <string name="strategy_step1">1. Start: monitoring runs while a selected app is in the foreground or visible in split-screen or a floating window. It pauses when all are hidden or the screen turns off.</string>
     <string name="strategy_step2_no_camera">2. Stillness: after the set interval, the prompt appears after about 8 seconds of continuous stillness and waits up to 10 seconds.</string>
