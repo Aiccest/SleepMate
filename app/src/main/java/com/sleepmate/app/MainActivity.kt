@@ -774,18 +774,15 @@ internal fun PageHeader(title: String, onBack: () -> Unit, showBrand: Boolean = 
                 title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 2,
                 softWrap = true
             )
         }
         TextButton(
             onClick = onBack,
-            modifier = Modifier.width(88.dp),
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
         ) {
             Text(
                 stringResource(R.string.back),
-                maxLines = 2,
                 softWrap = true,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
@@ -838,12 +835,10 @@ private fun HomeScreen(
             }
             TextButton(
                 onClick = onSettings,
-                modifier = Modifier.width(88.dp),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
             ) {
                 Text(
                     stringResource(R.string.home_settings),
-                    maxLines = 2,
                     softWrap = true,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
@@ -1003,7 +998,8 @@ private fun PermissionLine(
         .padding(vertical = 7.dp, horizontal = 2.dp)
     Row(
         rowModifier,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             label,
@@ -1013,7 +1009,6 @@ private fun PermissionLine(
         )
         Text(
             statusOverride ?: if (granted) stringResource(R.string.home_granted) else stringResource(R.string.home_not_granted),
-            modifier = Modifier.weight(1f),
             textAlign = androidx.compose.ui.text.style.TextAlign.End,
             color = if (granted) Color(0xFF16845B) else MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium
@@ -1400,7 +1395,6 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                     ) {
                         Text(
                             stringResource(R.string.log_copy_button),
-                            maxLines = 2,
                             softWrap = true,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
@@ -1412,7 +1406,6 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                     ) {
                         Text(
                             stringResource(R.string.log_clear_all),
-                            maxLines = 2,
                             softWrap = true,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
