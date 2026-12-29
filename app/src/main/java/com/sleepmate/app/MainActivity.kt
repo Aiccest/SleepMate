@@ -1300,7 +1300,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
                     ) {
-                        Text(stringResource(R.string.log_settings_button), maxLines = 2, softWrap = true)
+                        Text(stringResource(R.string.log_settings_button), softWrap = true)
                     }
                 }
                 Row(
@@ -1314,7 +1314,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                             modifier = Modifier.fillMaxWidth(),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
                         ) {
-                            Text(stringResource(selectedCategoryLabel), maxLines = 2, softWrap = true)
+                            Text(stringResource(selectedCategoryLabel), softWrap = true)
                         }
                         DropdownMenu(
                             expanded = categoryMenuExpanded,
@@ -1337,7 +1337,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                             modifier = Modifier.fillMaxWidth(),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
                         ) {
-                            Text(stringResource(selectedPeriodLabel), maxLines = 2, softWrap = true)
+                            Text(stringResource(selectedPeriodLabel), softWrap = true)
                         }
                         DropdownMenu(
                             expanded = periodMenuExpanded,
