@@ -1193,8 +1193,8 @@ private fun StrategyScreen(onBack: () -> Unit) {
             PageContentCard {
                 Text(stringResource(R.string.strategy_permissions), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(R.string.strategy_notification))
-                Text(stringResource(R.string.strategy_usage))
                 Text(stringResource(R.string.strategy_overlay_no_camera))
+                Text(stringResource(R.string.strategy_usage))
                 Text(stringResource(R.string.strategy_admin))
             }
             PageContentCard {
