@@ -33,10 +33,10 @@
     <string name="home_notifications">Permissão de notificações</string>
     <string name="home_notifications_available">Disponível</string>
     <string name="home_notifications_unavailable">Indisponível</string>
-    <string name="home_camera">Acesso à câmera</string>
-    <string name="home_usage">Acesso aos dados de uso</string>
+    <string name="home_camera">Permissão da câmera</string>
+    <string name="home_usage">Permissão de acesso aos dados de uso</string>
     <string name="home_overlay">Permissão de sobreposição</string>
-    <string name="home_admin">Administrador do dispositivo</string>
+    <string name="home_admin">Permissão de administrador do dispositivo</string>
     <string name="home_granted">Permitido</string>
     <string name="home_not_granted">Não permitido</string>
     <string name="home_refresh">Atualizar status das permissões</string>
