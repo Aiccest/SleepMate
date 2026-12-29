@@ -11,19 +11,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Owns the foreground polling coroutine without owning foreground-state policy.
- *
- * UsageEvents reads, replay/reduction, UNKNOWN handling, notification publication,
- * and detection transitions remain with the Service. This boundary deliberately
- * extracts scheduling only, so the first refactor does not alter those decisions.
+ * Owns screen-session reconciliation scheduling without owning detection policy.
  */
 internal class ForegroundMonitor(
     private val scope: CoroutineScope,
     private val isScreenInteractive: () -> Boolean,
-    private val currentRefreshGeneration: () -> Long,
     private val refresh: suspend () -> Unit,
     private val onUnexpectedFailure: (Exception) -> Unit,
-    private val targetAppForeground: () -> Boolean?,
+    private val screenSessionEligible: () -> Boolean?,
     private val onHeartbeat: () -> Unit,
     private val onStarted: () -> Unit,
     private val onNotStarted: () -> Unit,
@@ -54,18 +49,12 @@ internal class ForegroundMonitor(
         job = scope.launch {
             var lastRefreshFailed = false
             while (isActive) {
-                val refreshGeneration = currentRefreshGeneration()
                 try {
                     refresh()
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
-                    // A newer refresh may have superseded this poll while it was
-                    // waiting for the foreground mutex. Its failure is no longer
-                    // authoritative and must not publish an unknown state.
-                    if (!isScreenInteractive() || refreshGeneration != currentRefreshGeneration()) {
-                        continue
-                    }
+                    if (!isScreenInteractive()) continue
                     onUnexpectedFailure(error)
                     lastRefreshFailed = true
                 }
@@ -83,7 +72,7 @@ internal class ForegroundMonitor(
                 } else {
                     val retryIntervalMs = if (eventDriven) {
                         idlePollIntervalMs
-                    } else if (targetAppForeground() == true) {
+                    } else if (screenSessionEligible() == true) {
                         activePollIntervalMs
                     } else {
                         idlePollIntervalMs
@@ -107,7 +96,7 @@ internal class ForegroundMonitor(
 
     /**
      * Run a fresh poll now, or queue it behind the current poll if one is active.
-     * This preserves the single UsageEvents query path across screen unlock.
+     * This preserves one reconciliation loop across screen unlock.
      */
     fun refreshNow() {
         if (!isScreenInteractive()) {
