@@ -173,17 +173,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-    }
-
     override fun onResume() {
         super.onResume()
-        // Reconcile protection first so permission and package-list refresh work
-        // cannot postpone a missing foreground service's restart request.
+        // Reconcile protection first so permission-state refresh work cannot
+        // postpone a missing foreground service's restart request.
         restoreProtectionSafely("Activity恢复前台")
-        // Package/icon enumeration is needed on return from external settings,
-        // not during the initial permission snapshot or every protection start.
+        // Refresh the permission snapshot after returning from external settings.
         refreshPermissions()
     }
 
