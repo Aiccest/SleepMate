@@ -62,14 +62,8 @@ internal object ProtectionNotificationPublisher {
     ) {
         val publishStartedAt = SystemClock.elapsedRealtime()
         val manager = context.getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channelStartedAt = SystemClock.elapsedRealtime()
-            createChannel(context, channelId)
-            Log.i(
-                TAG,
-                "通知发布阶段=渠道创建完成；耗时=${SystemClock.elapsedRealtime() - channelStartedAt}ms"
-            )
-        }
+        // The service creates its channel once before foreground promotion.
+        // Recreating it for every status update is redundant.
         val buildStartedAt = SystemClock.elapsedRealtime()
         val notification = build(context, message, channelId)
         Log.i(
