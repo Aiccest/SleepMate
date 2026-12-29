@@ -54,7 +54,7 @@
     <string name="strategy_notification">フォアグラウンドサービス：睡眠保護サービスの通知を表示します。</string>
     <string name="strategy_usage">使用状況へのアクセス：選択したアプリが画面上に表示されているか（分割画面や小窓を含む）を確認し、監視の開始・一時停止を判断します。</string>
     <string name="strategy_overlay_no_camera">オーバーレイ：「まだ起きていますか？」と確認します。</string>
-    <string name="strategy_admin">デバイス管理者：保護条件を満たすと画面をロックします。無効の場合は自動ロックできません。</string>
+    <string name="strategy_admin">デバイス管理者権限：保護条件を満たすと画面をロックします。無効の場合は自動ロックできません。</string>
     <string name="strategy_workflow">動作の流れ</string>
     <string name="strategy_step1">1. 開始：選択アプリが前面または分割画面・小窓で表示中に監視します。すべて非表示または画面消灯で一時停止します。</string>
     <string name="strategy_step2_no_camera">2. 静止検知：設定間隔の後、約8秒間連続して静止すると確認画面を表示し、最大10秒待ちます。</string>
