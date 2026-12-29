@@ -782,7 +782,7 @@ internal fun PageHeader(title: String, onBack: () -> Unit, showBrand: Boolean = 
         }
         TextButton(
             onClick = onBack,
-                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
         ) {
             Text(
                 stringResource(R.string.back),
