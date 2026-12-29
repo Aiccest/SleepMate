@@ -89,6 +89,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     @Volatile private var screenInteractive = true
     @Volatile private var lastProtectionNoticeText: String? = null
+    // Distinguishes screen-on recovery from a brand-new protection startup.
+    @Volatile private var screenOnForegroundRecoveryPending = false
 
     private var detectionJob: Job? = null
     private var protectionJob: Job? = null
@@ -178,6 +180,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     SleepMateLog.add(this@ProtectionService, "屏幕关闭广播；暂停前台应用监测")
                     foregroundRefreshGeneration.incrementAndGet()
                     screenInteractive = false
+                    screenOnForegroundRecoveryPending = false
                     // Foreground state is no longer trustworthy while the screen is
                     // off: UsageEvents are not polled during this period. Invalidate
                     // the cached boolean so a failed screen-on query cannot restart
@@ -213,6 +216,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         // the cached targetAppForeground value here: screen-off has
                         // deliberately invalidated it to unknown, so doing so can overwrite
                         // the recovery result with a stale "left selected app" notice.
+                        screenOnForegroundRecoveryPending = true
                         updateNotification(ProtectionNotice.ForegroundStateRecovering)
                         startForegroundMonitor()
                     }
@@ -1223,11 +1227,24 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val previous = targetAppForeground
         if (previous == active) return
         targetAppForeground = active
-        // An initial UNKNOWN -> inactive snapshot does not prove that the user
-        // left the selected app: no foreground entry has been observed yet.
-        // Keep the startup/waiting notice. Only a confirmed true -> false
-        // transition may publish the "left selected app" notice.
-        if (previous == null && !active) return
+        // An initial UNKNOWN -> inactive snapshot is not proof that the user
+        // left the selected app. Preserve the startup notice in that case.
+        // After SCREEN_ON, however, a successful inactive snapshot must finish
+        // recovery instead of leaving the recovering notice stuck indefinitely.
+        if (previous == null && !active) {
+            if (screenOnForegroundRecoveryPending) {
+                screenOnForegroundRecoveryPending = false
+                updateNotification(
+                    if (postSleepReentryGate.isArmed) {
+                        ProtectionNotice.AwaitingForegroundReentry
+                    } else {
+                        ProtectionNotice.TargetAppLeft
+                    }
+                )
+            }
+            return
+        }
+        screenOnForegroundRecoveryPending = false
         SleepMateLog.addStructured(
             this,
             eventId = if (active) DiagnosticEventIds.SELECTED_APP_ENTERED_VISIBLE_RANGE else DiagnosticEventIds.ALL_SELECTED_APPS_LEFT_VISIBLE_RANGE,
