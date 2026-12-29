@@ -129,6 +129,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val targetIndex: Int?, val diagnosticItems: List<Pair<String, String>>, val frameBitmap: Bitmap
     )
     private data class CameraWindowResult(val analysisWindowValid: Boolean, val awakeConfirmed: Boolean, val sleepCandidate: Boolean)
+    private data class HomeForegroundSnapshot(
+        val querySucceeded: Boolean,
+        val latestResumedPackage: String?,
+        val latestResumedAtWallClockMs: Long
+    )
     private data class CameraFrameAdmission(
         val dropReason: String?, val detector: SharedMlKitDetectionCore?, val frameEntryCount: Int,
         val detectorLease: DetectorSessionPool.Lease<SharedMlKitDetectionCore>? = null,
@@ -3611,14 +3616,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
                 // The 1.5-second limit covers both mutex waiting and the UsageEvents
                 // read. A slow first check must not extend the HOME/lock sequence.
-                val usageQuerySucceeded = refreshForegroundState(
-                    queryTimeoutMs = remainingConfirmationMs
+                val homeSnapshot = readHomeForegroundSnapshot(
+                    startTime = (homeRequestAt - USAGE_EVENT_OVERLAP_MS).coerceAtLeast(0L),
+                    timeoutMs = remainingConfirmationMs
                 )
                 attemptedConfirmationQuery = true
                 val elapsedAfterQueryMs =
                     SystemClock.elapsedRealtime() - homeRequestElapsedAt
-                val freshLauncherEvent = lastForegroundEventTimestamp > homeRequestAt
-                val latestResumedPackage = latestResumedActivityKey?.substringBefore('\u0000')
+                val usageQuerySucceeded = homeSnapshot.querySucceeded
+                val freshLauncherEvent = homeSnapshot.latestResumedAtWallClockMs > homeRequestAt
+                val latestResumedPackage = homeSnapshot.latestResumedPackage
                 returnedToLauncher = isHomeLauncherConfirmed(
                     usageQuerySucceeded = usageQuerySucceeded,
                     freshResumedEvent = freshLauncherEvent,
@@ -3678,6 +3685,39 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             triggered.set(false)
             postSleepReentryGate.arm(setOf(packageName))
             updateNotification(ProtectionNotice.AwaitingForegroundReentry, forceRefresh = true)
+        }
+    }
+
+    private suspend fun readHomeForegroundSnapshot(
+        startTime: Long,
+        timeoutMs: Long
+    ): HomeForegroundSnapshot {
+        if (!hasUsageAccess()) {
+            return HomeForegroundSnapshot(false, null, 0L)
+        }
+        val outcome = withContext(Dispatchers.IO) {
+            val queryManager = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            usageEventsSnapshotReader.read(
+                queryManager = queryManager,
+                startTime = startTime,
+                endTime = System.currentTimeMillis(),
+                timeoutMs = timeoutMs.coerceAtLeast(1L),
+                sampleLimit = USAGE_EVENT_LOG_SAMPLE_LIMIT,
+                onQuerySummary = { summary -> SleepMateLog.add(this@ProtectionService, summary) }
+            )
+        }
+        return when (outcome) {
+            is UsageEventsQueryExecutor.Outcome.Success -> {
+                val latestResumed = outcome.value.orEmpty()
+                    .filter { isUsageActivityResumedEvent(it.eventType, Build.VERSION.SDK_INT) }
+                    .maxByOrNull { it.timestamp }
+                HomeForegroundSnapshot(
+                    querySucceeded = true,
+                    latestResumedPackage = latestResumed?.packageName,
+                    latestResumedAtWallClockMs = latestResumed?.timestamp ?: 0L
+                )
+            }
+            else -> HomeForegroundSnapshot(false, null, 0L)
         }
     }
 
