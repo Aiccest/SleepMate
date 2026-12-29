@@ -13,7 +13,7 @@ class ProtectionNoticeTextTest {
 
     @Test
     fun rendersIntervalMessagesFromTypedValues() {
-        assertEquals("本次亮屏已开始计时；5分钟后启动静止检测", ProtectionNoticeText.render(ProtectionNotice.TargetAppEntered(5)))
+        assertEquals("本次亮屏已开始计时；5分钟后启动静止检测", ProtectionNoticeText.render(ProtectionNotice.ScreenSessionStarted(5)))
         assertEquals("检测到手机活动；传感器已停止，10分钟后重新检测", ProtectionNoticeText.render(ProtectionNotice.PhoneActive(10)))
         assertEquals("已确认仍然清醒；3分钟后重新检测", ProtectionNoticeText.render(ProtectionNotice.AwakeConfirmed(3)))
     }
