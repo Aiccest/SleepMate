@@ -3813,7 +3813,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         running.value = false
         resetScreenOnDurationTracking()
-        // Every service job is a child of this scope; cancel them in one place.
+        // Clear the monitor's job reference and queued lifecycle refreshes before
+        // cancelling the service scope; scope cancellation remains the final
+        // owner-wide safety net for every other child job.
+        foregroundMonitor.stop()
         scope.cancel()
         dismissSleepPrompt()
         unregisterMotionSensor("保护服务销毁", "服务停止")
