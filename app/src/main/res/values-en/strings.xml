@@ -153,7 +153,7 @@
     <string name="home_interval_description_no_camera">This interval is used for the initial wait and regular rechecks. After about 8 seconds of continuous stillness, the sleep confirmation prompt appears and waits for up to 10 seconds.</string>
     <string name="home_interval_running_warning">The interval cannot be changed while protection is running. Stop protection before adjusting it.</string>
     <string name="home_admin_permission_help">Device administrator access lets SleepMate lock the screen as part of sleep protection. Monitoring can still run without it. When protection is triggered, SleepMate still tries to pause media and return to the Home screen, but it cannot lock the screen automatically.</string>
-    <string name="home_overlay_permission_help">Overlay permission is used to display the sleep confirmation prompt; it is not required to start sleep protection. If it is revoked while protection is running, the prompt cannot appear and detection retries at the configured interval.</string>
+    <string name="home_overlay_permission_help">Overlay permission is required to show the sleep confirmation prompt. Sleep protection cannot be enabled without it.</string>
     <string name="app_icon_content_description">%1$s icon</string>
     <string name="recognition_experiment_protection_active">The regular protection service is running. The test is temporarily unavailable.</string>
     <string name="recognition_experiment_camera_permission_title">Camera permission required</string>
