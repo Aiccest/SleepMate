@@ -6,7 +6,7 @@ package com.sleepmate.app
  */
 internal sealed class ProtectionNotice {
     data object WaitingForMonitoringConditions : ProtectionNotice()
-    data class TargetAppEntered(val intervalMinutes: Int) : ProtectionNotice()
+    data class ScreenSessionStarted(val intervalMinutes: Int) : ProtectionNotice()
     data object PhoneStill : ProtectionNotice()
     data class PhoneActive(val intervalMinutes: Int) : ProtectionNotice()
     data object OverlayPermissionRequired : ProtectionNotice()
@@ -24,7 +24,7 @@ internal sealed class ProtectionNotice {
 internal object ProtectionNoticeText {
     fun render(notice: ProtectionNotice): String = when (notice) {
         ProtectionNotice.WaitingForMonitoringConditions -> "睡眠保护已启动，正在等待监测条件"
-        is ProtectionNotice.TargetAppEntered -> "本次亮屏已开始计时；${notice.intervalMinutes}分钟后启动静止检测"
+        is ProtectionNotice.ScreenSessionStarted -> "本次亮屏已开始计时；${notice.intervalMinutes}分钟后启动静止检测"
         ProtectionNotice.PhoneStill -> "手机已静止，等待连续静止约8秒"
         is ProtectionNotice.PhoneActive -> "检测到手机活动；传感器已停止，${notice.intervalMinutes}分钟后重新检测"
         ProtectionNotice.OverlayPermissionRequired -> "需要允许显示在其他应用上层，才能显示睡眠确认提示"
