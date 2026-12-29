@@ -2934,7 +2934,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         SleepMateLog.addVerbose(
             this,
             "detection scheduled delayMs=${delayMs.coerceAtLeast(0L)} requireIdle=$requireIdle " +
-                "foreground=$screenSessionEligible screenOn=$screenInteractive"
+                "screenSessionEligible=$screenSessionEligible screenOn=$screenInteractive"
         )
         detectionJob?.cancel()
         if (!screenInteractive || screenSessionEligible != true || triggered.get()) return
@@ -3361,7 +3361,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             .addCategory(Intent.CATEGORY_HOME)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
 
-        // Returning to HOME is best-effort. Do not query UsageEvents or wait for
+        // Returning to HOME is best-effort. Do not wait for
         // launcher confirmation; proceed directly to the single lock attempt.
         try {
             val homeHandler = homeIntent.resolveActivity(packageManager)
