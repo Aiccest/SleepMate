@@ -194,7 +194,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var protectionJob: Job? = null
     private var awakeCheckOverlayController: AwakeCheckOverlayController? = null
     // Owns screen-session eligibility scheduling for whole-device protection.
-    private val foregroundMonitor = ForegroundMonitor(
+    private val screenSessionMonitor = ScreenSessionMonitor(
         scope = scope,
         isScreenInteractive = { screenInteractive },
         refresh = {
@@ -213,8 +213,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             SleepMateLog.add(this, "未启动整机监测调度：屏幕处于关闭状态")
         },
         retryIntervalMs = MONITOR_RETRY_INTERVAL_MS,
-        // Whole-device mode has no foreground-app transitions to poll. Service
-        // start, screen-on and unlock events explicitly request reconciliation.
     )
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -227,7 +225,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     // Screen-off ends the current whole-device session. Invalidate eligibility
                     // so no work from the previous screen-on session can continue.
                     screenSessionEligible = null
-                    stopForegroundMonitor()
+                    stopScreenSessionMonitor()
                     // A confirmed-sleep execution is already committed. Screen-off
                     // pauses monitoring, but must not cancel its HOME/lock sequence.
                     detectionJob?.cancel()
@@ -252,7 +250,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     // Its first refresh is asynchronous, so avoid duplicate scheduling.
                     if (running.value) {
                         // The monitor's first refresh is asynchronous. Do not publish
-                        startForegroundMonitor()
+                        startScreenSessionMonitor()
                     } else if (experimentLifecycleOwner != null) {
                         startExperimentCamera()
                     }
@@ -270,7 +268,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             sleepAlreadyTriggered = triggered.get()
                         ),
                         requestScreenStateRefresh = {
-                            foregroundMonitor.refreshNow()
+                            screenSessionMonitor.refreshNow()
                             SleepMateLog.add(
                                 this@ProtectionService,
                                 "用户解锁后请求立即协调整机屏幕状态"
@@ -488,15 +486,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             intent.action == ACTION_START ||
             intent.action == ACTION_RECOVER
         if (requiresImmediateScreenStateRefresh) {
-            reconcileForegroundMonitor("整机保护服务恢复")
+            reconcileScreenSessionMonitor("整机保护服务恢复")
         } else {
-            startForegroundMonitor()
+            startScreenSessionMonitor()
         }
         scope.launch(Dispatchers.IO) {
             recordServiceCreationDiagnostics()
             SleepMateLog.add(
                 this@ProtectionService,
-                "onStartCommand已完成前台提升；instance=${System.identityHashCode(this@ProtectionService)}；pid=${Process.myPid()}；startId=$startId；action=$lastStartAction；服务重建=$isServiceRecreation；onStartCommand到startForeground耗时=${foregroundPromotionElapsedMs}毫秒；服务实例创建后耗时=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；监测循环活动=${foregroundMonitor.isActive}"
+                "onStartCommand已完成前台提升；instance=${System.identityHashCode(this@ProtectionService)}；pid=${Process.myPid()}；startId=$startId；action=$lastStartAction；服务重建=$isServiceRecreation；onStartCommand到startForeground耗时=${foregroundPromotionElapsedMs}毫秒；服务实例创建后耗时=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；监测循环活动=${screenSessionMonitor.isActive}"
             )
         }
         return START_STICKY
@@ -510,22 +508,22 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         true
     }
 
-    private fun startForegroundMonitor() {
-        foregroundMonitor.start()
+    private fun startScreenSessionMonitor() {
+        screenSessionMonitor.start()
     }
 
     /**
      * Reconcile the foreground monitor independently from the Service's foreground
      * status. A promoted Service can outlive a cancelled monitor coroutine.
      */
-    private fun reconcileForegroundMonitor(reason: String, restartIfActive: Boolean = true) {
+    private fun reconcileScreenSessionMonitor(reason: String, restartIfActive: Boolean = true) {
         if (!running.value || !isProtectionDesired(this) || !screenInteractive) return
-        if (foregroundMonitor.isActive) {
+        if (screenSessionMonitor.isActive) {
             // A routine Activity resume only needs to ensure the monitor exists.
             // Explicit service recovery/selection changes may still request an
             // immediate fresh poll by cancelling the active loop.
             if (!restartIfActive) return
-            foregroundMonitor.stop()
+            screenSessionMonitor.stop()
             SleepMateLog.add(
                 this,
                 "生命周期恢复请求触发前台监测重新刷新；原因=$reason；instance=${System.identityHashCode(this)}"
@@ -536,12 +534,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 "服务仍在前台但监测循环未运行；重新启动监测；原因=$reason；instance=${System.identityHashCode(this)}"
             )
         }
-        startForegroundMonitor()
+        startScreenSessionMonitor()
     }
 
-    private fun stopForegroundMonitor() {
-        if (foregroundMonitor.hasJob) SleepMateLog.add(this, "整机监测调度已请求停止/暂停")
-        foregroundMonitor.stop()
+    private fun stopScreenSessionMonitor() {
+        if (screenSessionMonitor.hasJob) SleepMateLog.add(this, "整机监测调度已请求停止/暂停")
+        screenSessionMonitor.stop()
     }
 
     private suspend fun refreshScreenSessionEligibility(): Boolean {
@@ -3448,10 +3446,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val serviceRunning = running.value
         SleepMateLog.addCritical(
             this,
-            "SleepMate最近任务被划掉；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；startAction=$lastStartAction；startId=$lastStartId；期望保持开启=$protectionDesired；服务运行中=$serviceRunning；监测循环活动=${foregroundMonitor.isActive}；屏幕亮起=$screenInteractive；屏幕会话可检测=$screenSessionEligible；rootAction=${rootIntent?.action}"
+            "SleepMate最近任务被划掉；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；startAction=$lastStartAction；startId=$lastStartId；期望保持开启=$protectionDesired；服务运行中=$serviceRunning；监测循环活动=${screenSessionMonitor.isActive}；屏幕亮起=$screenInteractive；屏幕会话可检测=$screenSessionEligible；rootAction=${rootIntent?.action}"
         )
         if (protectionDesired && serviceRunning && screenInteractive) {
-            reconcileForegroundMonitor("最近任务移除")
+            reconcileScreenSessionMonitor("最近任务移除")
         }
         if (shouldRequestTaskRemovalRecovery(protectionDesired, serviceRunning)) {
             try {
@@ -3480,7 +3478,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     override fun onDestroy() {
         if (activeInstance === this) activeInstance = null
         try {
-            SleepMateLog.addCritical(this, "保护服务 onDestroy；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；服务实例存活=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；lastStartAction=$lastStartAction；lastStartId=$lastStartId；期望保持开启=${isProtectionDesired(this)}；监测循环活动=${foregroundMonitor.isActive}；说明=onDestroy本身无法区分系统回收、用户停止或其他销毁原因")
+            SleepMateLog.addCritical(this, "保护服务 onDestroy；instance=${System.identityHashCode(this)}；pid=${Process.myPid()}；服务实例存活=${SystemClock.elapsedRealtime() - serviceCreatedAtElapsed}毫秒；lastStartAction=$lastStartAction；lastStartId=$lastStartId；期望保持开启=${isProtectionDesired(this)}；监测循环活动=${screenSessionMonitor.isActive}；说明=onDestroy本身无法区分系统回收、用户停止或其他销毁原因")
         } catch (_: Exception) {
             // Teardown must proceed even if critical diagnostics cannot be persisted.
         }
@@ -3489,7 +3487,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // Clear the monitor's job reference and queued lifecycle refreshes before
         // cancelling the service scope; scope cancellation remains the final
         // owner-wide safety net for every other child job.
-        foregroundMonitor.stop()
+        screenSessionMonitor.stop()
         scope.cancel()
         dismissSleepPrompt()
         unregisterMotionSensor("保护服务销毁", "服务停止")
@@ -3858,7 +3856,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // is still active. Reconcile the monitor without promoting the Service
                 // again; otherwise request a normal Service recovery.
                 if (running.value) {
-                    activeInstance?.reconcileForegroundMonitor(
+                    activeInstance?.reconcileScreenSessionMonitor(
                         reason = "重新打开应用",
                         restartIfActive = false
                     )
