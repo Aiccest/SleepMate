@@ -33,9 +33,9 @@
     <string name="home_notifications">Autorisation des notifications</string>
     <string name="home_notifications_available">Disponible</string>
     <string name="home_notifications_unavailable">Indisponible</string>
-    <string name="home_usage">Accès aux données d’utilisation</string>
+    <string name="home_usage">Autorisation d’accès aux données d’utilisation</string>
     <string name="home_overlay">Autorisation de superposition</string>
-    <string name="home_admin">Administrateur de l’appareil</string>
+    <string name="home_admin">Autorisation d’administrateur de l’appareil</string>
     <string name="home_granted">Autorisé</string>
     <string name="home_not_granted">Non autorisé</string>
     <string name="home_refresh">Actualiser l’état des autorisations</string>
