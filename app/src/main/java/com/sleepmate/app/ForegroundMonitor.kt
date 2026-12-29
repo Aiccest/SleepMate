@@ -1,6 +1,5 @@
 package com.sleepmate.app
 
-import android.os.SystemClock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,8 +20,7 @@ internal class ForegroundMonitor(
     private val onUnexpectedFailure: (Exception) -> Unit,
     private val onStarted: () -> Unit,
     private val onNotStarted: () -> Unit,
-    private val retryIntervalMs: Long,
-    private val elapsedRealtime: () -> Long = { SystemClock.elapsedRealtime() }
+    private val retryIntervalMs: Long
 ) {
     private var job: Job? = null
     private val refreshRequests = Channel<Unit>(Channel.CONFLATED)
