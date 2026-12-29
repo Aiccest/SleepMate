@@ -12,7 +12,7 @@ class KeyguardUnlockRecoveryTest {
 
         runKeyguardUnlockRecovery(
             eligible = true,
-            requestForegroundRefresh = { refreshRequests++ }
+            requestScreenStateRefresh = { refreshRequests++ }
         )
 
         assertEquals(1, refreshRequests)
@@ -24,7 +24,7 @@ class KeyguardUnlockRecoveryTest {
 
         runKeyguardUnlockRecovery(
             eligible = false,
-            requestForegroundRefresh = { refreshRequests++ }
+            requestScreenStateRefresh = { refreshRequests++ }
         )
 
         assertEquals(0, refreshRequests)
