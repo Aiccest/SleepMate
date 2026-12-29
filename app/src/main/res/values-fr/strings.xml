@@ -30,11 +30,11 @@
     <string name="home_stopped">Arrêtée</string>
     <string name="home_stop">Arrêter la protection</string>
     <string name="home_permission_status">État des autorisations</string>
-    <string name="home_notifications">Affichage des notifications de protection</string>
+    <string name="home_notifications">Autorisation des notifications</string>
     <string name="home_notifications_available">Disponible</string>
     <string name="home_notifications_unavailable">Indisponible</string>
     <string name="home_usage">Accès aux données d’utilisation</string>
-    <string name="home_overlay">Superposition</string>
+    <string name="home_overlay">Autorisation de superposition</string>
     <string name="home_admin">Administrateur de l’appareil</string>
     <string name="home_granted">Autorisé</string>
     <string name="home_not_granted">Non autorisé</string>
