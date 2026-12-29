@@ -489,9 +489,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (lastActivityAt == 0L) lastActivityAt = SystemClock.elapsedRealtime()
             startScreenOnDurationTracking()
         }
-        // A recovery or target-selection change needs a fresh query now, not
-        // after the current monitor's polling delay. Reconcile by restarting
-        // the single monitor loop; it owns the immediate query and retry path.
+        // A service start or recovery needs an immediate screen/keyguard-state
+        // reconciliation. The single monitor loop owns that refresh and retry path.
         val requiresImmediateScreenStateRefresh = intent == null ||
             intent.action == ACTION_START ||
             intent.action == ACTION_RECOVER
