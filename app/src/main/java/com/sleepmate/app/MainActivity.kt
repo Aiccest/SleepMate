@@ -1,6 +1,5 @@
 package com.sleepmate.app
 
-import android.app.AppOpsManager
 import android.app.NotificationManager
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
@@ -143,7 +142,6 @@ private object ThemePreferences {
 
 class MainActivity : ComponentActivity() {
     var adminActive by mutableStateOf(false)
-    var usageAccessGranted by mutableStateOf(false)
     var overlayPermissionGranted by mutableStateOf(false)
     var notificationsGranted by mutableStateOf(true)
     var cameraGranted by mutableStateOf(false)
@@ -279,10 +277,6 @@ class MainActivity : ComponentActivity() {
         )
         val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         adminActive = dpm.isAdminActive(ComponentName(this, SleepGuardAdminReceiver::class.java))
-        val ops = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
-        usageAccessGranted = try {
-            ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), packageName) == AppOpsManager.MODE_ALLOWED
-        } catch (_: Exception) { false }
         overlayPermissionGranted = Settings.canDrawOverlays(this)
         if (refreshAppList) loadLaunchableApps()
     }
@@ -462,9 +456,6 @@ class MainActivity : ComponentActivity() {
             ).show()
         }
     }
-
-    fun openUsageAccess() =
-        openSystemSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS), "无法打开使用情况访问设置")
 
     fun openOverlayPermission() {
         val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
@@ -833,17 +824,9 @@ private fun HomeScreen(
                 PermissionLine("授权摄像头", activity.cameraGranted) {
                     activity.requestCamera()
                 }
-                PermissionLine("使用情况访问（可选）", activity.usageAccessGranted) {
-                    activity.openUsageAccess()
-                }
                 PermissionLine("允许显示在其他应用上层", activity.overlayPermissionGranted) {
                     activity.openOverlayPermission()
                 }
-                Text(
-                    "使用情况访问仅用于睡眠处理后确认是否已返回桌面，不参与整机监测，也不会阻止保护启动。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
                 PermissionLine("设备管理应用权限", activity.adminActive) {
                     activity.openAdminActivation()
                 }
