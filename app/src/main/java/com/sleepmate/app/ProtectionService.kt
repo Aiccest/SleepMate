@@ -277,6 +277,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     SleepMateLog.add(this@ProtectionService, "屏幕关闭广播；结束本次连续亮屏计时并暂停整机检测")
                     foregroundRefreshGeneration.incrementAndGet()
                     screenInteractive = false
+                    lastActivityAt = 0L
                     resetScreenOnDurationTracking()
                     // A new screen-on session must be eligible after the next unlock,
                     // including after HOME-only sleep handling.
@@ -308,6 +309,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 Intent.ACTION_SCREEN_ON -> {
                     screenInteractive = true
+                    lastActivityAt = SystemClock.elapsedRealtime()
                     startScreenOnDurationTracking()
                     SleepMateLog.add(this@ProtectionService, "屏幕亮起广播；开始本次连续亮屏计时并恢复整机监测")
                     // The monitor now reconciles only screen-interactive and keyguard state;
@@ -432,7 +434,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         screenInteractive = (getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
         // If protection starts while the display is already on, the original
         // screen-on broadcast timestamp is unavailable; start conservatively now.
-        if (screenInteractive) startScreenOnDurationTracking()
+        if (screenInteractive) {
+            lastActivityAt = SystemClock.elapsedRealtime()
+            startScreenOnDurationTracking()
+        }
         runtimeInitialized = true
     }
 
@@ -471,6 +476,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         if (isServiceRecreation || intent?.action == ACTION_START) {
             if (intent?.action == ACTION_START) {
                 postSleepReentryGate.clear()
+                lastActivityAt = 0L
                 resetScreenOnDurationTracking()
             }
             // A new formal start begins a fresh screen-session eligibility cycle.
@@ -555,7 +561,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             return START_NOT_STICKY
         }
         initializeRuntimeIfNeeded()
-        if (screenInteractive) startScreenOnDurationTracking()
+        if (screenInteractive) {
+            if (lastActivityAt == 0L) lastActivityAt = SystemClock.elapsedRealtime()
+            startScreenOnDurationTracking()
+        }
         // A recovery or target-selection change needs a fresh query now, not
         // after the current monitor's polling delay. Reconcile by restarting
         // the single monitor loop; it owns the immediate query and retry path.
@@ -800,12 +809,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
      */
     private fun scheduleDetectionAfterScreenOn() {
         if (!screenInteractive || targetAppForeground != true || protectionJob?.isActive == true) return
-        lastActivityAt = SystemClock.elapsedRealtime()
+        if (lastActivityAt == 0L) lastActivityAt = SystemClock.elapsedRealtime()
         stillSince = 0L
         triggered.set(false)
         val minutes = DetectionIntervalPreferences.getMinutes(this)
         updateNotification(ProtectionNotice.TargetAppEntered(minutes), forceRefresh = true)
-        scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this), requireIdle = true)
+        val intervalMs = DetectionIntervalPreferences.getIntervalMs(this)
+        val elapsedSinceSessionStart = (SystemClock.elapsedRealtime() - lastActivityAt).coerceAtLeast(0L)
+        scheduleDetection((intervalMs - elapsedSinceSessionStart).coerceAtLeast(0L), requireIdle = true)
     }
 
     private fun registerMotionSensor() {
