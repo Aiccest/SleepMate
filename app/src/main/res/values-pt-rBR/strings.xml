@@ -137,7 +137,7 @@
     <string name="home_interval_description_no_camera">Este intervalo é usado na espera inicial e nas verificações periódicas. Após cerca de 8 segundos de imobilidade contínua, a confirmação de sono aparece e aguarda uma resposta por até 10 segundos.</string>
     <string name="home_interval_running_warning">Não é possível alterar o intervalo enquanto a proteção está em execução. Interrompa a proteção antes de ajustá-lo.</string>
     <string name="home_admin_permission_help">A permissão de administrador do dispositivo permite bloquear a tela como parte da proteção do sono. O monitoramento pode funcionar sem ela. Quando a proteção é acionada, o SleepMate ainda tenta pausar a reprodução de mídia e voltar à tela inicial, mas não consegue bloquear a tela automaticamente.</string>
-    <string name="home_overlay_permission_help">A permissão de sobreposição é usada para exibir o aviso de confirmação do sono; ela não é necessária para iniciar a proteção. Se for revogada durante a execução, o aviso não poderá ser mostrado e a detecção tentará novamente no intervalo configurado.</string>
+    <string name="home_overlay_permission_help">A permissão de sobreposição é necessária para exibir a confirmação do sono. Sem ela, não é possível ativar a proteção do sono.</string>
     <string name="app_icon_content_description">Ícone de %1$s</string>
     <string name="unknown_error">Erro desconhecido</string>
     <string name="overlay_title">Você ainda está acordado?</string>
