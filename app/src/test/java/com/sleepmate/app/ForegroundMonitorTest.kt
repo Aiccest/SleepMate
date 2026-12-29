@@ -28,14 +28,9 @@ class ForegroundMonitorTest {
                 }
             },
             onUnexpectedFailure = { throw it },
-            screenSessionEligible = { null },
-            onHeartbeat = {},
             onStarted = {},
             onNotStarted = {},
-            heartbeatIntervalMs = 60_000L,
-            activePollIntervalMs = 60_000L,
-            idlePollIntervalMs = 60_000L,
-            elapsedRealtime = { 0L }
+            retryIntervalMs = 60_000L,
         )
 
         monitor.start()
@@ -52,7 +47,7 @@ class ForegroundMonitorTest {
 
 
     @Test
-    fun eventDrivenMonitorWaitsForExplicitRefreshAfterSuccessfulPoll() = runBlocking {
+    fun monitorWaitsForExplicitRefreshAfterSuccessfulPoll() = runBlocking {
         val pollStarted = CompletableDeferred<Unit>()
         var pollCount = 0
 
@@ -64,22 +59,16 @@ class ForegroundMonitorTest {
                 pollStarted.complete(Unit)
             },
             onUnexpectedFailure = { throw it },
-            screenSessionEligible = { true },
-            onHeartbeat = {},
             onStarted = {},
             onNotStarted = {},
-            heartbeatIntervalMs = 10L,
-            activePollIntervalMs = 10L,
-            idlePollIntervalMs = 50L,
-            elapsedRealtime = { 0L },
-            eventDriven = true
+            retryIntervalMs = 50L,
         )
 
         try {
             monitor.start()
             withTimeout(1_000L) { pollStarted.await() }
             kotlinx.coroutines.delay(120L)
-            assertTrue("successful event-driven monitor must not poll periodically", pollCount == 1)
+            assertTrue("successful monitor must not poll periodically", pollCount == 1)
 
             monitor.refreshNow()
             withTimeout(1_000L) {
@@ -93,7 +82,7 @@ class ForegroundMonitorTest {
 
 
     @Test
-    fun eventDrivenMonitorRetriesAfterRefreshFailureAndReturnsToEventDrivenIdle() = runBlocking {
+    fun monitorRetriesAfterRefreshFailureAndReturnsToIdle() = runBlocking {
         val firstAttempt = CompletableDeferred<Unit>()
         val retryAttempt = CompletableDeferred<Unit>()
         var attempts = 0
@@ -113,15 +102,9 @@ class ForegroundMonitorTest {
                 }
             },
             onUnexpectedFailure = { failures++ },
-            screenSessionEligible = { true },
-            onHeartbeat = {},
             onStarted = {},
             onNotStarted = {},
-            heartbeatIntervalMs = 60_000L,
-            activePollIntervalMs = 60_000L,
-            idlePollIntervalMs = 40L,
-            elapsedRealtime = { 0L },
-            eventDriven = true
+            retryIntervalMs = 40L,
         )
 
         try {
@@ -131,7 +114,7 @@ class ForegroundMonitorTest {
             assertTrue("failure should be reported once", failures == 1)
 
             kotlinx.coroutines.delay(120L)
-            assertTrue("successful retry should return to event-driven idle", attempts == 2)
+            assertTrue("successful retry should return to idle", attempts == 2)
 
             monitor.refreshNow()
             withTimeout(1_000L) {
@@ -165,15 +148,9 @@ class ForegroundMonitorTest {
                 }
             },
             onUnexpectedFailure = { throw it },
-            screenSessionEligible = { true },
-            onHeartbeat = {},
             onStarted = {},
             onNotStarted = {},
-            heartbeatIntervalMs = 60_000L,
-            activePollIntervalMs = 60_000L,
-            idlePollIntervalMs = 60_000L,
-            elapsedRealtime = { 0L },
-            eventDriven = true
+            retryIntervalMs = 60_000L,
         )
 
         try {
@@ -204,14 +181,9 @@ class ForegroundMonitorTest {
             isScreenInteractive = { true },
             refresh = { firstPollStarted.complete(Unit) },
             onUnexpectedFailure = { throw it },
-            screenSessionEligible = { null },
-            onHeartbeat = {},
             onStarted = {},
             onNotStarted = {},
-            heartbeatIntervalMs = 60_000L,
-            activePollIntervalMs = 60_000L,
-            idlePollIntervalMs = 60_000L,
-            elapsedRealtime = { 0L }
+            retryIntervalMs = 60_000L,
         )
 
         try {
