@@ -13,10 +13,10 @@ internal fun shouldRunKeyguardUnlockRecovery(
     !protectionExecutionActive &&
     !sleepAlreadyTriggered
 
-/** Requests a fresh foreground snapshot without cancelling an in-flight UsageEvents read. */
+/** Requests a fresh screen/keyguard-state reconciliation after unlock. */
 internal fun runKeyguardUnlockRecovery(
     eligible: Boolean,
-    requestForegroundRefresh: () -> Unit
+    requestScreenStateRefresh: () -> Unit
 ) {
-    if (eligible) requestForegroundRefresh()
+    if (eligible) requestScreenStateRefresh()
 }
