@@ -52,7 +52,7 @@ internal object ProtectionNotificationPublisher {
             .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
             .setContentTitle("SleepMate 正在运行")
             .setContentText(statusText)
-            .setStyle(NotificationCompat.BigTextStyle().bigText("$protectionLine\\n$batteryLine"))
+            .setStyle(NotificationCompat.BigTextStyle().bigText("$protectionLine\n$batteryLine"))
             .apply {
                 if (batteryEnabled) {
                     val stopPending = PendingIntent.getService(
