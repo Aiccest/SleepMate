@@ -177,6 +177,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var motionSensorAccuracyReliable = true
     private var motionReference: AccelerometerReference? = null
     private var motionDiagnosticSampleCountInRound = 0
+    private val monitoringRoundSequence = AtomicLong(0L)
+    @Volatile private var activeMonitoringRoundId = 0L
     private var sensorRegisteredAtElapsedMs = 0L
     @Volatile private var lastSensorEventAtElapsedMs = 0L
     private var lastInvalidMotionSampleLogAtElapsedMs = 0L
@@ -594,6 +596,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private fun registerMotionSensor() {
+        val roundId = monitoringRoundSequence.incrementAndGet()
+        activeMonitoringRoundId = roundId
+        SleepMateLog.addTimeline(this, roundId, "本轮监测开始：等待间隔已满足，开始检查手机静止状态")
         // A failed unregister leaves the platform listener's ownership uncertain.
         // Its callback admission has already been closed by clearing the registration
         // timestamp, so retry detachment before attempting to register a fresh listener.
@@ -838,6 +843,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val wasStill = stillSince > 0L
         lastSensorEventAtElapsedMs = sampleAtElapsedMs
         if (isMotion) {
+            SleepMateLog.addTimeline(this, activeMonitoringRoundId, "检测到手机移动；本轮静止判断结束，重新等待设定间隔")
             if (wasStill || awakeCheckOverlayController?.isShowing == true) {
                 SleepMateLog.addVerbose(this, "motion detected; sleep prompt cancelled and detection interval restarted")
             }
@@ -852,6 +858,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this), requireIdle = true)
         } else if (stillSince == 0L) {
             stillSince = sampleAtElapsedMs
+            SleepMateLog.addTimeline(this, activeMonitoringRoundId, "手机进入静止状态；开始累计静止时长")
             SleepMateLog.addVerbose(this, "phone became still; 8-second stillness timer started")
             // A newly valid still sample is the event that starts the 8-second
             // Wake the pending first-sample timeout so the overlay is shown
@@ -947,6 +954,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         cameraJob = scope.launch {
             updateNotification(ProtectionNotice.WaitingForMonitoringConditions)
+            val roundId = activeMonitoringRoundId
+            SleepMateLog.addTimeline(this@ProtectionService, roundId, "手机静止达到要求；开始本轮摄像头检测，最长分析${CAMERA_WINDOW_MS}毫秒")
             SleepMateLog.record(this@ProtectionService, "摄像头检测开始；最长分析时长=$CAMERA_WINDOW_MS 毫秒")
             var roundResult: CameraWindowResult? = null
             var failureReason: String? = null
@@ -956,6 +965,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 throw e
             } catch (e: Exception) {
                 failureReason = e.javaClass.simpleName + ": " + (e.message ?: "no message")
+                SleepMateLog.addTimeline(this@ProtectionService, roundId, "摄像头检测失败：$failureReason")
                 SleepMateLog.record(
                     this@ProtectionService,
                     "摄像头检测失败；原因=$failureReason"
@@ -973,12 +983,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val result = roundResult
             when {
                 result != null && result.analysisWindowValid && result.sleepCandidate -> {
+                    SleepMateLog.addTimeline(this@ProtectionService, roundId, "摄像头判断通过：双眼闭眼证据可靠，确认睡眠")
                     SleepMateLog.record(this@ProtectionService, "摄像头判断：双眼闭眼证据可靠")
                     onSleepConfirmed("reliable_bilateral_closed_eye_evidence")
                 }
 
                 result != null && result.analysisWindowValid && result.awakeConfirmed -> {
                     val minutes = DetectionIntervalPreferences.getMinutes(this@ProtectionService)
+                    SleepMateLog.addTimeline(this@ProtectionService, roundId, "摄像头判断通过：双眼同时睁开，未确认睡眠；${minutes}分钟后进入下一轮")
                     SleepMateLog.record(
                         this@ProtectionService,
                         "摄像头判断：双眼同时睁开；下次检测间隔=" + minutes + " 分钟"
@@ -993,6 +1005,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         !result.analysisWindowValid -> "invalid_analysis_window"
                         else -> "eye_state_not_reliably_classified"
                     }
+                    SleepMateLog.addTimeline(this@ProtectionService, roundId, "摄像头未能可靠判定：$reason；转入10秒睡眠确认提示")
                     SleepMateLog.record(this@ProtectionService, "摄像头判断：无法可靠判断；显示睡眠确认提示；原因=$reason")
                     showSleepPrompt()
                 }
@@ -3316,6 +3329,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 ) {
                     val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
                     updateNotification(ProtectionNotice.WaitingForMonitoringConditions)
+                    SleepMateLog.addTimeline(this@ProtectionService, activeMonitoringRoundId, "本轮保护流程结束；屏幕仍可检测，${retryIntervalMs}毫秒后开始下一轮")
                     SleepMateLog.add(
                         this@ProtectionService,
                         "保护流程结束；恢复常规检测，下一轮间隔=${retryIntervalMs}ms"
@@ -3336,6 +3350,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             SleepMateLog.add(this, "睡眠确认已处理；忽略重复触发 reason=$reason")
             return
         }
+        SleepMateLog.addTimeline(this, activeMonitoringRoundId, "睡眠确认：来源=$reason")
         SleepMateLog.record(this, "睡眠已确认；确认来源=$reason")
         updateNotification(ProtectionNotice.SleepConfirmed)
         if (!launchProtectionExecution()) {
@@ -3351,6 +3366,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // A confirmed-sleep decision commits the protection sequence. Only an
         // explicit stop or cancellation of this execution may interrupt it.
         detectionJob?.cancel()
+        SleepMateLog.addTimeline(this, activeMonitoringRoundId, "保护流程开始：准备暂停媒体、返回桌面并请求锁屏")
         unregisterMotionSensor("已判定睡着", "执行媒体暂停与返回桌面流程")
 
         // Serialize the media side effect with explicit stop. A stop that wins
@@ -3397,6 +3413,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         )
                     ) {
                         startActivity(homeIntent)
+                        SleepMateLog.addTimeline(this, activeMonitoringRoundId, "已发起返回桌面请求")
                         SleepMateLog.add(this, "已发起返回桌面请求；不等待或确认桌面状态")
                     }
                 }
@@ -3427,12 +3444,15 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     SleepMateLog.add(this, "最终锁屏前检测到用户停止保护或执行任务已取消；结束本轮流程")
                     return
                 }
+                SleepMateLog.addTimeline(this, activeMonitoringRoundId, "锁屏未执行：设备管理员未激活")
                 SleepMateLog.add(this, "设备管理员锁屏未执行（管理员未激活）；本轮保护流程结束，恢复正常间隔检测")
             } else {
+                SleepMateLog.addTimeline(this, activeMonitoringRoundId, "已向 Android 提交设备锁屏请求；这不代表屏幕已确认熄灭")
                 SleepMateLog.add(this, "设备管理员锁屏请求已调用")
             }
         } catch (e: Exception) {
             Log.e(TAG, "设备管理员锁屏失败；本轮保护流程结束", e)
+            SleepMateLog.addTimeline(this, activeMonitoringRoundId, "锁屏请求失败：${e.javaClass.simpleName}: ${e.message}")
             SleepMateLog.add(this, "设备管理员锁屏调用失败：${e.javaClass.simpleName}: ${e.message}；本轮保护流程结束，恢复正常间隔检测")
         }
     }
@@ -3442,8 +3462,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
             audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE))
             audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE))
+            SleepMateLog.addTimeline(this, activeMonitoringRoundId, "媒体暂停请求已发送；实际暂停状态由系统选中的媒体会话决定")
             SleepMateLog.add(this, "已向Android系统分发MEDIA_PAUSE按键DOWN/UP；是否暂停由系统选中的媒体会话决定")
         } catch (error: Exception) {
+            SleepMateLog.addTimeline(this, activeMonitoringRoundId, "媒体暂停请求失败：${error.javaClass.simpleName}: ${error.message ?: "no message"}")
             SleepMateLog.add(this, "AudioManager媒体暂停请求失败：${error.javaClass.simpleName}: ${error.message ?: "no message"}")
         }
     }
