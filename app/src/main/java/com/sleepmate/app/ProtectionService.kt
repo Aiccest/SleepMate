@@ -845,7 +845,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         val wasStill = stillSince > 0L
         lastSensorEventAtElapsedMs = sampleAtElapsedMs
         if (isMotion) {
-            SleepMateLog.addTimeline(this, activeMonitoringRoundId, "检测到手机移动；本轮静止判断结束，重新等待设定间隔")
+            SleepMateLog.addTimeline(this, activeMonitoringRoundId, "检测到手机移动；本轮静止判断结束，下一轮将在完整等待${DetectionIntervalPreferences.getMinutes(this)}分钟后开始")
             if (wasStill || awakeCheckOverlayController?.isShowing == true) {
                 SleepMateLog.addVerbose(this, "motion detected; sleep prompt cancelled and detection interval restarted")
             }
