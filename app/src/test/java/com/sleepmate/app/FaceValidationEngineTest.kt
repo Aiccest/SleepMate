@@ -120,6 +120,32 @@ class FaceValidationEngineTest {
     }
 
     @Test
+    fun overlappingBoxWithFourfoldAreaJumpDoesNotInheritPreviousTarget() {
+        val engine = FaceValidationEngine()
+        val original = face(100f, 100f, 220f, 220f)
+        assertEquals(0, engine.targetMlKitIndexForFrame(listOf(original), setOf(0)))
+        val generation = engine.evidenceGeneration()
+
+        // Same center and sufficient raw IoU, but a 4x area jump is not a
+        // trustworthy continuation of the same tracked face.
+        val resized = face(70f, 70f, 250f, 250f)
+        assertEquals(0, engine.targetMlKitIndexForFrame(listOf(resized), setOf(0)))
+        assertEquals(generation + 1L, engine.evidenceGeneration())
+    }
+
+    @Test
+    fun moderateAreaChangeCanStillReacquireTrackedFace() {
+        val engine = FaceValidationEngine()
+        val original = face(100f, 100f, 220f, 220f)
+        assertEquals(0, engine.targetMlKitIndexForFrame(listOf(original), setOf(0)))
+        val generation = engine.evidenceGeneration()
+
+        val slightlyLarger = face(90f, 90f, 230f, 230f)
+        assertEquals(0, engine.targetMlKitIndexForFrame(listOf(slightlyLarger), setOf(0)))
+        assertEquals(generation, engine.evidenceGeneration())
+    }
+
+    @Test
     fun oneMissingFramePreservesThePriorBoxForIouReacquisition() {
         val engine = FaceValidationEngine()
         val original = face(100f, 100f, 220f, 220f)
