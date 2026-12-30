@@ -69,12 +69,16 @@ class BatteryAlarmService : Service() {
             ProtectionNotificationPublisher.buildBatteryOnly(this)
         )
         ensureReceiverRegistered()
+        wasInQuietHours = isCurrentlyQuiet()
+        handler.removeCallbacks(quietHoursPoll)
+        handler.postDelayed(quietHoursPoll, QUIET_HOURS_POLL_MS)
         // Apply changed thresholds immediately using the current sticky battery snapshot.
         val currentBattery = registerReceiver(null, batteryFilter)
         if (currentBattery != null) batteryReceiver.onReceive(this, currentBattery)
 
         // Resume an in-progress announcement after service/process recreation.
-        if (BatteryAlarmPreferences.isSpeechActive(this)) resumeAlarmSpeech()
+        if (isCurrentlyQuiet()) stopAlarmSpeech()
+        else if (BatteryAlarmPreferences.isSpeechActive(this)) resumeAlarmSpeech()
         return START_STICKY
     }
 
@@ -201,6 +205,10 @@ class BatteryAlarmService : Service() {
     }
 
     private fun startAlarmSpeech(kind: BatteryAlarmPreferences.SpeechKind, message: String) {
+        if (isCurrentlyQuiet()) {
+            stopAlarmSpeech()
+            return
+        }
         BatteryAlarmPreferences.setSpeechKind(this, kind)
         BatteryAlarmPreferences.setSpeechMessage(this, message)
         BatteryAlarmPreferences.setSpeechActive(this, true)
@@ -210,6 +218,10 @@ class BatteryAlarmService : Service() {
     }
 
     private fun resumeAlarmSpeech() {
+        if (isCurrentlyQuiet()) {
+            stopAlarmSpeech()
+            return
+        }
         if (BatteryAlarmPreferences.getSpeechMessage(this).isBlank()) {
             val levelIntent = registerReceiver(null, batteryFilter)
             val level = levelIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
@@ -372,6 +384,7 @@ class BatteryAlarmService : Service() {
 
     override fun onDestroy() {
         destroyed = true
+        handler.removeCallbacks(quietHoursPoll)
         stopAlarmSpeech()
         try { textToSpeech?.shutdown() } catch (_: Exception) {}
         textToSpeech = null
