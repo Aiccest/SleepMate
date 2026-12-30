@@ -98,6 +98,7 @@ object SleepMateLog {
     private fun shouldKeepInUserLog(message: String): Boolean = listOf(
         "整机监测调度已启动",
         "整机监测调度已请求停止/暂停",
+        "用户关闭总开关；整机监测已停止",
         "camera round started",
         "camera round technical failure",
         "camera decision:",
