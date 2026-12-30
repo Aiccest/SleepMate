@@ -87,7 +87,7 @@ class FaceValidationEngineTest {
     }
 
     @Test
-    fun largestFaceIsSelectedAgainOnEveryFrameEvenWhenThePreviousFaceWasSmaller() {
+    fun largerBystanderDoesNotReplaceTrackedFaceWhenIouMatches() {
         val engine = FaceValidationEngine()
         val firstFrameSmall = face(100f, 100f, 220f, 220f)
         val firstFrameLarge = face(320f, 80f, 500f, 260f)
@@ -95,11 +95,36 @@ class FaceValidationEngineTest {
             listOf(firstFrameSmall, firstFrameLarge), setOf(0, 1)
         ))
 
-        // On the next frame the other person becomes larger, so selection switches immediately.
-        val nextFrameLarge = face(70f, 70f, 270f, 270f)
-        val nextFrameSmall = face(310f, 90f, 490f, 270f)
-        assertEquals(0, engine.targetMlKitIndexForFrame(
-            listOf(nextFrameLarge, nextFrameSmall), setOf(0, 1)
+        // The tracked face is now smaller, but still overlaps its previous box strongly.
+        val nextFrameLargeBystander = face(60f, 60f, 280f, 280f)
+        val trackedFace = face(330f, 90f, 490f, 250f)
+        assertEquals(1, engine.targetMlKitIndexForFrame(
+            listOf(nextFrameLargeBystander, trackedFace), setOf(0, 1)
+        ))
+    }
+
+    @Test
+    fun trackingFallsBackToLargestFaceWhenNoCandidateOverlapsPreviousTarget() {
+        val engine = FaceValidationEngine()
+        val original = face(100f, 100f, 220f, 220f)
+        assertEquals(0, engine.targetMlKitIndexForFrame(listOf(original), setOf(0)))
+        val distantSmall = face(400f, 100f, 500f, 200f)
+        val distantLarge = face(300f, 250f, 500f, 450f)
+        assertEquals(1, engine.targetMlKitIndexForFrame(
+            listOf(distantSmall, distantLarge), setOf(0, 1)
+        ))
+    }
+
+    @Test
+    fun oneMissingFramePreservesThePriorBoxForIouReacquisition() {
+        val engine = FaceValidationEngine()
+        val original = face(100f, 100f, 220f, 220f)
+        assertEquals(0, engine.targetMlKitIndexForFrame(listOf(original), setOf(0)))
+        assertEquals(null, engine.targetMlKitIndexForFrame(emptyList(), emptySet()))
+        val bystander = face(50f, 50f, 250f, 250f)
+        val reacquired = face(110f, 105f, 230f, 225f)
+        assertEquals(1, engine.targetMlKitIndexForFrame(
+            listOf(bystander, reacquired), setOf(0, 1)
         ))
     }
 

@@ -9,8 +9,9 @@ internal data class FaceFrameValidation(
 )
 
 /**
- * Applies geometric face admission and selects the largest eligible face
- * independently on every frame. No cross-frame face tracking is performed.
+ * Applies geometric face admission and keeps a short-lived face identity using
+ * bounding-box IoU. A matching prior face wins over a larger bystander; after
+ * continuity is lost, the largest eligible face becomes the new target.
  *
  * One missing frame is tolerated. After the second consecutive miss, the next
  * usable frame starts a new target evidence generation.
@@ -20,6 +21,7 @@ internal class FaceValidationEngine {
     private var hasCurrentTarget = false
     private var consecutiveUnusableFrames = 0
     private var targetEvidenceGeneration = 0L
+    private var previousTarget: MlKitFaceBox? = null
     fun evidenceGeneration(): Long = targetEvidenceGeneration
 
     /** A technical failure breaks continuity but is not counted as a missing-face frame. */
@@ -47,10 +49,18 @@ internal class FaceValidationEngine {
             return null
         }
 
-        val targetIndex = acceptedIndexes.maxBy { index ->
-            val face = candidates[index]
-            (face.right - face.left).toDouble() * (face.bottom - face.top).toDouble()
+        val previous = previousTarget
+        val trackedIndex = previous?.let { prior ->
+            acceptedIndexes
+                .map { index -> index to intersectionOverUnion(prior, candidates[index]) }
+                .filter { (_, iou) -> iou >= MIN_TRACKING_IOU }
+                .maxByOrNull { (_, iou) -> iou }
+                ?.first
         }
+        val targetIndex = trackedIndex ?: acceptedIndexes.maxBy { index ->
+            faceArea(candidates[index])
+        }
+        previousTarget = candidates[targetIndex]
 
         if (!hasCurrentTarget) {
             targetEvidenceGeneration++
@@ -71,8 +81,22 @@ internal class FaceValidationEngine {
         if (hasCurrentTarget) {
             hasCurrentTarget = false
             consecutiveUnusableFrames = 0
+            previousTarget = null
             targetEvidenceGeneration++
         }
+    }
+
+    private fun faceArea(face: MlKitFaceBox): Double =
+        (face.right - face.left).toDouble() * (face.bottom - face.top).toDouble()
+
+    private fun intersectionOverUnion(first: MlKitFaceBox, second: MlKitFaceBox): Float {
+        val left = max(first.left, second.left)
+        val top = max(first.top, second.top)
+        val right = min(first.right, second.right)
+        val bottom = min(first.bottom, second.bottom)
+        val intersection = (right - left).coerceAtLeast(0f) * (bottom - top).coerceAtLeast(0f)
+        val union = faceArea(first) + faceArea(second) - intersection
+        return if (union > 0.0 && union.isFinite()) (intersection / union).toFloat() else 0f
     }
 
     /** Apply the configured face-width and visible-area acceptance gates to ML Kit boxes. */
@@ -120,6 +144,7 @@ internal class FaceValidationEngine {
     companion object {
         const val MIN_FACE_WIDTH_RATIO = 0.05f
         const val PRODUCTION_MINIMUM_VISIBLE_AREA_RATIO = 0.45f
+        const val MIN_TRACKING_IOU = 0.20f
         private const val MAX_UNUSABLE_FRAMES = 1
     }
 }
