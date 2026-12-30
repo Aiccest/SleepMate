@@ -1815,10 +1815,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     this,
                     activeMonitoringRoundId,
                     "摄像头窗口$windowDecision；分析帧$totalFrames；" +
-                        "睁眼$bothEyesOpenFramesInWindow帧（${allFramePct(bothEyesOpenFramesInWindow)}%）；" +
-                        "闭眼$closedEyeFramesInWindow帧（${allFramePct(closedEyeFramesInWindow)}%）；" +
-                        "有效眼部帧$reliableEyeFramesInWindow帧（${allFramePct(reliableEyeFramesInWindow)}%）；" +
-                        "无效眼部帧$unknownEyeFramesInWindow帧（${allFramePct(unknownEyeFramesInWindow)}%）；" +
+                        "睁眼${bothEyesOpenFramesInWindow}帧（${allFramePct(bothEyesOpenFramesInWindow)}%）；" +
+                        "闭眼${closedEyeFramesInWindow}帧（${allFramePct(closedEyeFramesInWindow)}%）；" +
+                        "有效眼部帧${reliableEyeFramesInWindow}帧（${allFramePct(reliableEyeFramesInWindow)}%）；" +
+                        "无效眼部帧${unknownEyeFramesInWindow}帧（${allFramePct(unknownEyeFramesInWindow)}%）；" +
                         "有效眼部帧内睁眼比例$validEyeOpenPct%；" +
                         "眼部结果：$eyeOutcome；无效原因：$unknownReasons；" +
                         "覆盖${coverageMs}ms，最大帧间隔${maximumWindowGapMs}ms；" +
