@@ -2807,10 +2807,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                 null -> "无"
                                 else -> unknownCause
                             }
-                            cameraRecord(
-                                this@ProtectionService,
-                                "摄像头帧结果：窗口=$windowId 帧=$analyzedFrameCount 人脸数=${faces.size} 有效人脸数=${quality.acceptedFaceCount} 左眼睁眼概率=$leftProbabilityText 右眼睁眼概率=$rightProbabilityText 判断=$frameStateLabel 原因=$unknownCauseLabel"
-                            )
+                            if (collectVerboseDiagnostics) {
+                                cameraVerboseRecord(
+                                    this@ProtectionService,
+                                    "摄像头帧结果：窗口=$windowId 帧=$analyzedFrameCount 人脸数=${faces.size} 有效人脸数=${quality.acceptedFaceCount} 左眼睁眼概率=$leftProbabilityText 右眼睁眼概率=$rightProbabilityText 判断=$frameStateLabel 原因=$unknownCauseLabel"
+                                )
+                            }
                             val faceEvidence = if (targetFace != null) {
                                 listOf(Triple(targetIndex!!, targetFace, frameState))
                             } else emptyList()

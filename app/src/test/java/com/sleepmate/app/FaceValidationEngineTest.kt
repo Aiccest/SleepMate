@@ -98,9 +98,11 @@ class FaceValidationEngineTest {
         // The tracked face is now smaller, but still overlaps its previous box strongly.
         val nextFrameLargeBystander = face(60f, 60f, 280f, 280f)
         val trackedFace = face(330f, 90f, 490f, 250f)
+        val generation = engine.evidenceGeneration()
         assertEquals(1, engine.targetMlKitIndexForFrame(
             listOf(nextFrameLargeBystander, trackedFace), setOf(0, 1)
         ))
+        assertEquals(generation, engine.evidenceGeneration())
     }
 
     @Test
@@ -108,11 +110,13 @@ class FaceValidationEngineTest {
         val engine = FaceValidationEngine()
         val original = face(100f, 100f, 220f, 220f)
         assertEquals(0, engine.targetMlKitIndexForFrame(listOf(original), setOf(0)))
+        val originalGeneration = engine.evidenceGeneration()
         val distantSmall = face(400f, 100f, 500f, 200f)
         val distantLarge = face(300f, 250f, 500f, 450f)
         assertEquals(1, engine.targetMlKitIndexForFrame(
             listOf(distantSmall, distantLarge), setOf(0, 1)
         ))
+        assertTrue(engine.evidenceGeneration() > originalGeneration)
     }
 
     @Test
@@ -123,9 +127,24 @@ class FaceValidationEngineTest {
         assertEquals(null, engine.targetMlKitIndexForFrame(emptyList(), emptySet()))
         val bystander = face(50f, 50f, 250f, 250f)
         val reacquired = face(110f, 105f, 230f, 225f)
+        val generation = engine.evidenceGeneration()
         assertEquals(1, engine.targetMlKitIndexForFrame(
             listOf(bystander, reacquired), setOf(0, 1)
         ))
+        assertEquals(generation, engine.evidenceGeneration())
+    }
+
+    @Test
+    fun differentFaceAfterOneMissingFrameStartsANewEvidenceGeneration() {
+        val engine = FaceValidationEngine()
+        val original = face(100f, 100f, 220f, 220f)
+        assertEquals(0, engine.targetMlKitIndexForFrame(listOf(original), setOf(0)))
+        val originalGeneration = engine.evidenceGeneration()
+
+        assertEquals(null, engine.targetMlKitIndexForFrame(emptyList(), emptySet()))
+        val differentFace = face(420f, 100f, 540f, 220f)
+        assertEquals(0, engine.targetMlKitIndexForFrame(listOf(differentFace), setOf(0)))
+        assertTrue(engine.evidenceGeneration() > originalGeneration)
     }
 
     @Test
@@ -134,7 +153,9 @@ class FaceValidationEngineTest {
         val primary = face(320f, 80f, 500f, 260f)
         val otherPerson = face(70f, 70f, 270f, 270f)
         assertEquals(0, engine.targetMlKitIndexForFrame(listOf(primary), setOf(0)))
+        val primaryGeneration = engine.evidenceGeneration()
         assertEquals(0, engine.targetMlKitIndexForFrame(listOf(otherPerson), setOf(0)))
+        assertTrue(engine.evidenceGeneration() > primaryGeneration)
     }
 
     @Test

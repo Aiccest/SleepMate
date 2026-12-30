@@ -10,11 +10,12 @@ internal data class FaceFrameValidation(
 
 /**
  * Applies geometric face admission and keeps a short-lived face identity using
- * bounding-box IoU. A matching prior face wins over a larger bystander; after
- * continuity is lost, the largest eligible face becomes the new target.
+ * bounding-box IoU. A matching prior face wins over a larger bystander. If no
+ * eligible face overlaps the prior target, the evidence generation is ended
+ * and the largest eligible face becomes the new target.
  *
- * One missing frame is tolerated. After the second consecutive miss, the next
- * usable frame starts a new target evidence generation.
+ * One missing frame is tolerated for IoU reacquisition. After the second
+ * consecutive miss, the next usable frame starts a new target evidence generation.
  */
 internal class FaceValidationEngine {
 
@@ -34,9 +35,9 @@ internal class FaceValidationEngine {
     }
 
     /**
-     * Select the largest eligible face on every frame. The target may change
-     * when another face becomes larger; position-based identity tracking is
-     * intentionally not used.
+     * Prefer an eligible face that overlaps the previous target. If none does,
+     * end the previous evidence generation and select the largest eligible face.
+     * One missing frame is tolerated so the prior target can be reacquired by IoU.
      */
     fun targetMlKitIndexForFrame(
         candidates: List<MlKitFaceBox>,
@@ -56,6 +57,11 @@ internal class FaceValidationEngine {
                 .filter { (_, iou) -> iou >= MIN_TRACKING_IOU }
                 .maxByOrNull { (_, iou) -> iou }
                 ?.first
+        }
+        // A non-overlapping face must not inherit the previous target's eye evidence.
+        // Keep the prior box across one missing frame so IoU reacquisition remains possible.
+        if (trackedIndex == null && hasCurrentTarget) {
+            endCurrentEvidenceEpoch()
         }
         val targetIndex = trackedIndex ?: acceptedIndexes.maxBy { index ->
             faceArea(candidates[index])

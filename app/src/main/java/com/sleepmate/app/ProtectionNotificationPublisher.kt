@@ -7,8 +7,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.os.SystemClock
-import android.util.Log
 import androidx.core.app.NotificationCompat
 
 /**
@@ -18,8 +16,6 @@ import androidx.core.app.NotificationCompat
  * ProtectionService owns notification 1001; BatteryAlarmService owns notification 1002.
  */
 internal object ProtectionNotificationPublisher {
-    private const val TAG = "SleepMate"
-
     fun createChannel(
         context: Context,
         channelId: String,
@@ -116,22 +112,10 @@ internal object ProtectionNotificationPublisher {
         channelId: String,
         notificationId: Int
     ) {
-        val publishStartedAt = SystemClock.elapsedRealtime()
         val manager = context.getSystemService(NotificationManager::class.java)
         // The service creates its channel once before foreground promotion.
         // Recreating it for every status update is redundant.
-        val buildStartedAt = SystemClock.elapsedRealtime()
         val notification = build(context, message, channelId)
-        Log.i(
-            TAG,
-            "通知发布阶段=对象构建完成；耗时=${SystemClock.elapsedRealtime() - buildStartedAt}ms"
-        )
-        val notifyStartedAt = SystemClock.elapsedRealtime()
-        Log.i(TAG, "通知发布阶段=进入NotificationManager.notify")
         manager.notify(notificationId, notification)
-        Log.i(
-            TAG,
-            "通知发布阶段=NotificationManager.notify返回；调用耗时=${SystemClock.elapsedRealtime() - notifyStartedAt}ms；总耗时=${SystemClock.elapsedRealtime() - publishStartedAt}ms"
-        )
     }
 }
