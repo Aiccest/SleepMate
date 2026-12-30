@@ -2710,6 +2710,16 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             val probabilitiesValid = quality.probabilitiesValid
                             val frameState = quality.frameState
                             val unknownCause = quality.unknownCause
+                            val leftProbabilityText = left?.let {
+                                String.format(java.util.Locale.US, "%.3f", it)
+                            } ?: "未知"
+                            val rightProbabilityText = right?.let {
+                                String.format(java.util.Locale.US, "%.3f", it)
+                            } ?: "未知"
+                            cameraRecord(
+                                this@ProtectionService,
+                                "摄像头帧结果：窗口=$windowId 帧=$analyzedFrameCount 人脸数=${faces.size} 可用人脸数=${quality.acceptedFaceCount} 目标人脸=${targetIndex ?: "无"} 左眼睁眼概率=$leftProbabilityText 右眼睁眼概率=$rightProbabilityText 判断=$frameState 原因=${unknownCause ?: "无"}"
+                            )
                             val faceEvidence = if (targetFace != null) {
                                 listOf(Triple(targetIndex!!, targetFace, frameState))
                             } else emptyList()
@@ -3292,6 +3302,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 ) {
                     val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
                     updateNotification(ProtectionNotice.WaitingForMonitoringConditions)
+                    SleepMateLog.add(
+                        this@ProtectionService,
+                        "保护流程结束；恢复常规检测，下一轮间隔=${retryIntervalMs}ms"
+                    )
                     scheduleDetection(retryIntervalMs)
                 }
             }
