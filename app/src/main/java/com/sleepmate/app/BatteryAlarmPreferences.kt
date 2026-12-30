@@ -6,6 +6,7 @@ internal object BatteryAlarmPreferences {
     private const val PREFS = "sleepmate_battery_alarm"
     private const val LOW = "low_threshold"
     private const val HIGH = "high_threshold"
+    private const val MONITOR_ENABLED = "monitor_enabled"
     private const val LOW_LATCHED = "low_latched"
     private const val HIGH_LATCHED = "high_latched"
     private const val SPEECH_ACTIVE = "speech_active"
@@ -13,17 +14,25 @@ internal object BatteryAlarmPreferences {
     const val DEFAULT_LOW = 20
     const val DEFAULT_HIGH = 80
 
-    data class Config(val low: Int, val high: Int) {
-        val enabled: Boolean get() = low > 0 || high > 0
+    data class Config(val low: Int, val high: Int, val monitorEnabled: Boolean) {
+        val enabled: Boolean get() = monitorEnabled && (low > 0 || high > 0)
     }
 
     fun get(context: Context): Config {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Preserve the prior behavior for existing installs that already saved thresholds;
+        // fresh installs require the user to explicitly enable battery monitoring.
+        val legacyEnabled = p.contains(LOW) || p.contains(HIGH)
         return Config(
             p.getInt(LOW, DEFAULT_LOW).coerceIn(0, 100),
-            p.getInt(HIGH, DEFAULT_HIGH).coerceIn(0, 100)
+            p.getInt(HIGH, DEFAULT_HIGH).coerceIn(0, 100),
+            p.getBoolean(MONITOR_ENABLED, legacyEnabled)
         )
     }
+
+    fun setMonitorEnabled(context: Context, enabled: Boolean): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(MONITOR_ENABLED, enabled).commit()
 
     fun save(context: Context, low: Int, high: Int): Boolean {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

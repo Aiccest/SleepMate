@@ -35,7 +35,8 @@ class BatteryAlarmService : Service() {
             if (intent?.action != Intent.ACTION_BATTERY_CHANGED) return
             val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
             val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
-            if (level >= 0) evaluate(level * 100 / scale)
+            val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+            if (level >= 0) evaluate(level * 100 / scale, plugged)
         }
     }
 
@@ -82,7 +83,7 @@ class BatteryAlarmService : Service() {
         }
     }
 
-    private fun evaluate(level: Int) {
+    private fun evaluate(level: Int, plugged: Boolean) {
         val config = BatteryAlarmPreferences.get(this)
         if (!config.enabled) {
             stopAlarmSpeech()
@@ -93,7 +94,8 @@ class BatteryAlarmService : Service() {
         var lowTriggered = false
         var highTriggered = false
 
-        if (config.low > 0) {
+        // Low threshold applies only while unplugged; clear its latch while charging.
+        if (config.low > 0 && !plugged) {
             if (level > config.low) {
                 if (BatteryAlarmPreferences.isLowLatched(this)) {
                     BatteryAlarmPreferences.setLowLatched(this, false)
@@ -105,7 +107,8 @@ class BatteryAlarmService : Service() {
             }
         }
 
-        if (config.high > 0) {
+        // High threshold applies only while connected to a charger; clear its latch when unplugged.
+        if (config.high > 0 && plugged) {
             if (level < config.high) {
                 if (BatteryAlarmPreferences.isHighLatched(this)) {
                     BatteryAlarmPreferences.setHighLatched(this, false)
@@ -143,12 +146,13 @@ class BatteryAlarmService : Service() {
             val levelIntent = registerReceiver(null, batteryFilter)
             val level = levelIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
             val scale = levelIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100)?.coerceAtLeast(1) ?: 100
+            val plugged = levelIntent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
             if (level >= 0) {
                 val percent = level * 100 / scale
                 val config = BatteryAlarmPreferences.get(this)
                 val message = when {
-                    config.low > 0 && percent <= config.low -> "电量不足，当前电量${percent}%，请及时充电。"
-                    config.high > 0 && percent >= config.high -> "电量已达到${percent}%，请拔掉充电器。"
+                    config.low > 0 && !plugged && percent <= config.low -> "电量不足，当前电量${percent}%，请及时充电。"
+                    config.high > 0 && plugged && percent >= config.high -> "电量已达到${percent}%，请拔掉充电器。"
                     else -> ""
                 }
                 if (message.isNotBlank()) BatteryAlarmPreferences.setSpeechMessage(this, message)

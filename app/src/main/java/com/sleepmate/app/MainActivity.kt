@@ -701,39 +701,71 @@ private fun HomeScreen(
 
 @Composable
 private fun BatteryAlarmCard(activity: MainActivity) {
-    var low by rememberSaveable { mutableStateOf(BatteryAlarmPreferences.get(activity).low) }
-    var high by rememberSaveable { mutableStateOf(BatteryAlarmPreferences.get(activity).high) }
-    var monitorEnabled by rememberSaveable { mutableStateOf(BatteryAlarmPreferences.get(activity).enabled) }
-    fun persistAndApply() {
-        if (!BatteryAlarmPreferences.save(activity, low, high)) {
-            val saved = BatteryAlarmPreferences.get(activity); low = saved.low; high = saved.high; monitorEnabled = saved.enabled
-            android.widget.Toast.makeText(activity, "电量报警设置保存失败，请重试", android.widget.Toast.LENGTH_LONG).show()
+    val initialConfig = remember { BatteryAlarmPreferences.get(activity) }
+    var low by rememberSaveable { mutableStateOf(initialConfig.low) }
+    var high by rememberSaveable { mutableStateOf(initialConfig.high) }
+    var monitorEnabled by rememberSaveable { mutableStateOf(initialConfig.monitorEnabled) }
+
+    fun applyMonitorState(enabled: Boolean) {
+        if (!BatteryAlarmPreferences.setMonitorEnabled(activity, enabled)) {
+            monitorEnabled = BatteryAlarmPreferences.get(activity).monitorEnabled
+            android.widget.Toast.makeText(activity, "电量监测开关保存失败，请重试", android.widget.Toast.LENGTH_LONG).show()
             return
         }
-        monitorEnabled = low > 0 || high > 0
-        try { if (monitorEnabled) BatteryAlarmService.start(activity) else BatteryAlarmService.stop(activity) }
-        catch (error: Exception) { android.widget.Toast.makeText(activity, "电量监测启动失败：${error.message}", android.widget.Toast.LENGTH_LONG).show() }
+        monitorEnabled = enabled
+        try {
+            if (enabled && (low > 0 || high > 0)) BatteryAlarmService.start(activity)
+            else BatteryAlarmService.stop(activity)
+        } catch (error: Exception) {
+            android.widget.Toast.makeText(activity, "电量监测状态更新失败：${error.message}", android.widget.Toast.LENGTH_LONG).show()
+        }
     }
+
+    fun persistThresholds() {
+        if (!BatteryAlarmPreferences.save(activity, low, high)) {
+            val saved = BatteryAlarmPreferences.get(activity)
+            low = saved.low
+            high = saved.high
+            android.widget.Toast.makeText(activity, "电量报警阈值保存失败，请重试", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        try {
+            if (monitorEnabled && (low > 0 || high > 0)) BatteryAlarmService.start(activity)
+            else BatteryAlarmService.stop(activity)
+        } catch (error: Exception) {
+            android.widget.Toast.makeText(activity, "电量监测更新失败：${error.message}", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("电量报警", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text("达到设定阈值后循环语音播报，播报结束后间隔几秒重复。停止语音只停止当前播报，电量监测继续运行。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("最低电量报警", modifier = Modifier.weight(1f)); Text(if (low == 0) "关闭" else "${low}%", fontWeight = FontWeight.SemiBold)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("启用电量监测", fontWeight = FontWeight.SemiBold)
+                    Text(
+                        if (monitorEnabled) "总开关已开启" else "总开关已关闭；不会在后台监测或播报",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(checked = monitorEnabled, onCheckedChange = ::applyMonitorState)
+            }
+            Text("开启后，充电时只判断最高电量阈值；未充电时只判断最低电量阈值。达到条件后循环语音播报。停止语音不会关闭监测。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("最低电量报警（未充电）", modifier = Modifier.weight(1f)); Text(if (low == 0) "关闭" else "${low}%", fontWeight = FontWeight.SemiBold)
             }
             Slider(value = low.toFloat(), onValueChange = { low = it.roundToInt().coerceIn(0, 100) }, valueRange = 0f..100f)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("最高电量报警", modifier = Modifier.weight(1f)); Text(if (high == 0) "关闭" else "${high}%", fontWeight = FontWeight.SemiBold)
+                Text("最高电量报警（充电时）", modifier = Modifier.weight(1f)); Text(if (high == 0) "关闭" else "${high}%", fontWeight = FontWeight.SemiBold)
             }
             Slider(value = high.toFloat(), onValueChange = { high = it.roundToInt().coerceIn(0, 100) }, valueRange = 0f..100f)
-            Text("设为 0% 即关闭该方向报警。两种报警独立判断、独立去重；离开对应阈值后重新满足条件可再次报警。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Button(onClick = { persistAndApply() }, modifier = Modifier.fillMaxWidth()) { Text(if (monitorEnabled) "保存并更新监测" else "保存并启用监测") }
+            Text("单独将某个阈值设为 0% 可关闭该方向报警。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(onClick = ::persistThresholds, modifier = Modifier.fillMaxWidth()) { Text("保存报警阈值") }
             OutlinedButton(onClick = { BatteryAlarmService.stopSound(activity) }, modifier = Modifier.fillMaxWidth(), enabled = monitorEnabled) { Text("停止当前语音（继续监测）") }
-            Text(if (monitorEnabled) "电量监测配置已启用" else "电量监测未启用", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
-
 @Composable
 private fun PermissionLine(
     label: String,
