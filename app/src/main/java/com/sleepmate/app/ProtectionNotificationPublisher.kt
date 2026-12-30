@@ -14,8 +14,8 @@ import androidx.core.app.NotificationCompat
 /**
  * Android notification transport only.
  *
- * Notice selection, deduplication, lifecycle serialization, and publication timing
- * remain owned by ProtectionService. This class does not keep notification state.
+ * This class builds and transports notifications but does not own either service lifecycle.
+ * ProtectionService owns notification 1001; BatteryAlarmService owns notification 1002.
  */
 internal object ProtectionNotificationPublisher {
     private const val TAG = "SleepMate"

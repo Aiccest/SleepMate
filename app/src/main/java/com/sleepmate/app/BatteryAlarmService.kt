@@ -21,7 +21,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import java.util.Locale
 
-/** Independent foreground monitor: muting speech does not stop battery monitoring. */
+/** Independent foreground service for battery threshold monitoring and spoken alerts. */
 class BatteryAlarmService : Service() {
     private var receiverRegistered = false
     private var textToSpeech: TextToSpeech? = null
