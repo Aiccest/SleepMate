@@ -23,10 +23,15 @@ internal object BatteryAlarmPreferences {
         // Preserve the prior behavior for existing installs that already saved thresholds;
         // fresh installs require the user to explicitly enable battery monitoring.
         val legacyEnabled = p.contains(LOW) || p.contains(HIGH)
+        // Persist the migrated value once so saving thresholds while the new switch is off
+        // cannot accidentally re-enable monitoring on the next read.
+        if (!p.contains(MONITOR_ENABLED)) {
+            p.edit().putBoolean(MONITOR_ENABLED, legacyEnabled).commit()
+        }
         return Config(
             p.getInt(LOW, DEFAULT_LOW).coerceIn(0, 100),
             p.getInt(HIGH, DEFAULT_HIGH).coerceIn(0, 100),
-            p.getBoolean(MONITOR_ENABLED, legacyEnabled)
+            p.getBoolean(MONITOR_ENABLED, false)
         )
     }
 

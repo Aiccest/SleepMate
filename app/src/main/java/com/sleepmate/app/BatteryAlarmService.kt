@@ -105,6 +105,8 @@ class BatteryAlarmService : Service() {
                 lowTriggered = true
                 SleepMateLog.add(this, "电量达到低电量阈值：当前${level}% / 阈值${config.low}%")
             }
+        } else if (BatteryAlarmPreferences.isLowLatched(this)) {
+            BatteryAlarmPreferences.setLowLatched(this, false)
         }
 
         // High threshold applies only while connected to a charger; clear its latch when unplugged.
@@ -118,6 +120,8 @@ class BatteryAlarmService : Service() {
                 highTriggered = true
                 SleepMateLog.add(this, "电量达到高电量阈值：当前${level}% / 阈值${config.high}%")
             }
+        } else if (BatteryAlarmPreferences.isHighLatched(this)) {
+            BatteryAlarmPreferences.setHighLatched(this, false)
         }
 
         if (lowTriggered || highTriggered) {
