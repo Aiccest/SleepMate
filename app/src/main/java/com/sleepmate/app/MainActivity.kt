@@ -15,6 +15,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.clickable
@@ -37,6 +38,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlin.math.roundToInt
 import java.util.Locale
@@ -44,6 +46,58 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+
+@Composable
+private fun CompactCompactSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    steps: Int = 0,
+    onValueChangeFinished: (() -> Unit)? = null
+) {
+    val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val colors = SliderDefaults.colors()
+    val activeTrackColor = MaterialTheme.colorScheme.primary
+    val inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
+
+    CompactSlider(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        enabled = enabled,
+        valueRange = valueRange,
+        steps = steps,
+        onValueChangeFinished = onValueChangeFinished,
+        colors = colors,
+        interactionSource = interactionSource,
+        thumb = {
+            SliderDefaults.Thumb(
+                interactionSource = interactionSource,
+                colors = colors,
+                enabled = enabled,
+                thumbSize = DpSize(10.dp, 10.dp)
+            )
+        },
+        track = { sliderState ->
+            Canvas(Modifier.fillMaxWidth().height(2.dp)) {
+                val range = sliderState.valueRange
+                val fraction = if (range.endInclusive > range.start) {
+                    ((sliderState.value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+                } else 0f
+                val isRtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+                val startX = if (isRtl) size.width else 0f
+                val endX = if (isRtl) 0f else size.width
+                val activeEndX = startX + (endX - startX) * fraction
+                val y = size.height / 2f
+                val stroke = 2.dp.toPx()
+                drawLine(inactiveTrackColor, androidx.compose.ui.geometry.Offset(startX, y), androidx.compose.ui.geometry.Offset(endX, y), strokeWidth = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(activeTrackColor, androidx.compose.ui.geometry.Offset(startX, y), androidx.compose.ui.geometry.Offset(activeEndX, y), strokeWidth = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+        }
+    )
+}
 
 private enum class Screen {
     HOME, SETTINGS, STRATEGY, ABOUT, LOGS, THEME, RECOGNITION_EXPERIMENT
@@ -596,7 +650,7 @@ private fun HomeScreen(
                         fontWeight = FontWeight.SemiBold
                     )
                 }
-                Slider(
+                CompactSlider(
                     value = intervalMinutes.toFloat(),
                     onValueChange = { value ->
                         intervalMinutes = (value / 5f).roundToInt() * 5
@@ -755,11 +809,11 @@ private fun BatteryAlarmCard(activity: MainActivity) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("最低电量报警（未充电）", modifier = Modifier.weight(1f)); Text(if (low == 0) "关闭" else "${low}%", fontWeight = FontWeight.SemiBold)
             }
-            Slider(value = low.toFloat(), onValueChange = { low = it.roundToInt().coerceIn(0, 100) }, valueRange = 0f..100f)
+            CompactSlider(value = low.toFloat(), onValueChange = { low = it.roundToInt().coerceIn(0, 100) }, valueRange = 0f..100f)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("最高电量报警（充电时）", modifier = Modifier.weight(1f)); Text(if (high == 0) "关闭" else "${high}%", fontWeight = FontWeight.SemiBold)
             }
-            Slider(value = high.toFloat(), onValueChange = { high = it.roundToInt().coerceIn(0, 100) }, valueRange = 0f..100f)
+            CompactSlider(value = high.toFloat(), onValueChange = { high = it.roundToInt().coerceIn(0, 100) }, valueRange = 0f..100f)
             Text("单独将某个阈值设为 0% 可关闭该方向报警。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onClick = ::persistThresholds, modifier = Modifier.fillMaxWidth()) { Text("保存报警阈值") }
             OutlinedButton(onClick = { BatteryAlarmService.stopSound(activity) }, modifier = Modifier.fillMaxWidth(), enabled = monitorEnabled) { Text("停止当前语音（继续监测）") }
