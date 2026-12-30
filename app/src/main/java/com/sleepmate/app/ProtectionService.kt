@@ -2608,8 +2608,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // detectFormalFrame retains the CameraX frame until the same ML Kit
             // task completes; low-light fallback remains bounded by the formal window.
             val mlKitTask = formalSubmission.task
-            synchronized(cameraWindowStateLock) {
-                if (windowId == cameraWindowId) mlKitSubmittedCountInWindow++
+            if (collectVerboseDiagnostics) {
+                synchronized(cameraWindowStateLock) {
+                    if (windowId == cameraWindowId) mlKitSubmittedCountInWindow++
+                }
             }
             mlKitTask
                 .addOnSuccessListener(cameraExecutor) { recognizedFrame ->
@@ -2700,12 +2702,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             // Both entry points continue through the same per-frame evidence path.
                             // All callback diagnostics are attributed to the window that
                             // submitted this task, never whichever window is currently active.
-                            totalMlKitNanosInWindow += detection.elapsedNanos
-                            if (detection.recoveryAttempts > 0) {
-                                recoveryFramesInWindow++
-                                totalRecoveryAttemptsInWindow += detection.recoveryAttempts.toLong()
+                            if (collectVerboseDiagnostics) {
+                                totalMlKitNanosInWindow += detection.elapsedNanos
+                                if (detection.recoveryAttempts > 0) {
+                                    recoveryFramesInWindow++
+                                    totalRecoveryAttemptsInWindow += detection.recoveryAttempts.toLong()
+                                }
+                                mlKitSuccessCountInWindow++
                             }
-                            mlKitSuccessCountInWindow++
                             // Awake confirmation is a terminal decision for this camera window.
                             // Later in-flight frames may still complete, but must not let a
                             // target-generation change revoke the already-confirmed result.
@@ -2732,7 +2736,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                                 lastAwakeEvidenceFrameAtElapsedMs = 0L
                             }
 
-                            if (faces.isEmpty()) {
+                            if (collectVerboseDiagnostics && faces.isEmpty()) {
                                 faceMissingFramesInWindow++
                             }
                             // The detector recovery executor and validation executor are both
@@ -2779,17 +2783,21 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             // Geometric admission and current-frame unique-face selection are
                             // performed once by the shared recognition core.
                             val quality = recognizedFrame.quality
-                            recognizedFrame.validation.rejectionReasons.forEach { rejectionReason ->
-                                faceCandidatesInWindow++
-                                when (rejectionReason) {
-                                    "invalid_frame_dimensions" -> rejectedInvalidFrameDimensionsInWindow++
-                                    "invalid_face_bounds" -> rejectedInvalidFaceBoundsInWindow++
-                                    "face_bounds_outside_image" -> rejectedFaceBoundsOutsideImageInWindow++
-                                    "face_bounds_exceed_image" -> rejectedFaceBoundsExceedImageInWindow++
-                                    "face_too_small" -> rejectedFaceTooSmallInWindow++
+                            if (collectVerboseDiagnostics) {
+                                recognizedFrame.validation.rejectionReasons.forEach { rejectionReason ->
+                                    faceCandidatesInWindow++
+                                    when (rejectionReason) {
+                                        "invalid_frame_dimensions" -> rejectedInvalidFrameDimensionsInWindow++
+                                        "invalid_face_bounds" -> rejectedInvalidFaceBoundsInWindow++
+                                        "face_bounds_outside_image" -> rejectedFaceBoundsOutsideImageInWindow++
+                                        "face_bounds_exceed_image" -> rejectedFaceBoundsExceedImageInWindow++
+                                        "face_too_small" -> rejectedFaceTooSmallInWindow++
+                                    }
+                                }
+                                if (faces.isNotEmpty() && quality.acceptedFaceCount == 0) {
+                                    validationRejectedFramesInWindow++
                                 }
                             }
-                            if (faces.isNotEmpty() && quality.acceptedFaceCount == 0) validationRejectedFramesInWindow++
                             if (quality.acceptedFaceCount > 0) {
                                 framesWithFaceInWindow++
                                 if (firstAcceptedFaceResultElapsedMs == 0L) {
@@ -2832,8 +2840,10 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             val faceEvidence = if (targetFace != null) {
                                 listOf(Triple(targetIndex!!, targetFace, frameState))
                             } else emptyList()
-                            lastLeftEyeProbabilityInWindow = if (probabilitiesValid) left else null
-                            lastRightEyeProbabilityInWindow = if (probabilitiesValid) right else null
+                            if (collectVerboseDiagnostics) {
+                                lastLeftEyeProbabilityInWindow = if (probabilitiesValid) left else null
+                                lastRightEyeProbabilityInWindow = if (probabilitiesValid) right else null
+                            }
                             when (frameState) {
                                 "OPEN" -> {
                                     bothEyesOpenFramesInWindow++
