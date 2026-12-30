@@ -17,6 +17,7 @@ class ProtectionNoticeTextTest {
     @Test
     fun actionableStatesUseShortMessages() {
         assertEquals("需要悬浮窗权限", ProtectionNoticeText.render(ProtectionNotice.OverlayPermissionRequired))
+        assertEquals("已确认睡眠，正在保护", ProtectionNoticeText.render(ProtectionNotice.SleepConfirmed))
         assertEquals("系统暂未允许启动", ProtectionNoticeText.render(ProtectionNotice.RecoveryRequired(ProtectionNotice.RecoveryReason.SYSTEM_REJECTED_START)))
         assertEquals("请打开应用恢复", ProtectionNoticeText.render(ProtectionNotice.RecoveryRequired(ProtectionNotice.RecoveryReason.OPEN_APP_TO_RECOVER)))
     }
