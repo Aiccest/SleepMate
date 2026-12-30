@@ -3312,7 +3312,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
     private suspend fun performProtection() {
         val currentJob = currentCoroutineContext()[Job]
-        // The prompt timeout commits the sleep-protection sequence. Only an
+        // A confirmed-sleep decision commits the protection sequence. Only an
         // explicit stop or cancellation of this execution may interrupt it.
         detectionJob?.cancel()
         unregisterMotionSensor("已判定睡着", "执行媒体暂停与返回桌面流程")
