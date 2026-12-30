@@ -41,22 +41,32 @@ class BatteryAlarmService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startForeground(NOTIFICATION_ID, buildNotification())
 
-        if (!receiverRegistered) {
-            registerReceiver(batteryReceiver, batteryFilter)
-            receiverRegistered = true
-        }
+        val monitorEnabled = BatteryAlarmPreferences.get(this).enabled
 
         // A stop request must be handled before sticky-battery evaluation or
         // persisted sound restoration, otherwise it can briefly restart audio.
         if (intent?.action == ACTION_STOP_SOUND) {
             stopAlarmSound()
-            return if (BatteryAlarmPreferences.get(this).enabled) START_STICKY else START_NOT_STICKY.also { stopSelf() }
+            if (!monitorEnabled) {
+                stopSelf()
+                return START_NOT_STICKY
+            }
+            if (!receiverRegistered) {
+                registerReceiver(batteryReceiver, batteryFilter)
+                receiverRegistered = true
+            }
+            return START_STICKY
         }
 
-        if (!BatteryAlarmPreferences.get(this).enabled) {
+        if (!monitorEnabled) {
             stopAlarmSound()
             stopSelf()
             return START_NOT_STICKY
+        }
+
+        if (!receiverRegistered) {
+            registerReceiver(batteryReceiver, batteryFilter)
+            receiverRegistered = true
         }
 
         // Re-read the sticky battery snapshot on every start. This applies a
@@ -125,25 +135,26 @@ class BatteryAlarmService : Service() {
                 return
             }
 
-            newPlayer = MediaPlayer()
-            player = newPlayer
-            newPlayer.setAudioAttributes(
+            val createdPlayer = MediaPlayer()
+            newPlayer = createdPlayer
+            player = createdPlayer
+            createdPlayer.setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build()
             )
-            newPlayer.setDataSource(this, uri)
-            newPlayer.isLooping = true
-            newPlayer.setOnErrorListener { mp, what, extra ->
+            createdPlayer.setDataSource(this, uri)
+            createdPlayer.isLooping = true
+            createdPlayer.setOnErrorListener { mp, what, extra ->
                 Log.e(TAG, "Battery alarm MediaPlayer error what=$what extra=$extra")
                 if (player === mp) player = null
                 BatteryAlarmPreferences.setSoundActive(this, false)
                 try { mp.release() } catch (_: Exception) {}
                 true
             }
-            newPlayer.prepare()
-            newPlayer.start()
+            createdPlayer.prepare()
+            createdPlayer.start()
             BatteryAlarmPreferences.setSoundActive(this, true)
         } catch (error: Exception) {
             Log.e(TAG, "Unable to start battery alarm sound", error)
