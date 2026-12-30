@@ -53,8 +53,15 @@ internal class FaceValidationEngine {
         val previous = previousTarget
         val trackedIndex = previous?.let { prior ->
             acceptedIndexes
-                .map { index -> index to intersectionOverUnion(prior, candidates[index]) }
-                .filter { (_, iou) -> iou >= MIN_TRACKING_IOU }
+                .map { index ->
+                    index to intersectionOverUnion(prior, candidates[index])
+                }
+                // IoU alone can still associate a substantially resized box when
+                // the boxes share a center. Reject gross area jumps before matching.
+                .filter { (index, iou) ->
+                    iou >= MIN_TRACKING_IOU &&
+                        hasComparableFaceArea(prior, candidates[index])
+                }
                 .maxByOrNull { (_, iou) -> iou }
                 ?.first
         }
@@ -94,6 +101,16 @@ internal class FaceValidationEngine {
 
     private fun faceArea(face: MlKitFaceBox): Double =
         (face.right - face.left).toDouble() * (face.bottom - face.top).toDouble()
+
+    private fun hasComparableFaceArea(first: MlKitFaceBox, second: MlKitFaceBox): Boolean {
+        val firstArea = faceArea(first)
+        val secondArea = faceArea(second)
+        if (!firstArea.isFinite() || !secondArea.isFinite() || firstArea <= 0.0 || secondArea <= 0.0) {
+            return false
+        }
+        val areaRatio = secondArea / firstArea
+        return areaRatio in MIN_TRACKING_AREA_RATIO..MAX_TRACKING_AREA_RATIO
+    }
 
     private fun intersectionOverUnion(first: MlKitFaceBox, second: MlKitFaceBox): Float {
         val left = max(first.left, second.left)
@@ -151,6 +168,10 @@ internal class FaceValidationEngine {
         const val MIN_FACE_WIDTH_RATIO = 0.05f
         const val PRODUCTION_MINIMUM_VISIBLE_AREA_RATIO = 0.45f
         const val MIN_TRACKING_IOU = 0.20f
+        // Keep IoU continuity only when the detected box area remains within
+        // a conservative 2x band; larger jumps are treated as a new target.
+        const val MIN_TRACKING_AREA_RATIO = 0.5
+        const val MAX_TRACKING_AREA_RATIO = 2.0
         private const val MAX_UNUSABLE_FRAMES = 1
     }
 }
