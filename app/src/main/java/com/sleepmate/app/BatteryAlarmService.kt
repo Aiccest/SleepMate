@@ -177,7 +177,12 @@ class BatteryAlarmService : Service() {
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                             .build()
                     )
-                    engine.setLanguage(Locale.getDefault())
+                    val systemLocale = Locale.getDefault()
+                    if (engine.isLanguageAvailable(systemLocale) >= TextToSpeech.LANG_AVAILABLE) {
+                        engine.setLanguage(systemLocale)
+                    } else {
+                        Log.w(TAG, "System language $systemLocale is unavailable in the installed TTS engine; keeping its default voice")
+                    }
                     engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                         override fun onStart(utteranceId: String?) = Unit
 
