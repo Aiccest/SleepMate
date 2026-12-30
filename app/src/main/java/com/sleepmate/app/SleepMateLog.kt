@@ -95,17 +95,29 @@ object SleepMateLog {
         return setDiagnosticBoolean(context, KEY_VERBOSE_CAMERA_DIAGNOSTICS, enabled, defaultValue = false)
     }
 
+    private fun shouldKeepInUserLog(message: String): Boolean = listOf(
+        "整机监测调度已启动",
+        "整机监测调度已请求停止/暂停",
+        "camera round started",
+        "camera round technical failure",
+        "camera decision:",
+        "摄像头帧结果：",
+        "sleep confirmed reason=",
+        "设备管理员锁屏",
+        "已向Android系统分发MEDIA_PAUSE",
+        "AudioManager媒体暂停请求失败",
+        "锁屏仍处于显示状态",
+        "已显示全屏睡眠确认叠层",
+        "恢复常规检测",
+        "保护执行发生未处理异常"
+    ).any(message::contains)
+
     fun add(context: Context, message: String) {
         try {
             synchronized(stateLock) {
                 val protectionEnabled = context.getSharedPreferences(PROTECTION_PREFS, Context.MODE_PRIVATE)
                     .getBoolean(KEY_PROTECTION_ENABLED, false)
-                if (!shouldAppendProtectionCriticalLog(
-                        protectionEnabled,
-                        isLoggingEnabled(context),
-                        isKeyLogsEnabled(context)
-                    )
-                ) return
+                if (!protectionEnabled || !isLoggingEnabled(context) || !shouldKeepInUserLog(message)) return
                 enqueueEntryLocked(context, message, critical = true)
             }
         } catch (error: Exception) {
@@ -198,7 +210,7 @@ object SleepMateLog {
     fun addCritical(context: Context, message: String) {
         try {
             synchronized(stateLock) {
-                if (!isLoggingEnabled(context) || !isKeyLogsEnabled(context)) return
+                if (!isLoggingEnabled(context) || !shouldKeepInUserLog(message)) return
                 enqueueEntryLocked(context, message, critical = true)
             }
         } catch (error: Exception) {
@@ -594,12 +606,7 @@ object SleepMateLog {
             synchronized(stateLock) {
                 val protectionEnabled = context.getSharedPreferences(PROTECTION_PREFS, Context.MODE_PRIVATE)
                     .getBoolean(KEY_PROTECTION_ENABLED, false)
-                if (!shouldAppendProtectionVerboseLog(
-                        protectionEnabled,
-                        isLoggingEnabled(context),
-                        isVerboseRuntimeDiagnosticsEnabled(context)
-                    )
-                ) return
+                if (!protectionEnabled || !isLoggingEnabled(context) || !shouldKeepInUserLog(message)) return
                 enqueueEntryLocked(context, message)
             }
         } catch (error: Exception) {
@@ -612,12 +619,7 @@ object SleepMateLog {
             synchronized(stateLock) {
                 val protectionEnabled = context.getSharedPreferences(PROTECTION_PREFS, Context.MODE_PRIVATE)
                     .getBoolean(KEY_PROTECTION_ENABLED, false)
-                if (!shouldAppendProtectionCameraVerboseLog(
-                        protectionEnabled,
-                        isLoggingEnabled(context),
-                        isVerboseCameraDiagnosticsEnabled(context)
-                    )
-                ) return
+                if (!protectionEnabled || !isLoggingEnabled(context) || !shouldKeepInUserLog(message)) return
                 enqueueEntryLocked(context, message)
             }
         } catch (error: Exception) {
