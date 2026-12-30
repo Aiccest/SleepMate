@@ -3327,7 +3327,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             ).also { allowed ->
                 if (allowed) {
                     try {
-                        pauseForegroundMediaBestEffort()
+                        pauseActiveMediaSessionBestEffort()
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -3407,7 +3407,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
     }
 
-    private fun pauseForegroundMediaBestEffort() {
+    private fun pauseActiveMediaSessionBestEffort() {
         try {
             val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
             audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE))
