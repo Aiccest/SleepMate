@@ -3281,6 +3281,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // this completion handoff evaluates whether normal detection may resume.
 
             scope.launch(Dispatchers.Main.immediate) {
+                if (running.value && !lifecycleRequests.isStopPending() &&
+                    isProtectionDesired(this@ProtectionService)
+                ) {
+                    updateNotification(ProtectionNotice.WaitingForMonitoringConditions)
+                }
                 if (!triggered.get() && screenInteractive && screenSessionEligible == true &&
                     !lifecycleRequests.isStopPending() &&
                     isProtectionDesired(this@ProtectionService)
@@ -3304,9 +3309,11 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             return
         }
         SleepMateLog.record(this, "sleep confirmed reason=$reason")
+        updateNotification(ProtectionNotice.SleepConfirmed)
         if (!launchProtectionExecution()) {
             // Do not leave a newly acquired trigger latched without a new job.
             triggered.compareAndSet(true, false)
+            updateNotification(ProtectionNotice.WaitingForMonitoringConditions)
             SleepMateLog.add(this, "保护任务仍在结束；忽略本次重复睡眠确认 reason=$reason")
         }
     }
