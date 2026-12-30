@@ -15,7 +15,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.clickable
@@ -38,7 +37,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlin.math.roundToInt
 import java.util.Locale
@@ -47,7 +45,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CompactSlider(
     value: Float,
@@ -58,11 +55,6 @@ private fun CompactSlider(
     steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null
 ) {
-    val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val colors = SliderDefaults.colors()
-    val activeTrackColor = MaterialTheme.colorScheme.primary
-    val inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
-
     Slider(
         value = value,
         onValueChange = onValueChange,
@@ -70,33 +62,7 @@ private fun CompactSlider(
         enabled = enabled,
         valueRange = valueRange,
         steps = steps,
-        onValueChangeFinished = onValueChangeFinished,
-        colors = colors,
-        interactionSource = interactionSource,
-        thumb = {
-            SliderDefaults.Thumb(
-                interactionSource = interactionSource,
-                colors = colors,
-                enabled = enabled,
-                thumbSize = DpSize(10.dp, 10.dp)
-            )
-        },
-        track = { sliderState ->
-            Canvas(Modifier.fillMaxWidth().height(2.dp)) {
-                val range = sliderState.valueRange
-                val fraction = if (range.endInclusive > range.start) {
-                    ((sliderState.value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
-                } else 0f
-                val isRtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
-                val startX = if (isRtl) size.width else 0f
-                val endX = if (isRtl) 0f else size.width
-                val activeEndX = startX + (endX - startX) * fraction
-                val y = size.height / 2f
-                val stroke = 2.dp.toPx()
-                drawLine(inactiveTrackColor, androidx.compose.ui.geometry.Offset(startX, y), androidx.compose.ui.geometry.Offset(endX, y), strokeWidth = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                drawLine(activeTrackColor, androidx.compose.ui.geometry.Offset(startX, y), androidx.compose.ui.geometry.Offset(activeEndX, y), strokeWidth = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-            }
-        }
+        onValueChangeFinished = onValueChangeFinished
     )
 }
 
