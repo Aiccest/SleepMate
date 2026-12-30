@@ -947,7 +947,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         cameraJob = scope.launch {
             updateNotification(ProtectionNotice.WaitingForMonitoringConditions)
-            SleepMateLog.record(this@ProtectionService, "camera round started; maximumAnalysisMs=$CAMERA_WINDOW_MS")
+            SleepMateLog.record(this@ProtectionService, "摄像头检测开始；最长分析时长=$CAMERA_WINDOW_MS 毫秒")
             var roundResult: CameraWindowResult? = null
             var failureReason: String? = null
             try {
@@ -958,7 +958,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 failureReason = e.javaClass.simpleName + ": " + (e.message ?: "no message")
                 SleepMateLog.record(
                     this@ProtectionService,
-                    "camera round technical failure: $failureReason"
+                    "摄像头检测失败；原因=$failureReason"
                 )
             } finally {
                 if (!triggered.get()) unregisterMotionSensor("摄像头检测结束", "根据检测结果安排下一轮")
@@ -973,7 +973,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             val result = roundResult
             when {
                 result != null && result.analysisWindowValid && result.sleepCandidate -> {
-                    SleepMateLog.record(this@ProtectionService, "camera decision: reliable bilateral closed-eye evidence")
+                    SleepMateLog.record(this@ProtectionService, "摄像头判断：双眼闭眼证据可靠")
                     onSleepConfirmed("reliable_bilateral_closed_eye_evidence")
                 }
 
@@ -981,7 +981,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     val minutes = DetectionIntervalPreferences.getMinutes(this@ProtectionService)
                     SleepMateLog.record(
                         this@ProtectionService,
-                        "camera decision: both eyes simultaneously open; next recheck in " + minutes + " minutes"
+                        "摄像头判断：双眼同时睁开；下次检测间隔=" + minutes + " 分钟"
                     )
                     updateNotification(ProtectionNotice.AwakeConfirmed(minutes))
                     scheduleDetection(retryIntervalMs)
@@ -993,7 +993,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         !result.analysisWindowValid -> "invalid_analysis_window"
                         else -> "eye_state_not_reliably_classified"
                     }
-                    SleepMateLog.record(this@ProtectionService, "camera decision unresolved; showing no-camera confirmation; reason=$reason")
+                    SleepMateLog.record(this@ProtectionService, "摄像头判断：无法可靠判断；显示睡眠确认提示；原因=$reason")
                     showSleepPrompt()
                 }
             }
@@ -2716,9 +2716,23 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                             val rightProbabilityText = right?.let {
                                 String.format(java.util.Locale.US, "%.3f", it)
                             } ?: "未知"
+                            val frameStateLabel = when (frameState) {
+                                "OPEN" -> "双眼睁开"
+                                "CLOSED" -> "双眼闭合"
+                                "NOT_BOTH_OPEN" -> "未同时睁开"
+                                else -> "无法判断"
+                            }
+                            val unknownCauseLabel = when (unknownCause) {
+                                "NO_FACE" -> "未检测到人脸"
+                                "FACE_REJECTED" -> "人脸未通过校验"
+                                "NO_UNIQUE_TARGET" -> "无法确定目标人脸"
+                                "EYE_PROBABILITY_INVALID" -> "眼睛概率无效"
+                                null -> "无"
+                                else -> unknownCause
+                            }
                             cameraRecord(
                                 this@ProtectionService,
-                                "摄像头帧结果：窗口=$windowId 帧=$analyzedFrameCount 人脸数=${faces.size} 可用人脸数=${quality.acceptedFaceCount} 目标人脸=${targetIndex ?: "无"} 左眼睁眼概率=$leftProbabilityText 右眼睁眼概率=$rightProbabilityText 判断=$frameState 原因=${unknownCause ?: "无"}"
+                                "摄像头帧结果：窗口=$windowId 帧=$analyzedFrameCount 人脸数=${faces.size} 有效人脸数=${quality.acceptedFaceCount} 左眼睁眼概率=$leftProbabilityText 右眼睁眼概率=$rightProbabilityText 判断=$frameStateLabel 原因=$unknownCauseLabel"
                             )
                             val faceEvidence = if (targetFace != null) {
                                 listOf(Triple(targetIndex!!, targetFace, frameState))
@@ -3322,7 +3336,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             SleepMateLog.add(this, "睡眠确认已处理；忽略重复触发 reason=$reason")
             return
         }
-        SleepMateLog.record(this, "sleep confirmed reason=$reason")
+        SleepMateLog.record(this, "睡眠已确认；确认来源=$reason")
         updateNotification(ProtectionNotice.SleepConfirmed)
         if (!launchProtectionExecution()) {
             // Do not leave a newly acquired trigger latched without a new job.
