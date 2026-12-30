@@ -45,7 +45,41 @@ class AwakeEvidencePolicyTest {
                 hasMinimumEvidence = true,
                 awakeRatio = 0.20f,
                 unknownRatio = 0.20f,
-                openFrames = 2,
+                openFrames = 3,
+                unknownFrames = 1,
+                minimumAwakeRatio = 0.25f,
+                maximumUnknownRatio = 0.60f
+            )
+        )
+    }
+
+    @Test
+    fun fallbackRejectsOneOrTwoOpenFramesEvenWhenTheyOutnumberUnknown() {
+        for (openFrames in 1..2) {
+            assertEquals(
+                null,
+                evaluateAwakeConfirmationReason(
+                    hasMinimumEvidence = true,
+                    awakeRatio = 0.20f,
+                    unknownRatio = 0.10f,
+                    openFrames = openFrames,
+                    unknownFrames = 0,
+                    minimumAwakeRatio = 0.25f,
+                    maximumUnknownRatio = 0.60f
+                )
+            )
+        }
+    }
+
+    @Test
+    fun fallbackAcceptsThreeOpenFramesWhenTheyOutnumberUnknown() {
+        assertEquals(
+            "open_frames_gte_unknown_frames",
+            evaluateAwakeConfirmationReason(
+                hasMinimumEvidence = true,
+                awakeRatio = 0.20f,
+                unknownRatio = 0.10f,
+                openFrames = 3,
                 unknownFrames = 1,
                 minimumAwakeRatio = 0.25f,
                 maximumUnknownRatio = 0.60f
