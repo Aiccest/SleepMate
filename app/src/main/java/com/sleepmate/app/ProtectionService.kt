@@ -587,7 +587,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         stillSince = 0L
         triggered.set(false)
         val minutes = DetectionIntervalPreferences.getMinutes(this)
-        updateNotification(ProtectionNotice.ScreenSessionStarted(minutes), forceRefresh = true)
+        updateNotification(ProtectionNotice.ScreenSessionStarted(minutes))
         val intervalMs = DetectionIntervalPreferences.getIntervalMs(this)
         val elapsedSinceSessionStart = (SystemClock.elapsedRealtime() - lastActivityAt).coerceAtLeast(0L)
         scheduleDetection((intervalMs - elapsedSinceSessionStart).coerceAtLeast(0L), requireIdle = true)
@@ -848,7 +848,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // the full user-configured waiting interval has elapsed.
             val minutes = DetectionIntervalPreferences.getMinutes(this)
             unregisterMotionSensor("检测到手机活动", "重新等待${minutes}分钟")
-            updateNotification(ProtectionNotice.PhoneActive(minutes), forceRefresh = true)
+            updateNotification(ProtectionNotice.PhoneActive(minutes))
             scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this), requireIdle = true)
         } else if (stillSince == 0L) {
             stillSince = sampleAtElapsedMs
@@ -3191,7 +3191,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             triggered.set(false); lastActivityAt = SystemClock.elapsedRealtime(); stillSince = 0L
             unregisterMotionSensor("用户确认仍然清醒", "按设定间隔重新等待")
             val interval = DetectionIntervalPreferences.getIntervalMs(this)
-            updateNotification(ProtectionNotice.AwakeConfirmed(DetectionIntervalPreferences.getMinutes(this)), forceRefresh = true)
+            updateNotification(ProtectionNotice.AwakeConfirmed(DetectionIntervalPreferences.getMinutes(this)))
             SleepMateLog.add(this, "用户点击我还醒着；本轮睡眠保护取消")
             scheduleDetection(interval, requireIdle = true)
         }
