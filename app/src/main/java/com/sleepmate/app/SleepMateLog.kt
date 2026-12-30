@@ -219,6 +219,20 @@ object SleepMateLog {
         }
     }
 
+    /** Append one event to a correlated user-facing monitoring timeline. */
+    fun addTimeline(context: Context, roundId: Long, message: String) {
+        try {
+            synchronized(stateLock) {
+                val protectionEnabled = context.getSharedPreferences(PROTECTION_PREFS, Context.MODE_PRIVATE)
+                    .getBoolean(KEY_PROTECTION_ENABLED, false)
+                if (!protectionEnabled || !isLoggingEnabled(context)) return
+                enqueueEntryLocked(context, "【第\${roundId}轮】$message", critical = true)
+            }
+        } catch (error: Exception) {
+            reportAppendFailure(error)
+        }
+    }
+
     // Translate SleepMate-owned diagnostic labels at the single logging boundary.
     // Platform exception class names, error codes, package names and values remain intact.
     private val diagnosticTranslations = mapOf(
