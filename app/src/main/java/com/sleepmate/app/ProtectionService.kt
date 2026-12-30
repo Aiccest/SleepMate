@@ -984,14 +984,18 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
             val result = roundResult
-            when {
-                result != null && result.analysisWindowValid && result.sleepCandidate -> {
+            when (decideCameraWindowAction(
+                analysisWindowValid = result?.analysisWindowValid,
+                sleepCandidate = result?.sleepCandidate,
+                awakeConfirmed = result?.awakeConfirmed
+            )) {
+                CameraWindowAction.CONFIRM_SLEEP -> {
                     SleepMateLog.addTimeline(this@ProtectionService, roundId, "摄像头判断通过：双眼闭眼证据可靠，确认睡眠")
                     SleepMateLog.record(this@ProtectionService, "摄像头判断：双眼闭眼证据可靠")
                     onSleepConfirmed("reliable_bilateral_closed_eye_evidence")
                 }
 
-                result != null && result.analysisWindowValid && result.awakeConfirmed -> {
+                CameraWindowAction.CONFIRM_AWAKE -> {
                     val minutes = DetectionIntervalPreferences.getMinutes(this@ProtectionService)
                     SleepMateLog.addTimeline(this@ProtectionService, roundId, "摄像头判断通过：双眼同时睁开，未确认睡眠；${minutes}分钟后进入下一轮")
                     SleepMateLog.record(
@@ -1002,14 +1006,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     scheduleDetection(retryIntervalMs)
                 }
 
-                else -> {
+                CameraWindowAction.INCONCLUSIVE -> {
                     val reason = when {
                         result == null -> "no_result:" + (failureReason ?: "unknown")
                         !result.analysisWindowValid -> "invalid_analysis_window"
                         else -> "eye_state_not_reliably_classified"
                     }
                     SleepMateLog.addTimeline(this@ProtectionService, roundId, "摄像头未能可靠判定：$reason；转入10秒睡眠确认提示")
-                    SleepMateLog.record(this@ProtectionService, "摄像头判断：无法可靠判断；显示睡眠确认提示；原因=$reason")
+                    SleepMateLog.record(this@ProtectionService, "摄像头判断：无法可靠判断；按悬浮窗权限策略处理；原因=$reason")
                     showSleepPrompt()
                 }
             }
@@ -3138,9 +3142,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             return
         }
         if (awakeCheckOverlayController?.isShowing == true) return
-        if (!Settings.canDrawOverlays(this)) {
+        if (decideInconclusiveFallback(Settings.canDrawOverlays(this)) == InconclusiveFallbackAction.SKIP_AND_RETRY) {
             updateNotification(ProtectionNotice.OverlayPermissionRequired)
-            SleepMateLog.add(this, "睡眠确认提示未显示：悬浮窗权限未授予")
+            SleepMateLog.add(this, "睡眠确认提示未显示：悬浮窗权限未授予；本轮不执行保护，按设定间隔重试")
             unregisterMotionSensor("悬浮窗权限不可用", "按设定间隔重试")
             scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this))
             return
