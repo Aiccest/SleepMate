@@ -116,7 +116,7 @@ class FaceValidationEngineTest {
         assertEquals(1, engine.targetMlKitIndexForFrame(
             listOf(distantSmall, distantLarge), setOf(0, 1)
         ))
-        assertTrue(engine.evidenceGeneration() > originalGeneration)
+        assertEquals(originalGeneration + 1L, engine.evidenceGeneration())
     }
 
     @Test
@@ -144,7 +144,7 @@ class FaceValidationEngineTest {
         assertEquals(null, engine.targetMlKitIndexForFrame(emptyList(), emptySet()))
         val differentFace = face(420f, 100f, 540f, 220f)
         assertEquals(0, engine.targetMlKitIndexForFrame(listOf(differentFace), setOf(0)))
-        assertTrue(engine.evidenceGeneration() > originalGeneration)
+        assertEquals(originalGeneration + 1L, engine.evidenceGeneration())
     }
 
     @Test
@@ -155,7 +155,7 @@ class FaceValidationEngineTest {
         assertEquals(0, engine.targetMlKitIndexForFrame(listOf(primary), setOf(0)))
         val primaryGeneration = engine.evidenceGeneration()
         assertEquals(0, engine.targetMlKitIndexForFrame(listOf(otherPerson), setOf(0)))
-        assertTrue(engine.evidenceGeneration() > primaryGeneration)
+        assertEquals(primaryGeneration + 1L, engine.evidenceGeneration())
     }
 
     @Test
