@@ -10,6 +10,7 @@ internal sealed class ProtectionNotice {
     data object PhoneStill : ProtectionNotice()
     data class PhoneActive(val intervalMinutes: Int) : ProtectionNotice()
     data object OverlayPermissionRequired : ProtectionNotice()
+    data object SleepConfirmed : ProtectionNotice()
     data class AwakeConfirmed(val intervalMinutes: Int) : ProtectionNotice()
 
     enum class RecoveryReason(val message: String) {
@@ -33,6 +34,7 @@ internal object ProtectionNoticeText {
         ProtectionNotice.PhoneStill -> PROTECTION_MESSAGE
         is ProtectionNotice.PhoneActive -> PROTECTION_MESSAGE
         ProtectionNotice.OverlayPermissionRequired -> "需要悬浮窗权限"
+        ProtectionNotice.SleepConfirmed -> "已确认睡眠，正在保护"
         is ProtectionNotice.AwakeConfirmed -> PROTECTION_MESSAGE
         is ProtectionNotice.RecoveryRequired -> notice.reason.message
     }
