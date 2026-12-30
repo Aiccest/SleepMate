@@ -636,32 +636,47 @@ private fun HomeScreen(
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("权限状态", style = MaterialTheme.typography.titleMedium)
                 PermissionLine(
+                    "授权摄像头",
+                    activity.cameraGranted,
+                    onClick = if (!activity.cameraGranted) ({ activity.requestCamera() }) else null
+                )
+                PermissionLine(
+                    "允许显示在其他应用上层",
+                    activity.overlayPermissionGranted,
+                    onClick = if (!activity.overlayPermissionGranted) ({ activity.openOverlayPermission() }) else null
+                )
+                PermissionLine(
+                    "设备管理应用权限",
+                    activity.adminActive,
+                    onClick = if (!activity.adminActive) ({ activity.openAdminActivation() }) else null
+                )
+                PermissionLine(
                     "运行通知",
                     activity.notificationsGranted,
-                    // Android 13+ may need the runtime permission; older versions
-                    // can still have app notifications disabled in system settings.
-                    onClick = if (!activity.notificationsGranted) {
-                        { activity.requestNotificationsIfNeeded() }
-                    } else null
+                    // Notification access is recommended for visibility, but is not
+                    // a prerequisite for starting whole-device monitoring.
+                    onClick = if (!activity.notificationsGranted) ({ activity.requestNotificationsIfNeeded() }) else null
                 )
-                PermissionLine("授权摄像头", activity.cameraGranted) {
-                    activity.requestCamera()
-                }
-                PermissionLine("允许显示在其他应用上层", activity.overlayPermissionGranted) {
-                    activity.openOverlayPermission()
-                }
-                PermissionLine("设备管理应用权限", activity.adminActive) {
-                    activity.openAdminActivation()
+                val nextPermissionHint = when {
+                    !activity.cameraGranted ->
+                        "请先允许使用摄像头，以便识别睡眠状态。"
+                    !activity.overlayPermissionGranted ->
+                        "下一步：允许显示在其他应用上层，以便在摄像头无法判断时显示确认提示。"
+                    !activity.adminActive ->
+                        "下一步：激活设备管理权限，才能在确认睡眠后自动锁屏；未激活仍可监测。"
+                    !activity.notificationsGranted ->
+                        "下一步：建议开启运行通知，方便查看 SleepMate 的保护状态。"
+                    else ->
+                        "权限已就绪，睡眠搭子可以开始工作了。"
                 }
                 Text(
-                    "设备管理员用于入睡后锁屏。未激活仍可监测，但会尝试返回桌面，效果受系统限制。",
+                    nextPermissionHint,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (activity.adminActive) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
-                )
-                Text(
-                    "悬浮窗权限用于显示睡眠确认提示；未授予时无法显示提示，睡眠检测仍会按设定间隔继续。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (!activity.adminActive && activity.cameraGranted && activity.overlayPermissionGranted) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
                 )
                 TextButton(onClick = { activity.refreshPermissions() }, modifier = Modifier.align(Alignment.End)) { Text("刷新权限状态") }
             }
