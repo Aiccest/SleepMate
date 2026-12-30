@@ -297,7 +297,7 @@ class BatteryAlarmService : Service() {
         internal const val ACTION_REFRESH_THRESHOLDS = "com.sleepmate.app.action.REFRESH_BATTERY_THRESHOLDS"
         private const val TAG = "SleepMate"
         private const val UTTERANCE_ID = "sleepmate_battery_alarm"
-        private const val SPEECH_RATE = 1.0f
+        private const val SPEECH_RATE = 1.1f
         private const val SPEECH_PITCH = 1.0f
         private const val REPEAT_INTERVAL_MS = 4_000L
 
