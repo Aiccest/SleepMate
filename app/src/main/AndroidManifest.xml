@@ -45,6 +45,10 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="User-enabled whole-device sleep protection monitors continuous screen-on sessions and device motion; after sustained stillness it briefly analyzes the front camera on-device, showing an awake-confirmation prompt only when eye state is inconclusive. It keeps a visible notification, can be stopped by the user at any time, and pauses media and locks the device when sleep is confirmed." />
         </service>
+        <service android:name=".BatteryAlarmService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-enabled independent battery threshold monitoring with a persistent notification and user-stoppable alarm sound." />
+        </service>
         <receiver
             android:name=".ProtectionBootReceiver"
             android:enabled="true"
