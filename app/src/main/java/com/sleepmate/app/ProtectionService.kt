@@ -3959,7 +3959,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 }
                 SleepMateLog.add(context, "保护恢复未完成；发布E类通知；原因=$message")
                 try {
-                    ProtectionNotificationPublisher.publish(context, message, PROTECTION_NOTIFICATION_CHANNEL_ID, NOTIFICATION_ID)
+                    ProtectionNotificationPublisher.publish(context, message, PROTECTION_NOTIFICATION_CHANNEL_ID, ProtectionNotificationPublisher.NOTIFICATION_ID)
                     SleepMateLog.add(context, "保护恢复通知发布请求已提交；内容=$message")
                 } catch (error: Exception) {
                     SleepMateLog.add(
