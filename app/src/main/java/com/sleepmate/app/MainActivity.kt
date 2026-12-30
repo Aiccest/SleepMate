@@ -154,6 +154,7 @@ class MainActivity : ComponentActivity() {
         // The service owns its own runtime permission checks; UI refresh is not a
         // prerequisite for restoring the user's already-enabled protection.
         restoreProtectionSafely("Activity创建")
+        restoreBatteryAlarmSafely("Activity创建")
         refreshPermissions()
         setContent { SleepMateApp(this) }
     }
@@ -179,8 +180,17 @@ class MainActivity : ComponentActivity() {
         // Reconcile protection first so permission-state refresh work cannot
         // postpone a missing foreground service's restart request.
         restoreProtectionSafely("Activity恢复前台")
+        restoreBatteryAlarmSafely("Activity恢复前台")
         // Refresh the permission snapshot after returning from external settings.
         refreshPermissions()
+    }
+
+    private fun restoreBatteryAlarmSafely(reason: String) {
+        try { BatteryAlarmService.restoreIfEnabled(this) }
+        catch (error: Exception) {
+            SleepMateLog.add(this, "${reason}时电量监测恢复失败：${error.javaClass.simpleName}: ${error.message}")
+            android.util.Log.w("SleepMate", "$reason battery monitor recovery failed", error)
+        }
     }
 
     private fun isProtectionNotificationChannelEnabled(): Boolean {
@@ -631,6 +641,8 @@ private fun HomeScreen(
             }
         }
 
+        BatteryAlarmCard(activity)
+
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("权限状态", style = MaterialTheme.typography.titleMedium)
@@ -683,6 +695,40 @@ private fun HomeScreen(
                 Text("小米 / Redmi 等系统建议为 SleepMate 开启自启动、允许后台弹出界面，并将电池策略设为无限制。")
                 Text("保护范围覆盖整部手机；切换应用不会重置本次连续亮屏计时。屏幕熄灭后计时清零，再次亮屏重新开始。", style = MaterialTheme.typography.bodySmall)
             }
+        }
+    }
+}
+
+@Composable
+private fun BatteryAlarmCard(activity: MainActivity) {
+    var low by rememberSaveable { mutableIntStateOf(BatteryAlarmPreferences.get(activity).low) }
+    var high by rememberSaveable { mutableIntStateOf(BatteryAlarmPreferences.get(activity).high) }
+    var monitorEnabled by rememberSaveable { mutableStateOf(BatteryAlarmPreferences.get(activity).enabled) }
+    fun persistAndApply() {
+        if (!BatteryAlarmPreferences.save(activity, low, high)) {
+            val saved = BatteryAlarmPreferences.get(activity); low = saved.low; high = saved.high; monitorEnabled = saved.enabled
+            android.widget.Toast.makeText(activity, "电量报警设置保存失败，请重试", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        monitorEnabled = low > 0 || high > 0
+        try { if (monitorEnabled) BatteryAlarmService.start(activity) else BatteryAlarmService.stop(activity) }
+        catch (error: Exception) { android.widget.Toast.makeText(activity, "电量监测启动失败：${error.message}", android.widget.Toast.LENGTH_LONG).show() }
+    }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("电量报警", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text("达到设定阈值后持续响铃。停止当前声音只停止声音，电量监测继续运行。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("最低电量报警", modifier = Modifier.weight(1f)); Text(if (low == 0) "关闭" else "${low}%", fontWeight = FontWeight.SemiBold)
+            }
+            Slider(value = low.toFloat(), onValueChange = { low = it.roundToInt().coerceIn(0, 100) }, valueRange = 0f..100f)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("最高电量报警", modifier = Modifier.weight(1f)); Text(if (high == 0) "关闭" else "${high}%", fontWeight = FontWeight.SemiBold)
+            }
+            Slider(value = high.toFloat(), onValueChange = { high = it.roundToInt().coerceIn(0, 100) }, valueRange = 0f..100f)
+            Text("设为 0% 即关闭该方向报警。两种报警独立判断、独立去重；离开对应阈值后重新满足条件可再次报警。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(onClick = { persistAndApply() }, modifier = Modifier.fillMaxWidth()) { Text(if (monitorEnabled) "保存并更新监测" else "保存并启用监测") }
+            Text(if (monitorEnabled) "电量监测配置已启用" else "电量监测未启用", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
