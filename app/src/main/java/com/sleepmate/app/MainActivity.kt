@@ -728,6 +728,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
             Slider(value = high.toFloat(), onValueChange = { high = it.roundToInt().coerceIn(0, 100) }, valueRange = 0f..100f)
             Text("设为 0% 即关闭该方向报警。两种报警独立判断、独立去重；离开对应阈值后重新满足条件可再次报警。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onClick = { persistAndApply() }, modifier = Modifier.fillMaxWidth()) { Text(if (monitorEnabled) "保存并更新监测" else "保存并启用监测") }
+            OutlinedButton(onClick = { BatteryAlarmService.stopSound(activity) }, modifier = Modifier.fillMaxWidth(), enabled = monitorEnabled) { Text("停止当前报警声音（继续监测）") }
             Text(if (monitorEnabled) "电量监测配置已启用" else "电量监测未启用", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
