@@ -3282,6 +3282,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
 
             scope.launch(Dispatchers.Main.immediate) {
                 if (!triggered.get() && screenInteractive && screenSessionEligible == true &&
+                    !lifecycleRequests.isStopPending() &&
                     isProtectionDesired(this@ProtectionService)
                 ) {
                     val retryIntervalMs = DetectionIntervalPreferences.getIntervalMs(this@ProtectionService)
