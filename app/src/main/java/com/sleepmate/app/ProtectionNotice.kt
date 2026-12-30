@@ -13,22 +13,27 @@ internal sealed class ProtectionNotice {
     data class AwakeConfirmed(val intervalMinutes: Int) : ProtectionNotice()
 
     enum class RecoveryReason(val message: String) {
-        SYSTEM_REJECTED_START("等待系统允许恢复"),
-        OPEN_APP_TO_RECOVER("需要打开应用恢复")
+        SYSTEM_REJECTED_START("系统暂未允许启动"),
+        OPEN_APP_TO_RECOVER("请打开应用恢复")
     }
 
     data class RecoveryRequired(val reason: RecoveryReason) : ProtectionNotice()
 }
 
-/** The single mapping from typed protection notices to notification text. */
+/**
+ * Normal monitoring phases share one persistent-notification message.
+ * Only actionable permission/recovery states replace it with a specific prompt.
+ */
 internal object ProtectionNoticeText {
+    private const val PROTECTION_MESSAGE = "你负责睡觉，我负责盯梢 👀"
+
     fun render(notice: ProtectionNotice): String = when (notice) {
-        ProtectionNotice.WaitingForMonitoringConditions -> "睡眠保护已启动，正在等待监测条件"
-        is ProtectionNotice.ScreenSessionStarted -> "本次亮屏已开始计时；${notice.intervalMinutes}分钟后启动静止检测"
-        ProtectionNotice.PhoneStill -> "手机已静止，等待连续静止约8秒"
-        is ProtectionNotice.PhoneActive -> "检测到手机活动；传感器已停止，${notice.intervalMinutes}分钟后重新检测"
-        ProtectionNotice.OverlayPermissionRequired -> "需要允许显示在其他应用上层，才能显示睡眠确认提示"
-        is ProtectionNotice.AwakeConfirmed -> "已确认仍然清醒；${notice.intervalMinutes}分钟后重新检测"
+        ProtectionNotice.WaitingForMonitoringConditions -> PROTECTION_MESSAGE
+        is ProtectionNotice.ScreenSessionStarted -> PROTECTION_MESSAGE
+        ProtectionNotice.PhoneStill -> PROTECTION_MESSAGE
+        is ProtectionNotice.PhoneActive -> PROTECTION_MESSAGE
+        ProtectionNotice.OverlayPermissionRequired -> "需要悬浮窗权限"
+        is ProtectionNotice.AwakeConfirmed -> PROTECTION_MESSAGE
         is ProtectionNotice.RecoveryRequired -> notice.reason.message
     }
 }
