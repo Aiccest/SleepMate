@@ -55,14 +55,31 @@ private fun CompactSlider(
     steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null
 ) {
-    Slider(
+    val sliderState = rememberSliderState(
         value = value,
+        steps = steps,
+        trackRange = valueRange
+    )
+    sliderState.value = value
+    val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val sliderColors = SliderDefaults.colors()
+    Slider(
+        state = sliderState,
         onValueChange = onValueChange,
         modifier = modifier,
         enabled = enabled,
-        valueRange = valueRange,
-        steps = steps,
-        onValueChangeFinished = onValueChangeFinished
+        onValueChangeFinished = onValueChangeFinished,
+        colors = sliderColors,
+        interactionSource = interactionSource,
+        thumb = {
+            SliderDefaults.Thumb(
+                interactionSource = interactionSource,
+                isVertical = false,
+                colors = sliderColors,
+                enabled = enabled,
+                thumbSize = androidx.compose.ui.unit.DpSize(18.dp, 18.dp)
+            )
+        }
     )
 }
 
@@ -545,7 +562,7 @@ private fun HomeScreen(
     var intervalMinutes by rememberSaveable { mutableStateOf(DetectionIntervalPreferences.getMinutes(activity)) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 2.dp),
@@ -574,8 +591,8 @@ private fun HomeScreen(
             shape = RoundedCornerShape(20.dp)
         ) {
             Column(
-                Modifier.fillMaxWidth().padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                Modifier.fillMaxWidth().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 Row(
                     Modifier.fillMaxWidth(),
@@ -610,12 +627,12 @@ private fun HomeScreen(
                 ) {
                     Text(
                         if (running) formatDuration(screenOnDurationMs) else "--:--:--",
-                        style = MaterialTheme.typography.displaySmall,
+                        style = if (running) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        if (running) "本次连续亮屏时间" else "启动保护后开始计时",
+                        if (running) "本次连续亮屏时间" else "启用监测后开始计时",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -648,7 +665,7 @@ private fun HomeScreen(
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Row(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
@@ -701,8 +718,8 @@ private fun HomeScreen(
                         }
                     }
                     Text(
-                        if (running) "保护运行中无法调整检测间隔。停止保护后即可修改。"
-                        else "首次等待和正常复查均使用此间隔。连续静止约 8 秒后启动摄像头检测，单轮最多 5 秒。",
+                        if (running) "监测运行中无法调整检测间隔，停止后可修改。"
+                        else "屏幕亮起后开始等待；手机移动后重新计时。持续静止约 8 秒后进行睡眠识别。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -848,8 +865,8 @@ private fun BatteryAlarmCard(activity: MainActivity) {
         shape = RoundedCornerShape(20.dp)
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            Modifier.fillMaxWidth().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
                 Modifier.fillMaxWidth(),
@@ -858,7 +875,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         "电量监测",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
@@ -874,7 +891,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
 
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("最低电量提醒", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Text("最低电量提醒", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                     Text(
                         if (low == 0) "关闭" else "${low}%",
                         modifier = Modifier.width(52.dp),
@@ -893,7 +910,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
 
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("最高电量提醒", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Text("最高电量提醒", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                     Text(
                         if (high == 0) "关闭" else "${high}%",
                         modifier = Modifier.width(52.dp),
