@@ -647,7 +647,7 @@ private fun HomeScreen(
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            "\${intervalMinutes} 分钟",
+                            "${intervalMinutes} 分钟",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -663,7 +663,7 @@ private fun HomeScreen(
                         enabled = !running,
                         onValueChangeFinished = {
                             if (DetectionIntervalPreferences.saveMinutes(activity, intervalMinutes)) {
-                                SleepMateLog.record(activity, "detection interval preference saved minutes=\$intervalMinutes")
+                                SleepMateLog.record(activity, "detection interval preference saved minutes=$intervalMinutes")
                             } else {
                                 intervalMinutes = DetectionIntervalPreferences.getMinutes(activity)
                                 SleepMateLog.add(
@@ -789,7 +789,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
             if (enabled && (low > 0 || high > 0)) BatteryAlarmService.start(activity)
             else BatteryAlarmService.stop(activity)
         } catch (error: Exception) {
-            android.widget.Toast.makeText(activity, "电量监测状态更新失败：\${error.message}", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(activity, "电量监测状态更新失败：${error.message}", android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
@@ -805,7 +805,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
             if (monitorEnabled && (low > 0 || high > 0)) BatteryAlarmService.refreshThresholds(activity)
             else BatteryAlarmService.stop(activity)
         } catch (error: Exception) {
-            android.widget.Toast.makeText(activity, "电量监测更新失败：\${error.message}", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(activity, "电量监测更新失败：${error.message}", android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
@@ -842,7 +842,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("最低电量提醒", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        if (low == 0) "关闭" else "\${low}%",
+                        if (low == 0) "关闭" else "${low}%",
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -859,7 +859,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("最高电量提醒", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        if (high == 0) "关闭" else "\${high}%",
+                        if (high == 0) "关闭" else "${high}%",
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
                     )
