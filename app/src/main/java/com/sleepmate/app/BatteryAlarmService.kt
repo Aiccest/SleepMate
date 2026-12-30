@@ -26,6 +26,9 @@ class BatteryAlarmService : Service() {
     private var receiverRegistered = false
     private var textToSpeech: TextToSpeech? = null
     private var ttsReady = false
+    @Volatile private var destroyed = false
+    @Volatile private var activeUtteranceId: String? = null
+    private var utteranceSequence = 0L
     private val handler = Handler(Looper.getMainLooper())
 
     private val repeatSpeech = Runnable { speakSavedMessage() }
@@ -69,7 +72,12 @@ class BatteryAlarmService : Service() {
 
     private fun ensureReceiverRegistered() {
         if (!receiverRegistered) {
-            registerReceiver(batteryReceiver, batteryFilter)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(batteryReceiver, batteryFilter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                @Suppress("DEPRECATION")
+                registerReceiver(batteryReceiver, batteryFilter)
+            }
             receiverRegistered = true
         }
     }
@@ -177,6 +185,10 @@ class BatteryAlarmService : Service() {
         if (textToSpeech != null) return
         try {
             textToSpeech = TextToSpeech(applicationContext) { status ->
+                if (destroyed) {
+                    try { textToSpeech?.shutdown() } catch (_: Exception) {}
+                    return@TextToSpeech
+                }
                 if (status != TextToSpeech.SUCCESS) {
                     Log.e(TAG, "TextToSpeech initialization failed: status=$status")
                     BatteryAlarmPreferences.setSpeechActive(this, false)
@@ -209,7 +221,8 @@ class BatteryAlarmService : Service() {
 
                         override fun onDone(utteranceId: String?) {
                             handler.post {
-                                if (BatteryAlarmPreferences.isSpeechActive(this@BatteryAlarmService)) {
+                                if (utteranceId == activeUtteranceId &&
+                                    BatteryAlarmPreferences.isSpeechActive(this@BatteryAlarmService)) {
                                     handler.removeCallbacks(repeatSpeech)
                                     handler.postDelayed(repeatSpeech, REPEAT_INTERVAL_MS)
                                 }
@@ -245,12 +258,17 @@ class BatteryAlarmService : Service() {
         if (message.isBlank()) return
         try {
             handler.removeCallbacks(repeatSpeech)
+            val utteranceId = "$UTTERANCE_ID-${++utteranceSequence}"
+            activeUtteranceId = utteranceId
             val result = textToSpeech?.speak(
                 message,
                 TextToSpeech.QUEUE_FLUSH,
                 null,
-                UTTERANCE_ID
+                utteranceId
             ) ?: TextToSpeech.ERROR
+            if (result == TextToSpeech.ERROR && activeUtteranceId == utteranceId) {
+                activeUtteranceId = null
+            }
             if (result == TextToSpeech.ERROR) {
                 Log.e(TAG, "TextToSpeech rejected battery alarm utterance")
             }
@@ -263,6 +281,7 @@ class BatteryAlarmService : Service() {
         BatteryAlarmPreferences.setSpeechActive(this, false)
         BatteryAlarmPreferences.setSpeechMessage(this, "")
         handler.removeCallbacks(repeatSpeech)
+        activeUtteranceId = null
         try { textToSpeech?.stop() } catch (_: Exception) {}
     }
 
@@ -278,6 +297,7 @@ class BatteryAlarmService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        destroyed = true
         stopAlarmSpeech()
         try { textToSpeech?.shutdown() } catch (_: Exception) {}
         textToSpeech = null
