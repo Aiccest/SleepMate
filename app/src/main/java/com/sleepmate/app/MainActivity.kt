@@ -48,7 +48,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
 @Composable
-private fun CompactCompactSlider(
+private fun CompactSlider(
     value: Float,
     onValueChange: (Float) -> Unit,
     valueRange: ClosedFloatingPointRange<Float>,
@@ -62,7 +62,7 @@ private fun CompactCompactSlider(
     val activeTrackColor = MaterialTheme.colorScheme.primary
     val inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
 
-    CompactSlider(
+    Slider(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier,
@@ -793,33 +793,48 @@ private fun BatteryAlarmCard(activity: MainActivity) {
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("电量报警", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("启用电量监测", fontWeight = FontWeight.SemiBold)
-                    Text(
-                        if (monitorEnabled) "总开关已开启" else "总开关已关闭；不会在后台监测或播报",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    "电量报警",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text("启用", style = MaterialTheme.typography.bodyMedium)
                 Switch(checked = monitorEnabled, onCheckedChange = ::applyMonitorState)
             }
-            Text("开启后，充电时只判断最高电量阈值；未充电时只判断最低电量阈值。达到条件后循环语音播报。停止语音不会关闭监测。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("最低电量报警（未充电）", modifier = Modifier.weight(1f)); Text(if (low == 0) "关闭" else "${low}%", fontWeight = FontWeight.SemiBold)
+                Text("最低电量阈值", modifier = Modifier.weight(1f))
+                Text(if (low == 0) "关闭" else "${low}%", fontWeight = FontWeight.SemiBold)
             }
-            CompactSlider(value = low.toFloat(), onValueChange = { low = it.roundToInt().coerceIn(0, 100) }, valueRange = 0f..100f)
+            CompactSlider(
+                value = low.toFloat(),
+                onValueChange = { low = it.roundToInt().coerceIn(0, 100) },
+                valueRange = 0f..100f,
+                onValueChangeFinished = ::persistThresholds
+            )
+
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("最高电量报警（充电时）", modifier = Modifier.weight(1f)); Text(if (high == 0) "关闭" else "${high}%", fontWeight = FontWeight.SemiBold)
+                Text("最高电量阈值", modifier = Modifier.weight(1f))
+                Text(if (high == 0) "关闭" else "${high}%", fontWeight = FontWeight.SemiBold)
             }
-            CompactSlider(value = high.toFloat(), onValueChange = { high = it.roundToInt().coerceIn(0, 100) }, valueRange = 0f..100f)
-            Text("单独将某个阈值设为 0% 可关闭该方向报警。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Button(onClick = ::persistThresholds, modifier = Modifier.fillMaxWidth()) { Text("保存报警阈值") }
-            OutlinedButton(onClick = { BatteryAlarmService.stopSound(activity) }, modifier = Modifier.fillMaxWidth(), enabled = monitorEnabled) { Text("停止当前语音（继续监测）") }
+            CompactSlider(
+                value = high.toFloat(),
+                onValueChange = { high = it.roundToInt().coerceIn(0, 100) },
+                valueRange = 0f..100f,
+                onValueChangeFinished = ::persistThresholds
+            )
+
+            OutlinedButton(
+                onClick = { BatteryAlarmService.stopSound(activity) },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = monitorEnabled
+            ) { Text("停止当前语音") }
         }
     }
 }
+
 @Composable
 private fun PermissionLine(
     label: String,
