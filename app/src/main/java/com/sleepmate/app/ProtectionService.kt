@@ -1766,6 +1766,63 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 coverageMs >= MIN_VALID_ANALYSIS_COVERAGE_MS &&
                 maximumWindowGapMs <= MAX_VALID_ANALYSIS_FRAME_GAP_MS &&
                 !cameraTaskDrainTimedOutInWindow
+            if (!experimentOnly) {
+                val totalFrames = analyzedFrameCount
+                fun allFramePct(count: Int): String =
+                    if (totalFrames > 0) String.format(java.util.Locale.US, "%.1f", count.toFloat() / totalFrames * 100f)
+                    else "0.0"
+                val validEyeOpenPct = if (reliableEyeFramesInWindow > 0) {
+                    String.format(
+                        java.util.Locale.US,
+                        "%.1f",
+                        bothEyesOpenFramesInWindow.toFloat() / reliableEyeFramesInWindow * 100f
+                    )
+                } else "0.0"
+                val windowReasons = mutableListOf<String>().apply {
+                    if (cameraWindowInvalidated.get()) add("检测窗口被中断")
+                    if (analyzedFrameCount < MIN_VALID_ANALYZED_FRAMES) {
+                        add("分析帧不足（${analyzedFrameCount}/${MIN_VALID_ANALYZED_FRAMES}）")
+                    }
+                    if (coverageMs < MIN_VALID_ANALYSIS_COVERAGE_MS) {
+                        add("有效覆盖时长不足（${coverageMs}/${MIN_VALID_ANALYSIS_COVERAGE_MS}ms）")
+                    }
+                    if (maximumWindowGapMs > MAX_VALID_ANALYSIS_FRAME_GAP_MS) {
+                        add("最大帧间隔超限（${maximumWindowGapMs}/${MAX_VALID_ANALYSIS_FRAME_GAP_MS}ms）")
+                    }
+                    if (cameraTaskDrainTimedOutInWindow) add("摄像头分析任务排空超时")
+                }
+                val windowDecision = if (windowValid) {
+                    "通过：帧数、覆盖时长、帧间隔均满足要求，窗口未中断且无排空超时"
+                } else {
+                    "未通过：" + windowReasons.joinToString("；")
+                }
+                val eyeOutcome = when {
+                    reliableEyeFramesInWindow == 0 -> "无有效眼部帧"
+                    sleepCandidateInWindow -> "双眼闭眼证据达到现有睡眠判定条件"
+                    awakeConfirmedInWindow -> "双眼睁眼证据达到现有清醒判定条件"
+                    else -> "有有效眼部帧，但本窗口未达到睁眼或闭眼确认条件"
+                }
+                val unknownReasons = listOf(
+                    "未检测到人脸=${unknownNoFaceFramesInWindow}",
+                    "脸部验证未通过=${unknownFaceRejectedFramesInWindow}",
+                    "无法确定唯一目标人脸=${unknownNoUniqueTargetFramesInWindow}",
+                    "眼睛概率无效=${unknownEyeProbabilityInvalidFramesInWindow}",
+                    "其他=${unknownOtherFramesInWindow}"
+                ).filterNot { it.endsWith("=0") }.joinToString("；").ifBlank { "无" }
+                SleepMateLog.addTimeline(
+                    this,
+                    activeMonitoringRoundId,
+                    "摄像头窗口$windowDecision；分析帧$totalFrames；" +
+                        "睁眼$bothEyesOpenFramesInWindow帧（${allFramePct(bothEyesOpenFramesInWindow)}%）；" +
+                        "闭眼$closedEyeFramesInWindow帧（${allFramePct(closedEyeFramesInWindow)}%）；" +
+                        "有效眼部帧$reliableEyeFramesInWindow帧（${allFramePct(reliableEyeFramesInWindow)}%）；" +
+                        "无效眼部帧$unknownEyeFramesInWindow帧（${allFramePct(unknownEyeFramesInWindow)}%）；" +
+                        "有效眼部帧内睁眼比例$validEyeOpenPct%；" +
+                        "眼部结果：$eyeOutcome；无效原因：$unknownReasons；" +
+                        "覆盖${coverageMs}ms，最大帧间隔${maximumWindowGapMs}ms；" +
+                        "睁眼阈值${SharedMlKitDetectionCore.LEFT_EYE_OPEN_THRESHOLD}/${SharedMlKitDetectionCore.RIGHT_EYE_OPEN_THRESHOLD}"
+                )
+            }
             if (experimentOnly) {
                 cameraRecord(
                     this,
