@@ -792,23 +792,12 @@ private fun StrategyScreen(onBack: () -> Unit) {
 
 @Composable
 private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
-    fun isRelevantLog(line: String): Boolean = listOf(
-        "整机监测调度已启动",
-        "整机监测调度已请求停止/暂停",
-        "用户关闭总开关；整机监测已停止",
-        "摄像头检测开始",
-        "摄像头检测失败",
-        "摄像头判断：",
-        "摄像头帧结果：",
-        "睡眠已确认；确认来源=",
-        "设备管理员锁屏",
-        "已向Android系统分发MEDIA_PAUSE",
-        "AudioManager媒体暂停请求失败",
-        "锁屏仍处于显示状态",
-        "已显示全屏睡眠确认叠层",
-        "恢复常规检测",
-        "保护执行发生未处理异常"
-    ).any(line::contains)
+    fun isRelevantLog(line: String): Boolean =
+        line.contains("【第") || listOf(
+            "整机监测调度已启动",
+            "整机监测调度已请求停止/暂停",
+            "用户关闭总开关；整机监测已停止"
+        ).any(line::contains)
 
     fun readUserLogs(): List<String> = SleepMateLog.read(activity).filter(::isRelevantLog)
     var entries by remember { mutableStateOf(readUserLogs()) }
@@ -900,7 +889,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                                 Modifier.weight(1f).fillMaxWidth(),
                                 contentPadding = PaddingValues(vertical = 4.dp)
                             ) {
-                                items(entries.asReversed()) { line ->
+                                items(entries) { line ->
                                     Text(
                                         line,
                                         Modifier.fillMaxWidth().padding(vertical = 7.dp),
