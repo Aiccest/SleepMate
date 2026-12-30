@@ -866,7 +866,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
     ) {
         Column(
             Modifier.fillMaxWidth().padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Row(
                 Modifier.fillMaxWidth(),
@@ -889,12 +889,13 @@ private fun BatteryAlarmCard(activity: MainActivity) {
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("最低电量提醒", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                     Text(
                         if (low == 0) "关闭" else "${low}%",
                         modifier = Modifier.width(52.dp),
+                        style = MaterialTheme.typography.bodyMedium,
                         textAlign = androidx.compose.ui.text.style.TextAlign.End,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
@@ -908,12 +909,13 @@ private fun BatteryAlarmCard(activity: MainActivity) {
                 )
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("最高电量提醒", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                     Text(
                         if (high == 0) "关闭" else "${high}%",
                         modifier = Modifier.width(52.dp),
+                        style = MaterialTheme.typography.bodyMedium,
                         textAlign = androidx.compose.ui.text.style.TextAlign.End,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
