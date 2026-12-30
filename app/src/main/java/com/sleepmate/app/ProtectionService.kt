@@ -751,7 +751,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             ) {
                 stillSince = 0L
                 motionReference = null
-                    }
+            }
             return
         }
         // Ignore duplicate or out-of-order callbacks before inspecting payloads;
@@ -768,7 +768,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // malformed sample definitively breaks the current stillness interval.
             stillSince = 0L
             motionReference = null
-                if (lastInvalidMotionSampleLogAtElapsedMs == 0L ||
+            if (lastInvalidMotionSampleLogAtElapsedMs == 0L ||
                 now - lastInvalidMotionSampleLogAtElapsedMs >= INVALID_SENSOR_SAMPLE_LOG_INTERVAL_MS
             ) {
                 lastInvalidMotionSampleLogAtElapsedMs = now
