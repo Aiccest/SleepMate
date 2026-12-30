@@ -443,6 +443,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // Publish running only after Android has accepted the foreground-service
                 // transition. If startForeground throws, callers must not see a live service.
                 running.value = true
+                ProtectionNotificationPublisher.publishCombined(this)
                 if (experimentLifecycleOwner != null) {
                     cancelExperimentCamera("正式保护接管摄像头")
                     experimentCameraJob = null

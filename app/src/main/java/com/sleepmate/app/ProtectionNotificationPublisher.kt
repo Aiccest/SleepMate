@@ -36,8 +36,14 @@ internal object ProtectionNotificationPublisher {
 
     fun buildCombined(context: Context): Notification {
         val protectionEnabled = ProtectionService.isProtectionDesired(context)
+        val protectionRunning = ProtectionService.running.value
         val batteryEnabled = BatteryAlarmPreferences.get(context).enabled
-        val protectionLine = "🛡️ 整机保护：" + if (protectionEnabled) "运行中" else "已关闭"
+        val protectionStatus = when {
+            protectionRunning -> "运行中"
+            protectionEnabled -> "待恢复"
+            else -> "已关闭"
+        }
+        val protectionLine = "🛡️ 整机保护：$protectionStatus"
         val batteryLine = "🔋 电量监测：" + if (batteryEnabled) "运行中" else "已关闭"
         val statusText = "$protectionLine · $batteryLine"
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
