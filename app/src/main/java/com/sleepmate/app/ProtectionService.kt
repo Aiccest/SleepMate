@@ -3498,16 +3498,19 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
 
         try {
+            // Keep service lookup inside the lock-step boundary, but resolve it only
+            // once so lookup and lock requests use the same manager instance.
+            val devicePolicyManager =
+                getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
             val lockRequested = lifecycleRequests.withLock {
                 shouldExecuteDeviceAdminLock(
                     protectionJobActive = currentJob?.isActive == true,
                     stopPending = lifecycleRequests.isStopPending(),
-                    adminActive = (getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager)
-                        .isAdminActive(ComponentName(this, SleepGuardAdminReceiver::class.java))
+                    adminActive = devicePolicyManager.isAdminActive(
+                        ComponentName(this, SleepGuardAdminReceiver::class.java)
+                    )
                 ).also { allowed ->
-                    if (allowed) {
-                        (getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager).lockNow()
-                    }
+                    if (allowed) devicePolicyManager.lockNow()
                 }
             }
             if (!lockRequested) {
