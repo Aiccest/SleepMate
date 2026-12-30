@@ -19,8 +19,14 @@ internal object BatteryAlarmPreferences {
     fun save(context: Context, low: Int, high: Int): Boolean {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val oldLow = p.getInt(LOW, DEFAULT_LOW); val oldHigh = p.getInt(HIGH, DEFAULT_HIGH)
-        val ok = try { p.edit().putInt(LOW, low.coerceIn(0, 100)).putInt(HIGH, high.coerceIn(0, 100)).commit() } catch (_: Exception) { false }
+        val newLow = low.coerceIn(0, 100); val newHigh = high.coerceIn(0, 100)
+        val ok = try { p.edit().putInt(LOW, newLow).putInt(HIGH, newHigh).commit() } catch (_: Exception) { false }
         if (!ok) try { p.edit().putInt(LOW, oldLow).putInt(HIGH, oldHigh).commit() } catch (_: Exception) {}
+        else if (oldLow != newLow || oldHigh != newHigh) {
+            // A changed threshold starts a fresh, independent detection window.
+            setLowLatched(context, false)
+            setHighLatched(context, false)
+        }
         return ok
     }
     fun isLowLatched(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(LOW_LATCHED, false)
