@@ -20,11 +20,15 @@ import androidx.core.app.NotificationCompat
 internal object ProtectionNotificationPublisher {
     private const val TAG = "SleepMate"
 
-    fun createChannel(context: Context, channelId: String) {
+    fun createChannel(
+        context: Context,
+        channelId: String,
+        channelName: String = "SleepMate 保护状态"
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
-                "SleepMate 保护状态",
+                channelName,
                 NotificationManager.IMPORTANCE_LOW
             )
             context.getSystemService(NotificationManager::class.java)
@@ -33,19 +37,17 @@ internal object ProtectionNotificationPublisher {
     }
 
     const val NOTIFICATION_ID = 1001
+    const val BATTERY_NOTIFICATION_ID = 1002
 
     fun buildCombined(context: Context): Notification {
         val protectionEnabled = ProtectionService.isProtectionDesired(context)
         val protectionRunning = ProtectionService.running.value
-        val batteryEnabled = BatteryAlarmPreferences.get(context).enabled
         val protectionStatus = when {
             protectionRunning -> "运行中"
             protectionEnabled -> "待恢复"
             else -> "已关闭"
         }
-        val protectionLine = "🛡️ 整机保护：$protectionStatus"
-        val batteryLine = "🔋 电量监测：" + if (batteryEnabled) "运行中" else "已关闭"
-        val statusText = "$protectionLine · $batteryLine"
+        val statusText = "🛡️ 整机保护：$protectionStatus"
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
@@ -58,21 +60,32 @@ internal object ProtectionNotificationPublisher {
             .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
             .setContentTitle("SleepMate 正在运行")
             .setContentText(statusText)
-            .setStyle(NotificationCompat.BigTextStyle().bigText("$protectionLine\n$batteryLine"))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(statusText))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .build()
     }
 
     fun publishCombined(context: Context) {
-        val protectionEnabled = ProtectionService.isProtectionDesired(context)
-        val batteryEnabled = BatteryAlarmPreferences.get(context).enabled
         val manager = context.getSystemService(NotificationManager::class.java)
-        if (!protectionEnabled && !batteryEnabled) {
+        if (!ProtectionService.isProtectionDesired(context)) {
             manager.cancel(NOTIFICATION_ID)
         } else {
             manager.notify(NOTIFICATION_ID, buildCombined(context))
         }
+    }
+
+    fun buildBatteryOnly(context: Context): Notification =
+        build(context, "电量监测已开启", BatteryAlarmService.CHANNEL_ID)
+
+    fun publishBattery(context: Context) {
+        context.getSystemService(NotificationManager::class.java)
+            .notify(BATTERY_NOTIFICATION_ID, buildBatteryOnly(context))
+    }
+
+    fun cancelBattery(context: Context) {
+        context.getSystemService(NotificationManager::class.java)
+            .cancel(BATTERY_NOTIFICATION_ID)
     }
 
     fun build(context: Context, message: String, channelId: String): Notification {

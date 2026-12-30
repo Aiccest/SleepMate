@@ -46,18 +46,17 @@ class BatteryAlarmService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(
-            ProtectionNotificationPublisher.NOTIFICATION_ID,
-            ProtectionNotificationPublisher.buildCombined(this)
-        )
         val monitorEnabled = BatteryAlarmPreferences.get(this).enabled
-
         if (!monitorEnabled) {
             stopAlarmSpeech()
-            stopSelf()
+            stopSelf(startId)
             return START_NOT_STICKY
         }
 
+        startForeground(
+            ProtectionNotificationPublisher.BATTERY_NOTIFICATION_ID,
+            ProtectionNotificationPublisher.buildBatteryOnly(this)
+        )
         ensureReceiverRegistered()
         // Apply changed thresholds immediately using the current sticky battery snapshot.
         val currentBattery = registerReceiver(null, batteryFilter)
@@ -269,7 +268,9 @@ class BatteryAlarmService : Service() {
 
     private fun createChannel() {
         ProtectionNotificationPublisher.createChannel(
-            this, ProtectionService.PROTECTION_NOTIFICATION_CHANNEL_ID
+            this,
+            CHANNEL_ID,
+            "SleepMate 电量监测"
         )
     }
 
@@ -288,12 +289,12 @@ class BatteryAlarmService : Service() {
             @Suppress("DEPRECATION")
             stopForeground(false)
         }
-        ProtectionNotificationPublisher.publishCombined(this)
+        ProtectionNotificationPublisher.cancelBattery(this)
         super.onDestroy()
     }
 
     companion object {
-        const val CHANNEL_ID = "sleepmate_battery_monitor" // Retained for compatibility with existing installs.
+        const val CHANNEL_ID = "sleepmate_battery_monitor"
         internal const val ACTION_REFRESH_THRESHOLDS = "com.sleepmate.app.action.REFRESH_BATTERY_THRESHOLDS"
         private const val TAG = "SleepMate"
         private const val UTTERANCE_ID = "sleepmate_battery_alarm"
