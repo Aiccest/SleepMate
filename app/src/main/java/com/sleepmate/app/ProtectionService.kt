@@ -2004,7 +2004,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 SharedMlKitDetectionCore(applicationContext)
             } ?: return@synchronized null
             val inFlight = inFlightDetectorTasks.incrementAndGet()
-            if (inFlight > maxInFlightDetectorTasksInWindow) maxInFlightDetectorTasksInWindow = inFlight
+            if (shouldCollectVerboseCameraDiagnostics() && inFlight > maxInFlightDetectorTasksInWindow) {
+                maxInFlightDetectorTasksInWindow = inFlight
+            }
             lease
         }
 
@@ -2289,7 +2291,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         frameEntryCount = 0
                     )
                 } else {
-                    analyzeFrameEntryCountInWindow++
+                    if (shouldCollectVerboseCameraDiagnostics()) analyzeFrameEntryCountInWindow++
                     val frameEntryCount = analyzeFrameEntryCountInWindow
                     val orientationAdmissionGeneration =
                         orientationAdmission.tryBeginFrame(activeImageAnalysis?.targetRotation ?: -1)
@@ -2309,12 +2311,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         else -> null
                     }
                     if (dropReason != null) {
-                        when (dropReason) {
-                            "orientation_reset" -> orientationResetDropCountInWindow++
-                            "detector_busy" -> detectorBusyDropCountInWindow++
-                            "protection_triggered" -> triggeredDropCountInWindow++
-                            "screen_off" -> screenOffDropCountInWindow++
-                            "screen_session_ineligible" -> screenSessionIneligibleDropCountInWindow++
+                        if (shouldCollectVerboseCameraDiagnostics()) {
+                            when (dropReason) {
+                                "orientation_reset" -> orientationResetDropCountInWindow++
+                                "detector_busy" -> detectorBusyDropCountInWindow++
+                                "protection_triggered" -> triggeredDropCountInWindow++
+                                "screen_off" -> screenOffDropCountInWindow++
+                                "screen_session_ineligible" -> screenSessionIneligibleDropCountInWindow++
+                            }
                         }
                         CameraFrameAdmission(dropReason, null, frameEntryCount)
                     } else {
@@ -2352,7 +2356,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             }
             synchronized(cameraWindowStateLock) {
                 if (windowId == cameraWindowId) {
-                    mlKitFailureCountInWindow++
+                    if (shouldCollectVerboseCameraDiagnostics()) mlKitFailureCountInWindow++
                     consecutiveNoFaceFramesInWindow = 0
                     resetEyeEvidenceAfterTechnicalFailureLocked()
                     resetOpenEyeConfirmationLocked(preserveAwakeConfirmation = true)
@@ -2410,7 +2414,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         if (activeDetector == null || detectorLease == null) {
             val unavailableCount = synchronized(cameraWindowStateLock) {
                 if (windowId == cameraWindowId) {
-                    detectorUnavailableCountInWindow++
+                    if (shouldCollectVerboseCameraDiagnostics()) detectorUnavailableCountInWindow++
                     consecutiveNoFaceFramesInWindow = 0
                     resetEyeEvidenceAfterTechnicalFailureLocked()
                     resetOpenEyeConfirmationLocked(preserveAwakeConfirmation = true)
@@ -2549,7 +2553,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             if (!enableLowLightFallback && proxy.image == null) {
                 val belongsToCurrentWindow = synchronized(cameraWindowStateLock) {
                     if (windowId == cameraWindowId) {
-                        imageNullCountInWindow++
+                        if (collectVerboseDiagnostics) imageNullCountInWindow++
                         consecutiveNoFaceFramesInWindow = 0
                         resetEyeEvidenceAfterTechnicalFailureLocked()
                         resetOpenEyeConfirmationLocked(preserveAwakeConfirmation = true)
@@ -3002,7 +3006,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // if the executor rejects it, clean up on this completion thread.
                 .addOnCompleteListener(taskCompletionExecutor) {
                     synchronized(cameraWindowStateLock) {
-                        if (windowId == cameraWindowId) mlKitCompleteCountInWindow++
+                        if (windowId == cameraWindowId && shouldCollectVerboseCameraDiagnostics()) {
+                            mlKitCompleteCountInWindow++
+                        }
                     }
                     dispatchFrameCleanup()
                 }
