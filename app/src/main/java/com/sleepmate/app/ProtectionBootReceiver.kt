@@ -16,15 +16,20 @@ class ProtectionBootReceiver : BroadcastReceiver() {
         SleepMateLog.add(context, "${reason}广播已收到；检查更新/开机前保护是否处于开启状态")
         try {
             ProtectionService.restoreIfEnabled(context)
-            BatteryAlarmService.restoreIfEnabled(context)
-            SleepMateLog.add(context, "${reason}恢复请求已执行；仅在此前保护状态为开启时尝试恢复")
+            SleepMateLog.add(context, "${reason}整机保护恢复请求已执行；仅在此前保护状态为开启时尝试恢复")
         } catch (e: Exception) {
-            // Some Android/OEM versions may reject starting a foreground
-            // service from the background. Keep the saved user choice unchanged;
-            // MainActivity retries when the user next opens the app.
-            SleepMateLog.add(context, "${reason}后自动恢复失败：${e.javaClass.simpleName}: ${e.message}；保留原保护开启状态，等待用户打开应用重试")
+            SleepMateLog.add(context, "${reason}后整机保护自动恢复失败：${e.javaClass.simpleName}: ${e.message}；保留原保护开启状态")
+            Log.w("SleepMate", "$reason protection recovery deferred", e)
             ProtectionService.notifyRecoveryRequired(context, ProtectionNotice.RecoveryReason.OPEN_APP_TO_RECOVER)
-            Log.w("SleepMate", "$reason recovery deferred: ${e.javaClass.simpleName}: ${e.message}", e)
+        }
+
+        // Battery monitoring has an independent desired state and recovery path.
+        try {
+            BatteryAlarmService.restoreIfEnabled(context)
+            SleepMateLog.add(context, "${reason}电量监测恢复请求已执行；仅在电量报警配置启用时恢复")
+        } catch (e: Exception) {
+            SleepMateLog.add(context, "${reason}后电量监测自动恢复失败：${e.javaClass.simpleName}: ${e.message}")
+            Log.w("SleepMate", "$reason battery-monitor recovery deferred", e)
         }
     }
 }
