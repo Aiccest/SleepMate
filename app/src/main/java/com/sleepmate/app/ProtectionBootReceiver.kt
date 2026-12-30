@@ -16,6 +16,7 @@ class ProtectionBootReceiver : BroadcastReceiver() {
         SleepMateLog.add(context, "${reason}广播已收到；检查更新/开机前保护是否处于开启状态")
         try {
             ProtectionService.restoreIfEnabled(context)
+            BatteryAlarmService.restoreIfEnabled(context)
             SleepMateLog.add(context, "${reason}恢复请求已执行；仅在此前保护状态为开启时尝试恢复")
         } catch (e: Exception) {
             // Some Android/OEM versions may reject starting a foreground
