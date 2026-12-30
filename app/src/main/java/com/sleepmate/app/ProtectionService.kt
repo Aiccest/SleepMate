@@ -3253,34 +3253,32 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // A failure anywhere in the committed protection sequence must not
-                // leave the service permanently latched in the triggered state.
-                // This is a protection-execution failure, not new sleep evidence:
-                // release the latch and resume only through the normal configured
-                // detection interval when monitoring is still eligible.
-                triggered.set(false)
+                // This is a protection-execution failure, not new sleep evidence.
+                // The outer finally releases the one-shot latch for every terminal
+                // path; the completion handler then decides whether monitoring can resume.
                 val failure = "${e.javaClass.simpleName}: ${e.message ?: "no message"}"
                 try {
                     SleepMateLog.addCritical(
                         this@ProtectionService,
-                        "保护执行发生未处理异常；已解除睡眠省电执行状态；failure=$failure"
+                        "保护执行发生未处理异常；failure=$failure"
                     )
                     Log.e(TAG, "保护流程发生未处理异常；将按正常检测间隔恢复", e)
                 } catch (_: Exception) {
                     // Recovery must not depend on diagnostic logging succeeding.
                 }
-                // The completion handler performs the retry after this job is no
-                // longer active, covering foreground re-entry during this failure.
+            } finally {
+                // Centralize latch release after success, ordinary failure, or cancellation.
+                triggered.set(false)
             }
         }
-        // Publish the job before it can run so a foreground-state callback cannot
-        // clear the trigger in the small launch/assignment race. Reconcile only
-        // after completion: the selected app may return while this job is still
-        // active, in which case setScreenSessionEligible() deliberately defers restart.
+        // Publish the job before it can run so a lifecycle callback cannot
+        // mistake the committed protection execution for an idle service. Reconcile
+        // only after completion; setScreenSessionEligible() defers detection while
+        // this job remains active.
         protectionJob = job
         job.invokeOnCompletion {
-            // Release focus on every terminal path, including early returns,
-            // cancellation, and failures that never reach the lock attempt.
+            // The execution's finally block releases the one-shot trigger before
+            // this completion handoff evaluates whether normal detection may resume.
 
             scope.launch(Dispatchers.Main.immediate) {
                 if (!triggered.get() && screenInteractive && screenSessionEligible == true &&
@@ -3297,8 +3295,9 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     private fun onSleepConfirmed(reason: String) {
-        // Camera evidence and overlay timeout can converge here. Commit the
-        // decision exactly once before creating a protection job.
+        // Camera-confirmed sleep enters here directly. The overlay timeout reaches
+        // this entry only after the camera could not classify the result. Both paths
+        // share a one-shot handoff into the protection job.
         if (!tryAcquireSleepConfirmation(triggered)) {
             SleepMateLog.add(this, "睡眠确认已处理；忽略重复触发 reason=$reason")
             return
@@ -3399,11 +3398,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         } catch (e: Exception) {
             Log.e(TAG, "设备管理员锁屏失败；本轮保护流程结束", e)
             SleepMateLog.add(this, "设备管理员锁屏调用失败：${e.javaClass.simpleName}: ${e.message}；本轮保护流程结束，恢复正常间隔检测")
-        } finally {
-            // Exactly one protection attempt per confirmed-sleep event. If the
-            // display remains interactive, the completion handler schedules the
-            // ordinary configured detection interval again.
-            triggered.set(false)
         }
     }
 
