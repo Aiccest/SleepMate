@@ -828,6 +828,11 @@ private fun BatteryAlarmCard(activity: MainActivity) {
     var monitorEnabled by rememberSaveable { mutableStateOf(initialConfig.monitorEnabled) }
 
     fun applyMonitorState(enabled: Boolean) {
+        if (enabled && low == 0 && high == 0) {
+            android.widget.Toast.makeText(activity, "请先设置至少一个电量阈值", android.widget.Toast.LENGTH_LONG).show()
+            monitorEnabled = false
+            return
+        }
         if (!BatteryAlarmPreferences.setMonitorEnabled(activity, enabled)) {
             monitorEnabled = BatteryAlarmPreferences.get(activity).monitorEnabled
             android.widget.Toast.makeText(activity, "电量监测开关保存失败，请重试", android.widget.Toast.LENGTH_LONG).show()

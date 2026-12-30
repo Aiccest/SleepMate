@@ -11,8 +11,11 @@ internal object BatteryAlarmPreferences {
     private const val HIGH_LATCHED = "high_latched"
     private const val SPEECH_ACTIVE = "speech_active"
     private const val SPEECH_MESSAGE = "speech_message"
+    private const val SPEECH_KIND = "speech_kind"
     const val DEFAULT_LOW = 20
     const val DEFAULT_HIGH = 80
+
+    enum class SpeechKind { LOW, HIGH, UNKNOWN }
 
     data class Config(val low: Int, val high: Int, val monitorEnabled: Boolean) {
         val enabled: Boolean get() = monitorEnabled && (low > 0 || high > 0)
@@ -92,6 +95,25 @@ internal object BatteryAlarmPreferences {
 
     fun getSpeechMessage(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(SPEECH_MESSAGE, "") ?: ""
+
+    fun getSpeechKind(context: Context): SpeechKind {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val stored = p.getString(SPEECH_KIND, null)
+        if (stored != null) return runCatching { SpeechKind.valueOf(stored) }.getOrDefault(SpeechKind.UNKNOWN)
+        val legacy = p.getString(SPEECH_MESSAGE, "").orEmpty()
+        val migrated = when {
+            legacy.startsWith("电量不足") -> SpeechKind.LOW
+            legacy.startsWith("电量已达到") -> SpeechKind.HIGH
+            else -> SpeechKind.UNKNOWN
+        }
+        p.edit().putString(SPEECH_KIND, migrated.name).apply()
+        return migrated
+    }
+
+    fun setSpeechKind(context: Context, value: SpeechKind) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(SPEECH_KIND, value.name).apply()
+    }
 
     fun setSpeechMessage(context: Context, value: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()

@@ -120,27 +120,28 @@ class BatteryAlarmService : Service() {
         // Stop a repeating announcement as soon as its own condition is no longer true.
         // Keep a manually muted alarm muted; a new threshold crossing can still start a new one.
         if (BatteryAlarmPreferences.isSpeechActive(this)) {
-            val currentMessage = BatteryAlarmPreferences.getSpeechMessage(this)
-            val currentAlarmStillValid =
-                (currentMessage.startsWith("电量不足") && lowConditionMet) ||
-                (currentMessage.startsWith("电量已达到") && highConditionMet)
+            val currentAlarmStillValid = when (BatteryAlarmPreferences.getSpeechKind(this)) {
+                BatteryAlarmPreferences.SpeechKind.LOW -> lowConditionMet
+                BatteryAlarmPreferences.SpeechKind.HIGH -> highConditionMet
+                BatteryAlarmPreferences.SpeechKind.UNKNOWN -> false
+            }
             if (!currentAlarmStillValid) stopAlarmSpeech()
         }
 
         if (lowTriggered || highTriggered) {
-            val message = when {
-                lowTriggered && highTriggered ->
-                    "当前电量${level}%。电量同时达到低电量和高电量提醒条件，请检查电量报警阈值设置。"
-                lowTriggered ->
-                    "电量不足，当前电量${level}%，请及时充电。"
-                else ->
-                    "电量已达到${level}%，请拔掉充电器。"
+            val kind = if (lowTriggered) BatteryAlarmPreferences.SpeechKind.LOW
+                else BatteryAlarmPreferences.SpeechKind.HIGH
+            val message = if (kind == BatteryAlarmPreferences.SpeechKind.LOW) {
+                "电量不足，当前电量${level}%，请及时充电。"
+            } else {
+                "电量已达到${level}%，请拔掉充电器。"
             }
-            startAlarmSpeech(message)
+            startAlarmSpeech(kind, message)
         }
     }
 
-    private fun startAlarmSpeech(message: String) {
+    private fun startAlarmSpeech(kind: BatteryAlarmPreferences.SpeechKind, message: String) {
+        BatteryAlarmPreferences.setSpeechKind(this, kind)
         BatteryAlarmPreferences.setSpeechMessage(this, message)
         BatteryAlarmPreferences.setSpeechActive(this, true)
         handler.removeCallbacks(repeatSpeech)
@@ -157,12 +158,15 @@ class BatteryAlarmService : Service() {
             if (level >= 0) {
                 val percent = level * 100 / scale
                 val config = BatteryAlarmPreferences.get(this)
-                val message = when {
-                    config.low > 0 && !plugged && percent <= config.low -> "电量不足，当前电量${percent}%，请及时充电。"
-                    config.high > 0 && plugged && percent >= config.high -> "电量已达到${percent}%，请拔掉充电器。"
-                    else -> ""
+                val saved = when {
+                    config.low > 0 && !plugged && percent <= config.low -> BatteryAlarmPreferences.SpeechKind.LOW to "电量不足，当前电量${percent}%，请及时充电。"
+                    config.high > 0 && plugged && percent >= config.high -> BatteryAlarmPreferences.SpeechKind.HIGH to "电量已达到${percent}%，请拔掉充电器。"
+                    else -> null
                 }
-                if (message.isNotBlank()) BatteryAlarmPreferences.setSpeechMessage(this, message)
+                if (saved != null) {
+                    BatteryAlarmPreferences.setSpeechKind(this, saved.first)
+                    BatteryAlarmPreferences.setSpeechMessage(this, saved.second)
+                }
             }
         }
         ensureTextToSpeech()
@@ -184,7 +188,7 @@ class BatteryAlarmService : Service() {
                 try {
                     engine.setAudioAttributes(
                         AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setUsage(AudioAttributes.USAGE_ALARM)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                             .build()
                     )
@@ -259,11 +263,7 @@ class BatteryAlarmService : Service() {
         BatteryAlarmPreferences.setSpeechActive(this, false)
         BatteryAlarmPreferences.setSpeechMessage(this, "")
         handler.removeCallbacks(repeatSpeech)
-        val engine = textToSpeech
-        textToSpeech = null
-        ttsReady = false
-        try { engine?.stop() } catch (_: Exception) {}
-        try { engine?.shutdown() } catch (_: Exception) {}
+        try { textToSpeech?.stop() } catch (_: Exception) {}
     }
 
     private fun createChannel() {
@@ -279,6 +279,9 @@ class BatteryAlarmService : Service() {
 
     override fun onDestroy() {
         stopAlarmSpeech()
+        try { textToSpeech?.shutdown() } catch (_: Exception) {}
+        textToSpeech = null
+        ttsReady = false
         if (receiverRegistered) {
             try { unregisterReceiver(batteryReceiver) } catch (_: Exception) {}
             receiverRegistered = false
@@ -295,7 +298,6 @@ class BatteryAlarmService : Service() {
 
     companion object {
         const val CHANNEL_ID = "sleepmate_battery_monitor"
-        internal const val ACTION_REFRESH_THRESHOLDS = "com.sleepmate.app.action.REFRESH_BATTERY_THRESHOLDS"
         private const val TAG = "SleepMate"
         private const val UTTERANCE_ID = "sleepmate_battery_alarm"
         private const val SPEECH_RATE = 1.1f
@@ -314,7 +316,7 @@ class BatteryAlarmService : Service() {
         fun refreshThresholds(context: Context) {
             ContextCompat.startForegroundService(
                 context,
-                Intent(context, BatteryAlarmService::class.java).setAction(ACTION_REFRESH_THRESHOLDS)
+                Intent(context, BatteryAlarmService::class.java)
             )
         }
 
