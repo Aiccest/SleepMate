@@ -672,11 +672,7 @@ private fun HomeScreen(
                 Text(
                     nextPermissionHint,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (!activity.adminActive && activity.cameraGranted && activity.overlayPermissionGranted) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 TextButton(onClick = { activity.refreshPermissions() }, modifier = Modifier.align(Alignment.End)) { Text("刷新权限状态") }
             }
