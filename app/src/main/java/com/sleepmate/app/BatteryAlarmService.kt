@@ -96,6 +96,8 @@ class BatteryAlarmService : Service() {
 
         var lowTriggered = false
         var highTriggered = false
+        val lowConditionMet = config.low > 0 && !plugged && level <= config.low
+        val highConditionMet = config.high > 0 && plugged && level >= config.high
 
         // Low threshold applies only while unplugged; clear its latch while charging.
         if (config.low > 0 && !plugged) {
@@ -125,6 +127,16 @@ class BatteryAlarmService : Service() {
             }
         } else if (BatteryAlarmPreferences.isHighLatched(this)) {
             BatteryAlarmPreferences.setHighLatched(this, false)
+        }
+
+        // Stop a repeating announcement as soon as its own condition is no longer true.
+        // Keep a manually muted alarm muted; a new threshold crossing can still start a new one.
+        if (BatteryAlarmPreferences.isSpeechActive(this)) {
+            val currentMessage = BatteryAlarmPreferences.getSpeechMessage(this)
+            val currentAlarmStillValid =
+                (currentMessage.startsWith("电量不足") && lowConditionMet) ||
+                (currentMessage.startsWith("电量已达到") && highConditionMet)
+            if (!currentAlarmStillValid) stopAlarmSpeech()
         }
 
         if (lowTriggered || highTriggered) {
