@@ -52,17 +52,6 @@ class BatteryAlarmService : Service() {
         )
         val monitorEnabled = BatteryAlarmPreferences.get(this).enabled
 
-        // Manual stop takes precedence over sticky battery evaluation and speech recovery.
-        if (intent?.action == ACTION_STOP_SPEECH) {
-            stopAlarmSpeech()
-            if (!monitorEnabled) {
-                stopSelf()
-                return START_NOT_STICKY
-            }
-            ensureReceiverRegistered()
-            return START_STICKY
-        }
-
         if (!monitorEnabled) {
             stopAlarmSpeech()
             stopSelf()
@@ -299,7 +288,7 @@ class BatteryAlarmService : Service() {
 
     companion object {
         const val CHANNEL_ID = "sleepmate_battery_monitor" // Retained for compatibility with existing installs.
-        internal const val ACTION_STOP_SPEECH = "com.sleepmate.app.action.STOP_BATTERY_ALARM_SPEECH"
+        internal const val ACTION_REFRESH_THRESHOLDS = "com.sleepmate.app.action.REFRESH_BATTERY_THRESHOLDS"
         private const val TAG = "SleepMate"
         private const val UTTERANCE_ID = "sleepmate_battery_alarm"
         private const val REPEAT_INTERVAL_MS = 4_000L
@@ -312,10 +301,11 @@ class BatteryAlarmService : Service() {
             if (BatteryAlarmPreferences.get(context).enabled) start(context)
         }
 
-        fun stopSound(context: Context) {
+        /** Re-evaluate the latest saved thresholds against the current battery snapshot. */
+        fun refreshThresholds(context: Context) {
             ContextCompat.startForegroundService(
                 context,
-                Intent(context, BatteryAlarmService::class.java).setAction(ACTION_STOP_SPEECH)
+                Intent(context, BatteryAlarmService::class.java).setAction(ACTION_REFRESH_THRESHOLDS)
             )
         }
 

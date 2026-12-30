@@ -774,7 +774,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
             return
         }
         try {
-            if (monitorEnabled && (low > 0 || high > 0)) BatteryAlarmService.start(activity)
+            if (monitorEnabled && (low > 0 || high > 0)) BatteryAlarmService.refreshThresholds(activity)
             else BatteryAlarmService.stop(activity)
         } catch (error: Exception) {
             android.widget.Toast.makeText(activity, "电量监测更新失败：${error.message}", android.widget.Toast.LENGTH_LONG).show()
@@ -816,11 +816,6 @@ private fun BatteryAlarmCard(activity: MainActivity) {
                 onValueChangeFinished = ::persistThresholds
             )
 
-            OutlinedButton(
-                onClick = { BatteryAlarmService.stopSound(activity) },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = monitorEnabled
-            ) { Text("停止当前语音") }
         }
     }
 }

@@ -59,17 +59,6 @@ internal object ProtectionNotificationPublisher {
             .setContentTitle("SleepMate 正在运行")
             .setContentText(statusText)
             .setStyle(NotificationCompat.BigTextStyle().bigText("$protectionLine\n$batteryLine"))
-            .apply {
-                if (batteryEnabled) {
-                    val stopPending = PendingIntent.getService(
-                        context, 4103,
-                        Intent(context, BatteryAlarmService::class.java)
-                            .setAction(BatteryAlarmService.ACTION_STOP_SPEECH),
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                    addAction(android.R.drawable.ic_media_pause, "停止当前语音", stopPending)
-                }
-            }
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .build()
