@@ -3357,6 +3357,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 // path; the completion handler then decides whether monitoring can resume.
                 val failure = "${e.javaClass.simpleName}: ${e.message ?: "no message"}"
                 try {
+                    SleepMateLog.addTimeline(this@ProtectionService, activeMonitoringRoundId, "保护流程发生未处理异常：$failure")
                     SleepMateLog.addCritical(
                         this@ProtectionService,
                         "保护执行发生未处理异常；failure=$failure"
