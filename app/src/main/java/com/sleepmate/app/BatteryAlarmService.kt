@@ -34,17 +34,19 @@ class BatteryAlarmService : Service() {
     override fun onCreate() {
         super.onCreate()
         createChannel()
-        val sticky = registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        receiverRegistered = true
-        if (sticky != null) batteryReceiver.onReceive(this, sticky)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        startForeground(NOTIFICATION_ID, buildNotification())
+        if (!receiverRegistered) {
+            val sticky = registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            receiverRegistered = true
+            if (sticky != null) batteryReceiver.onReceive(this, sticky)
+        }
         if (intent?.action == ACTION_STOP_SOUND) {
             stopAlarmSound()
             return START_STICKY
         }
-        startForeground(NOTIFICATION_ID, buildNotification())
         if (!BatteryAlarmPreferences.get(this).enabled) { stopSelf(); return START_NOT_STICKY }
         return START_STICKY
     }
@@ -117,7 +119,7 @@ class BatteryAlarmService : Service() {
             .setSmallIcon(android.R.drawable.ic_lock_idle_low_battery)
             .setContentTitle("SleepMate 电量监测")
             .setContentText("正在独立监测电量；停止声音不会关闭监测")
-            .setContentIntent(openPending).addAction(0, "停止当前声音", stopPending)
+            .setContentIntent(openPending).addAction(android.R.drawable.ic_media_pause, "停止当前声音", stopPending)
             .setOngoing(true).setOnlyAlertOnce(true).build()
     }
 
