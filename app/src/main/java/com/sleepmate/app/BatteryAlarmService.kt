@@ -46,7 +46,10 @@ class BatteryAlarmService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(NOTIFICATION_ID, buildNotification())
+        startForeground(
+            ProtectionNotificationPublisher.NOTIFICATION_ID,
+            ProtectionNotificationPublisher.buildCombined(this)
+        )
         val monitorEnabled = BatteryAlarmPreferences.get(this).enabled
 
         // Manual stop takes precedence over sticky battery evaluation and speech recovery.
@@ -258,36 +261,11 @@ class BatteryAlarmService : Service() {
     }
 
     private fun createChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "电量监测", NotificationManager.IMPORTANCE_LOW)
-            )
-        }
+        ProtectionNotificationPublisher.createChannel(
+            this, ProtectionService.PROTECTION_NOTIFICATION_CHANNEL_ID
+        )
     }
 
-    private fun buildNotification(): Notification {
-        val stopPending = PendingIntent.getService(
-            this, 4103,
-            Intent(this, BatteryAlarmService::class.java).setAction(ACTION_STOP_SPEECH),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val openPending = PendingIntent.getActivity(
-            this, 4104,
-            Intent(this, MainActivity::class.java).addFlags(
-                Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            ),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_low_battery)
-            .setContentTitle("SleepMate 电量监测")
-            .setContentText("正在独立监测电量；停止语音不会关闭监测")
-            .setContentIntent(openPending)
-            .addAction(android.R.drawable.ic_media_pause, "停止当前语音", stopPending)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .build()
-    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -297,13 +275,19 @@ class BatteryAlarmService : Service() {
             try { unregisterReceiver(batteryReceiver) } catch (_: Exception) {}
             receiverRegistered = false
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_DETACH)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(false)
+        }
+        ProtectionNotificationPublisher.publishCombined(this)
         super.onDestroy()
     }
 
     companion object {
-        const val CHANNEL_ID = "sleepmate_battery_monitor"
-        private const val NOTIFICATION_ID = 4102
-        private const val ACTION_STOP_SPEECH = "com.sleepmate.app.action.STOP_BATTERY_ALARM_SPEECH"
+        const val CHANNEL_ID = "sleepmate_battery_monitor" // Retained for compatibility with existing installs.
+        internal const val ACTION_STOP_SPEECH = "com.sleepmate.app.action.STOP_BATTERY_ALARM_SPEECH"
         private const val TAG = "SleepMate"
         private const val UTTERANCE_ID = "sleepmate_battery_alarm"
         private const val REPEAT_INTERVAL_MS = 4_000L

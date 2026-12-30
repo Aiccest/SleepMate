@@ -32,6 +32,54 @@ internal object ProtectionNotificationPublisher {
         }
     }
 
+    const val NOTIFICATION_ID = 1001
+
+    fun buildCombined(context: Context): Notification {
+        val protectionEnabled = ProtectionService.isProtectionDesired(context)
+        val batteryEnabled = BatteryAlarmPreferences.get(context).enabled
+        val protectionLine = "🛡️ 整机保护：" + if (protectionEnabled) "运行中" else "已关闭"
+        val batteryLine = "🔋 电量监测：" + if (batteryEnabled) "运行中" else "已关闭"
+        val statusText = "$protectionLine · $batteryLine"
+        val openAppIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val contentPendingIntent = PendingIntent.getActivity(
+            context, 0, openAppIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return NotificationCompat.Builder(context, ProtectionService.PROTECTION_NOTIFICATION_CHANNEL_ID)
+            .setContentIntent(contentPendingIntent)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+            .setContentTitle("SleepMate 正在运行")
+            .setContentText(statusText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText("$protectionLine\\n$batteryLine"))
+            .apply {
+                if (batteryEnabled) {
+                    val stopPending = PendingIntent.getService(
+                        context, 4103,
+                        Intent(context, BatteryAlarmService::class.java)
+                            .setAction(BatteryAlarmService.ACTION_STOP_SPEECH),
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
+                    addAction(android.R.drawable.ic_media_pause, "停止当前语音", stopPending)
+                }
+            }
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .build()
+    }
+
+    fun publishCombined(context: Context) {
+        val protectionEnabled = ProtectionService.isProtectionDesired(context)
+        val batteryEnabled = BatteryAlarmPreferences.get(context).enabled
+        val manager = context.getSystemService(NotificationManager::class.java)
+        if (!protectionEnabled && !batteryEnabled) {
+            manager.cancel(NOTIFICATION_ID)
+        } else {
+            manager.notify(NOTIFICATION_ID, buildCombined(context))
+        }
+    }
+
     fun build(context: Context, message: String, channelId: String): Notification {
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP

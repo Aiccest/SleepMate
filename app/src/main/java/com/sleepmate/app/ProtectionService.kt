@@ -434,8 +434,8 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     ProtectionNoticeText.render(ProtectionNotice.WaitingForMonitoringConditions)
                 }
                 startForeground(
-                    NOTIFICATION_ID,
-                    ProtectionNotificationPublisher.build(this, initialNotice, PROTECTION_NOTIFICATION_CHANNEL_ID)
+                    ProtectionNotificationPublisher.NOTIFICATION_ID,
+                    ProtectionNotificationPublisher.buildCombined(this)
                 )
                 lastProtectionNoticeText = initialNotice
                 foregroundPromotionElapsedMs =
@@ -3665,6 +3665,13 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         // shut down. CameraX may still be detaching lifecycle-bound use cases
         // after an explicit clearAnalyzer/unbind failure; queued callbacks must
         // retain a live executor long enough to close their ImageProxy instances.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_DETACH)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(false)
+        }
+        ProtectionNotificationPublisher.publishCombined(this)
         try {
             super.onDestroy()
         } finally {
@@ -3728,7 +3735,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             "通知更新阶段=日志入队完成；instance=$instance；耗时=${SystemClock.elapsedRealtime() - updateStartedAt}ms"
         )
         try {
-            ProtectionNotificationPublisher.publish(this, message, PROTECTION_NOTIFICATION_CHANNEL_ID, NOTIFICATION_ID)
+            ProtectionNotificationPublisher.publishCombined(this)
             Log.i(
                 TAG,
                 "通知更新阶段=发布函数返回；instance=$instance；总耗时=${SystemClock.elapsedRealtime() - updateStartedAt}ms"
@@ -3893,7 +3900,6 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val TAG = "SleepMate"
         // Keep the existing channel ID so Android retains user-controlled notification settings.
         const val PROTECTION_NOTIFICATION_CHANNEL_ID = "sleepguard_protection"
-        private const val NOTIFICATION_ID = 1001
 
         private fun requestServiceStart(
             context: Context,
@@ -4009,8 +4015,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     // Clear the recovery notice after stopping the service.
                     if (!running.value) {
                         try {
-                            context.getSystemService(NotificationManager::class.java)
-                                .cancel(NOTIFICATION_ID)
+                            ProtectionNotificationPublisher.publishCombined(context)
                         } catch (error: Exception) {
                             // Notification cleanup must not turn a successful stop into
                             // a reported service-stop failure.
