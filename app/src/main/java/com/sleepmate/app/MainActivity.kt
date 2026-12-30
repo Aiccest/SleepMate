@@ -912,7 +912,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                             clipboard.setPrimaryClip(
                                 android.content.ClipData.newPlainText(
                                     "SleepMate运行记录",
-                                    entries.asReversed().joinToString("\n")
+                                    entries.joinToString("\n")
                                 )
                             )
                             android.widget.Toast.makeText(
