@@ -195,6 +195,12 @@ class BatteryAlarmService : Service() {
                     } else {
                         Log.w(TAG, "System language $systemLocale is unavailable in the installed TTS engine; keeping its default voice")
                     }
+                    // Apply the same explicit speech settings whenever the service creates its TTS engine.
+                    val rateResult = engine.setSpeechRate(SPEECH_RATE)
+                    val pitchResult = engine.setPitch(SPEECH_PITCH)
+                    if (rateResult == TextToSpeech.ERROR || pitchResult == TextToSpeech.ERROR) {
+                        Log.w(TAG, "TTS engine rejected the fixed speech rate or pitch")
+                    }
                     engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                         override fun onStart(utteranceId: String?) = Unit
 
@@ -291,6 +297,8 @@ class BatteryAlarmService : Service() {
         internal const val ACTION_REFRESH_THRESHOLDS = "com.sleepmate.app.action.REFRESH_BATTERY_THRESHOLDS"
         private const val TAG = "SleepMate"
         private const val UTTERANCE_ID = "sleepmate_battery_alarm"
+        private const val SPEECH_RATE = 1.0f
+        private const val SPEECH_PITCH = 1.0f
         private const val REPEAT_INTERVAL_MS = 4_000L
 
         fun start(context: Context) {
