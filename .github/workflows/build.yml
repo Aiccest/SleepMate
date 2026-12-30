@@ -15,6 +15,7 @@ on:
   push:
     branches:
       - main
+      - battery-ui
       - android-no-camera-3099
       - no-camera
       - variant/2506-no-camera-overlay
