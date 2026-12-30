@@ -45,6 +45,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CompactSlider(
     value: Float,
@@ -55,26 +56,22 @@ private fun CompactSlider(
     steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null
 ) {
-    val sliderState = rememberSliderState(
-        value = value,
-        steps = steps,
-        trackRange = valueRange
-    )
-    sliderState.value = value
     val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val sliderColors = SliderDefaults.colors()
     Slider(
-        state = sliderState,
+        value = value,
         onValueChange = onValueChange,
         modifier = modifier,
         enabled = enabled,
+        valueRange = valueRange,
+        steps = steps,
         onValueChangeFinished = onValueChangeFinished,
         colors = sliderColors,
         interactionSource = interactionSource,
-        thumb = {
+        thumb = { sliderState ->
             SliderDefaults.Thumb(
                 interactionSource = interactionSource,
-                isVertical = false,
+                sliderState = sliderState,
                 colors = sliderColors,
                 enabled = enabled,
                 thumbSize = androidx.compose.ui.unit.DpSize(18.dp, 18.dp)
