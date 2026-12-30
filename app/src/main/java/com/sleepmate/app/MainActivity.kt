@@ -554,12 +554,12 @@ private fun HomeScreen(
             Image(
                 painter = painterResource(R.drawable.ic_sleepmate_content),
                 contentDescription = "SleepMate 正式图标",
-                modifier = Modifier.size(46.dp),
+                modifier = Modifier.size(40.dp),
                 contentScale = ContentScale.Fit
             )
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("SleepMate", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("SleepMate", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(
                     "让你安心入睡，让手机及时休息。",
                     style = MaterialTheme.typography.bodySmall,
@@ -582,7 +582,7 @@ private fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "整机保护",
+                        "睡眠状态监测",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f)
@@ -594,8 +594,8 @@ private fun HomeScreen(
                     ) {
                         Text(
                             if (running) "运行中" else "已停止",
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = if (running) MaterialTheme.colorScheme.onPrimaryContainer
                             else MaterialTheme.colorScheme.onSurfaceVariant
@@ -621,21 +621,34 @@ private fun HomeScreen(
                     )
                 }
 
-                Button(
-                    onClick = if (running) onStop else onStart,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = if (running) ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ) else ButtonDefaults.buttonColors()
-                ) {
-                    Text(if (running) "停止保护" else "启用保护")
+                if (running) {
+                    OutlinedButton(
+                        onClick = onStop,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        ),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.error
+                        )
+                    ) {
+                        Text("停止监测")
+                    }
+                } else {
+                    Button(
+                        onClick = onStart,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("启用监测")
+                    }
                 }
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Row(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
@@ -699,7 +712,28 @@ private fun HomeScreen(
 
         BatteryAlarmCard(activity)
 
-        SettingsEntry("权限与运行管理", "查看权限状态与系统运行建议", onPermissionManagement)
+        Column(Modifier.fillMaxWidth()) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(
+                Modifier.fillMaxWidth()
+                    .clickable(onClick = onPermissionManagement)
+                    .padding(horizontal = 4.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text("权限与运行管理", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "查看权限状态与系统运行建议",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
 
@@ -840,9 +874,11 @@ private fun BatteryAlarmCard(activity: MainActivity) {
 
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("最低电量提醒", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Text("最低电量提醒", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     Text(
                         if (low == 0) "关闭" else "${low}%",
+                        modifier = Modifier.width(52.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -857,9 +893,11 @@ private fun BatteryAlarmCard(activity: MainActivity) {
 
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("最高电量提醒", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Text("最高电量提醒", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     Text(
                         if (high == 0) "关闭" else "${high}%",
+                        modifier = Modifier.width(52.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
                     )
