@@ -15,6 +15,35 @@ internal object BatteryAlarmPreferences {
     const val DEFAULT_LOW = 20
     const val DEFAULT_HIGH = 80
 
+    private const val QUIET_ENABLED = "quiet_hours_enabled"
+    private const val QUIET_START = "quiet_hours_start_minutes"
+    private const val QUIET_END = "quiet_hours_end_minutes"
+
+    fun isQuietHoursEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(QUIET_ENABLED, false)
+
+    fun getQuietStartMinutes(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(QUIET_START, 1320).coerceIn(0, 1439)
+
+    fun getQuietEndMinutes(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(QUIET_END, 420).coerceIn(0, 1439)
+
+    fun setQuietHours(context: Context, enabled: Boolean, startMinutes: Int, endMinutes: Int): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(QUIET_ENABLED, enabled)
+            .putInt(QUIET_START, startMinutes.coerceIn(0, 1439))
+            .putInt(QUIET_END, endMinutes.coerceIn(0, 1439))
+            .commit()
+
+    fun isInQuietHours(context: Context, nowMinutes: Int): Boolean {
+        if (!isQuietHoursEnabled(context)) return false
+        val start = getQuietStartMinutes(context)
+        val end = getQuietEndMinutes(context)
+        if (start == end) return true
+        return if (start < end) nowMinutes >= start && nowMinutes < end
+        else nowMinutes >= start || nowMinutes < end
+    }
+
     enum class SpeechKind { LOW, HIGH, UNKNOWN }
 
     data class Config(val low: Int, val high: Int, val monitorEnabled: Boolean) {

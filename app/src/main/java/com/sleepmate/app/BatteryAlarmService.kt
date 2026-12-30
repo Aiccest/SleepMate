@@ -19,7 +19,7 @@ import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import java.util.Locale
+import java.util.Locale\nimport java.util.Calendar
 
 /** Independent foreground service for battery threshold monitoring and spoken alerts. */
 class BatteryAlarmService : Service() {
@@ -31,6 +31,14 @@ class BatteryAlarmService : Service() {
     private var utteranceSequence = 0L
     private val handler = Handler(Looper.getMainLooper())
 
+    private var wasInQuietHours = false
+    private val quietHoursPoll = object : Runnable {
+        override fun run() {
+            if (destroyed) return
+            refreshQuietHoursState()
+            handler.postDelayed(this, QUIET_HOURS_POLL_MS)
+        }
+    }
     private val repeatSpeech = Runnable { speakSavedMessage() }
     private val batteryFilter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
     private val batteryReceiver = object : android.content.BroadcastReceiver() {
@@ -136,6 +144,11 @@ class BatteryAlarmService : Service() {
             if (!currentAlarmStillValid) stopAlarmSpeech()
         }
 
+        if (isCurrentlyQuiet()) {
+            stopAlarmSpeech()
+            return
+        }
+
         if (lowTriggered || highTriggered) {
             val kind = if (lowTriggered) BatteryAlarmPreferences.SpeechKind.LOW
                 else BatteryAlarmPreferences.SpeechKind.HIGH
@@ -146,6 +159,45 @@ class BatteryAlarmService : Service() {
             }
             startAlarmSpeech(kind, message)
         }
+    }
+
+    private fun isCurrentlyQuiet(): Boolean {
+        val now = Calendar.getInstance()
+        return BatteryAlarmPreferences.isInQuietHours(this,
+            now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE))
+    }
+
+    private fun refreshQuietHoursState() {
+        val quietNow = isCurrentlyQuiet()
+        if (quietNow) {
+            if (!wasInQuietHours) {
+                stopAlarmSpeech()
+                SleepMateLog.add(this, "进入免打扰时段，暂停电量语音提醒")
+            }
+        } else if (wasInQuietHours) {
+            val snapshot = registerReceiver(null, batteryFilter)
+            val level = snapshot?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val scale = snapshot?.getIntExtra(BatteryManager.EXTRA_SCALE, 100)?.coerceAtLeast(1) ?: 100
+            val plugged = snapshot?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+            if (level >= 0 && !BatteryAlarmPreferences.isSpeechActive(this)) {
+                val percent = level * 100 / scale
+                val config = BatteryAlarmPreferences.get(this)
+                val pending = when {
+                    config.low > 0 && !plugged && percent <= config.low &&
+                        BatteryAlarmPreferences.isLowLatched(this) ->
+                        BatteryAlarmPreferences.SpeechKind.LOW to "电量不足，当前电量${percent}%，请及时充电。"
+                    config.high > 0 && plugged && percent >= config.high &&
+                        BatteryAlarmPreferences.isHighLatched(this) ->
+                        BatteryAlarmPreferences.SpeechKind.HIGH to "电量已达到${percent}%，请拔掉充电器。"
+                    else -> null
+                }
+                if (pending != null) {
+                    SleepMateLog.add(this, "退出免打扰时段，恢复尚未解除的电量提醒")
+                    startAlarmSpeech(pending.first, pending.second)
+                }
+            }
+        }
+        wasInQuietHours = quietNow
     }
 
     private fun startAlarmSpeech(kind: BatteryAlarmPreferences.SpeechKind, message: String) {
@@ -344,7 +396,7 @@ class BatteryAlarmService : Service() {
         private const val UTTERANCE_ID = "sleepmate_battery_alarm"
         private const val SPEECH_RATE = 1.1f
         private const val SPEECH_PITCH = 1.0f
-        private const val REPEAT_INTERVAL_MS = 4_000L
+        private const val REPEAT_INTERVAL_MS = 4_000L\n        private const val QUIET_HOURS_POLL_MS = 60_000L
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, Intent(context, BatteryAlarmService::class.java))

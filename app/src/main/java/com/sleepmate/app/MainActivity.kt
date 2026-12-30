@@ -1,6 +1,6 @@
 package com.sleepmate.app
 
-import android.app.NotificationManager
+import android.app.NotificationManager\nimport android.app.TimePickerDialog
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
@@ -827,6 +827,35 @@ private fun BatteryAlarmCard(activity: MainActivity) {
     var low by rememberSaveable { mutableStateOf(initialConfig.low) }
     var high by rememberSaveable { mutableStateOf(initialConfig.high) }
     var monitorEnabled by rememberSaveable { mutableStateOf(initialConfig.monitorEnabled) }
+    var quietEnabled by rememberSaveable { mutableStateOf(BatteryAlarmPreferences.isQuietHoursEnabled(activity)) }
+    var quietStart by rememberSaveable { mutableStateOf(BatteryAlarmPreferences.getQuietStartMinutes(activity)) }
+    var quietEnd by rememberSaveable { mutableStateOf(BatteryAlarmPreferences.getQuietEndMinutes(activity)) }
+
+    fun persistQuietHours(enabled: Boolean, start: Int = quietStart, end: Int = quietEnd) {
+        if (!BatteryAlarmPreferences.setQuietHours(activity, enabled, start, end)) {
+            quietEnabled = BatteryAlarmPreferences.isQuietHoursEnabled(activity)
+            quietStart = BatteryAlarmPreferences.getQuietStartMinutes(activity)
+            quietEnd = BatteryAlarmPreferences.getQuietEndMinutes(activity)
+            android.widget.Toast.makeText(activity, "免打扰设置保存失败，请重试", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        quietEnabled = enabled
+        quietStart = start
+        quietEnd = end
+        if (monitorEnabled) BatteryAlarmService.refreshThresholds(activity)
+    }
+
+    fun showQuietTimePicker(isStart: Boolean) {
+        val current = if (isStart) quietStart else quietEnd
+        TimePickerDialog(activity, { _, hour, minute ->
+            val selected = hour * 60 + minute
+            if (isStart) persistQuietHours(quietEnabled, selected, quietEnd)
+            else persistQuietHours(quietEnabled, quietStart, selected)
+        }, current / 60, current % 60, true).show()
+    }
+
+    fun formatQuietTime(minutes: Int): String =
+        "%02d:%02d".format(Locale.getDefault(), minutes / 60, minutes % 60)
 
     fun applyMonitorState(enabled: Boolean) {
         if (enabled && low == 0 && high == 0) {
@@ -937,6 +966,49 @@ private fun BatteryAlarmCard(activity: MainActivity) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            HorizontalDivider(
+                Modifier.padding(vertical = 6.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("免打扰时段", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    Text(
+                        "仅暂停电量语音提醒，电量监测继续运行",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = quietEnabled,
+                    onCheckedChange = { persistQuietHours(it) }
+                )
+            }
+            if (quietEnabled) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedButton(
+                        onClick = { showQuietTimePicker(true) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("开始  ${formatQuietTime(quietStart)}") }
+                    OutlinedButton(
+                        onClick = { showQuietTimePicker(false) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("结束  ${formatQuietTime(quietEnd)}") }
+                }
+                Text(
+                    "跨午夜时段也会正常生效；开始和结束时间相同表示全天免打扰。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
