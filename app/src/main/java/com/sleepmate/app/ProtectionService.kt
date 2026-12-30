@@ -3888,6 +3888,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 var desiredStatePersisted = true
                 try {
                     setProtectionDesired(context, false)
+                    SleepMateLog.addCritical(context, "用户关闭总开关；整机监测已停止")
                 } catch (error: Exception) {
                     desiredStatePersisted = false
                     Log.e(TAG, "Unable to persist protection-disabled state; stopping the current service anyway", error)
