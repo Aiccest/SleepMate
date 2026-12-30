@@ -155,4 +155,33 @@ class AccelerometerMotionPolicyTest {
             )
         )
     }
+
+    @Test
+    fun movementThresholdUsesStrictGreaterThanBoundary() {
+        val baseline = AccelerometerReference(0f, 0f, gravity)
+        assertFalse(
+            isAccelerometerMotion(
+                magnitude = gravity + 1.0f,
+                x = 0f,
+                y = 0f,
+                z = gravity,
+                reference = baseline,
+                gravityMagnitude = gravity,
+                magnitudeThreshold = 1.0f,
+                orientationDeltaThreshold = 1.5f
+            )
+        )
+        assertTrue(
+            isAccelerometerMotion(
+                magnitude = gravity + 1.001f,
+                x = 0f,
+                y = 0f,
+                z = gravity,
+                reference = baseline,
+                gravityMagnitude = gravity,
+                magnitudeThreshold = 1.0f,
+                orientationDeltaThreshold = 1.5f
+            )
+        )
+    }
 }

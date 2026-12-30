@@ -171,4 +171,55 @@ class AwakeEvidencePolicyTest {
         )
     }
 
+
+    @Test
+    fun sleepCandidateAcceptsExactClosedAndUnknownRatioBoundaries() {
+        assertEquals(
+            "reliable_bilateral_closed_eye_evidence",
+            evaluateSleepCandidateReason(
+                reliableEyeFrames = 10,
+                closedEyeFrames = 8,
+                observationDurationMs = 1000L,
+                unknownRatio = 0.50f,
+                minimumReliableFrames = 10,
+                minimumObservationDurationMs = 1000L,
+                minimumClosedRatio = 0.80f,
+                maximumUnknownRatio = 0.50f
+            )
+        )
+    }
+
+    @Test
+    fun sleepCandidateRejectsUnknownRatioJustAboveConfiguredMaximum() {
+        assertEquals(
+            null,
+            evaluateSleepCandidateReason(
+                reliableEyeFrames = 10,
+                closedEyeFrames = 10,
+                observationDurationMs = 1000L,
+                unknownRatio = 0.51f,
+                minimumReliableFrames = 10,
+                minimumObservationDurationMs = 1000L,
+                minimumClosedRatio = 0.80f,
+                maximumUnknownRatio = 0.50f
+            )
+        )
+    }
+
+    @Test
+    fun sleepCandidateRejectsDurationJustBelowMinimum() {
+        assertEquals(
+            null,
+            evaluateSleepCandidateReason(
+                reliableEyeFrames = 10,
+                closedEyeFrames = 10,
+                observationDurationMs = 999L,
+                unknownRatio = 0f,
+                minimumReliableFrames = 10,
+                minimumObservationDurationMs = 1000L,
+                minimumClosedRatio = 0.80f,
+                maximumUnknownRatio = 0.50f
+            )
+        )
+    }
 }
