@@ -8,6 +8,7 @@ internal object BatteryAlarmPreferences {
     private const val HIGH = "high_threshold"
     private const val LOW_LATCHED = "low_latched"
     private const val HIGH_LATCHED = "high_latched"
+    private const val SOUND_ACTIVE = "sound_active"
     const val DEFAULT_LOW = 20
     const val DEFAULT_HIGH = 80
     data class Config(val low: Int, val high: Int) { val enabled: Boolean get() = low > 0 || high > 0 }
@@ -33,4 +34,6 @@ internal object BatteryAlarmPreferences {
     fun isHighLatched(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(HIGH_LATCHED, false)
     fun setLowLatched(context: Context, value: Boolean) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(LOW_LATCHED, value).apply() }
     fun setHighLatched(context: Context, value: Boolean) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(HIGH_LATCHED, value).apply() }
+    fun isSoundActive(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(SOUND_ACTIVE, false)
+    fun setSoundActive(context: Context, value: Boolean) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(SOUND_ACTIVE, value).commit() }
 }
