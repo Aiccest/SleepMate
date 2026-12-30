@@ -544,125 +544,154 @@ private fun HomeScreen(
 ) {
     var intervalMinutes by rememberSaveable { mutableStateOf(DetectionIntervalPreferences.getMinutes(activity)) }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Image(
                 painter = painterResource(R.drawable.ic_sleepmate_content),
                 contentDescription = "SleepMate 正式图标",
-                modifier = Modifier.size(52.dp),
+                modifier = Modifier.size(46.dp),
                 contentScale = ContentScale.Fit
             )
             Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text("SleepMate", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("让你安心入睡，让手机及时休息。", style = MaterialTheme.typography.bodySmall)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("SleepMate", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    "让你安心入睡，让手机及时休息。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             TextButton(onClick = onSettings) { Text("设置") }
         }
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp)
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
                 Row(
                     Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    Text(
+                        "整机保护",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = if (running) MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         Text(
-                            "整机保护状态",
-                            style = MaterialTheme.typography.titleMedium,
+                            if (running) "运行中" else "已停止",
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            softWrap = false
+                            color = if (running) MaterialTheme.colorScheme.onPrimaryContainer
+                            else MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Text(
-                            "$intervalMinutes 分钟",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
-                    Button(
-                        onClick = onStart,
-                        enabled = !running,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
-                    ) {
-                        Text("启用保护", maxLines = 1, softWrap = false)
                     }
                 }
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+
+                Column(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        if (running) "已启动" else "已停止",
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyLarge
+                        if (running) formatDuration(screenOnDurationMs) else "--:--:--",
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    OutlinedButton(
-                        onClick = onStop,
-                        enabled = running,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
-                    ) {
-                        Text("停止保护", maxLines = 1, softWrap = false)
-                    }
-                }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("本次连续亮屏", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        if (running) formatDuration(screenOnDurationMs) else "保护未运行",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        if (running) "本次连续亮屏时间" else "启动保护后开始计时",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                CompactSlider(
-                    value = intervalMinutes.toFloat(),
-                    onValueChange = { value ->
-                        intervalMinutes = (value / 5f).roundToInt() * 5
-                    },
-                    valueRange = 5f..30f,
-                    steps = 4,
-                    enabled = !running,
-                    onValueChangeFinished = {
-                        if (DetectionIntervalPreferences.saveMinutes(activity, intervalMinutes)) {
-                            SleepMateLog.record(activity, "detection interval preference saved minutes=$intervalMinutes")
-                        } else {
-                            intervalMinutes = DetectionIntervalPreferences.getMinutes(activity)
-                            SleepMateLog.add(
-                                activity,
-                                "检测间隔配置保存失败；界面已恢复为当前可读取的配置值"
+
+                Button(
+                    onClick = if (running) onStop else onStart,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = if (running) ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    ) else ButtonDefaults.buttonColors()
+                ) {
+                    Text(if (running) "停止保护" else "启用保护")
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "检测间隔",
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "\${intervalMinutes} 分钟",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    CompactSlider(
+                        value = intervalMinutes.toFloat(),
+                        onValueChange = { value ->
+                            intervalMinutes = (value / 5f).roundToInt() * 5
+                        },
+                        valueRange = 5f..30f,
+                        steps = 4,
+                        enabled = !running,
+                        onValueChangeFinished = {
+                            if (DetectionIntervalPreferences.saveMinutes(activity, intervalMinutes)) {
+                                SleepMateLog.record(activity, "detection interval preference saved minutes=\$intervalMinutes")
+                            } else {
+                                intervalMinutes = DetectionIntervalPreferences.getMinutes(activity)
+                                SleepMateLog.add(
+                                    activity,
+                                    "检测间隔配置保存失败；界面已恢复为当前可读取的配置值"
+                                )
+                                android.widget.Toast.makeText(
+                                    activity,
+                                    "检测间隔保存失败，请稍后重试",
+                                    android.widget.Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        listOf(5, 10, 15, 20, 25, 30).forEach { minute ->
+                            Text(
+                                "$minute",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            android.widget.Toast.makeText(
-                                activity,
-                                "检测间隔保存失败，请稍后重试",
-                                android.widget.Toast.LENGTH_LONG
-                            ).show()
                         }
                     }
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    listOf(5, 10, 15, 20, 25, 30).forEach { minute ->
-                        Text("$minute", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                Text(
-                    "此间隔用于首次等待和正常复查。连续静止约8秒后启动摄像头检测，单轮最多5秒。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (running) {
                     Text(
-                        "保护运行中不能修改间隔，请先停止保护后调整。",
+                        if (running) "保护运行中无法调整检测间隔。停止保护后即可修改。"
+                        else "首次等待和正常复查均使用此间隔。连续静止约 8 秒后启动摄像头检测，单轮最多 5 秒。",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -673,7 +702,6 @@ private fun HomeScreen(
         SettingsEntry("权限与运行管理", "查看权限状态与系统运行建议", onPermissionManagement)
     }
 }
-
 
 @Composable
 private fun PermissionManagementScreen(activity: MainActivity, onBack: () -> Unit) {
@@ -761,7 +789,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
             if (enabled && (low > 0 || high > 0)) BatteryAlarmService.start(activity)
             else BatteryAlarmService.stop(activity)
         } catch (error: Exception) {
-            android.widget.Toast.makeText(activity, "电量监测状态更新失败：${error.message}", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(activity, "电量监测状态更新失败：\${error.message}", android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
@@ -777,45 +805,77 @@ private fun BatteryAlarmCard(activity: MainActivity) {
             if (monitorEnabled && (low > 0 || high > 0)) BatteryAlarmService.refreshThresholds(activity)
             else BatteryAlarmService.stop(activity)
         } catch (error: Exception) {
-            android.widget.Toast.makeText(activity, "电量监测更新失败：${error.message}", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(activity, "电量监测更新失败：\${error.message}", android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "电量报警",
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text("启用", style = MaterialTheme.typography.bodyMedium)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "电量监测",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        "在电量达到设定值时语音提醒",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Switch(checked = monitorEnabled, onCheckedChange = ::applyMonitorState)
             }
 
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("最低电量阈值", modifier = Modifier.weight(1f))
-                Text(if (low == 0) "关闭" else "${low}%", fontWeight = FontWeight.SemiBold)
-            }
-            CompactSlider(
-                value = low.toFloat(),
-                onValueChange = { low = it.roundToInt().coerceIn(0, 100) },
-                valueRange = 0f..100f,
-                onValueChangeFinished = ::persistThresholds
-            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("最高电量阈值", modifier = Modifier.weight(1f))
-                Text(if (high == 0) "关闭" else "${high}%", fontWeight = FontWeight.SemiBold)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("最低电量提醒", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        if (low == 0) "关闭" else "\${low}%",
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                CompactSlider(
+                    value = low.toFloat(),
+                    onValueChange = { low = it.roundToInt().coerceIn(0, 100) },
+                    valueRange = 0f..100f,
+                    onValueChangeFinished = ::persistThresholds
+                )
             }
-            CompactSlider(
-                value = high.toFloat(),
-                onValueChange = { high = it.roundToInt().coerceIn(0, 100) },
-                valueRange = 0f..100f,
-                onValueChangeFinished = ::persistThresholds
-            )
 
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("最高电量提醒", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        if (high == 0) "关闭" else "\${high}%",
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                CompactSlider(
+                    value = high.toFloat(),
+                    onValueChange = { high = it.roundToInt().coerceIn(0, 100) },
+                    valueRange = 0f..100f,
+                    onValueChangeFinished = ::persistThresholds
+                )
+            }
+            Text(
+                "将任一阈值设为 0% 可单独关闭对应提醒。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
