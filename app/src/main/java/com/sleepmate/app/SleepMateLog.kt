@@ -226,7 +226,7 @@ object SleepMateLog {
                 val protectionEnabled = context.getSharedPreferences(PROTECTION_PREFS, Context.MODE_PRIVATE)
                     .getBoolean(KEY_PROTECTION_ENABLED, false)
                 if (!protectionEnabled || !isLoggingEnabled(context)) return
-                enqueueEntryLocked(context, "【第\${roundId}轮】$message", critical = true)
+                enqueueEntryLocked(context, "【第${roundId}轮】$message", critical = true)
             }
         } catch (error: Exception) {
             reportAppendFailure(error)
