@@ -141,6 +141,9 @@ class BatteryAlarmService : Service() {
         private const val TAG = "SleepMate"
         fun start(context: Context) { ContextCompat.startForegroundService(context, Intent(context, BatteryAlarmService::class.java)) }
         fun restoreIfEnabled(context: Context) { if (BatteryAlarmPreferences.get(context).enabled) start(context) }
+        fun stopSound(context: Context) {
+            ContextCompat.startForegroundService(context, Intent(context, BatteryAlarmService::class.java).setAction(ACTION_STOP_SOUND))
+        }
         fun stop(context: Context) { context.stopService(Intent(context, BatteryAlarmService::class.java)) }
     }
 }
