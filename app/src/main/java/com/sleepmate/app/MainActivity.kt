@@ -101,7 +101,7 @@ private fun CompactSlider(
 }
 
 private enum class Screen {
-    HOME, SETTINGS, STRATEGY, ABOUT, LOGS, THEME, RECOGNITION_EXPERIMENT
+    HOME, SETTINGS, STRATEGY, ABOUT, LOGS, THEME, RECOGNITION_EXPERIMENT, PERMISSION_MANAGEMENT
 }
 
 private enum class ThemeMode(val label: String) {
@@ -409,6 +409,7 @@ private fun SleepMateApp(activity: MainActivity) {
                     running = running,
                     screenOnDurationMs = screenOnDurationMs,
                     onSettings = { screen = Screen.SETTINGS.name },
+                    onPermissionManagement = { screen = Screen.PERMISSION_MANAGEMENT.name },
                     onStart = {
                         activity.refreshPermissions()
                         if (!activity.cameraGranted) activity.requestCamera()
@@ -491,6 +492,10 @@ private fun SleepMateApp(activity: MainActivity) {
                         }
                     }
                 )
+                Screen.PERMISSION_MANAGEMENT -> PermissionManagementScreen(
+                    activity = activity,
+                    onBack = { screen = Screen.HOME.name }
+                )
                 Screen.STRATEGY -> StrategyScreen(onBack = { screen = Screen.SETTINGS.name })
                 Screen.ABOUT -> AboutScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
                 Screen.LOGS -> LogsScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
@@ -567,6 +572,7 @@ private fun HomeScreen(
     running: Boolean,
     screenOnDurationMs: Long,
     onSettings: () -> Unit,
+    onPermissionManagement: () -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit
 ) {
@@ -698,8 +704,20 @@ private fun HomeScreen(
 
         BatteryAlarmCard(activity)
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SettingsEntry("权限与运行管理", "查看权限状态与系统运行建议", onPermissionManagement)
+    }
+}
+
+
+@Composable
+private fun PermissionManagementScreen(activity: MainActivity, onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        PageHeader("权限与运行管理", onBack, showBrand = true)
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            PageContentCard {
                 Text("权限状态", style = MaterialTheme.typography.titleMedium)
                 PermissionLine(
                     "授权摄像头",
@@ -740,15 +758,20 @@ private fun HomeScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                TextButton(onClick = { activity.refreshPermissions() }, modifier = Modifier.align(Alignment.End)) { Text("刷新权限状态") }
+                TextButton(
+                    onClick = { activity.refreshPermissions() },
+                    modifier = Modifier.align(Alignment.End)
+                ) { Text("刷新权限状态") }
             }
-        }
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            PageContentCard {
                 Text("系统运行提示", style = MaterialTheme.typography.titleMedium)
                 Text("小米 / Redmi 等系统建议为 SleepMate 开启自启动、允许后台弹出界面，并将电池策略设为无限制。")
-                Text("保护范围覆盖整部手机；切换应用不会重置本次连续亮屏计时。屏幕熄灭后计时清零，再次亮屏重新开始。", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    "保护范围覆盖整部手机；切换应用不会重置本次连续亮屏计时。屏幕熄灭后计时清零，再次亮屏重新开始。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
