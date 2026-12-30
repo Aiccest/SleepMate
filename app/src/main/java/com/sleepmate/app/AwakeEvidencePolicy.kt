@@ -5,8 +5,10 @@ package com.sleepmate.app
  *
  * The original awake/UNKNOWN thresholds remain the primary rule. Comparing
  * OPEN evidence against UNKNOWN evidence is only a fallback when the original
- * rule does not pass.
+ * rule does not pass. The fallback also requires at least three OPEN frames so
+ * a single transient classification cannot confirm wakefulness.
  */
+private const val MIN_FALLBACK_OPEN_FRAMES = 3
 internal fun evaluateAwakeConfirmationReason(
     hasMinimumEvidence: Boolean,
     awakeRatio: Float,
@@ -21,7 +23,7 @@ internal fun evaluateAwakeConfirmationReason(
     return when {
         awakeRatio >= minimumAwakeRatio && unknownRatio <= maximumUnknownRatio ->
             "original_thresholds"
-        openFrames > 0 && openFrames >= unknownFrames ->
+        openFrames >= MIN_FALLBACK_OPEN_FRAMES && openFrames >= unknownFrames ->
             "open_frames_gte_unknown_frames"
         else -> null
     }
