@@ -3288,6 +3288,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             unregisterMotionSensor("用户确认仍然清醒", "按设定间隔重新等待")
             val interval = DetectionIntervalPreferences.getIntervalMs(this)
             updateNotification(ProtectionNotice.AwakeConfirmed(DetectionIntervalPreferences.getMinutes(this)))
+            SleepMateLog.addTimeline(this, activeMonitoringRoundId, "用户点击仍然清醒；取消本轮睡眠保护，重新等待检测间隔")
             SleepMateLog.add(this, "用户点击我还醒着；本轮睡眠保护取消")
             scheduleDetection(interval, requireIdle = true)
         }
@@ -3325,6 +3326,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                 onSleepConfirmed("overlay_prompt_timeout")
             },
             onFailure = { error ->
+                SleepMateLog.addTimeline(this@ProtectionService, activeMonitoringRoundId, "睡眠确认提示显示失败：${error.javaClass.simpleName}: ${error.message}")
                 SleepMateLog.add(this@ProtectionService, "睡眠确认提示未能保持显示：${error.javaClass.simpleName}: ${error.message}")
                 SleepMateLog.add(this@ProtectionService, "睡眠确认提示未能保持显示；将按设定间隔重试")
                 unregisterMotionSensor("睡眠确认叠层显示失败", "按设定间隔重试")
@@ -3333,6 +3335,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         )
         if (!shown) return
         SleepMateLog.add(this, "正在等待睡眠确认提示响应（最多10秒）")
+        SleepMateLog.addTimeline(this, activeMonitoringRoundId, "摄像头无法可靠判定；已显示10秒睡眠确认提示，等待用户响应")
         SleepMateLog.add(this, "已显示全屏睡眠确认叠层；style=deep_graphite；timeoutMs=10000")
         unregisterMotionSensor("睡眠确认叠层已显示", "等待用户响应")
     }
@@ -3442,6 +3445,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         throw e
                     } catch (e: Exception) {
                         Log.w(TAG, "尝试暂停媒体失败；继续执行保护流程", e)
+                        SleepMateLog.addTimeline(this, activeMonitoringRoundId, "暂停媒体阶段发生异常：${e.javaClass.simpleName}: ${e.message}；继续后续保护步骤")
                         SleepMateLog.add(this, "主动暂停媒体尝试失败：${e.javaClass.simpleName}: ${e.message}；继续返回桌面和锁屏")
                     }
                 }
@@ -3477,12 +3481,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     }
                 }
             } else {
+                SleepMateLog.addTimeline(this, activeMonitoringRoundId, "未找到可用桌面入口；继续尝试锁屏")
                 SleepMateLog.add(this, "未解析到默认桌面；仍继续执行一次设备管理员锁屏")
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "返回桌面请求失败；继续尝试锁屏", e)
+            SleepMateLog.addTimeline(this, activeMonitoringRoundId, "返回桌面请求失败：${e.javaClass.simpleName}: ${e.message}；继续尝试锁屏")
             SleepMateLog.add(this, "返回桌面请求失败：${e.javaClass.simpleName}: ${e.message}；继续尝试锁屏")
         }
 
