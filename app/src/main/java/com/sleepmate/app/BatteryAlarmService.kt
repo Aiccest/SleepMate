@@ -182,73 +182,88 @@ class BatteryAlarmService : Service() {
     }
 
     private fun ensureTextToSpeech() {
-        if (textToSpeech != null) return
+        if (destroyed || textToSpeech != null) return
         try {
-            textToSpeech = TextToSpeech(applicationContext) { status ->
-                if (destroyed) {
-                    try { textToSpeech?.shutdown() } catch (_: Exception) {}
+            lateinit var createdEngine: TextToSpeech
+            createdEngine = TextToSpeech(applicationContext) { status ->
+                if (destroyed || textToSpeech !== createdEngine) {
+                    try { createdEngine.shutdown() } catch (_: Exception) {}
                     return@TextToSpeech
                 }
                 if (status != TextToSpeech.SUCCESS) {
                     Log.e(TAG, "TextToSpeech initialization failed: status=$status")
-                    BatteryAlarmPreferences.setSpeechActive(this, false)
                     ttsReady = false
+                    BatteryAlarmPreferences.setSpeechActive(this, false)
+                    textToSpeech = null
+                    try { createdEngine.shutdown() } catch (_: Exception) {}
                     return@TextToSpeech
                 }
-
-                val engine = textToSpeech ?: return@TextToSpeech
                 try {
-                    engine.setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ALARM)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                            .build()
+                    createdEngine.setAudioAttributes(
+                        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
                     )
                     val systemLocale = Locale.getDefault()
-                    if (engine.isLanguageAvailable(systemLocale) >= TextToSpeech.LANG_AVAILABLE) {
-                        engine.setLanguage(systemLocale)
+                    if (createdEngine.isLanguageAvailable(systemLocale) >= TextToSpeech.LANG_AVAILABLE) {
+                        createdEngine.setLanguage(systemLocale)
                     } else {
                         Log.w(TAG, "System language $systemLocale is unavailable in the installed TTS engine; keeping its default voice")
                     }
-                    // Apply the same explicit speech settings whenever the service creates its TTS engine.
-                    val rateResult = engine.setSpeechRate(SPEECH_RATE)
-                    val pitchResult = engine.setPitch(SPEECH_PITCH)
+                    val rateResult = createdEngine.setSpeechRate(SPEECH_RATE)
+                    val pitchResult = createdEngine.setPitch(SPEECH_PITCH)
                     if (rateResult == TextToSpeech.ERROR || pitchResult == TextToSpeech.ERROR) {
                         Log.w(TAG, "TTS engine rejected the fixed speech rate or pitch")
                     }
-                    engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    createdEngine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                         override fun onStart(utteranceId: String?) = Unit
-
                         override fun onDone(utteranceId: String?) {
                             handler.post {
-                                if (utteranceId == activeUtteranceId &&
+                                if (!destroyed && textToSpeech === createdEngine &&
+                                    utteranceId == activeUtteranceId &&
                                     BatteryAlarmPreferences.isSpeechActive(this@BatteryAlarmService)) {
                                     handler.removeCallbacks(repeatSpeech)
                                     handler.postDelayed(repeatSpeech, REPEAT_INTERVAL_MS)
                                 }
                             }
                         }
-
+                        private fun finishFailedUtterance(utteranceId: String?, detail: String) {
+                            Log.e(TAG, detail)
+                            handler.post {
+                                if (!destroyed && textToSpeech === createdEngine &&
+                                    utteranceId == activeUtteranceId) {
+                                    activeUtteranceId = null
+                                    handler.removeCallbacks(repeatSpeech)
+                                    BatteryAlarmPreferences.setSpeechActive(this@BatteryAlarmService, false)
+                                }
+                            }
+                        }
                         @Deprecated("Deprecated in Java")
                         override fun onError(utteranceId: String?) {
-                            Log.e(TAG, "TextToSpeech playback failed")
+                            finishFailedUtterance(utteranceId, "TextToSpeech playback failed")
                         }
-
                         override fun onError(utteranceId: String?, errorCode: Int) {
-                            Log.e(TAG, "TextToSpeech playback failed: error=$errorCode")
+                            finishFailedUtterance(utteranceId, "TextToSpeech playback failed: error=$errorCode")
+                        }
+                        override fun onStop(utteranceId: String?, interrupted: Boolean) {
+                            if (!interrupted) finishFailedUtterance(utteranceId, "TextToSpeech playback stopped unexpectedly")
                         }
                     })
                     ttsReady = true
                     if (BatteryAlarmPreferences.isSpeechActive(this)) speakSavedMessage()
                 } catch (error: Exception) {
                     Log.e(TAG, "Unable to configure TextToSpeech", error)
-                    BatteryAlarmPreferences.setSpeechActive(this, false)
                     ttsReady = false
+                    BatteryAlarmPreferences.setSpeechActive(this, false)
+                    textToSpeech = null
+                    try { createdEngine.shutdown() } catch (_: Exception) {}
                 }
             }
+            textToSpeech = createdEngine
         } catch (error: Exception) {
             Log.e(TAG, "Unable to create TextToSpeech", error)
+            ttsReady = false
             BatteryAlarmPreferences.setSpeechActive(this, false)
+            textToSpeech = null
         }
     }
 
@@ -271,9 +286,16 @@ class BatteryAlarmService : Service() {
             }
             if (result == TextToSpeech.ERROR) {
                 Log.e(TAG, "TextToSpeech rejected battery alarm utterance")
+                handler.removeCallbacks(repeatSpeech)
+                BatteryAlarmPreferences.setSpeechActive(this, false)
             }
         } catch (error: Exception) {
             Log.e(TAG, "Unable to speak battery alarm message", error)
+            if (activeUtteranceId != null) {
+                activeUtteranceId = null
+                handler.removeCallbacks(repeatSpeech)
+                BatteryAlarmPreferences.setSpeechActive(this, false)
+            }
         }
     }
 
