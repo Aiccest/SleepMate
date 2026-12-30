@@ -220,6 +220,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
                 Intent.ACTION_SCREEN_OFF -> {
+                    SleepMateLog.addTimeline(this@ProtectionService, activeMonitoringRoundId, "系统报告屏幕已关闭；本轮监测暂停")
                     SleepMateLog.add(this@ProtectionService, "屏幕关闭广播；结束本次连续亮屏计时并暂停整机检测")
                     screenInteractive = false
                     lastActivityAt = 0L
@@ -243,6 +244,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                     SleepMateLog.add(this@ProtectionService, "屏幕已关闭；睡眠检测已暂停")
                 }
                 Intent.ACTION_SCREEN_ON -> {
+                    SleepMateLog.addTimeline(this@ProtectionService, activeMonitoringRoundId, "系统报告屏幕亮起；准备恢复整机监测")
                     screenInteractive = true
                     lastActivityAt = SystemClock.elapsedRealtime()
                     startScreenOnDurationTracking()
