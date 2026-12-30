@@ -58,20 +58,20 @@ internal class FaceValidationEngine {
                 .maxByOrNull { (_, iou) -> iou }
                 ?.first
         }
-        // A non-overlapping face must not inherit the previous target's eye evidence.
-        // Keep the prior box across one missing frame so IoU reacquisition remains possible.
-        if (trackedIndex == null && hasCurrentTarget) {
-            endCurrentEvidenceEpoch()
-        }
+        // Decide the next target before mutating state. A non-overlapping face
+        // replaces the current target in one transition, so its evidence generation
+        // advances exactly once rather than once for ending and again for starting.
+        // If no candidate was accepted, recordUnusableFrame() above retains the
+        // previous box for one-frame IoU reacquisition.
         val targetIndex = trackedIndex ?: acceptedIndexes.maxBy { index ->
             faceArea(candidates[index])
         }
-        previousTarget = candidates[targetIndex]
-
-        if (!hasCurrentTarget) {
+        val replacingTarget = trackedIndex == null && hasCurrentTarget
+        if (!hasCurrentTarget || replacingTarget) {
             targetEvidenceGeneration++
-            hasCurrentTarget = true
         }
+        hasCurrentTarget = true
+        previousTarget = candidates[targetIndex]
         consecutiveUnusableFrames = 0
         return targetIndex
     }
