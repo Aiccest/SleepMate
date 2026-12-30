@@ -42,6 +42,7 @@ class BatteryAlarmService : Service() {
             val sticky = registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
             receiverRegistered = true
             if (sticky != null) batteryReceiver.onReceive(this, sticky)
+            if (BatteryAlarmPreferences.isSoundActive(this)) startAlarmSound()
         }
         if (intent?.action == ACTION_STOP_SOUND) {
             stopAlarmSound()
@@ -76,10 +77,11 @@ class BatteryAlarmService : Service() {
 
     private fun startAlarmSound() {
         if (player?.isPlaying == true) return
-        stopAlarmSound()
         try {
             val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION) ?: return
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            if (uri == null) { BatteryAlarmPreferences.setSoundActive(this, false); return }
+            BatteryAlarmPreferences.setSoundActive(this, true)
             player = MediaPlayer().apply {
                 setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
@@ -91,11 +93,13 @@ class BatteryAlarmService : Service() {
             }
         } catch (error: Exception) {
             Log.e(TAG, "Unable to start battery alarm sound", error)
+            BatteryAlarmPreferences.setSoundActive(this, false)
             stopAlarmSound()
         }
     }
 
     private fun stopAlarmSound() {
+        BatteryAlarmPreferences.setSoundActive(this, false)
         try { player?.stop() } catch (_: Exception) {}
         try { player?.release() } catch (_: Exception) {}
         player = null
