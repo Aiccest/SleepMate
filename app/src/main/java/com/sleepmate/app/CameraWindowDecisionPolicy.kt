@@ -14,7 +14,8 @@ internal enum class InconclusiveFallbackAction {
 }
 
 /**
- * Sleep evidence has priority if a malformed result reports both terminal flags.
+ * Contradictory terminal flags are inconclusive: malformed dual-positive
+ * results must never be treated as sufficient evidence to confirm sleep.
  * Missing or invalid analysis can never be interpreted as sleep or awake.
  */
 internal fun decideCameraWindowAction(
@@ -23,6 +24,7 @@ internal fun decideCameraWindowAction(
     awakeConfirmed: Boolean?
 ): CameraWindowAction = when {
     analysisWindowValid != true -> CameraWindowAction.INCONCLUSIVE
+    sleepCandidate == true && awakeConfirmed == true -> CameraWindowAction.INCONCLUSIVE
     sleepCandidate == true -> CameraWindowAction.CONFIRM_SLEEP
     awakeConfirmed == true -> CameraWindowAction.CONFIRM_AWAKE
     else -> CameraWindowAction.INCONCLUSIVE
