@@ -7,6 +7,21 @@ import org.junit.Test
 class MotionSampleContinuityPolicyTest {
 
     @Test
+    fun motionBaselineMustCompleteSettlingWindowBeforeStillnessCanStart() {
+        assertFalse(hasMotionSettled(10_999L, 10_000L, 1_000L))
+        assertTrue(hasMotionSettled(11_000L, 10_000L, 1_000L))
+        assertTrue(hasMotionSettled(11_250L, 10_000L, 1_000L))
+    }
+
+    @Test
+    fun missingOrOutOfOrderBaselineTimestampCannotCompleteSettling() {
+        assertFalse(hasMotionSettled(11_000L, 0L, 1_000L))
+        assertFalse(hasMotionSettled(9_999L, 10_000L, 1_000L))
+        assertFalse(hasMotionSettled(11_000L, 10_000L, -1L))
+    }
+
+
+    @Test
     fun acceptsOnlyRecentSamplesProducedAfterCurrentRegistration() {
         assertTrue(
             isFreshMotionSensorSample(
