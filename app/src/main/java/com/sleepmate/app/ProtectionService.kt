@@ -3679,7 +3679,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             @Suppress("DEPRECATION")
             stopForeground(false)
         }
-        ProtectionNotificationPublisher.publishCombined(this)
+        try {
+            ProtectionNotificationPublisher.publishCombined(this)
+        } catch (error: Exception) {
+            // Notification cleanup must not prevent LifecycleService from reaching DESTROYED.
+            Log.w(TAG, "Unable to refresh protection notification during service destroy", error)
+        }
         try {
             super.onDestroy()
         } finally {
