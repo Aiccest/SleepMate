@@ -347,7 +347,8 @@ private fun SleepMateApp(activity: MainActivity) {
     var screen by rememberSaveable { mutableStateOf(Screen.HOME.name) }
     fun navigateBackOneLevel() {
         screen = when (Screen.valueOf(screen)) {
-            Screen.SETTINGS -> Screen.HOME.name
+            Screen.HOME -> Screen.HOME.name
+            Screen.SETTINGS, Screen.PERMISSION_MANAGEMENT -> Screen.HOME.name
             else -> Screen.SETTINGS.name
         }
     }
