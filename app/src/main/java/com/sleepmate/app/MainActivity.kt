@@ -1,6 +1,7 @@
 package com.sleepmate.app
 
-import android.app.NotificationManager\nimport android.app.TimePickerDialog
+import android.app.NotificationManager
+import android.app.TimePickerDialog
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context

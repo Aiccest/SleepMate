@@ -19,7 +19,8 @@ import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import java.util.Locale\nimport java.util.Calendar
+import java.util.Locale
+import java.util.Calendar
 
 /** Independent foreground service for battery threshold monitoring and spoken alerts. */
 class BatteryAlarmService : Service() {
@@ -409,7 +410,8 @@ class BatteryAlarmService : Service() {
         private const val UTTERANCE_ID = "sleepmate_battery_alarm"
         private const val SPEECH_RATE = 1.1f
         private const val SPEECH_PITCH = 1.0f
-        private const val REPEAT_INTERVAL_MS = 4_000L\n        private const val QUIET_HOURS_POLL_MS = 60_000L
+        private const val REPEAT_INTERVAL_MS = 4_000L
+        private const val QUIET_HOURS_POLL_MS = 60_000L
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, Intent(context, BatteryAlarmService::class.java))
