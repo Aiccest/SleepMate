@@ -1012,9 +1012,20 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         !result.analysisWindowValid -> "invalid_analysis_window"
                         else -> "eye_state_not_reliably_classified"
                     }
-                    SleepMateLog.addTimeline(this@ProtectionService, roundId, "摄像头未能可靠判定：$reason；转入10秒睡眠确认提示")
+                    val fallbackAction = decideInconclusiveFallback(
+                        Settings.canDrawOverlays(this@ProtectionService)
+                    )
+                    val fallbackTimeline = when (fallbackAction) {
+                        InconclusiveFallbackAction.SHOW_CONFIRMATION -> "显示10秒睡眠确认提示"
+                        InconclusiveFallbackAction.SKIP_AND_RETRY -> "无悬浮窗权限，本轮跳过保护并按设定间隔重试"
+                    }
+                    SleepMateLog.addTimeline(
+                        this@ProtectionService,
+                        roundId,
+                        "摄像头未能可靠判定：$reason；$fallbackTimeline"
+                    )
                     SleepMateLog.record(this@ProtectionService, "摄像头判断：无法可靠判断；按悬浮窗权限策略处理；原因=$reason")
-                    showSleepPrompt()
+                    showSleepPrompt(fallbackAction)
                 }
             }
         }
@@ -3137,14 +3148,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     }
 
     /** Shows a non-camera confirmation overlay after the normal idle + stillness gates. */
-    private fun showSleepPrompt() {
+    private fun showSleepPrompt(fallbackAction: InconclusiveFallbackAction) {
         if (!screenInteractive || screenSessionEligible != true || triggered.get()) return
         if (isKeyguardLockedSafely()) {
             stopDetectionWhileKeyguardLocked()
             return
         }
         if (awakeCheckOverlayController?.isShowing == true) return
-        if (decideInconclusiveFallback(Settings.canDrawOverlays(this)) == InconclusiveFallbackAction.SKIP_AND_RETRY) {
+        if (fallbackAction == InconclusiveFallbackAction.SKIP_AND_RETRY) {
             updateNotification(ProtectionNotice.OverlayPermissionRequired)
             SleepMateLog.add(this, "睡眠确认提示未显示：悬浮窗权限未授予；本轮不执行保护，按设定间隔重试")
             unregisterMotionSensor("悬浮窗权限不可用", "按设定间隔重试")
