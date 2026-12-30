@@ -176,6 +176,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
     private var sensorRegistered = false
     private var motionSensorAccuracyReliable = true
     private var motionReference: AccelerometerReference? = null
+    private var motionSettlingStartedAtElapsedMs = 0L
     private var motionDiagnosticSampleCountInRound = 0
     private val monitoringRoundSequence = AtomicLong(0L)
     @Volatile private var activeMonitoringRoundId = 0L
@@ -617,6 +618,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         }
         motionSensorAccuracyReliable = true
         motionReference = null
+        motionSettlingStartedAtElapsedMs = 0L
         val sensor = try {
             sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         } catch (e: Exception) {
@@ -645,6 +647,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         lastInvalidMotionSampleLogAtElapsedMs = 0L
         stillSince = 0L
         motionReference = null
+        motionSettlingStartedAtElapsedMs = 0L
         motionDiagnosticSampleCountInRound = 0
         SleepMateLog.record(this, "motion sensor register result=$sensorRegistered")
     }
@@ -685,6 +688,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             lastSensorEventAtElapsedMs = 0L
             stillSince = 0L
             motionReference = null
+            motionSettlingStartedAtElapsedMs = 0L
             motionDiagnosticSampleCountInRound = 0
         }
         try {
@@ -751,6 +755,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             ) {
                 stillSince = 0L
                 motionReference = null
+                motionSettlingStartedAtElapsedMs = 0L
             }
             return
         }
@@ -768,6 +773,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // malformed sample definitively breaks the current stillness interval.
             stillSince = 0L
             motionReference = null
+            motionSettlingStartedAtElapsedMs = 0L
             if (lastInvalidMotionSampleLogAtElapsedMs == 0L ||
                 now - lastInvalidMotionSampleLogAtElapsedMs >= INVALID_SENSOR_SAMPLE_LOG_INTERVAL_MS
             ) {
@@ -799,6 +805,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // A long delivery gap also invalidates the old gravity baseline:
             // the device may have rotated while no sensor evidence was available.
             motionReference = null
+            motionSettlingStartedAtElapsedMs = 0L
         }
         // Only a fresh, in-order sample may establish or compare the gravity baseline.
         // Stale queued callbacks must not influence the next valid motion decision.
@@ -842,6 +849,12 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             // Keep the first valid gravity vector for this sensor round.
             // Updating it every sample would hide slow device rotation.
             motionReference = AccelerometerReference(values[0], values[1], values[2])
+            motionSettlingStartedAtElapsedMs = sampleAtElapsedMs
+            SleepMateLog.addTimeline(
+                this,
+                activeMonitoringRoundId,
+                "运动传感器基准已建立；先稳定观察${MOTION_SETTLING_MS}ms，再开始累计静止时间"
+            )
         }
         val wasStill = stillSince > 0L
         lastSensorEventAtElapsedMs = sampleAtElapsedMs
@@ -859,6 +872,14 @@ class ProtectionService : LifecycleService(), SensorEventListener {
             unregisterMotionSensor("检测到手机活动", "重新等待${minutes}分钟")
             updateNotification(ProtectionNotice.PhoneActive(minutes))
             scheduleDetection(DetectionIntervalPreferences.getIntervalMs(this), requireIdle = true)
+        } else if (!hasMotionSettled(
+                sampleAtElapsedMs,
+                motionSettlingStartedAtElapsedMs,
+                MOTION_SETTLING_MS
+            )
+        ) {
+            // Samples during the settling window validate continuity and motion,
+            // but their elapsed time must not count toward the stillness threshold.
         } else if (stillSince == 0L) {
             stillSince = sampleAtElapsedMs
             SleepMateLog.addTimeline(this, activeMonitoringRoundId, "手机进入静止状态；开始累计静止时长")
@@ -3569,6 +3590,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         stillSince = 0L
         lastSensorEventAtElapsedMs = 0L
         motionReference = null
+        motionSettlingStartedAtElapsedMs = 0L
         SleepMateLog.record(
             this,
             "motion sensor accuracy changed reliable=$reliable status=$accuracy; stillness continuity reset"
@@ -3916,6 +3938,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
         private const val CAMERA_PROVIDER_TIMEOUT_MS = 10_000L
         private const val CAMERA_TASK_DRAIN_TIMEOUT_MS = 5_000L
         private const val PHONE_STILL_REQUIRED_MS = 8000L
+        private const val MOTION_SETTLING_MS = 1_500L
         private const val SENSOR_INITIAL_SAMPLE_TIMEOUT_MS = 10_000L
         private const val SENSOR_EVENT_STALE_TIMEOUT_MS = 5_000L
         private const val INVALID_SENSOR_SAMPLE_LOG_INTERVAL_MS = 5_000L
@@ -4081,6 +4104,16 @@ internal fun shouldResetStillnessForStaleSample(
     staleTimeoutMs: Long
 ): Boolean = previousSampleAtElapsedMs > 0L &&
     currentSampleAtElapsedMs - previousSampleAtElapsedMs > staleTimeoutMs
+
+/** A baseline is usable for stillness only after a complete settling interval. */
+internal fun hasMotionSettled(
+    sampleAtElapsedMs: Long,
+    settlingStartedAtElapsedMs: Long,
+    settlingDurationMs: Long
+): Boolean = settlingStartedAtElapsedMs > 0L &&
+    sampleAtElapsedMs >= settlingStartedAtElapsedMs &&
+    settlingDurationMs >= 0L &&
+    sampleAtElapsedMs - settlingStartedAtElapsedMs >= settlingDurationMs
 
 internal fun shouldContinueProtectionExecution(
     protectionJobActive: Boolean,
