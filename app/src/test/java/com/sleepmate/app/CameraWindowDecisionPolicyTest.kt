@@ -45,9 +45,9 @@ class CameraWindowDecisionPolicyTest {
     }
 
     @Test
-    fun sleepEvidenceWinsIfMalformedResultSetsBothFlags() {
+    fun conflictingSleepAndAwakeFlagsRemainInconclusive() {
         assertEquals(
-            CameraWindowAction.CONFIRM_SLEEP,
+            CameraWindowAction.INCONCLUSIVE,
             decideCameraWindowAction(true, sleepCandidate = true, awakeConfirmed = true)
         )
     }
