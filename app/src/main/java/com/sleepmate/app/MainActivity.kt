@@ -701,8 +701,8 @@ private fun HomeScreen(
 
 @Composable
 private fun BatteryAlarmCard(activity: MainActivity) {
-    var low by rememberSaveable { mutableIntStateOf(BatteryAlarmPreferences.get(activity).low) }
-    var high by rememberSaveable { mutableIntStateOf(BatteryAlarmPreferences.get(activity).high) }
+    var low by rememberSaveable { mutableStateOf(BatteryAlarmPreferences.get(activity).low) }
+    var high by rememberSaveable { mutableStateOf(BatteryAlarmPreferences.get(activity).high) }
     var monitorEnabled by rememberSaveable { mutableStateOf(BatteryAlarmPreferences.get(activity).enabled) }
     fun persistAndApply() {
         if (!BatteryAlarmPreferences.save(activity, low, high)) {
