@@ -1,24 +1,14 @@
-//! Standalone Mili-TTS runtime.
-//!
-//! Owns one shared bilingual trunk and hot-swappable FiLM voice adapters.
+//! Standalone native wrapper around the upstream Mili v0.3.1 Rust/WASM engine.
 //! This crate intentionally has no dependency on SleepMate or Android.
 
 use std::collections::HashMap;
-
-use chibi_tts::film::FilmAdapter;
-use chibi_tts::model::{Model, Options};
-use zh_frontend::{MiliYomiZh, ZhFrontend};
+use mili_web::Mili;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Voice {
-    Suqing,
-    Linxi,
-    Luchuan,
-}
+pub enum Voice { Suqing, Linxi, Luchuan }
 
 impl Voice {
     pub const ALL: [Voice; 3] = [Voice::Suqing, Voice::Linxi, Voice::Luchuan];
-
     pub const fn id(self) -> &'static str {
         match self {
             Voice::Suqing => "suqing",
@@ -35,41 +25,27 @@ pub struct Speech {
 }
 
 pub struct TtsEngine {
-    frontend: ZhFrontend,
-    yomi: Option<MiliYomiZh>,
-    trunk: Model<'static>,
-    symbols_to_id: HashMap<String, usize>,
-    adapters: HashMap<Voice, FilmAdapter<'static>>,
+    engine: Mili,
+    adapters: HashMap<Voice, usize>,
 }
 
 impl TtsEngine {
-    /// Load the shared trunk once. The bytes must remain valid for the engine lifetime.
+    /// Load the shared bilingual trunk once. Bytes must remain valid for the engine lifetime.
     pub fn from_trunk_bytes(bytes: &'static [u8]) -> Result<Self, String> {
-        let file = chibi_core::gguf::read(bytes)?;
-        let trunk = Model::new(&file)?;
-        let symbols_to_id = trunk.config.symbols.iter().enumerate()
-            .map(|(id, symbol)| (symbol.clone(), id)).collect();
-
-        Ok(Self {
-            frontend: ZhFrontend::new(),
-            yomi: None,
-            trunk,
-            symbols_to_id,
-            adapters: HashMap::new(),
-        })
+        let mut engine = Mili::new();
+        engine.load_trunk_static(bytes)?;
+        Ok(Self { engine, adapters: HashMap::new() })
     }
 
     /// Load the neural Mandarin polyphone/prosody model once.
     pub fn load_yomi_bytes(&mut self, bytes: &[u8]) -> Result<(), String> {
-        self.yomi = Some(MiliYomiZh::from_bytes(bytes)?);
-        Ok(())
+        self.engine.load_yomi_bytes(bytes)
     }
 
-    /// Load one voice adapter. The adapter bytes must remain valid for the engine lifetime.
+    /// Load one FiLM adapter and retain its upstream adapter handle.
     pub fn load_adapter_bytes(&mut self, voice: Voice, bytes: &'static [u8]) -> Result<(), String> {
-        let file = chibi_core::gguf::read(bytes)?;
-        let adapter = FilmAdapter::new(&file, &self.trunk.config)?;
-        self.adapters.insert(voice, adapter);
+        let handle = self.engine.load_adapter_static(bytes)?;
+        self.adapters.insert(voice, handle);
         Ok(())
     }
 
@@ -82,52 +58,55 @@ impl TtsEngine {
     }
 
     pub fn sample_rate(&self) -> u32 {
-        self.trunk.config.sample_rate as u32
+        self.engine.sample_rate()
     }
 
-    /// Mandarin-only synthesis entry point. Bilingual sentence segmentation is the next layer.
-    pub fn synthesize_zh(
+    /// Synthesize Mandarin, English, or mixed-language text using upstream sentence splitting,
+    /// phonemization, stress alignment, and language-calibrated speaking rates.
+    /// A missing speed override uses the upstream per-language default.
+    pub fn synthesize(
         &self,
         text: &str,
         voice: Voice,
-        speed: f32,
+        speed_override: Option<f32>,
         pitch_shift: f32,
         seed: u32,
     ) -> Result<Speech, String> {
-        let adapter = self.adapters.get(&voice)
+        let adapter = *self.adapters.get(&voice)
             .ok_or_else(|| format!("voice adapter '{}' is not loaded", voice.id()))?;
+        let sentences = self.engine.read_bilingual(text);
+        if sentences.is_empty() {
+            return Err("text did not produce any pronounceable sentences".to_string());
+        }
 
-        let frontend_output = match self.yomi.as_ref() {
-            Some(yomi) => self.frontend.to_zh_l1_with_neural(text, yomi),
-            None => self.frontend.to_zh_l1(text),
-        };
+        let mut audio = Vec::new();
+        let mut durations = Vec::new();
+        let mut f0 = Vec::new();
 
-        let ids: Vec<usize> = frontend_output.symbols.iter()
-            .map(|symbol| self.symbols_to_id.get(symbol)
-                .copied()
-                .ok_or_else(|| format!("unknown model symbol: {symbol}")))
-            .collect::<Result<_, _>>()?;
+        for (index, sentence) in sentences.iter().enumerate() {
+            let speed = speed_override.unwrap_or(sentence.default_speed);
+            if !speed.is_finite() || speed <= 0.0 {
+                return Err("speed must be a finite positive number".to_string());
+            }
+            let result = self.engine.synthesize_with_adapter(
+                &sentence.symbols,
+                &sentence.tones,
+                adapter,
+                speed,
+                pitch_shift,
+                seed.wrapping_add(index as u32),
+            )?;
+            audio.extend(result.audio());
+            durations.extend(result.durations());
+            f0.extend(result.f0());
+        }
 
-        let stress: Vec<usize> = frontend_output.tones.iter()
-            .map(|tone| usize::from(*tone))
-            .collect();
-
-        let options = Options {
-            voice: 0,
-            speed,
-            pitch_shift,
-            pitch_range: 1.0,
-            seed,
-        };
-
-        let output = self.trunk.synthesize_with_film::<String>(
-            &ids, &stress, &options, Some(adapter), None, None, Ok,
-        )?;
-
-        Ok(Speech {
-            audio: output.audio,
-            durations: output.durations.iter().map(|duration| *duration as u32).collect(),
-            f0: output.f0,
-        })
+        if audio.is_empty() || !audio.iter().any(|sample| sample.abs() > 1.0e-7) {
+            return Err("synthesis returned empty or silent audio".to_string());
+        }
+        if audio.iter().any(|sample| !sample.is_finite()) {
+            return Err("synthesis returned non-finite audio samples".to_string());
+        }
+        Ok(Speech { audio, durations, f0 })
     }
 }
