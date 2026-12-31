@@ -73,34 +73,25 @@ private fun CompactSlider(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     steps: Int = 0,
-    onValueChangeFinished: (() -> Unit)? = null,
-    allowTrackStart: Boolean = false
+    onValueChangeFinished: (() -> Unit)? = null
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current
+    val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
     val latestValue by rememberUpdatedState(value)
-    val latestOnValueChange by rememberUpdatedState(onValueChange)
-    val latestOnValueChangeFinished by rememberUpdatedState(onValueChangeFinished)
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
-    val activeColor = MaterialTheme.colorScheme.primary
-    val thumbRadius = 9.dp
-    val hitRadius = 24.dp
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth().height(48.dp)) {
         val sliderWidth = maxWidth
         Box(
             Modifier
                 .fillMaxSize()
-                .pointerInput(enabled, valueRange, sliderWidth) {
+                .pointerInput(enabled, valueRange, sliderWidth, layoutDirection) {
                     if (!enabled) return@pointerInput
                     val widthPx = with(density) { sliderWidth.toPx() }
-                    val thumbRadiusPx = with(density) { thumbRadius.toPx() }
-                    val hitRadiusPx = with(density) { hitRadius.toPx() }
+                    val thumbRadiusPx = with(density) { 10.dp.toPx() }
+                    val hitRadiusPx = with(density) { 12.dp.toPx() }
                     val trackWidthPx = (widthPx - thumbRadiusPx * 2f).coerceAtLeast(1f)
+
                     awaitEachGesture {
-                        // Observe the initial down before the parent HorizontalPager.
-                        // Battery sliders remain thumb-only; the home interval slider
-                        // may also start from the track so it is usable without a tiny
-                        // thumb hit target.
                         val down = awaitFirstDown(
                             requireUnconsumed = false,
                             pass = PointerEventPass.Initial
@@ -108,128 +99,35 @@ private fun CompactSlider(
                         val fraction = ((latestValue - valueRange.start) /
                             (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f))
                             .coerceIn(0f, 1f)
-                        val thumbCenterX = thumbRadiusPx + trackWidthPx * fraction
-                        val centerY = size.height / 2f
+                        val visualFraction = if (
+                            layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+                        ) 1f - fraction else fraction
+                        val thumbCenterX = thumbRadiusPx + trackWidthPx * visualFraction
+                        val thumbCenterY = size.height / 2f
                         val startedOnThumb =
                             kotlin.math.abs(down.position.x - thumbCenterX) <= hitRadiusPx &&
-                            kotlin.math.abs(down.position.y - centerY) <= hitRadiusPx
-                        if (!startedOnThumb && !allowTrackStart) {
-                            return@awaitEachGesture
-                        }
+                            kotlin.math.abs(down.position.y - thumbCenterY) <= hitRadiusPx
 
-                        var dragValue = latestValue
-                        fun snapToSteps(rawValue: Float): Float {
-                            val raw = rawValue.coerceIn(valueRange.start, valueRange.endInclusive)
-                            if (steps <= 0) return raw
-                            val stepSize = (valueRange.endInclusive - valueRange.start) / (steps + 1)
-                            return (valueRange.start +
-                                ((raw - valueRange.start) / stepSize).roundToInt() * stepSize)
-                                .coerceIn(valueRange.start, valueRange.endInclusive)
+                        // Preserve Material3 Slider's native drag behavior while
+                        // ignoring gestures that begin on the track instead of the thumb.
+                        if (!startedOnThumb) {
+                            down.consume()
+                            do {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                event.changes.forEach { it.consume() }
+                            } while (event.changes.any { it.pressed })
                         }
-                        fun applyDelta(deltaPx: Float) {
-                            val raw = dragValue + deltaPx / trackWidthPx *
-                                (valueRange.endInclusive - valueRange.start)
-                            dragValue = snapToSteps(raw)
-                            latestOnValueChange(dragValue)
-                        }
-                        fun applyTrackPosition(positionX: Float) {
-                            val fractionAtPosition = ((positionX - thumbRadiusPx) / trackWidthPx)
-                                .coerceIn(0f, 1f)
-                            dragValue = snapToSteps(
-                                valueRange.start + fractionAtPosition *
-                                    (valueRange.endInclusive - valueRange.start)
-                            )
-                            latestOnValueChange(dragValue)
-                        }
-
-                        // Match Material3 RangeSlider's gesture arbitration:
-                        // wait for the full pointer slop, then claim only a clearly
-                        // horizontal gesture. This avoids treating a diagonal/vertical
-                        // touch as a slider drag while the parent HorizontalPager is
-                        // deciding whether to scroll.
-                        var overSlopX = 0f
-                        var overSlopY = 0f
-                        var dragChange: androidx.compose.ui.input.pointer.PointerInputChange?
-                        val touchSlop = viewConfiguration.touchSlop
-                        do {
-                            val event = awaitPointerEvent()
-                            dragChange = event.changes.firstOrNull { it.id == down.id }
-                            if (dragChange != null && dragChange.pressed) {
-                                val delta = dragChange.positionChange()
-                                overSlopX += delta.x
-                                overSlopY += delta.y
-                            }
-                        } while (
-                            dragChange != null &&
-                            dragChange.pressed &&
-                            overSlopX * overSlopX + overSlopY * overSlopY < touchSlop * touchSlop
-                        )
-
-                        if (
-                            dragChange != null &&
-                            dragChange.pressed &&
-                            kotlin.math.abs(overSlopX) > kotlin.math.abs(overSlopY)
-                        ) {
-                            // Consume the slop-crossing event so HorizontalPager cannot
-                            // also take the same horizontal gesture.
-                            dragChange.consume()
-                            if (startedOnThumb) applyDelta(overSlopX)
-                            else applyTrackPosition(dragChange.position.x)
-
-                            val completed = horizontalDrag(dragChange.id) { change ->
-                                if (startedOnThumb) applyDelta(change.positionChange().x)
-                                else applyTrackPosition(change.position.x)
-                                change.consume()
-                            }
-                            if (completed) latestOnValueChangeFinished?.invoke()
-                        }
-                    }
-                }
-                .semantics {
-                    progressBarRangeInfo = ProgressBarRangeInfo(
-                        value.coerceIn(valueRange.start, valueRange.endInclusive),
-                        valueRange
-                    )
-                    setProgress { requested ->
-                        latestOnValueChange(requested.coerceIn(valueRange.start, valueRange.endInclusive))
-                        true
                     }
                 }
         ) {
-            val fraction = ((value - valueRange.start) /
-                (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f))
-                .coerceIn(0f, 1f)
-            Canvas(Modifier.fillMaxSize()) {
-                val radiusPx = with(density) { thumbRadius.toPx() }
-                val centerY = size.height / 2f
-                val startX = radiusPx
-                val endX = (size.width - radiusPx).coerceAtLeast(startX)
-                val thumbX = startX + (endX - startX) * fraction
-                drawLine(
-                    color = trackColor,
-                    start = androidx.compose.ui.geometry.Offset(startX, centerY),
-                    end = androidx.compose.ui.geometry.Offset(endX, centerY),
-                    strokeWidth = with(density) { 4.dp.toPx() },
-                    cap = androidx.compose.ui.graphics.StrokeCap.Round
-                )
-                drawLine(
-                    color = activeColor,
-                    start = androidx.compose.ui.geometry.Offset(startX, centerY),
-                    end = androidx.compose.ui.geometry.Offset(thumbX, centerY),
-                    strokeWidth = with(density) { 4.dp.toPx() },
-                    cap = androidx.compose.ui.graphics.StrokeCap.Round
-                )
-            }
-            Box(
-                Modifier
-                    .offset(x = sliderWidth * fraction - thumbRadius)
-                    .align(Alignment.CenterStart)
-                    .size(18.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (enabled) activeColor
-                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                    )
+            Slider(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                enabled = enabled,
+                valueRange = valueRange,
+                steps = steps,
+                onValueChangeFinished = onValueChangeFinished
             )
         }
     }
@@ -973,7 +871,7 @@ private fun HomeScreen(
                         valueRange = 5f..30f,
                         steps = 4,
                         enabled = !running,
-                        allowTrackStart = true,
+                        
                         onValueChangeFinished = {
                             if (DetectionIntervalPreferences.saveMinutes(activity, intervalMinutes)) {
                                 SleepMateLog.record(activity, "detection interval preference saved minutes=$intervalMinutes")
@@ -1322,7 +1220,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
                     onValueChange = { temperatureThreshold = it.roundToInt().coerceIn(30, 50) },
                     valueRange = 30f..50f,
                     steps = 19,
-                    allowTrackStart = true,
+                    
                     onValueChangeFinished = ::persistTemperatureThreshold
                 )
                 Text(
