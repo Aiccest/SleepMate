@@ -21,24 +21,19 @@ fetch_verified() {
   curl --fail --location --retry 3 --retry-delay 1 "$BASE/$relative" -o "$tmp"
   local actual_hash
   actual_hash="$(sha256sum "$tmp" | awk '{print $1}')"
-  if [[ ${#expected} -ne 64 ]]; then
-    # The published trunk digest in upstream checksums.sha256 is malformed (65 hex chars).
-    # Record the independently computed digest here; it will be pinned once confirmed.
-    echo "UPSTREAM_CHECKSUM_MALFORMED: $relative published=$expected computed=$actual_hash bytes=$(wc -c < "$tmp")"
-  elif [[ "$actual_hash" != "$expected" ]]; then
+  if [[ "$actual_hash" != "$expected" ]]; then
     echo "SHA-256 mismatch for $relative: expected $expected, got $actual_hash" >&2
     rm -f "$tmp"
     return 1
-  else
-    echo "SHA-256 verified: $relative"
   fi
+  echo "SHA-256 verified: $relative"
   mv "$tmp" "$destination"
 }
 
 fetch_verified \
   "mili-tts-zh-en/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf" \
   "$MODELS/trunk/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf" \
-  "7d906c8c849f80d1beca8b5a61e368c3bcbd0ac3d2d1cdcf8dfcf5fe550d3b5a6"
+  "7d906c8c849f80d1bec8a5b61e368c3bcbd0ac3d2d1cdcf8dfcf5fe550d3b5a6"
 
 fetch_verified \
   "mili-tts-zh-en/mili-tts-zh-en-v0.3.0-suqing-pn1p0-q8_0.film.gguf" \
