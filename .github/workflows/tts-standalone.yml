@@ -80,7 +80,7 @@ jobs:
 
           path = Path(sys.argv[1])
           data = path.read_bytes()
-          if len(data) < 64 or data[:4] != b"\\x7fELF":
+          if len(data) < 64 or data[:4] != b"\x7fELF":
               raise SystemExit(f"not a valid ELF file: {path}")
           if data[4] != 2:
               raise SystemExit(f"expected ELF64 (EI_CLASS=2), got {data[4]}")
