@@ -47,3 +47,20 @@ jobs:
             echo "temporary WAV file was not cleaned up" >&2
             exit 1
           fi
+
+  android-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: android-actions/setup-android@v3
+      - name: Install Android NDK
+        run: sdkmanager "ndk;27.2.12479018"
+      - name: Bootstrap pinned upstream Rust sources
+        run: bash tts-standalone/scripts/bootstrap.sh
+      - name: Build native TTS shared library for Android arm64-v8a
+        env:
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang
+        run: cargo build --release --manifest-path tts-standalone/Cargo.toml --lib --target aarch64-linux-android
