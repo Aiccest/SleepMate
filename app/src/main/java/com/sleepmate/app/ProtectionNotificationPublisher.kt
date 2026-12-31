@@ -78,7 +78,8 @@ internal object ProtectionNotificationPublisher {
         return build(
             context,
             "电量监测已开启 · 电池温度：$temperatureText",
-            BatteryAlarmService.CHANNEL_ID
+            BatteryAlarmService.CHANNEL_ID,
+            showStopSpeechAction = BatteryAlarmPreferences.isSpeechActive(context)
         )
     }
 
@@ -92,7 +93,12 @@ internal object ProtectionNotificationPublisher {
             .cancel(BATTERY_NOTIFICATION_ID)
     }
 
-    fun build(context: Context, message: String, channelId: String): Notification {
+    fun build(
+        context: Context,
+        message: String,
+        channelId: String,
+        showStopSpeechAction: Boolean = false
+    ): Notification {
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
@@ -102,7 +108,7 @@ internal object ProtectionNotificationPublisher {
             openAppIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        return NotificationCompat.Builder(context, channelId)
+        val builder = NotificationCompat.Builder(context, channelId)
             .setContentIntent(contentPendingIntent)
             .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
             .setContentTitle("SleepMate")
@@ -111,7 +117,23 @@ internal object ProtectionNotificationPublisher {
             .setShowWhen(true)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .build()
+        if (showStopSpeechAction) {
+            val stopIntent = Intent(context, BatteryAlarmService::class.java).apply {
+                action = BatteryAlarmService.ACTION_STOP_CURRENT_ANNOUNCEMENT
+            }
+            val stopPendingIntent = PendingIntent.getService(
+                context,
+                1003,
+                stopIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            builder.addAction(
+                android.R.drawable.ic_media_pause,
+                "停止本次播报",
+                stopPendingIntent
+            )
+        }
+        return builder.build()
     }
 
     fun publish(
