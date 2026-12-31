@@ -26,5 +26,9 @@ jobs:
         run: bash tts-standalone/scripts/bootstrap.sh
       - name: Check standalone TTS workspace
         run: cargo check --manifest-path tts-standalone/Cargo.toml
-      - name: Run standalone TTS tests
-        run: cargo test --manifest-path tts-standalone/Cargo.toml
+      - name: Download and verify pinned v0.3.1 model assets
+        run: bash tts-standalone/scripts/download-models.sh
+      - name: Run standalone TTS tests with real GGUF assets
+        env:
+          MILI_MODELS_DIR: ${{ github.workspace }}/tts-standalone/models
+        run: cargo test --manifest-path tts-standalone/Cargo.toml -- --nocapture
