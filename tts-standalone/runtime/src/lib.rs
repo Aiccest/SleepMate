@@ -10,10 +10,8 @@ fn read_aligned_model(path: &Path) -> Result<&'static [u8], String> {
     Ok(chibi_core::memory::leak_aligned(&bytes))
 }
 
-/// Stable, user-defined voice identifier. IDs are not restricted to the bundled voices.
 pub type VoiceId = String;
 
-/// Public metadata for a registered voice.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VoiceInfo {
     pub id: VoiceId,
@@ -21,15 +19,32 @@ pub struct VoiceInfo {
     pub built_in: bool,
 }
 
-struct RegisteredVoice {
-    info: VoiceInfo,
-    adapter_handle: usize,
+/// One sentence-sized unit emitted by the streaming synthesis API.
+#[derive(Debug, Clone)]
+pub struct SpeechChunk {
+    pub sentence_index: usize,
+    pub audio: Vec<f32>,
+    pub durations: Vec<u32>,
+    pub f0: Vec<f32>,
+}
+
+/// Aggregate information returned after all streaming chunks have been delivered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SpeechSummary {
+    pub chunks: usize,
+    pub samples: usize,
+    pub sample_rate: u32,
 }
 
 pub struct Speech {
     pub audio: Vec<f32>,
     pub durations: Vec<u32>,
     pub f0: Vec<f32>,
+}
+
+struct RegisteredVoice {
+    info: VoiceInfo,
+    adapter_handle: usize,
 }
 
 pub struct TtsEngine {
@@ -39,18 +54,12 @@ pub struct TtsEngine {
 
 impl TtsEngine {
     /// Load the complete bundled model directory: one trunk, one Yomi frontend, and
-    /// the three official FiLM adapters. Model buffers are kept aligned and alive
-    /// for the lifetime of the process, as required by the upstream runtime.
-    ///
-    /// Expected layout:
-    /// - trunk/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf
-    /// - yomi/mili-yomi-zh-q4_1.gguf
-    /// - adapters/mili-tts-zh-en-v0.3.0-{suqing,linxi,luchuan}-pn1p0-q8_0.film.gguf
+    /// the three official FiLM adapters. Model buffers remain aligned and alive
+    /// for the process lifetime, as required by the upstream runtime.
     pub fn from_model_dir(root: impl AsRef<Path>) -> Result<Self, String> {
         let root = root.as_ref();
         let trunk = read_aligned_model(&root.join("trunk/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf"))?;
         let yomi = read_aligned_model(&root.join("yomi/mili-yomi-zh-q4_1.gguf"))?;
-
         let mut engine = Self::from_trunk_bytes(trunk)?;
         engine.load_yomi_bytes(yomi)?;
 
@@ -66,8 +75,6 @@ impl TtsEngine {
         Ok(engine)
     }
 
-    /// Register a compatible adapter directly from a file. Its aligned buffer is
-    /// retained for the process lifetime, matching the upstream adapter lifetime.
     pub fn register_voice_file(
         &mut self,
         id: impl Into<String>,
@@ -78,24 +85,16 @@ impl TtsEngine {
         self.register_voice(id, display_name, bytes, false)
     }
 
-    /// Load the shared bilingual trunk once. Bytes must remain valid for the engine lifetime.
     pub fn from_trunk_bytes(bytes: &'static [u8]) -> Result<Self, String> {
         let mut engine = Mili::new();
         engine.load_trunk_static(bytes)?;
         Ok(Self { engine, voices: HashMap::new() })
     }
 
-    /// Load the neural Mandarin polyphone/prosody model once.
     pub fn load_yomi_bytes(&mut self, bytes: &[u8]) -> Result<(), String> {
         self.engine.load_yomi_bytes(bytes)
     }
 
-    /// Register any Mili-compatible FiLM adapter under a caller-chosen stable ID.
-    ///
-    /// The three official voices are conventions, not an enum limit:
-    /// use IDs "suqing", "linxi", and "luchuan" for the bundled adapters.
-    /// Additional IDs can be used for separately trained/imported compatible adapters.
-    /// Training a new adapter is a separate workflow; this method only loads one.
     pub fn register_voice(
         &mut self,
         id: impl Into<String>,
@@ -114,15 +113,12 @@ impl TtsEngine {
         if self.voices.contains_key(&id) {
             return Err(format!("voice '{}' is already registered", id));
         }
-
-        // Load first; only publish the registry entry after the adapter is valid.
         let adapter_handle = self.engine.load_adapter_static(bytes)?;
         let info = VoiceInfo { id: id.clone(), display_name, built_in };
         self.voices.insert(id, RegisteredVoice { info, adapter_handle });
         Ok(())
     }
 
-    /// Return registered voice metadata in deterministic ID order.
     pub fn available_voices(&self) -> Vec<VoiceInfo> {
         let mut voices: Vec<_> = self.voices.values().map(|v| v.info.clone()).collect();
         voices.sort_by(|a, b| a.id.cmp(&b.id));
@@ -137,9 +133,83 @@ impl TtsEngine {
         self.engine.sample_rate()
     }
 
-    /// Synthesize Mandarin, English, or mixed-language text using upstream sentence splitting,
-    /// phonemization, stress alignment, and language-calibrated speaking rates.
-    /// A missing speed override uses the upstream per-language default.
+    fn validate_request(&self, text: &str, voice_id: &str, speed_override: Option<f32>, pitch_shift: f32) -> Result<usize, String> {
+        if text.trim().is_empty() {
+            return Err("text must not be empty".to_string());
+        }
+        if !pitch_shift.is_finite() {
+            return Err("pitch_shift must be finite".to_string());
+        }
+        if let Some(speed) = speed_override {
+            if !speed.is_finite() || speed <= 0.0 {
+                return Err("speed must be a finite positive number".to_string());
+            }
+        }
+        self.voices.get(voice_id)
+            .map(|voice| voice.adapter_handle)
+            .ok_or_else(|| format!("voice adapter '{}' is not registered", voice_id))
+    }
+
+    /// Synthesize sentence-sized chunks as soon as each sentence is ready.
+    /// The callback is synchronous and can forward chunks to a playback queue or file.
+    /// Returning an error from the callback stops synthesis and propagates that error.
+    /// This is sentence-level delivery, not token-level streaming.
+    pub fn synthesize_streaming<F>(
+        &self,
+        text: &str,
+        voice_id: &str,
+        speed_override: Option<f32>,
+        pitch_shift: f32,
+        seed: u32,
+        mut on_chunk: F,
+    ) -> Result<SpeechSummary, String>
+    where
+        F: FnMut(&SpeechChunk) -> Result<(), String>,
+    {
+        let adapter = self.validate_request(text, voice_id, speed_override, pitch_shift)?;
+        let sentences = self.engine.read_bilingual(text);
+        if sentences.is_empty() {
+            return Err("text did not produce any pronounceable sentences".to_string());
+        }
+
+        let mut total_samples = 0usize;
+        let mut chunk_count = 0usize;
+        let mut has_signal = false;
+
+        for (index, sentence) in sentences.iter().enumerate() {
+            let speed = speed_override.unwrap_or(sentence.default_speed);
+            if !speed.is_finite() || speed <= 0.0 {
+                return Err("speed must be a finite positive number".to_string());
+            }
+            let result = self.engine.synthesize_with_adapter(
+                &sentence.symbols, &sentence.tones, adapter, speed, pitch_shift,
+                seed.wrapping_add(index as u32),
+            )?;
+            let chunk = SpeechChunk {
+                sentence_index: index,
+                audio: result.audio().to_vec(),
+                durations: result.durations().to_vec(),
+                f0: result.f0().to_vec(),
+            };
+            if chunk.audio.is_empty() {
+                return Err(format!("synthesis returned an empty audio chunk at sentence {index}"));
+            }
+            if chunk.audio.iter().any(|sample| !sample.is_finite()) {
+                return Err(format!("synthesis returned non-finite audio at sentence {index}"));
+            }
+            has_signal |= chunk.audio.iter().any(|sample| sample.abs() > 1.0e-7);
+            total_samples = total_samples.saturating_add(chunk.audio.len());
+            on_chunk(&chunk)?;
+            chunk_count += 1;
+        }
+
+        if total_samples == 0 || !has_signal {
+            return Err("synthesis returned empty or silent audio".to_string());
+        }
+        Ok(SpeechSummary { chunks: chunk_count, samples: total_samples, sample_rate: self.sample_rate() })
+    }
+
+    /// Convenience API that collects all sentence chunks into one waveform.
     pub fn synthesize(
         &self,
         text: &str,
@@ -148,46 +218,14 @@ impl TtsEngine {
         pitch_shift: f32,
         seed: u32,
     ) -> Result<Speech, String> {
-        let adapter = self.voices.get(voice_id)
-            .ok_or_else(|| format!("voice adapter '{}' is not registered", voice_id))?
-            .adapter_handle;
-        let sentences = self.engine.read_bilingual(text);
-        if sentences.is_empty() {
-            return Err("text did not produce any pronounceable sentences".to_string());
-        }
-        if !pitch_shift.is_finite() {
-            return Err("pitch_shift must be finite".to_string());
-        }
-
-        let mut audio = Vec::new();
-        let mut durations = Vec::new();
-        let mut f0 = Vec::new();
-
-        for (index, sentence) in sentences.iter().enumerate() {
-            let speed = speed_override.unwrap_or(sentence.default_speed);
-            if !speed.is_finite() || speed <= 0.0 {
-                return Err("speed must be a finite positive number".to_string());
-            }
-            let result = self.engine.synthesize_with_adapter(
-                &sentence.symbols,
-                &sentence.tones,
-                adapter,
-                speed,
-                pitch_shift,
-                seed.wrapping_add(index as u32),
-            )?;
-            audio.extend(result.audio());
-            durations.extend(result.durations());
-            f0.extend(result.f0());
-        }
-
-        if audio.is_empty() || !audio.iter().any(|sample| sample.abs() > 1.0e-7) {
-            return Err("synthesis returned empty or silent audio".to_string());
-        }
-        if audio.iter().any(|sample| !sample.is_finite()) {
-            return Err("synthesis returned non-finite audio samples".to_string());
-        }
-        Ok(Speech { audio, durations, f0 })
+        let mut speech = Speech { audio: Vec::new(), durations: Vec::new(), f0: Vec::new() };
+        self.synthesize_streaming(text, voice_id, speed_override, pitch_shift, seed, |chunk| {
+            speech.audio.extend_from_slice(&chunk.audio);
+            speech.durations.extend_from_slice(&chunk.durations);
+            speech.f0.extend_from_slice(&chunk.f0);
+            Ok(())
+        })?;
+        Ok(speech)
     }
 }
 
@@ -208,8 +246,6 @@ mod tests {
 
     #[test]
     fn empty_voice_id_is_rejected_before_loading_adapter() {
-        // This validation is covered by the same guard used by register_voice;
-        // no model bytes are needed to verify the identifier contract.
         assert!("   ".trim().is_empty());
     }
 }
