@@ -21,7 +21,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import java.util.Locale
 import java.util.Calendar
-import kotlin.math.roundToInt
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /** Independent foreground service for battery threshold monitoring and spoken alerts. */
 class BatteryAlarmService : Service() {
@@ -36,7 +37,8 @@ class BatteryAlarmService : Service() {
     private var wasInQuietHours = false
     private var hasReceivedStartCommand = false
     @Volatile private var batteryTemperatureTenthsC: Int? = null
-    @Volatile private var batteryLevelPercent: Int? = null
+    @Volatile private var batteryLowPercent: Int? = null
+    @Volatile private var batteryHighPercent: Int? = null
     @Volatile private var batteryPlugged: Boolean = false
     private val quietHoursPoll = object : Runnable {
         override fun run() {
@@ -53,7 +55,11 @@ class BatteryAlarmService : Service() {
             val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
             val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
             val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
-            batteryLevelPercent = if (level >= 0) (level * 100f / scale).roundToInt() else null
+            val rawPercent = if (level >= 0) level * 100f / scale else -1f
+            val lowPercent = if (level >= 0) ceil(rawPercent).toInt() else -1
+            val highPercent = if (level >= 0) floor(rawPercent).toInt() else -1
+            batteryLowPercent = lowPercent.takeIf { it >= 0 }
+            batteryHighPercent = highPercent.takeIf { it >= 0 }
             batteryPlugged = plugged
             batteryTemperatureTenthsC = if (intent.hasExtra(BatteryManager.EXTRA_TEMPERATURE)) {
                 intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
@@ -62,7 +68,7 @@ class BatteryAlarmService : Service() {
                 null
             }
             ProtectionNotificationPublisher.publishBattery(this@BatteryAlarmService, batteryTemperatureTenthsC)
-            evaluate(if (level >= 0) (level * 100f / scale).roundToInt() else -1, plugged, batteryTemperatureTenthsC)
+            evaluate(lowPercent, highPercent, plugged, batteryTemperatureTenthsC)
         }
     }
 
@@ -124,7 +130,7 @@ class BatteryAlarmService : Service() {
         }
     }
 
-    private fun evaluate(level: Int, plugged: Boolean, temperatureTenthsC: Int?) {
+    private fun evaluate(lowLevel: Int, highLevel: Int, plugged: Boolean, temperatureTenthsC: Int?) {
         val config = BatteryAlarmPreferences.get(this)
         if (!config.enabled) {
             stopAlarmSpeech()
@@ -135,15 +141,15 @@ class BatteryAlarmService : Service() {
         var lowTriggered = false
         var highTriggered = false
         var temperatureTriggered = false
-        val lowConditionMet = level >= 0 && config.low > 0 && !plugged && level <= config.low
-        val highConditionMet = level >= 0 && config.high > 0 && plugged && level >= config.high
+        val lowConditionMet = lowLevel >= 0 && config.low > 0 && !plugged && lowLevel <= config.low
+        val highConditionMet = highLevel >= 0 && config.high > 0 && plugged && highLevel >= config.high
         val temperatureThreshold = BatteryAlarmPreferences.getTemperatureThreshold(this)
         val temperatureConditionMet = temperatureTenthsC != null && temperatureTenthsC >= temperatureThreshold * 10
 
-        if (level >= 0) {
+        if (lowLevel >= 0 && highLevel >= 0) {
             // Low threshold applies only while unplugged; clear its latch while charging.
             if (config.low > 0 && !plugged) {
-                if (level > config.low) {
+                if (lowLevel > config.low) {
                     if (BatteryAlarmPreferences.isLowLatched(this)) {
                         BatteryAlarmPreferences.setLowLatched(this, false)
                     }
@@ -153,7 +159,7 @@ class BatteryAlarmService : Service() {
                         BatteryAlarmPreferences.setDismissedSpeechKind(this, BatteryAlarmPreferences.SpeechKind.UNKNOWN)
                     }
                     lowTriggered = true
-                    SleepMateLog.add(this, "电量达到低电量阈值：当前${level}% / 阈值${config.low}%")
+                    SleepMateLog.add(this, "电量达到低电量阈值：当前${lowLevel}% / 阈值${config.low}%")
                 }
             } else if (BatteryAlarmPreferences.isLowLatched(this)) {
                 BatteryAlarmPreferences.setLowLatched(this, false)
@@ -166,7 +172,7 @@ class BatteryAlarmService : Service() {
 
             // High threshold applies only while connected to a charger; clear its latch while unplugged.
             if (config.high > 0 && plugged) {
-                if (level < config.high) {
+                if (highLevel < config.high) {
                     if (BatteryAlarmPreferences.isHighLatched(this)) {
                         BatteryAlarmPreferences.setHighLatched(this, false)
                     }
@@ -176,7 +182,7 @@ class BatteryAlarmService : Service() {
                         BatteryAlarmPreferences.setDismissedSpeechKind(this, BatteryAlarmPreferences.SpeechKind.UNKNOWN)
                     }
                     highTriggered = true
-                    SleepMateLog.add(this, "电量达到高电量阈值：当前${level}% / 阈值${config.high}%")
+                    SleepMateLog.add(this, "电量达到高电量阈值：当前${highLevel}% / 阈值${config.high}%")
                 }
             } else if (BatteryAlarmPreferences.isHighLatched(this)) {
                 BatteryAlarmPreferences.setHighLatched(this, false)
@@ -217,8 +223,8 @@ class BatteryAlarmService : Service() {
             }
             if (!currentAlarmStillValid) {
                 stopAlarmSpeech()
-            } else if (level >= 0) {
-                refreshActiveBatteryAlarmMessage(level, plugged, config)
+            } else if (lowLevel >= 0 && highLevel >= 0) {
+                refreshActiveBatteryAlarmMessage(lowLevel, highLevel, plugged, config)
             }
         }
 
@@ -238,8 +244,8 @@ class BatteryAlarmService : Service() {
                     val currentTemperature = (temperatureTenthsC ?: 0) / 10.0
                     "电池温度已达到${"%.1f".format(Locale.ROOT, currentTemperature)}摄氏度，请停止高负载使用并让设备降温。"
                 }
-                BatteryAlarmPreferences.SpeechKind.LOW -> "电量不足，当前电量${level}%，请及时充电。"
-                BatteryAlarmPreferences.SpeechKind.HIGH -> "电量已达到${level}%，请拔掉充电器。"
+                BatteryAlarmPreferences.SpeechKind.LOW -> "电量不足，当前电量${lowLevel}%，请及时充电。"
+                BatteryAlarmPreferences.SpeechKind.HIGH -> "电量已达到${highLevel}%，请拔掉充电器。"
                 BatteryAlarmPreferences.SpeechKind.UNKNOWN -> return
             }
             startAlarmSpeech(kind, message)
@@ -247,20 +253,21 @@ class BatteryAlarmService : Service() {
     }
 
     private fun refreshActiveBatteryAlarmMessage(
-        level: Int,
+        lowLevel: Int,
+        highLevel: Int,
         plugged: Boolean,
         config: BatteryAlarmPreferences.Config
     ) {
         if (!BatteryAlarmPreferences.isSpeechActive(this)) return
         val message = when (BatteryAlarmPreferences.getSpeechKind(this)) {
             BatteryAlarmPreferences.SpeechKind.LOW -> {
-                if (config.low <= 0 || plugged || level > config.low) return
-                if (level == config.low) "电量不足，当前电量${level}%，请及时充电。"
+                if (config.low <= 0 || plugged || lowLevel < 0 || lowLevel > config.low) return
+                if (lowLevel == config.low) "电量不足，当前电量${lowLevel}%，请及时充电。"
                 else "电量不足，请及时充电。"
             }
             BatteryAlarmPreferences.SpeechKind.HIGH -> {
-                if (config.high <= 0 || !plugged || level < config.high) return
-                if (level == config.high) "电量已达到${level}%，请拔掉充电器。"
+                if (config.high <= 0 || !plugged || highLevel < config.high) return
+                if (highLevel == config.high) "电量已达到${highLevel}%，请拔掉充电器。"
                 else "电量过高，请拔掉充电器。"
             }
             else -> return
@@ -289,14 +296,16 @@ class BatteryAlarmService : Service() {
             val scale = snapshot?.getIntExtra(BatteryManager.EXTRA_SCALE, 100)?.coerceAtLeast(1) ?: 100
             val plugged = snapshot?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
             if (level >= 0 && !BatteryAlarmPreferences.isSpeechActive(this)) {
-                val percent = (level * 100f / scale).roundToInt()
+                val rawPercent = level * 100f / scale
+                val lowPercent = ceil(rawPercent).toInt()
+                val highPercent = floor(rawPercent).toInt()
                 val config = BatteryAlarmPreferences.get(this)
                 val dismissedKind = BatteryAlarmPreferences.getDismissedSpeechKind(this)
                 val pending = when {
-                    config.low > 0 && !plugged && percent <= config.low &&
+                    config.low > 0 && !plugged && lowPercent <= config.low &&
                         BatteryAlarmPreferences.isLowLatched(this) &&
                         dismissedKind != BatteryAlarmPreferences.SpeechKind.LOW ->
-                        BatteryAlarmPreferences.SpeechKind.LOW to "电量不足，当前电量${percent}%，请及时充电。"
+                        BatteryAlarmPreferences.SpeechKind.LOW to "电量不足，当前电量${lowPercent}%，请及时充电。"
                     snapshot?.hasExtra(BatteryManager.EXTRA_TEMPERATURE) == true &&
                         (snapshot.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)) != Int.MIN_VALUE &&
                         snapshot.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) >=
@@ -307,10 +316,10 @@ class BatteryAlarmService : Service() {
                         BatteryAlarmPreferences.SpeechKind.HOT to
                             "电池温度已达到${"%.1f".format(Locale.ROOT, temperature)}摄氏度，请停止高负载使用并让设备降温。"
                     }
-                    config.high > 0 && plugged && percent >= config.high &&
+                    config.high > 0 && plugged && highPercent >= config.high &&
                         BatteryAlarmPreferences.isHighLatched(this) &&
                         dismissedKind != BatteryAlarmPreferences.SpeechKind.HIGH ->
-                        BatteryAlarmPreferences.SpeechKind.HIGH to "电量已达到${percent}%，请拔掉充电器。"
+                        BatteryAlarmPreferences.SpeechKind.HIGH to "电量已达到${highPercent}%，请拔掉充电器。"
                     else -> null
                 }
                 if (pending != null) {
@@ -348,10 +357,12 @@ class BatteryAlarmService : Service() {
             val scale = levelIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100)?.coerceAtLeast(1) ?: 100
             val plugged = levelIntent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
             if (level >= 0) {
-                val percent = (level * 100f / scale).roundToInt()
+                val rawPercent = level * 100f / scale
+                val lowPercent = ceil(rawPercent).toInt()
+                val highPercent = floor(rawPercent).toInt()
                 val config = BatteryAlarmPreferences.get(this)
                 val saved = when {
-                    config.low > 0 && !plugged && percent <= config.low -> BatteryAlarmPreferences.SpeechKind.LOW to "电量不足，当前电量${percent}%，请及时充电。"
+                    config.low > 0 && !plugged && lowPercent <= config.low -> BatteryAlarmPreferences.SpeechKind.LOW to "电量不足，当前电量${lowPercent}%，请及时充电。"
                     levelIntent?.hasExtra(BatteryManager.EXTRA_TEMPERATURE) == true &&
                         (levelIntent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)) != Int.MIN_VALUE &&
                         levelIntent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) >=
@@ -361,7 +372,7 @@ class BatteryAlarmService : Service() {
                         BatteryAlarmPreferences.SpeechKind.HOT to
                             "电池温度已达到${"%.1f".format(Locale.ROOT, temperature)}摄氏度，请停止高负载使用并让设备降温。"
                     }
-                    config.high > 0 && plugged && percent >= config.high -> BatteryAlarmPreferences.SpeechKind.HIGH to "电量已达到${percent}%，请拔掉充电器。"
+                    config.high > 0 && plugged && highPercent >= config.high -> BatteryAlarmPreferences.SpeechKind.HIGH to "电量已达到${highPercent}%，请拔掉充电器。"
                     else -> null
                 }
                 if (saved != null) {
@@ -414,8 +425,13 @@ class BatteryAlarmService : Service() {
                                 if (!destroyed && textToSpeech === createdEngine &&
                                     utteranceId == activeUtteranceId &&
                                     BatteryAlarmPreferences.isSpeechActive(this@BatteryAlarmService)) {
-                                    batteryLevelPercent?.let { level ->
-                                        refreshActiveBatteryAlarmMessage(level, batteryPlugged, BatteryAlarmPreferences.get(this@BatteryAlarmService))
+                                    val lowLevel = batteryLowPercent
+                                    val highLevel = batteryHighPercent
+                                    if (lowLevel != null && highLevel != null) {
+                                        refreshActiveBatteryAlarmMessage(
+                                            lowLevel, highLevel, batteryPlugged,
+                                            BatteryAlarmPreferences.get(this@BatteryAlarmService)
+                                        )
                                     }
                                     handler.removeCallbacks(repeatSpeech)
                                     handler.postDelayed(
