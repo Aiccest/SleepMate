@@ -50,14 +50,17 @@ jobs:
 
   android-arm64:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
-      - uses: android-actions/setup-android@v3
       - name: Install Android NDK
-        run: sdkmanager "ndk;27.2.12479018"
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "ndk;27.2.12479018"
       - name: Bootstrap pinned upstream Rust sources
         run: bash tts-standalone/scripts/bootstrap.sh
       - name: Configure Android arm64 linker
