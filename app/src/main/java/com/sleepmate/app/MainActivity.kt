@@ -15,12 +15,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.systemGestureExclusion
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
@@ -47,7 +45,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.Density
 import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlin.math.roundToInt
 import java.util.Locale
@@ -78,77 +75,48 @@ private fun CompactSlider(
 }
 
 /**
- * Navigate only after a deliberate edge-originating horizontal swipe.
- * The gesture must travel at least 30% of the container width before release.
- * Vertical gestures and swipes in the opposite direction remain untouched.
+ * A narrow edge-only drag handle. Foundation owns touch-slop recognition,
+ * pointer tracking and cancellation; the page itself never follows the finger.
+ * Navigation is decided only after release using 30% of the available screen width.
  */
-private fun Modifier.edgeSwipeToNavigate(
+@Composable
+private fun EdgeSwipeHandle(
     fromLeft: Boolean,
-    density: Density,
-    onNavigate: () -> Unit
-): Modifier = pointerInput(fromLeft, onNavigate) {
-    val edgeWidthPx = with(density) { 28.dp.toPx() }
-    awaitEachGesture {
-        val down = awaitFirstDown(
-            requireUnconsumed = false,
-            pass = PointerEventPass.Initial
-        )
-        val startsAtEdge = if (fromLeft) {
-            down.position.x <= edgeWidthPx
-        } else {
-            down.position.x >= size.width - edgeWidthPx
-        }
-        if (!startsAtEdge) return@awaitEachGesture
+    onNavigate: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val screenWidthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+    val thresholdPx = with(density) { screenWidthDp.dp.toPx() * 0.30f }
+    var directedDragDistance by remember { mutableStateOf(0f) }
+    val dragState = androidx.compose.foundation.gestures.rememberDraggableState { delta ->
+        directedDragDistance += if (fromLeft) delta else -delta
+    }
 
-        var totalX = 0f
-        var totalY = 0f
-        var horizontalDirectionAccepted = false
-        var directionResolved = false
-        var change: androidx.compose.ui.input.pointer.PointerInputChange?
-        val touchSlop = viewConfiguration.touchSlop
-
-        do {
-            val event = awaitPointerEvent(PointerEventPass.Initial)
-            change = event.changes.firstOrNull { it.id == down.id }
-            if (change != null) {
-                val delta = change.positionChange()
-                totalX += delta.x
-                totalY += delta.y
-
-                if (!directionResolved &&
-                    totalX * totalX + totalY * totalY >= touchSlop * touchSlop
-                ) {
-                    directionResolved = true
-                    horizontalDirectionAccepted =
-                        kotlin.math.abs(totalX) > kotlin.math.abs(totalY) &&
-                            if (fromLeft) totalX > 0f else totalX < 0f
-                }
-
-                // Once the edge swipe is identified, own the rest of this gesture
-                // so no child scrollable or pager can cancel the navigation.
-                if (horizontalDirectionAccepted) change.consume()
+    Box(
+        modifier = modifier
+            .width(28.dp)
+            .fillMaxHeight()
+            .systemGestureExclusion { coordinates ->
+                androidx.compose.ui.geometry.Rect(
+                    0f,
+                    0f,
+                    coordinates.size.width.toFloat(),
+                    coordinates.size.height.toFloat()
+                )
             }
-        } while (change != null && change.pressed)
-
-        val travelTowardPage = if (fromLeft) totalX else -totalX
-        if (
-            horizontalDirectionAccepted &&
-            travelTowardPage >= size.width * 0.30f
-        ) {
-            onNavigate()
-        }
-    }
-}.systemGestureExclusion { coordinates ->
-    // Exclude only the narrow interactive strip, not the whole screen, from
-    // Android's back gesture so this app-owned edge navigation can receive it.
-    val edgeWidthPx = with(density) { 28.dp.toPx() }
-    val widthPx = coordinates.size.width.toFloat()
-    val heightPx = coordinates.size.height.toFloat()
-    if (fromLeft) {
-        androidx.compose.ui.geometry.Rect(0f, 0f, edgeWidthPx, heightPx)
-    } else {
-        androidx.compose.ui.geometry.Rect(widthPx - edgeWidthPx, 0f, widthPx, heightPx)
-    }
+            .draggable(
+                state = dragState,
+                orientation = Orientation.Horizontal,
+                onDragStarted = { directedDragDistance = 0f },
+                onDragStopped = {
+                    if (directedDragDistance >= thresholdPx) {
+                        onNavigate()
+                    }
+                    directedDragDistance = 0f
+                }
+            )
+    )
 }
 
 private enum class Screen {
@@ -713,19 +681,14 @@ private fun HomeScreen(
     onStop: () -> Unit
 ) {
     var intervalMinutes by rememberSaveable { mutableStateOf(DetectionIntervalPreferences.getMinutes(activity)) }
-    val edgeGestureDensity = androidx.compose.ui.platform.LocalDensity.current
-    Column(
-        Modifier
-            .fillMaxSize()
-            .edgeSwipeToNavigate(
-                fromLeft = true,
-                density = edgeGestureDensity,
-                onNavigate = onSwipeToBattery
-            )
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -983,6 +946,11 @@ private fun HomeScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        EdgeSwipeHandle(
+            fromLeft = true,
+            onNavigate = onSwipeToBattery,
+            modifier = Modifier.align(Alignment.CenterStart)
+        )
     }
 }
 
@@ -991,16 +959,8 @@ private fun BatteryMonitorScreen(
     activity: MainActivity,
     onSwipeToHome: () -> Unit
 ) {
-    val edgeGestureDensity = androidx.compose.ui.platform.LocalDensity.current
-    Column(
-        Modifier
-            .fillMaxSize()
-            .edgeSwipeToNavigate(
-                fromLeft = false,
-                density = edgeGestureDensity,
-                onNavigate = onSwipeToHome
-            )
-    ) {
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -1016,6 +976,11 @@ private fun BatteryMonitorScreen(
         ) {
             BatteryAlarmCard(activity)
         }
+        EdgeSwipeHandle(
+            fromLeft = false,
+            onNavigate = onSwipeToHome,
+            modifier = Modifier.align(Alignment.CenterEnd)
+        )
     }
 }
 
