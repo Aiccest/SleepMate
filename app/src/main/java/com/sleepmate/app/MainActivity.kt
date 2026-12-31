@@ -379,7 +379,6 @@ private fun SleepMateApp(activity: MainActivity) {
     val sleepHomeVisible by rememberUpdatedState(
         screen == Screen.HOME.name && pagerState.currentPage == 1
     )
-    val pendingMainPage by rememberUpdatedState(activity.requestedMainPage)
     fun enterSleepHome() {
         screen = Screen.HOME.name
         BatteryAlarmService.stopCurrentAnnouncement(activity)
@@ -420,7 +419,7 @@ private fun SleepMateApp(activity: MainActivity) {
             uiScope.launch { pagerState.animateScrollToPage(1) }
         }
         activity.onHomeScreenResumed = {
-            if (sleepHomeVisible && pendingMainPage != MainActivity.PAGE_BATTERY) {
+            if (sleepHomeVisible && activity.requestedMainPage != MainActivity.PAGE_BATTERY) {
                 BatteryAlarmService.stopCurrentAnnouncement(activity)
             }
         }
