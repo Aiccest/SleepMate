@@ -1,10 +1,17 @@
 use mili_tts_standalone::TtsEngine;
-use std::{env, error::Error, path::PathBuf, time::Instant};
+use std::{
+    env,
+    error::Error,
+    fs::{self, File, OpenOptions},
+    path::{Path, PathBuf},
+    time::{Instant, SystemTime, UNIX_EPOCH},
+};
 
 struct Args {
     models: PathBuf,
     voice: String,
-    text: String,
+    text: Option<String>,
+    text_file: Option<PathBuf>,
     output: PathBuf,
     speed: Option<f32>,
     pitch: f32,
@@ -17,11 +24,12 @@ struct Args {
 fn usage() {
     eprintln!(
         "Mili offline TTS\n\
-         Usage: mili-tts --text TEXT [options]\n\
+         Usage: mili-tts (--text TEXT | --text-file FILE) [options]\n\
          Options:\n\
            --models DIR       Model directory (default: models)\n\
            --voice ID         Voice ID (default: suqing)\n\
-           --text TEXT        Text to synthesize (required)\n\
+           --text TEXT        Text to synthesize\n\
+           --text-file FILE   Read UTF-8 text from a file\n\
            --output FILE      Output mono PCM16 WAV (default: speech.wav)\n\
            --speed VALUE      Speaking speed override (default: language calibrated)\n\
            --pitch VALUE      Pitch shift (default: 0)\n\
@@ -38,7 +46,8 @@ fn parse_args() -> Result<Args, Box<dyn Error>> {
     let mut parsed = Args {
         models: PathBuf::from("models"),
         voice: "suqing".to_string(),
-        text: String::new(),
+        text: None,
+        text_file: None,
         output: PathBuf::from("speech.wav"),
         speed: None,
         pitch: 0.0,
@@ -56,7 +65,8 @@ fn parse_args() -> Result<Args, Box<dyn Error>> {
             "--help" | "-h" => { usage(); std::process::exit(0); }
             "--models" => parsed.models = PathBuf::from(value(&mut args, "--models")?),
             "--voice" => parsed.voice = value(&mut args, "--voice")?,
-            "--text" => parsed.text = value(&mut args, "--text")?,
+            "--text" => parsed.text = Some(value(&mut args, "--text")?),
+            "--text-file" => parsed.text_file = Some(PathBuf::from(value(&mut args, "--text-file")?)),
             "--output" => parsed.output = PathBuf::from(value(&mut args, "--output")?),
             "--speed" => parsed.speed = Some(value(&mut args, "--speed")?.parse()?),
             "--pitch" => parsed.pitch = value(&mut args, "--pitch")?.parse()?,
@@ -68,8 +78,8 @@ fn parse_args() -> Result<Args, Box<dyn Error>> {
         }
     }
 
-    if parsed.text.trim().is_empty() {
-        return Err("--text is required and must not be empty".into());
+    if parsed.text.is_some() == parsed.text_file.is_some() {
+        return Err("provide exactly one of --text or --text-file".into());
     }
     if let Some(speed) = parsed.speed {
         if !speed.is_finite() || speed <= 0.0 {
@@ -82,8 +92,33 @@ fn parse_args() -> Result<Args, Box<dyn Error>> {
     Ok(parsed)
 }
 
+fn create_temp_output(output: &Path) -> Result<(PathBuf, File), Box<dyn Error>> {
+    let parent = output.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    let name = output.file_name().ok_or("output path must include a file name")?.to_string_lossy();
+    for attempt in 0..32u32 {
+        let nonce = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
+        let temp = parent.join(format!(".{name}.{}.{}.{}.tmp", std::process::id(), nonce, attempt));
+        match OpenOptions::new().write(true).create_new(true).open(&temp) {
+            Ok(file) => return Ok((temp, file)),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(error.into()),
+        }
+    }
+    Err("could not allocate a unique temporary WAV file".into())
+}
+
 fn run() -> Result<(), Box<dyn Error>> {
     let args = parse_args()?;
+    let text = match (&args.text, &args.text_file) {
+        (Some(text), None) => text.clone(),
+        (None, Some(path)) => fs::read_to_string(path)
+            .map_err(|error| format!("failed to read UTF-8 text file {}: {error}", path.display()))?,
+        _ => unreachable!("argument validation enforces exactly one text source"),
+    };
+    if text.trim().is_empty() {
+        return Err("input text must not be empty".into());
+    }
+
     let mut engine = TtsEngine::from_model_dir(&args.models)?;
     if let Some(adapter) = args.adapter {
         engine.register_voice_file(args.voice.clone(), args.voice_name, adapter)?;
@@ -95,11 +130,20 @@ fn run() -> Result<(), Box<dyn Error>> {
         bits_per_sample: 16,
         sample_format: hound::SampleFormat::Int,
     };
-    let mut writer = hound::WavWriter::create(&args.output, spec)?;
+    let (temp_path, file) = create_temp_output(&args.output)?;
+    let writer = match hound::WavWriter::new(file, spec) {
+        Ok(writer) => writer,
+        Err(error) => {
+            let _ = fs::remove_file(&temp_path);
+            return Err(error.into());
+        }
+    };
+
     let started = Instant::now();
     let mut first_chunk_ms: Option<f64> = None;
-    let summary = engine.synthesize_streaming(
-        &args.text, &args.voice, args.speed, args.pitch, args.seed,
+    let mut writer = writer;
+    let synthesis = engine.synthesize_streaming(
+        &text, &args.voice, args.speed, args.pitch, args.seed,
         |chunk| {
             first_chunk_ms.get_or_insert_with(|| started.elapsed().as_secs_f64() * 1000.0);
             for sample in &chunk.audio {
@@ -108,8 +152,26 @@ fn run() -> Result<(), Box<dyn Error>> {
             }
             Ok(())
         },
-    )?;
-    writer.finalize()?;
+    );
+
+    let summary = match synthesis {
+        Ok(summary) => summary,
+        Err(error) => {
+            drop(writer);
+            let _ = fs::remove_file(&temp_path);
+            return Err(error.into());
+        }
+    };
+    if let Err(error) = writer.finalize() {
+        let _ = fs::remove_file(&temp_path);
+        return Err(error.into());
+    }
+
+    if let Err(error) = fs::rename(&temp_path, &args.output) {
+        let _ = fs::remove_file(&temp_path);
+        return Err(format!("failed to publish WAV at {}: {error}", args.output.display()).into());
+    }
+
     let elapsed = started.elapsed();
     let audio_seconds = summary.samples as f64 / summary.sample_rate as f64;
     let rtf = elapsed.as_secs_f64() / audio_seconds;
