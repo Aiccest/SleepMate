@@ -18,6 +18,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.Image
@@ -46,6 +47,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Density
 import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlin.math.roundToInt
 import java.util.Locale
@@ -82,9 +84,10 @@ private fun CompactSlider(
  */
 private fun Modifier.edgeSwipeToNavigate(
     fromLeft: Boolean,
+    density: Density,
     onNavigate: () -> Unit
 ): Modifier = pointerInput(fromLeft, onNavigate) {
-    val edgeWidthPx = 28.dp.toPx()
+    val edgeWidthPx = with(density) { 28.dp.toPx() }
     awaitEachGesture {
         val down = awaitFirstDown(
             requireUnconsumed = false,
@@ -134,6 +137,17 @@ private fun Modifier.edgeSwipeToNavigate(
         ) {
             onNavigate()
         }
+    }
+}.systemGestureExclusion { coordinates ->
+    // Exclude only the narrow interactive strip, not the whole screen, from
+    // Android's back gesture so this app-owned edge navigation can receive it.
+    val edgeWidthPx = with(density) { 28.dp.toPx() }
+    val widthPx = coordinates.size.width.toFloat()
+    val heightPx = coordinates.size.height.toFloat()
+    if (fromLeft) {
+        androidx.compose.ui.geometry.Rect(0f, 0f, edgeWidthPx, heightPx)
+    } else {
+        androidx.compose.ui.geometry.Rect(widthPx - edgeWidthPx, 0f, widthPx, heightPx)
     }
 }
 
@@ -699,10 +713,15 @@ private fun HomeScreen(
     onStop: () -> Unit
 ) {
     var intervalMinutes by rememberSaveable { mutableStateOf(DetectionIntervalPreferences.getMinutes(activity)) }
+    val edgeGestureDensity = androidx.compose.ui.platform.LocalDensity.current
     Column(
         Modifier
             .fillMaxSize()
-            .edgeSwipeToNavigate(fromLeft = true, onNavigate = onSwipeToBattery)
+            .edgeSwipeToNavigate(
+                fromLeft = true,
+                density = edgeGestureDensity,
+                onNavigate = onSwipeToBattery
+            )
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -972,10 +991,15 @@ private fun BatteryMonitorScreen(
     activity: MainActivity,
     onSwipeToHome: () -> Unit
 ) {
+    val edgeGestureDensity = androidx.compose.ui.platform.LocalDensity.current
     Column(
         Modifier
             .fillMaxSize()
-            .edgeSwipeToNavigate(fromLeft = false, onNavigate = onSwipeToHome)
+            .edgeSwipeToNavigate(
+                fromLeft = false,
+                density = edgeGestureDensity,
+                onNavigate = onSwipeToHome
+            )
     ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
