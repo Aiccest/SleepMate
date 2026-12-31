@@ -80,7 +80,7 @@ internal object ProtectionNotificationPublisher {
             context,
             "电量监测已开启 · 电池温度：$temperatureText",
             BatteryAlarmService.CHANNEL_ID,
-            showStopSpeechAction = BatteryAlarmPreferences.isSpeechActive(context),
+            showStopSpeechAction = BatteryAlarmPreferences.isSpeechPlaying(context),
             openPage = MainActivity.PAGE_BATTERY
         )
     }
