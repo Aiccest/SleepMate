@@ -12,6 +12,7 @@ internal object BatteryAlarmPreferences {
     private const val LOW_LATCHED = "low_latched"
     private const val HIGH_LATCHED = "high_latched"
     private const val SPEECH_ACTIVE = "speech_active"
+    private const val SPEECH_PLAYING = "speech_playing"
     private const val SPEECH_MESSAGE = "speech_message"
     private const val SPEECH_KIND = "speech_kind"
     private const val SPEECH_DISMISSED_KIND = "speech_dismissed_kind"
@@ -149,6 +150,14 @@ internal object BatteryAlarmPreferences {
     fun setSpeechActive(context: Context, value: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean(SPEECH_ACTIVE, value).commit()
+    }
+
+    fun isSpeechPlaying(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(SPEECH_PLAYING, false)
+
+    fun setSpeechPlaying(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(SPEECH_PLAYING, value).commit()
     }
 
     fun getSpeechMessage(context: Context) =
