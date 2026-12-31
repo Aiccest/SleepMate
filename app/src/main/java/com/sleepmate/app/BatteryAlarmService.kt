@@ -37,6 +37,8 @@ class BatteryAlarmService : Service() {
     private var wasInQuietHours = false
     private var hasReceivedStartCommand = false
     @Volatile private var batteryTemperatureTenthsC: Int? = null
+    @Volatile private var batteryRawLevel: Int? = null
+    @Volatile private var batteryRawScale: Int = 100
     @Volatile private var batteryLowPercent: Int? = null
     @Volatile private var batteryHighPercent: Int? = null
     @Volatile private var batteryPlugged: Boolean = false
@@ -55,6 +57,8 @@ class BatteryAlarmService : Service() {
             val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
             val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
             val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+            batteryRawLevel = level.takeIf { it >= 0 }
+            batteryRawScale = scale
             val (lowPercent, highPercent) = calculateBatteryPercentages(level, scale)
             batteryLowPercent = lowPercent.takeIf { it >= 0 }
             batteryHighPercent = highPercent.takeIf { it >= 0 }
@@ -317,7 +321,16 @@ class BatteryAlarmService : Service() {
             }
             else -> return
         }
-        if (BatteryAlarmPreferences.getSpeechMessage(this) != message) {
+        val previousMessage = BatteryAlarmPreferences.getSpeechMessage(this)
+        SleepMateLog.addExperiment(
+            this,
+            "低电量/高电量播报文案刷新：rawLevel=${batteryRawLevel ?: -1}, rawScale=$batteryRawScale, " +
+                "rawPercent=${if ((batteryRawLevel ?: -1) >= 0) (batteryRawLevel!! * 100f / batteryRawScale) else -1f}, " +
+                "lowLevel=$lowLevel, highLevel=$highLevel, lowThreshold=${config.low}, highThreshold=${config.high}, " +
+                "speechKind=${BatteryAlarmPreferences.getSpeechKind(this)}, " +
+                "previousMessage=[$previousMessage], nextMessage=[$message]"
+        )
+        if (previousMessage != message) {
             BatteryAlarmPreferences.setSpeechMessage(this, message)
         }
     }
