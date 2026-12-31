@@ -1246,6 +1246,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
                     value = temperatureThreshold.toFloat(),
                     onValueChange = { temperatureThreshold = it.roundToInt().coerceIn(30, 50) },
                     valueRange = 30f..50f,
+                    steps = 19,
                     onValueChangeFinished = ::persistTemperatureThreshold
                 )
                 Text(
