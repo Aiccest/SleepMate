@@ -55,9 +55,7 @@ class BatteryAlarmService : Service() {
             val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
             val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
             val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
-            val rawPercent = if (level >= 0) level * 100f / scale else -1f
-            val lowPercent = if (level >= 0) ceil(rawPercent).toInt() else -1
-            val highPercent = if (level >= 0) floor(rawPercent).toInt() else -1
+            val (lowPercent, highPercent) = calculateBatteryPercentages(level, scale)
             batteryLowPercent = lowPercent.takeIf { it >= 0 }
             batteryHighPercent = highPercent.takeIf { it >= 0 }
             batteryPlugged = plugged
@@ -324,6 +322,16 @@ class BatteryAlarmService : Service() {
         }
     }
 
+    /**
+     * Keep the ff6860a asymmetric percentage boundaries as the single source of truth:
+     * low-battery checks round upward; high-battery checks round downward.
+     */
+    private fun calculateBatteryPercentages(level: Int, scale: Int): Pair<Int, Int> {
+        if (level < 0) return -1 to -1
+        val rawPercent = level * 100f / scale.coerceAtLeast(1)
+        return ceil(rawPercent).toInt() to floor(rawPercent).toInt()
+    }
+
     private fun isCurrentlyQuiet(): Boolean {
         val now = Calendar.getInstance()
         return BatteryAlarmPreferences.isInQuietHours(this,
@@ -343,9 +351,7 @@ class BatteryAlarmService : Service() {
             val scale = snapshot?.getIntExtra(BatteryManager.EXTRA_SCALE, 100)?.coerceAtLeast(1) ?: 100
             val plugged = snapshot?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
             if (level >= 0 && !BatteryAlarmPreferences.isSpeechActive(this)) {
-                val rawPercent = level * 100f / scale
-                val lowPercent = ceil(rawPercent).toInt()
-                val highPercent = floor(rawPercent).toInt()
+                val (lowPercent, highPercent) = calculateBatteryPercentages(level, scale)
                 val config = BatteryAlarmPreferences.get(this)
                 val dismissedKind = BatteryAlarmPreferences.getDismissedSpeechKind(this)
                 val pending = when {
@@ -411,9 +417,7 @@ class BatteryAlarmService : Service() {
             val scale = levelIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100)?.coerceAtLeast(1) ?: 100
             val plugged = levelIntent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
             if (level >= 0) {
-                val rawPercent = level * 100f / scale
-                val lowPercent = ceil(rawPercent).toInt()
-                val highPercent = floor(rawPercent).toInt()
+                val (lowPercent, highPercent) = calculateBatteryPercentages(level, scale)
                 val config = BatteryAlarmPreferences.get(this)
                 val saved = when {
                     lowPercent <= 10 && !plugged && BatteryAlarmPreferences.isLowCriticalLatched(this) ->
