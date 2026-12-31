@@ -22,6 +22,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import java.util.Locale
 import java.util.Calendar
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -36,14 +37,30 @@ class BatteryAlarmService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     // Accessed on the main-thread handler alongside TTS callbacks.
     private val utteranceStartedAtMs = mutableMapOf<String, Long>()
+    private val utteranceDiagnosticSnapshots = ConcurrentHashMap<String, String>()
 
     private fun logSpeechDiagnostic(message: String) {
         SleepMateLog.addExperiment(this, "语音慢放诊断：$message")
     }
 
-    private fun speechDiagnosticContext(engine: TextToSpeech? = textToSpeech): String =
+    private fun buildBatterySpeechSnapshot(message: String): String {
+        val rawLevel = batteryRawLevel ?: -1
+        val rawScale = batteryRawScale
+        val rawPercent = if (rawLevel >= 0) rawLevel * 100f / rawScale else -1f
+        val config = BatteryAlarmPreferences.get(this)
+        return "rawLevel=$rawLevel，rawScale=$rawScale，rawPercent=$rawPercent，" +
+            "lowDisplayPercent=${batteryLowPercent ?: -1}，highDisplayPercent=${batteryHighPercent ?: -1}，" +
+            "lowThreshold=${config.low}，highThreshold=${config.high}，plugged=$batteryPlugged，" +
+            "speechKind=${BatteryAlarmPreferences.getSpeechKind(this)}，actualTtsText=[$message]"
+    }
+
+    private fun speechDiagnosticContext(
+        engine: TextToSpeech? = textToSpeech,
+        utteranceId: String? = null
+    ): String =
         "页面快照=[${pagerDiagnosticSnapshot}]，serviceInstance=${System.identityHashCode(this)}，" +
-            "ttsInstance=${engine?.let { System.identityHashCode(it) } ?: "null"}"
+            "ttsInstance=${engine?.let { System.identityHashCode(it) } ?: "null"}，" +
+            "utteranceSnapshot=[${utteranceId?.let { utteranceDiagnosticSnapshots[it] } ?: "unavailable"}]"
 
     private var wasInQuietHours = false
     private var hasReceivedStartCommand = false
@@ -549,7 +566,7 @@ class BatteryAlarmService : Service() {
                                         utteranceStartedAtMs[id] = startedAt
                                         logSpeechDiagnostic(
                                             "onStart；utteranceId=$id，elapsedRealtimeMs=$startedAt，" +
-                                                speechDiagnosticContext(createdEngine)
+                                                speechDiagnosticContext(createdEngine, utteranceId)
                                         )
                                     }
                                     BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, true)
@@ -566,8 +583,9 @@ class BatteryAlarmService : Service() {
                                     logSpeechDiagnostic(
                                         "onDone；utteranceId=$utteranceId，durationMs=${startedAt?.let { finishedAt - it } ?: -1L}，" +
                                             "finishElapsedRealtimeMs=$finishedAt，" +
-                                                speechDiagnosticContext(createdEngine)
+                                                speechDiagnosticContext(createdEngine, utteranceId)
                                     )
+                                    utteranceId?.let { utteranceDiagnosticSnapshots.remove(it) }
                                     BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
                                     activeUtteranceId = null
                                     val lowLevel = batteryLowPercent
@@ -601,8 +619,9 @@ class BatteryAlarmService : Service() {
                         private fun finishFailedUtterance(utteranceId: String?, detail: String) {
                             logSpeechDiagnostic(
                 "播报失败；utteranceId=$utteranceId，detail=$detail，" +
-                    speechDiagnosticContext(createdEngine)
+                    speechDiagnosticContext(createdEngine, utteranceId)
             )
+            utteranceDiagnosticSnapshots.remove(utteranceId)
                             utteranceId?.let { utteranceStartedAtMs.remove(it) }
                             Log.e(TAG, detail)
                             handler.post {
@@ -667,11 +686,13 @@ class BatteryAlarmService : Service() {
             handler.removeCallbacks(repeatSpeech)
             val utteranceId = "$UTTERANCE_ID-${++utteranceSequence}"
             activeUtteranceId = utteranceId
+            val utteranceSnapshot = buildBatterySpeechSnapshot(message)
+            utteranceDiagnosticSnapshots[utteranceId] = utteranceSnapshot
             logSpeechDiagnostic(
                 "调用speak；utteranceId=$utteranceId，messageLength=${message.length}，" +
-                    "speechKind=${BatteryAlarmPreferences.getSpeechKind(this)}，requestedRate=$SPEECH_RATE，" +
-                    "speechActive=${BatteryAlarmPreferences.isSpeechActive(this)}，" +
-                        speechDiagnosticContext()
+                    "requestedRate=$SPEECH_RATE，speechActive=${BatteryAlarmPreferences.isSpeechActive(this)}，" +
+                    "actualTtsText=[$message]，batterySnapshot=[$utteranceSnapshot]，" +
+                    speechDiagnosticContext(utteranceId = utteranceId)
             )
             val result = textToSpeech?.speak(
                 message,
