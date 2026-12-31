@@ -166,6 +166,7 @@ class MainActivity : ComponentActivity() {
     var notificationsGranted by mutableStateOf(true)
     var cameraGranted by mutableStateOf(false)
     var onSystemHomePressed: (() -> Unit)? = null
+    var onHomeScreenResumed: (() -> Unit)? = null
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
@@ -214,6 +215,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // If the app is returning to its SleepMate home screen, stop this
+        // announcement before requesting battery-service recovery.
+        onHomeScreenResumed?.invoke()
         // Reconcile protection first so permission-state refresh work cannot
         // postpone a missing foreground service's restart request.
         restoreProtectionSafely("Activity恢复前台")
@@ -346,16 +350,31 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun SleepMateApp(activity: MainActivity) {
     var screen by rememberSaveable { mutableStateOf(Screen.HOME.name) }
+    val currentScreen by rememberUpdatedState(screen)
+    fun enterHome() {
+        if (screen != Screen.HOME.name) {
+            screen = Screen.HOME.name
+            BatteryAlarmService.stopCurrentAnnouncement(activity)
+        }
+    }
     fun navigateBackOneLevel() {
-        screen = when (Screen.valueOf(screen)) {
-            Screen.HOME -> Screen.HOME.name
-            Screen.SETTINGS, Screen.PERMISSION_MANAGEMENT -> Screen.HOME.name
-            else -> Screen.SETTINGS.name
+        when (Screen.valueOf(screen)) {
+            Screen.HOME -> enterHome()
+            Screen.SETTINGS, Screen.PERMISSION_MANAGEMENT -> enterHome()
+            else -> screen = Screen.SETTINGS.name
         }
     }
     DisposableEffect(activity) {
         activity.onSystemHomePressed = { screen = Screen.HOME.name }
-        onDispose { activity.onSystemHomePressed = null }
+        activity.onHomeScreenResumed = {
+            if (currentScreen == Screen.HOME.name) {
+                BatteryAlarmService.stopCurrentAnnouncement(activity)
+            }
+        }
+        onDispose {
+            activity.onSystemHomePressed = null
+            activity.onHomeScreenResumed = null
+        }
     }
     BackHandler(enabled = Screen.valueOf(screen) != Screen.HOME) {
         navigateBackOneLevel()
@@ -449,7 +468,7 @@ private fun SleepMateApp(activity: MainActivity) {
                     }
                 )
                 Screen.SETTINGS -> SettingsScreen(
-                    onBack = { screen = Screen.HOME.name },
+                    onBack = { enterHome() },
                     onStrategy = { screen = Screen.STRATEGY.name },
                     onAbout = { screen = Screen.ABOUT.name },
                     onLogs = { screen = Screen.LOGS.name },
@@ -477,7 +496,7 @@ private fun SleepMateApp(activity: MainActivity) {
                 )
                 Screen.PERMISSION_MANAGEMENT -> PermissionManagementScreen(
                     activity = activity,
-                    onBack = { screen = Screen.HOME.name }
+                    onBack = { enterHome() }
                 )
                 Screen.STRATEGY -> StrategyScreen(onBack = { screen = Screen.SETTINGS.name })
                 Screen.ABOUT -> AboutScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
