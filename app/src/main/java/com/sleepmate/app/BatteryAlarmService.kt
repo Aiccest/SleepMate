@@ -169,7 +169,7 @@ class BatteryAlarmService : Service() {
             val currentAlarmStillValid = when (BatteryAlarmPreferences.getSpeechKind(this)) {
                 BatteryAlarmPreferences.SpeechKind.LOW -> lowConditionMet
                 BatteryAlarmPreferences.SpeechKind.HIGH -> highConditionMet
-                BatteryAlarmPreferences.SpeechKind.HOT -> temperatureConditionMet
+                BatteryAlarmPreferences.SpeechKind.HOT -> temperatureTenthsC == null || temperatureConditionMet
                 BatteryAlarmPreferences.SpeechKind.UNKNOWN -> false
             }
             if (!currentAlarmStillValid) stopAlarmSpeech()
