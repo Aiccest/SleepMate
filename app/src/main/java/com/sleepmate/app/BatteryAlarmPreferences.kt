@@ -224,14 +224,24 @@ internal object BatteryAlarmPreferences {
             .apply()
     }
 
-    fun nextSpeechRepeatDelayMs(context: Context): Long {
+    fun nextSpeechRepeatDelayMs(context: Context): Long? {
         val preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val delays = longArrayOf(4_000L, 8_000L, 15_000L, 30_000L, 60_000L, 120_000L)
-        val stage = preferences.getInt(SPEECH_REPEAT_STAGE, 0).coerceIn(0, delays.lastIndex)
+        val stage = preferences.getInt(SPEECH_REPEAT_STAGE, 0)
+        if (stage !in delays.indices) return null
         val count = preferences.getInt(SPEECH_REPEAT_COUNT, 0).coerceIn(0, 2)
+        if (stage == delays.lastIndex && count == 2) {
+            // The final two-minute interval has completed its third playback.
+            // Mark this round exhausted instead of looping the last stage forever.
+            preferences.edit()
+                .putInt(SPEECH_REPEAT_STAGE, delays.size)
+                .putInt(SPEECH_REPEAT_COUNT, 0)
+                .apply()
+            return null
+        }
         preferences.edit().apply {
             if (count == 2) {
-                putInt(SPEECH_REPEAT_STAGE, (stage + 1).coerceAtMost(delays.lastIndex))
+                putInt(SPEECH_REPEAT_STAGE, stage + 1)
                 putInt(SPEECH_REPEAT_COUNT, 0)
             } else {
                 putInt(SPEECH_REPEAT_COUNT, count + 1)
