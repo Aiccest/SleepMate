@@ -33,6 +33,7 @@ class BatteryAlarmService : Service() {
     private val handler = Handler(Looper.getMainLooper())
 
     private var wasInQuietHours = false
+    private var hasReceivedStartCommand = false
     @Volatile private var batteryTemperatureTenthsC: Int? = null
     @Volatile private var batteryLevelPercent: Int? = null
     @Volatile private var batteryPlugged: Boolean = false
@@ -70,6 +71,8 @@ class BatteryAlarmService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val isFirstStartCommand = !hasReceivedStartCommand
+        hasReceivedStartCommand = true
         if (intent?.action == ACTION_STOP_CURRENT_ANNOUNCEMENT &&
             BatteryAlarmPreferences.isSpeechActive(this)
         ) {
@@ -99,9 +102,12 @@ class BatteryAlarmService : Service() {
         val currentBattery = registerReceiver(null, batteryFilter)
         if (currentBattery != null) batteryReceiver.onReceive(this, currentBattery)
 
-        // Resume an in-progress announcement after service/process recreation.
+        // A newly created service treats a persisted announcement as a fresh round.
         if (isCurrentlyQuiet()) stopAlarmSpeech()
-        else if (BatteryAlarmPreferences.isSpeechActive(this)) resumeAlarmSpeech()
+        else if (BatteryAlarmPreferences.isSpeechActive(this)) {
+            if (isFirstStartCommand) BatteryAlarmPreferences.resetSpeechRepeatProgress(this)
+            resumeAlarmSpeech()
+        }
         return START_STICKY
     }
 
@@ -284,26 +290,27 @@ class BatteryAlarmService : Service() {
             if (level >= 0 && !BatteryAlarmPreferences.isSpeechActive(this)) {
                 val percent = level * 100 / scale
                 val config = BatteryAlarmPreferences.get(this)
-                val pendingCandidate = when {
+                val dismissedKind = BatteryAlarmPreferences.getDismissedSpeechKind(this)
+                val pending = when {
                     config.low > 0 && !plugged && percent <= config.low &&
-                        BatteryAlarmPreferences.isLowLatched(this) ->
+                        BatteryAlarmPreferences.isLowLatched(this) &&
+                        dismissedKind != BatteryAlarmPreferences.SpeechKind.LOW ->
                         BatteryAlarmPreferences.SpeechKind.LOW to "电量不足，当前电量${percent}%，请及时充电。"
                     snapshot?.hasExtra(BatteryManager.EXTRA_TEMPERATURE) == true &&
                         (snapshot.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)) != Int.MIN_VALUE &&
                         snapshot.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) >=
                             BatteryAlarmPreferences.getTemperatureThreshold(this) * 10 &&
-                        BatteryAlarmPreferences.isTemperatureLatched(this) -> {
+                        BatteryAlarmPreferences.isTemperatureLatched(this) &&
+                        dismissedKind != BatteryAlarmPreferences.SpeechKind.HOT -> {
                         val temperature = snapshot.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0
                         BatteryAlarmPreferences.SpeechKind.HOT to
                             "电池温度已达到${"%.1f".format(Locale.ROOT, temperature)}摄氏度，请停止高负载使用并让设备降温。"
                     }
                     config.high > 0 && plugged && percent >= config.high &&
-                        BatteryAlarmPreferences.isHighLatched(this) ->
+                        BatteryAlarmPreferences.isHighLatched(this) &&
+                        dismissedKind != BatteryAlarmPreferences.SpeechKind.HIGH ->
                         BatteryAlarmPreferences.SpeechKind.HIGH to "电量已达到${percent}%，请拔掉充电器。"
                     else -> null
-                }
-                val pending = pendingCandidate?.takeUnless {
-                    BatteryAlarmPreferences.getDismissedSpeechKind(this) == it.first
                 }
                 if (pending != null) {
                     SleepMateLog.add(this, "退出免打扰时段，恢复尚未解除的电量提醒")
