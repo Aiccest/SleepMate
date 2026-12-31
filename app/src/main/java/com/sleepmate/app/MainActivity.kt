@@ -15,6 +15,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.input.pointer.awaitEachGesture
+import androidx.compose.ui.input.pointer.awaitFirstDown
+import androidx.compose.ui.input.pointer.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.ui.input.pointer.horizontalDrag
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.consume
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
@@ -52,7 +63,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
 private fun CompactSlider(
     value: Float,
     onValueChange: (Float) -> Unit,
@@ -62,23 +72,107 @@ private fun CompactSlider(
     steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null
 ) {
-    Slider(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier,
-        enabled = enabled,
-        valueRange = valueRange,
-        steps = steps,
-        onValueChangeFinished = onValueChangeFinished,
-        thumb = { _ ->
-            Box(
-                Modifier
-                    .size(18.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val latestValue by rememberUpdatedState(value)
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
+    val latestOnValueChangeFinished by rememberUpdatedState(onValueChangeFinished)
+    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val activeColor = MaterialTheme.colorScheme.primary
+    val thumbRadius = 9.dp
+    val hitRadius = 24.dp
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .pointerInput(enabled, valueRange, maxWidth) {
+                if (!enabled) return@pointerInput
+                val widthPx = with(density) { maxWidth.toPx() }
+                val thumbRadiusPx = with(density) { thumbRadius.toPx() }
+                val hitRadiusPx = with(density) { hitRadius.toPx() }
+                val trackWidthPx = (widthPx - thumbRadiusPx * 2f).coerceAtLeast(1f)
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val fraction = ((latestValue - valueRange.start) /
+                        (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f))
+                        .coerceIn(0f, 1f)
+                    val thumbCenterX = thumbRadiusPx + trackWidthPx * fraction
+                    val centerY = size.height / 2f
+                    if (kotlin.math.abs(down.position.x - thumbCenterX) > hitRadiusPx ||
+                        kotlin.math.abs(down.position.y - centerY) > hitRadiusPx
+                    ) {
+                        return@awaitEachGesture
+                    }
+
+                    var dragValue = latestValue
+                    fun applyDelta(deltaPx: Float) {
+                        val raw = (dragValue + deltaPx / trackWidthPx *
+                            (valueRange.endInclusive - valueRange.start))
+                            .coerceIn(valueRange.start, valueRange.endInclusive)
+                        dragValue = if (steps > 0) {
+                            val stepSize = (valueRange.endInclusive - valueRange.start) / (steps + 1)
+                            (valueRange.start + ((raw - valueRange.start) / stepSize).roundToInt() * stepSize)
+                                .coerceIn(valueRange.start, valueRange.endInclusive)
+                        } else raw
+                        latestOnValueChange(dragValue)
+                    }
+
+                    val slop = awaitHorizontalTouchSlopOrCancellation(down.id) { change, over ->
+                        change.consume()
+                        applyDelta(over)
+                    }
+                    if (slop != null) {
+                        val completed = horizontalDrag(down.id) { change ->
+                            applyDelta(change.positionChange().x)
+                            change.consume()
+                        }
+                        if (completed) latestOnValueChangeFinished?.invoke()
+                    }
+                }
+            }
+            .semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(
+                    value.coerceIn(valueRange.start, valueRange.endInclusive),
+                    valueRange
+                )
+                setProgress { requested ->
+                    latestOnValueChange(requested.coerceIn(valueRange.start, valueRange.endInclusive))
+                    true
+                }
+            }
+    ) {
+        val fraction = ((value - valueRange.start) /
+            (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f)).coerceIn(0f, 1f)
+        Canvas(Modifier.fillMaxSize()) {
+            val radiusPx = with(density) { thumbRadius.toPx() }
+            val centerY = size.height / 2f
+            val startX = radiusPx
+            val endX = (size.width - radiusPx).coerceAtLeast(startX)
+            val thumbX = startX + (endX - startX) * fraction
+            drawLine(
+                color = trackColor,
+                start = androidx.compose.ui.geometry.Offset(startX, centerY),
+                end = androidx.compose.ui.geometry.Offset(endX, centerY),
+                strokeWidth = with(density) { 4.dp.toPx() },
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+            drawLine(
+                color = activeColor,
+                start = androidx.compose.ui.geometry.Offset(startX, centerY),
+                end = androidx.compose.ui.geometry.Offset(thumbX, centerY),
+                strokeWidth = with(density) { 4.dp.toPx() },
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
             )
         }
-    )
+        Box(
+            Modifier
+                .offset(x = maxWidth * fraction - thumbRadius)
+                .align(Alignment.CenterStart)
+                .size(18.dp)
+                .clip(CircleShape)
+                .background(if (enabled) activeColor else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f))
+        )
+    }
 }
 
 private enum class Screen {
