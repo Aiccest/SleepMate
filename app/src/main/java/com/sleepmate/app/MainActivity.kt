@@ -452,9 +452,6 @@ private fun SleepMateApp(activity: MainActivity) {
         pageCount = { 2 }
     )
     val uiScope = rememberCoroutineScope()
-    val mainMonitorPageVisible by rememberUpdatedState(
-        screen == Screen.HOME.name && pagerState.currentPage in 0..1
-    )
     fun enterSleepHome() {
         screen = Screen.HOME.name
     }
