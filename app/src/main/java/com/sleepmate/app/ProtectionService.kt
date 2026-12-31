@@ -2281,7 +2281,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         dropReason = "stale_window",
                         detector = null,
                         frameEntryCount = 0,
-                        staleCallbackCount = staleAnalyzerCallbackCount.incrementAndGet(),
+                        staleCallbackCount = if (shouldCollectVerboseCameraDiagnostics()) staleAnalyzerCallbackCount.incrementAndGet() else null,
                         activeWindowId = cameraWindowId
                     )
                 } else if (!cameraWindowAcceptingFrames) {
@@ -2451,7 +2451,7 @@ class ProtectionService : LifecycleService(), SensorEventListener {
                         orientationAdmission.isGenerationCurrent(it)
                     } == true
                 ) {
-                    mlKitFailureCountInWindow++
+                    if (shouldCollectVerboseCameraDiagnostics()) mlKitFailureCountInWindow++
                     consecutiveNoFaceFramesInWindow = 0
                     resetEyeEvidenceAfterTechnicalFailureLocked()
                     resetOpenEyeConfirmationLocked(preserveAwakeConfirmation = true)
