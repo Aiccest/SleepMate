@@ -827,6 +827,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
     val initialConfig = remember { BatteryAlarmPreferences.get(activity) }
     var low by rememberSaveable { mutableStateOf(initialConfig.low) }
     var high by rememberSaveable { mutableStateOf(initialConfig.high) }
+    var temperatureThreshold by rememberSaveable { mutableStateOf(BatteryAlarmPreferences.getTemperatureThreshold(activity)) }
     var monitorEnabled by rememberSaveable { mutableStateOf(initialConfig.monitorEnabled) }
     var quietEnabled by rememberSaveable { mutableStateOf(BatteryAlarmPreferences.isQuietHoursEnabled(activity)) }
     var quietStart by rememberSaveable { mutableStateOf(BatteryAlarmPreferences.getQuietStartMinutes(activity)) }
@@ -859,11 +860,6 @@ private fun BatteryAlarmCard(activity: MainActivity) {
         "%02d:%02d".format(Locale.getDefault(), minutes / 60, minutes % 60)
 
     fun applyMonitorState(enabled: Boolean) {
-        if (enabled && low == 0 && high == 0) {
-            android.widget.Toast.makeText(activity, "请先设置至少一个电量阈值", android.widget.Toast.LENGTH_LONG).show()
-            monitorEnabled = false
-            return
-        }
         if (!BatteryAlarmPreferences.setMonitorEnabled(activity, enabled)) {
             monitorEnabled = BatteryAlarmPreferences.get(activity).monitorEnabled
             android.widget.Toast.makeText(activity, "电量监测开关保存失败，请重试", android.widget.Toast.LENGTH_LONG).show()
@@ -871,7 +867,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
         }
         monitorEnabled = enabled
         try {
-            if (enabled && (low > 0 || high > 0)) BatteryAlarmService.start(activity)
+            if (enabled) BatteryAlarmService.start(activity)
             else BatteryAlarmService.stop(activity)
         } catch (error: Exception) {
             android.widget.Toast.makeText(activity, "电量监测状态更新失败：${error.message}", android.widget.Toast.LENGTH_LONG).show()
@@ -887,10 +883,24 @@ private fun BatteryAlarmCard(activity: MainActivity) {
             return
         }
         try {
-            if (monitorEnabled && (low > 0 || high > 0)) BatteryAlarmService.refreshThresholds(activity)
+            if (monitorEnabled) BatteryAlarmService.refreshThresholds(activity)
             else BatteryAlarmService.stop(activity)
         } catch (error: Exception) {
             android.widget.Toast.makeText(activity, "电量监测更新失败：${error.message}", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
+
+    fun persistTemperatureThreshold() {
+        if (!BatteryAlarmPreferences.setTemperatureThreshold(activity, temperatureThreshold)) {
+            temperatureThreshold = BatteryAlarmPreferences.getTemperatureThreshold(activity)
+            android.widget.Toast.makeText(activity, "高温警告阈值保存失败，请重试", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        try {
+            if (monitorEnabled) BatteryAlarmService.refreshThresholds(activity)
+        } catch (error: Exception) {
+            android.widget.Toast.makeText(activity, "电池温度警告设置更新失败：${error.message}", android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
@@ -967,6 +977,33 @@ private fun BatteryAlarmCard(activity: MainActivity) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+
+            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("电池高温警告", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        "${temperatureThreshold}°C",
+                        modifier = Modifier.width(52.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                CompactSlider(
+                    value = temperatureThreshold.toFloat(),
+                    onValueChange = { temperatureThreshold = it.roundToInt().coerceIn(30, 50) },
+                    valueRange = 30f..50f,
+                    steps = 19,
+                    onValueChangeFinished = ::persistTemperatureThreshold
+                )
+                Text(
+                    "电池温度达到设定值时语音警告；降至阈值以下后解除。默认 40°C。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             HorizontalDivider(
                 Modifier.padding(vertical = 6.dp),
