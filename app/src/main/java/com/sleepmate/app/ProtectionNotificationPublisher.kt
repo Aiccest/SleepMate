@@ -49,7 +49,7 @@ internal object ProtectionNotificationPublisher {
             putExtra(MainActivity.EXTRA_OPEN_PAGE, MainActivity.PAGE_SLEEP)
         }
         val contentPendingIntent = PendingIntent.getActivity(
-            context, 0, openAppIntent,
+            context, 1001, openAppIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(context, ProtectionService.PROTECTION_NOTIFICATION_CHANNEL_ID)
@@ -108,7 +108,7 @@ internal object ProtectionNotificationPublisher {
         }
         val contentPendingIntent = PendingIntent.getActivity(
             context,
-            0,
+            if (openPage == MainActivity.PAGE_BATTERY) 1002 else 1001,
             openAppIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
