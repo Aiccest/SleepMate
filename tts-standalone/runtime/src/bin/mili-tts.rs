@@ -1,5 +1,5 @@
 use mili_tts_standalone::TtsEngine;
-use std::{env, error::Error, path::PathBuf};
+use std::{env, error::Error, path::PathBuf, time::Instant};
 
 struct Args {
     models: PathBuf,
@@ -11,6 +11,7 @@ struct Args {
     seed: u32,
     adapter: Option<PathBuf>,
     voice_name: String,
+    benchmark: bool,
 }
 
 fn usage() {
@@ -27,6 +28,7 @@ fn usage() {
            --seed VALUE       Synthesis seed (default: 0)\n\
            --adapter FILE     Import a compatible FiLM adapter for --voice\n\
            --voice-name NAME  Display name for the imported adapter\n\
+           --benchmark        Print first-chunk latency, total time and RTF\n\
            --help             Show this help"
     );
 }
@@ -43,6 +45,7 @@ fn parse_args() -> Result<Args, Box<dyn Error>> {
         seed: 0,
         adapter: None,
         voice_name: "Imported voice".to_string(),
+        benchmark: false,
     };
 
     while let Some(flag) = args.next() {
@@ -60,6 +63,7 @@ fn parse_args() -> Result<Args, Box<dyn Error>> {
             "--seed" => parsed.seed = value(&mut args, "--seed")?.parse()?,
             "--adapter" => parsed.adapter = Some(PathBuf::from(value(&mut args, "--adapter")?)),
             "--voice-name" => parsed.voice_name = value(&mut args, "--voice-name")?,
+            "--benchmark" => parsed.benchmark = true,
             unknown => return Err(format!("unknown argument: {unknown}").into()),
         }
     }
@@ -92,9 +96,12 @@ fn run() -> Result<(), Box<dyn Error>> {
         sample_format: hound::SampleFormat::Int,
     };
     let mut writer = hound::WavWriter::create(&args.output, spec)?;
+    let started = Instant::now();
+    let mut first_chunk_ms: Option<f64> = None;
     let summary = engine.synthesize_streaming(
         &args.text, &args.voice, args.speed, args.pitch, args.seed,
         |chunk| {
+            first_chunk_ms.get_or_insert_with(|| started.elapsed().as_secs_f64() * 1000.0);
             for sample in &chunk.audio {
                 let pcm = (sample.clamp(-1.0, 1.0) * i16::MAX as f32).round() as i16;
                 writer.write_sample(pcm).map_err(|error| error.to_string())?;
@@ -103,11 +110,23 @@ fn run() -> Result<(), Box<dyn Error>> {
         },
     )?;
     writer.finalize()?;
+    let elapsed = started.elapsed();
+    let audio_seconds = summary.samples as f64 / summary.sample_rate as f64;
+    let rtf = elapsed.as_secs_f64() / audio_seconds;
 
     eprintln!(
         "Wrote {} at {} Hz using voice '{}' ({} chunks, {} samples)",
         args.output.display(), summary.sample_rate, args.voice, summary.chunks, summary.samples
     );
+    if args.benchmark {
+        eprintln!(
+            "Benchmark: first_chunk_ms={:.2}, total_ms={:.2}, audio_seconds={:.2}, RTF={:.3}",
+            first_chunk_ms.unwrap_or_default(),
+            elapsed.as_secs_f64() * 1000.0,
+            audio_seconds,
+            rtf
+        );
+    }
     Ok(())
 }
 
