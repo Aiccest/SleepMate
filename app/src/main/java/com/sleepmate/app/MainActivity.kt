@@ -255,7 +255,6 @@ class MainActivity : ComponentActivity() {
     var notificationsGranted by mutableStateOf(true)
     var cameraGranted by mutableStateOf(false)
     var onSystemHomePressed: (() -> Unit)? = null
-    var onHomeScreenResumed: (() -> Unit)? = null
     var requestedMainPage by mutableStateOf<String?>(null)
 
     override fun onUserLeaveHint() {
@@ -265,7 +264,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) onHomeScreenResumed?.invoke()
     }
 
     private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -317,9 +315,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // If the app is returning to its SleepMate home screen, stop this
-        // announcement before requesting battery-service recovery.
-        onHomeScreenResumed?.invoke()
         // Reconcile protection first so permission-state refresh work cannot
         // postpone a missing foreground service's restart request.
         restoreProtectionSafely("Activity恢复前台")
@@ -462,7 +457,6 @@ private fun SleepMateApp(activity: MainActivity) {
     )
     fun enterSleepHome() {
         screen = Screen.HOME.name
-        BatteryAlarmService.stopCurrentAnnouncement(activity)
     }
     fun navigateBackOneLevel() {
         when (Screen.valueOf(screen)) {
@@ -489,24 +483,13 @@ private fun SleepMateApp(activity: MainActivity) {
         }
         activity.requestedMainPage = null
     }
-    LaunchedEffect(pagerState.currentPage, screen) {
-        if (screen == Screen.HOME.name && pagerState.currentPage in 0..1) {
-            BatteryAlarmService.stopCurrentAnnouncement(activity)
-        }
-    }
     DisposableEffect(activity) {
         activity.onSystemHomePressed = {
             screen = Screen.HOME.name
             uiScope.launch { pagerState.animateScrollToPage(1) }
         }
-        activity.onHomeScreenResumed = {
-            if (mainMonitorPageVisible) {
-                BatteryAlarmService.stopCurrentAnnouncement(activity)
-            }
-        }
         onDispose {
             activity.onSystemHomePressed = null
-            activity.onHomeScreenResumed = null
         }
     }
     BackHandler(enabled = Screen.valueOf(screen) != Screen.HOME || pagerState.currentPage != 1) {
