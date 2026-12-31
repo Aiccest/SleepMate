@@ -70,6 +70,12 @@ class BatteryAlarmService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP_CURRENT_ANNOUNCEMENT &&
+            BatteryAlarmPreferences.isSpeechActive(this)
+        ) {
+            stopAlarmSpeech()
+            SleepMateLog.add(this, "用户停止本次电池语音提醒；当前告警条件保持锁定")
+        }
         val monitorEnabled = BatteryAlarmPreferences.get(this).enabled
         if (!monitorEnabled) {
             stopAlarmSpeech()
@@ -288,6 +294,7 @@ class BatteryAlarmService : Service() {
         BatteryAlarmPreferences.setSpeechMessage(this, message)
         BatteryAlarmPreferences.setSpeechActive(this, true)
         BatteryAlarmPreferences.resetSpeechRepeatProgress(this)
+        ProtectionNotificationPublisher.publishBattery(this, batteryTemperatureTenthsC)
         handler.removeCallbacks(repeatSpeech)
         ensureTextToSpeech()
         if (ttsReady) speakSavedMessage()
@@ -461,6 +468,9 @@ class BatteryAlarmService : Service() {
         BatteryAlarmPreferences.resetSpeechRepeatProgress(this)
         activeUtteranceId = null
         try { textToSpeech?.stop() } catch (_: Exception) {}
+        if (BatteryAlarmPreferences.get(this).enabled) {
+            ProtectionNotificationPublisher.publishBattery(this, batteryTemperatureTenthsC)
+        }
     }
 
     private fun createChannel() {
@@ -497,6 +507,8 @@ class BatteryAlarmService : Service() {
 
     companion object {
         const val CHANNEL_ID = "sleepmate_battery_monitor"
+        const val ACTION_STOP_CURRENT_ANNOUNCEMENT =
+            "com.sleepmate.app.action.STOP_CURRENT_BATTERY_ANNOUNCEMENT"
         private const val TAG = "SleepMate"
         private const val UTTERANCE_ID = "sleepmate_battery_alarm"
         private const val SPEECH_RATE = 1.1f
@@ -509,6 +521,14 @@ class BatteryAlarmService : Service() {
 
         fun restoreIfEnabled(context: Context) {
             if (BatteryAlarmPreferences.get(context).enabled) start(context)
+        }
+
+        fun stopCurrentAnnouncement(context: Context) {
+            if (!BatteryAlarmPreferences.isSpeechActive(context)) return
+            val intent = Intent(context, BatteryAlarmService::class.java).apply {
+                action = ACTION_STOP_CURRENT_ANNOUNCEMENT
+            }
+            ContextCompat.startForegroundService(context, intent)
         }
 
         /** Re-evaluate the latest saved thresholds against the current battery snapshot. */
