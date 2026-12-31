@@ -452,7 +452,7 @@ class BatteryAlarmService : Service() {
                 handler.post {
                 if (destroyed || textToSpeech !== createdEngine) {
                     try { createdEngine.shutdown() } catch (_: Exception) {}
-                    return@TextToSpeech
+                    return@post
                 }
                 if (status != TextToSpeech.SUCCESS) {
                     Log.e(TAG, "TextToSpeech initialization failed: status=$status")
@@ -460,7 +460,7 @@ class BatteryAlarmService : Service() {
                     BatteryAlarmPreferences.setSpeechActive(this, false)
                     textToSpeech = null
                     try { createdEngine.shutdown() } catch (_: Exception) {}
-                    return@TextToSpeech
+                    return@post
                 }
                 try {
                     Log.i(TAG, "TTS initialization succeeded; defaultEngine=" + createdEngine.defaultEngine)
