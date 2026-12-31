@@ -224,8 +224,8 @@ class BatteryAlarmService : Service() {
                     config.low > 0 && !plugged && percent <= config.low &&
                         BatteryAlarmPreferences.isLowLatched(this) ->
                         BatteryAlarmPreferences.SpeechKind.LOW to "电量不足，当前电量${percent}%，请及时充电。"
-                    snapshot.hasExtra(BatteryManager.EXTRA_TEMPERATURE) &&
-                        snapshot.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) != Int.MIN_VALUE &&
+                    snapshot?.hasExtra(BatteryManager.EXTRA_TEMPERATURE) == true &&
+                        (snapshot.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)) != Int.MIN_VALUE &&
                         snapshot.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) >=
                             BatteryAlarmPreferences.getTemperatureThreshold(this) * 10 &&
                         BatteryAlarmPreferences.isTemperatureLatched(this) -> {
@@ -275,8 +275,8 @@ class BatteryAlarmService : Service() {
                 val config = BatteryAlarmPreferences.get(this)
                 val saved = when {
                     config.low > 0 && !plugged && percent <= config.low -> BatteryAlarmPreferences.SpeechKind.LOW to "电量不足，当前电量${percent}%，请及时充电。"
-                    levelIntent.hasExtra(BatteryManager.EXTRA_TEMPERATURE) &&
-                        levelIntent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) != Int.MIN_VALUE &&
+                    levelIntent?.hasExtra(BatteryManager.EXTRA_TEMPERATURE) == true &&
+                        (levelIntent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)) != Int.MIN_VALUE &&
                         levelIntent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) >=
                             BatteryAlarmPreferences.getTemperatureThreshold(this) * 10 &&
                         BatteryAlarmPreferences.isTemperatureLatched(this) -> {
