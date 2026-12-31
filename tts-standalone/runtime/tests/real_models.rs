@@ -66,4 +66,32 @@ fn real_v031_models_load_synthesize_and_hot_swap() {
         assert_eq!(chunk_indices, (0..summary.chunks).collect::<Vec<_>>());
         assert_eq!(summary.sample_rate, 24_000);
     }
+
+    // Long-form regression: make sure a sequence of short sentences is emitted
+    // incrementally and can be consumed without collecting a full Speech object.
+    let long_text = "今天天气很好，我们开始测试长文本合成。".repeat(12);
+    let mut long_chunks = 0usize;
+    let mut long_samples = 0usize;
+    let long_summary = engine.synthesize_streaming(&long_text, "suqing", None, 0.0, 9876, |chunk| {
+        assert_eq!(chunk.sentence_index, long_chunks);
+        long_chunks += 1;
+        long_samples += chunk.audio.len();
+        Ok(())
+    }).expect("long text streaming synthesis");
+    assert!(long_chunks >= 12, "expected sentence chunks, got {long_chunks}");
+    assert_eq!(long_summary.chunks, long_chunks);
+    assert_eq!(long_summary.samples, long_samples);
+    assert!(long_samples > 24_000, "expected more than one second of audio");
+
+    // A consumer error must stop the stream immediately and be returned unchanged.
+    let mut callbacks = 0usize;
+    let error = engine.synthesize_streaming(
+        "第一句。第二句。第三句。", "suqing", None, 0.0, 42,
+        |_chunk| {
+            callbacks += 1;
+            Err("consumer stopped".to_string())
+        },
+    ).expect_err("callback error should abort synthesis");
+    assert_eq!(error, "consumer stopped");
+    assert_eq!(callbacks, 1, "synthesis continued after callback requested stop");
 }
