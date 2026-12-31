@@ -71,12 +71,20 @@ internal object ProtectionNotificationPublisher {
         }
     }
 
-    fun buildBatteryOnly(context: Context): Notification =
-        build(context, "电量监测已开启", BatteryAlarmService.CHANNEL_ID)
+    fun buildBatteryOnly(context: Context, temperatureTenthsC: Int? = null): Notification {
+        val temperatureText = temperatureTenthsC?.let {
+            String.format(java.util.Locale.ROOT, "%.1f°C", it / 10.0)
+        } ?: "暂不可用"
+        return build(
+            context,
+            "电量监测已开启 · 电池温度：$temperatureText",
+            BatteryAlarmService.CHANNEL_ID
+        )
+    }
 
-    fun publishBattery(context: Context) {
+    fun publishBattery(context: Context, temperatureTenthsC: Int? = null) {
         context.getSystemService(NotificationManager::class.java)
-            .notify(BATTERY_NOTIFICATION_ID, buildBatteryOnly(context))
+            .notify(BATTERY_NOTIFICATION_ID, buildBatteryOnly(context, temperatureTenthsC))
     }
 
     fun cancelBattery(context: Context) {
