@@ -22,7 +22,7 @@ fetch_verified() {
 fetch_verified \
   "mili-tts-zh-en/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf" \
   "$MODELS/trunk/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf" \
-  "7d906c8c849f80d1beca8b5a?PLACEHOLDER"
+  "7d906c8c849f80d1beca8b5a61e368c3bcbd0ac3d2d1cdcf8dfcf5fe550d3b5a6"
 
 fetch_verified \
   "mili-tts-zh-en/mili-tts-zh-en-v0.3.0-suqing-pn1p0-q8_0.film.gguf" \
