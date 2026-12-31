@@ -448,6 +448,8 @@ class BatteryAlarmService : Service() {
         try {
             lateinit var createdEngine: TextToSpeech
             createdEngine = TextToSpeech(applicationContext) { status ->
+                // Defer handling until the constructor has returned and textToSpeech is assigned.
+                handler.post {
                 if (destroyed || textToSpeech !== createdEngine) {
                     try { createdEngine.shutdown() } catch (_: Exception) {}
                     return@TextToSpeech
@@ -461,18 +463,36 @@ class BatteryAlarmService : Service() {
                     return@TextToSpeech
                 }
                 try {
+                    Log.i(TAG, "TTS initialization succeeded; defaultEngine=" + createdEngine.defaultEngine)
                     createdEngine.setAudioAttributes(
                         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
                     )
                     val systemLocale = Locale.getDefault()
-                    if (createdEngine.isLanguageAvailable(systemLocale) >= TextToSpeech.LANG_AVAILABLE) {
+                    val languageAvailability = createdEngine.isLanguageAvailable(systemLocale)
+                    val languageResult = if (languageAvailability >= TextToSpeech.LANG_AVAILABLE) {
                         createdEngine.setLanguage(systemLocale)
                     } else {
-                        Log.w(TAG, "System language $systemLocale is unavailable in the installed TTS engine; keeping its default voice")
+                        Log.w(TAG, "System language " + systemLocale + " is unavailable; keeping engine default voice")
+                        TextToSpeech.LANG_NOT_SUPPORTED
                     }
                     val rateResult = createdEngine.setSpeechRate(SPEECH_RATE)
                     val pitchResult = createdEngine.setPitch(SPEECH_PITCH)
+                    val selectedVoice = createdEngine.voice
+                    Log.i(
+                        TAG,
+                        "TTS configuration: systemLocale=" + systemLocale +
+                            ", languageAvailability=" + languageAvailability +
+                            ", setLanguageResult=" + languageResult +
+                            ", setSpeechRateResult=" + rateResult +
+                            ", requestedRate=" + SPEECH_RATE +
+                            ", setPitchResult=" + pitchResult +
+                            ", voice=" + selectedVoice?.name +
+                            ", voiceLocale=" + selectedVoice?.locale +
+                            ", voiceQuality=" + selectedVoice?.quality +
+                            ", voiceLatency=" + selectedVoice?.latency +
+                            ", networkRequired=" + selectedVoice?.isNetworkConnectionRequired
+                    )
                     if (rateResult == TextToSpeech.ERROR || pitchResult == TextToSpeech.ERROR) {
                         Log.w(TAG, "TTS engine rejected the fixed speech rate or pitch")
                     }
@@ -560,6 +580,7 @@ class BatteryAlarmService : Service() {
                     BatteryAlarmPreferences.setSpeechActive(this, false)
                     textToSpeech = null
                     try { createdEngine.shutdown() } catch (_: Exception) {}
+                }
                 }
             }
             textToSpeech = createdEngine
