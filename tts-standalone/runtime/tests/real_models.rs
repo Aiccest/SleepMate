@@ -2,7 +2,8 @@ use mili_tts_standalone::TtsEngine;
 use std::{fs, path::PathBuf};
 
 fn leak_file(path: PathBuf) -> &'static [u8] {
-    Box::leak(fs::read(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display())).into_boxed_slice())
+    let bytes = fs::read(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
+    chibi_core::memory::leak_aligned(&bytes)
 }
 
 #[test]
@@ -14,7 +15,7 @@ fn real_v031_models_load_synthesize_and_hot_swap() {
     let root = PathBuf::from(root);
 
     let trunk = leak_file(root.join("trunk/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf"));
-    let yomi = fs::read(root.join("yomi/mili-yomi-zh-q4_1.gguf")).expect("read Yomi model");
+    let yomi = leak_file(root.join("yomi/mili-yomi-zh-q4_1.gguf"));
 
     let mut engine = TtsEngine::from_trunk_bytes(trunk).expect("load shared trunk");
     assert_eq!(engine.sample_rate(), 24_000);
