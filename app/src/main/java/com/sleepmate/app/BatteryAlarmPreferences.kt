@@ -231,13 +231,13 @@ internal object BatteryAlarmPreferences {
         if (stage !in delays.indices) return null
         val count = preferences.getInt(SPEECH_REPEAT_COUNT, 0).coerceIn(0, 2)
         if (stage == delays.lastIndex && count == 2) {
-            // The final two-minute interval has completed its third playback.
-            // Mark this round exhausted instead of looping the last stage forever.
+            // Schedule the third two-minute repeat, then mark the round exhausted.
+            // The following utterance completion will receive null and stop the round.
             preferences.edit()
                 .putInt(SPEECH_REPEAT_STAGE, delays.size)
                 .putInt(SPEECH_REPEAT_COUNT, 0)
                 .apply()
-            return null
+            return delays[stage]
         }
         preferences.edit().apply {
             if (count == 2) {
