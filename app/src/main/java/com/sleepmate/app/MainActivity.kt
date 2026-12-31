@@ -17,7 +17,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -946,6 +945,7 @@ private fun HomeScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        }
         EdgeSwipeHandle(
             fromLeft = true,
             onNavigate = onSwipeToBattery,
@@ -975,6 +975,7 @@ private fun BatteryMonitorScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             BatteryAlarmCard(activity)
+        }
         }
         EdgeSwipeHandle(
             fromLeft = false,
