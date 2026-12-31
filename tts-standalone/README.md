@@ -36,15 +36,16 @@ models/
   yomi/mili-yomi-zh-q4_1.gguf
 ~~~
 
-The v0.3.1 release keeps the v0.3.0 shared trunk and Suqing/Linxi adapters unchanged, and updates the Luchuan adapter. The Yomi Q4_1 file is pinned to the same immutable release revision.
+The v0.3.1 release keeps the v0.3.0 shared trunk and Suqing/Linxi adapters unchanged, and updates the Luchuan adapter. The Yomi Q4_1 file is pinned to the same immutable release revision. Upstream lists the trunk plus three adapters at about 5.45 MB total; Yomi adds another 1.88 MiB, so the complete model set is about 7.4 MB decimal (not counting the Rust runtime or executable).
 
 ## Build
 
 ~~~sh
+cd tts-standalone
 bash ./scripts/bootstrap.sh
 bash ./scripts/download-models.sh
-cargo check --manifest-path tts-standalone/Cargo.toml
-cargo test --manifest-path tts-standalone/Cargo.toml
+cargo check
+MILI_MODELS_DIR="$PWD/models" cargo test -- --nocapture
 ~~~
 
 The Rust API accepts model bytes and provides one shared trunk plus a dynamic voice registry. Register the bundled adapters with IDs `suqing`, `linxi`, and `luchuan`; additional compatible adapters can be registered under caller-defined IDs and display names. `register_voice` loads and validates the adapter before publishing it in the registry. Training a new adapter is not part of this inference library: a custom voice must first be produced by a compatible adapter-training/export workflow. File-based model-directory loading and a command-line interface are follow-up work; neither is claimed complete yet.
@@ -56,5 +57,7 @@ The Rust API accepts model bytes and provides one shared trunk plus a dynamic vo
 3. Run Chinese, English, and mixed-language regression prompts through all three voices.
 4. Verify finite, non-silent, distinct outputs and deterministic switch-back with a fixed seed.
 5. Measure actual host and Android sizes/performance separately. Upstream desktop benchmarks are not Android measurements.
+
+The `real_models` integration test loads the pinned trunk, Yomi model, and all three adapters, then synthesizes Mandarin, English, and mixed-language prompts for every voice. CI downloads the small release assets, verifies their SHA-256 digests, and runs this test against the actual GGUF files.
 
 No Android/JNI implementation is considered complete until the native Rust engine passes these gates.
