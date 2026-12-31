@@ -7,3 +7,4 @@ publish = false
 
 [dependencies]
 mili-web = { path = "../vendor/mili-tts/web/wasm" }
+chibi-core = { path = "../vendor/chibi_tts_flutter/rust/crates/core" }
