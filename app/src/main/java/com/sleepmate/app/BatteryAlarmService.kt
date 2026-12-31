@@ -74,6 +74,7 @@ class BatteryAlarmService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        BatteryAlarmPreferences.setSpeechPlaying(this, false)
         createChannel()
     }
 
