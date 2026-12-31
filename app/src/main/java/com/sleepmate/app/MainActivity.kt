@@ -1293,10 +1293,12 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
         line.contains("【第") || listOf(
             "整机监测调度已启动",
             "整机监测调度已请求停止/暂停",
-            "用户关闭总开关；整机监测已停止"
+            "用户关闭总开关；整机监测已停止",
+            "语音慢放诊断："
         ).any(line::contains)
 
-    fun readUserLogs(): List<String> = SleepMateLog.read(activity).filter(::isRelevantLog)
+    fun readUserLogs(): List<String> =
+        (SleepMateLog.read(activity) + SleepMateLog.readExperiment(activity)).filter(::isRelevantLog)
     var entries by remember { mutableStateOf(readUserLogs()) }
     var loggingEnabled by remember { mutableStateOf(SleepMateLog.isLoggingEnabled(activity)) }
     var confirmClear by remember { mutableStateOf(false) }
@@ -1327,7 +1329,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                     Column(Modifier.weight(1f)) {
                         Text("记录开关", fontWeight = FontWeight.SemiBold)
                         Text(
-                            "记录摄像头识别结果和睡眠保护过程",
+                            "记录摄像头识别结果、睡眠保护过程和语音诊断",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1376,7 +1378,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    if (loggingEnabled) "暂无记录，等待下一次监测或摄像头检测"
+                                    if (loggingEnabled) "暂无记录，等待下一次监测、摄像头检测或语音诊断"
                                     else "开启记录开关后才会保存日志",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
