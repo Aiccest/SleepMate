@@ -48,7 +48,7 @@ cargo check
 MILI_MODELS_DIR="$PWD/models" cargo test -- --nocapture
 ~~~
 
-The Rust API accepts model bytes and provides one shared trunk plus a dynamic voice registry. Register the bundled adapters with IDs `suqing`, `linxi`, and `luchuan`; additional compatible adapters can be registered under caller-defined IDs and display names. `register_voice` loads and validates the adapter before publishing it in the registry. Training a new adapter is not part of this inference library: a custom voice must first be produced by a compatible adapter-training/export workflow. File-based model-directory loading and a command-line interface are follow-up work; neither is claimed complete yet.
+The Rust API now supports both byte-based construction and `TtsEngine::from_model_dir("models")`, which loads the shared trunk, Yomi frontend, and three bundled adapters. Additional compatible adapters can be imported from files under caller-defined IDs and display names with `register_voice_file`; training a new adapter remains a separate workflow and is not part of this inference library. A command-line interface is still follow-up work.
 
 ## Acceptance gates
 
@@ -58,6 +58,6 @@ The Rust API accepts model bytes and provides one shared trunk plus a dynamic vo
 4. Verify finite, non-silent, distinct outputs and deterministic switch-back with a fixed seed.
 5. Measure actual host and Android sizes/performance separately. Upstream desktop benchmarks are not Android measurements.
 
-The `real_models` integration test loads the pinned trunk, Yomi model, and all three adapters, then synthesizes Mandarin, English, and mixed-language prompts for every voice. CI downloads the small release assets, verifies their SHA-256 digests, and runs this test against the actual GGUF files.
+The `real_models` integration test exercises the directory loader, imports an additional compatible adapter under a custom ID, then synthesizes Mandarin, English, and mixed-language prompts for every bundled voice. It checks finite/non-silent audio, peak limiting, distinct voices, exact imported-adapter parity, and deterministic switching. CI downloads the release assets, verifies their SHA-256 digests, and runs this test against the actual GGUF files.
 
 No Android/JNI implementation is considered complete until the native Rust engine passes these gates.
