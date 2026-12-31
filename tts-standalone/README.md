@@ -7,6 +7,7 @@ This directory contains an independent Rust TTS engine. It does not depend on Sl
 - Mili-TTS v0.3.1 bilingual engine (Mandarin, English, and code-switching).
 - One shared zh-en-l1-1 Q8_0 trunk, loaded once.
 - Three bundled FiLM adapters: Suqing (苏晴), Linxi (林溪), and Luchuan (陆川).
+- Open-ended voice registry: custom IDs can register additional Mili-compatible FiLM adapters without changing an enum or recompiling the voice list.
 - Neural Mandarin polyphone/prosody frontend (mili-yomi-zh v3).
 - Offline inference and in-memory adapter switching.
 - Reuse the upstream bilingual sentence splitting and token/stress alignment implementation.
@@ -46,7 +47,7 @@ cargo check --manifest-path tts-standalone/Cargo.toml
 cargo test --manifest-path tts-standalone/Cargo.toml
 ~~~
 
-The current Rust API accepts model bytes and provides one shared engine with three adapter handles. File-based model-directory loading and a command-line interface are follow-up work; neither is claimed complete yet.
+The Rust API accepts model bytes and provides one shared trunk plus a dynamic voice registry. Register the bundled adapters with IDs `suqing`, `linxi`, and `luchuan`; additional compatible adapters can be registered under caller-defined IDs and display names. `register_voice` loads and validates the adapter before publishing it in the registry. Training a new adapter is not part of this inference library: a custom voice must first be produced by a compatible adapter-training/export workflow. File-based model-directory loading and a command-line interface are follow-up work; neither is claimed complete yet.
 
 ## Acceptance gates
 
