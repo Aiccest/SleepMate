@@ -73,9 +73,9 @@ jobs:
         run: |
           LIB="target/aarch64-linux-android/release/libmili_tts_standalone.so"
           test -s "$LIB"
-          "$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h "$LIB" | tee "$RUNNER_TEMP/mili-android-elf-header.txt"
-          grep -q "ELF64" "$RUNNER_TEMP/mili-android-elf-header.txt"
-          grep -q "AArch64" "$RUNNER_TEMP/mili-android-elf-header.txt"
+          readelf -h "$LIB" | tee "$RUNNER_TEMP/mili-android-elf-header.txt"
+          grep -Eq "Class:[[:space:]]+ELF64" "$RUNNER_TEMP/mili-android-elf-header.txt"
+          grep -Eq "Machine:[[:space:]]+AArch64" "$RUNNER_TEMP/mili-android-elf-header.txt"
       - name: Upload Android arm64 shared library
         uses: actions/upload-artifact@v4
         with:
