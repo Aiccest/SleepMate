@@ -150,15 +150,10 @@ private fun CompactSlider(
                     }
                 }
             },
-        enabled = false,
+        enabled = enabled,
         valueRange = valueRange,
         steps = steps,
         onValueChangeFinished = null,
-        colors = SliderDefaults.colors(
-            disabledActiveTrackColor = MaterialTheme.colorScheme.primary,
-            disabledInactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-            disabledThumbColor = MaterialTheme.colorScheme.primary
-        ),
         thumb = {
             Box(
                 Modifier
