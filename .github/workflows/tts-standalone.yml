@@ -22,6 +22,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Bootstrap pinned upstream Rust sources
+        run: bash tts-standalone/scripts/bootstrap.sh
       - name: Check standalone TTS workspace
         run: cargo check --manifest-path tts-standalone/Cargo.toml
       - name: Run standalone TTS tests
