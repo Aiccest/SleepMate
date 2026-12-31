@@ -1,8 +1,14 @@
 //! Standalone native wrapper around the upstream Mili v0.3.1 Rust engine.
 //! This crate intentionally has no dependency on SleepMate or Android.
 
-use std::collections::HashMap;
+use std::{collections::HashMap, path::Path};
 use mili_web::Mili;
+
+fn read_aligned_model(path: &Path) -> Result<&'static [u8], String> {
+    let bytes = std::fs::read(path)
+        .map_err(|error| format!("failed to read model {}: {error}", path.display()))?;
+    Ok(chibi_core::memory::leak_aligned(&bytes))
+}
 
 /// Stable, user-defined voice identifier. IDs are not restricted to the bundled voices.
 pub type VoiceId = String;
@@ -32,6 +38,46 @@ pub struct TtsEngine {
 }
 
 impl TtsEngine {
+    /// Load the complete bundled model directory: one trunk, one Yomi frontend, and
+    /// the three official FiLM adapters. Model buffers are kept aligned and alive
+    /// for the lifetime of the process, as required by the upstream runtime.
+    ///
+    /// Expected layout:
+    /// - trunk/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf
+    /// - yomi/mili-yomi-zh-q4_1.gguf
+    /// - adapters/mili-tts-zh-en-v0.3.0-{suqing,linxi,luchuan}-pn1p0-q8_0.film.gguf
+    pub fn from_model_dir(root: impl AsRef<Path>) -> Result<Self, String> {
+        let root = root.as_ref();
+        let trunk = read_aligned_model(&root.join("trunk/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf"))?;
+        let yomi = read_aligned_model(&root.join("yomi/mili-yomi-zh-q4_1.gguf"))?;
+
+        let mut engine = Self::from_trunk_bytes(trunk)?;
+        engine.load_yomi_bytes(yomi)?;
+
+        let built_in = [
+            ("suqing", "苏晴", "adapters/mili-tts-zh-en-v0.3.0-suqing-pn1p0-q8_0.film.gguf"),
+            ("linxi", "林溪", "adapters/mili-tts-zh-en-v0.3.0-linxi-pn1p0-q8_0.film.gguf"),
+            ("luchuan", "陆川", "adapters/mili-tts-zh-en-v0.3.0-luchuan-pn1p0-q8_0.film.gguf"),
+        ];
+        for (id, name, relative_path) in built_in {
+            let adapter = read_aligned_model(&root.join(relative_path))?;
+            engine.register_voice(id, name, adapter, true)?;
+        }
+        Ok(engine)
+    }
+
+    /// Register a compatible adapter directly from a file. Its aligned buffer is
+    /// retained for the process lifetime, matching the upstream adapter lifetime.
+    pub fn register_voice_file(
+        &mut self,
+        id: impl Into<String>,
+        display_name: impl Into<String>,
+        path: impl AsRef<Path>,
+    ) -> Result<(), String> {
+        let bytes = read_aligned_model(path.as_ref())?;
+        self.register_voice(id, display_name, bytes, false)
+    }
+
     /// Load the shared bilingual trunk once. Bytes must remain valid for the engine lifetime.
     pub fn from_trunk_bytes(bytes: &'static [u8]) -> Result<Self, String> {
         let mut engine = Mili::new();
