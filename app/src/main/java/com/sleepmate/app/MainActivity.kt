@@ -173,6 +173,11 @@ class MainActivity : ComponentActivity() {
         onSystemHomePressed?.invoke()
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) onHomeScreenResumed?.invoke()
+    }
+
     private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         cameraGranted = granted
         SleepMateLog.record(this, "camera permission result granted=$granted")
