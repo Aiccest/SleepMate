@@ -146,7 +146,7 @@ private fun EdgeSwipeHandle(
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val screenWidthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-    val thresholdPx = with(density) { screenWidthDp.dp.toPx() * 0.30f }
+    val thresholdPx = with(density) { screenWidthDp.dp.toPx() * 0.25f }
     var directedDragDistance by remember { mutableStateOf(0f) }
     val dragState = androidx.compose.foundation.gestures.rememberDraggableState { delta ->
         directedDragDistance += if (fromLeft) delta else -delta
