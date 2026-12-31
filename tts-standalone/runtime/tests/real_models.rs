@@ -8,8 +8,6 @@ fn real_v031_models_load_synthesize_and_hot_swap() {
         return;
     };
     let root = PathBuf::from(root);
-
-    // Exercise the same directory-based API that standalone library consumers use.
     let mut engine = TtsEngine::from_model_dir(&root).expect("load trunk, Yomi, and bundled voices");
     assert_eq!(engine.sample_rate(), 24_000);
 
@@ -17,8 +15,6 @@ fn real_v031_models_load_synthesize_and_hot_swap() {
     assert_eq!(official.len(), 3);
     assert!(official.iter().all(|voice| voice.built_in));
 
-    // Import a compatible adapter under an arbitrary ID. It is intentionally the same
-    // Suqing adapter here so the imported voice should reproduce Suqing bit-for-bit.
     engine.register_voice_file(
         "my-imported-voice",
         "导入的自定义音色",
@@ -26,9 +22,7 @@ fn real_v031_models_load_synthesize_and_hot_swap() {
     ).expect("register external adapter");
     assert!(engine.has_voice("my-imported-voice"));
     assert_eq!(engine.available_voices().len(), 4);
-    assert!(engine.available_voices().iter().any(|voice| {
-        voice.id == "my-imported-voice" && !voice.built_in
-    }));
+    assert!(engine.available_voices().iter().any(|voice| voice.id == "my-imported-voice" && !voice.built_in));
 
     let prompts = [
         ("zh", "我们的太阳系有八大行星：水星、金星、地球。"),
@@ -54,13 +48,22 @@ fn real_v031_models_load_synthesize_and_hot_swap() {
         assert_ne!(audio_by_voice[0].1, audio_by_voice[2].1, "{language}: Suqing and Luchuan should differ");
         assert_ne!(audio_by_voice[1].1, audio_by_voice[2].1, "{language}: Linxi and Luchuan should differ");
 
-        // Imported adapter and the original adapter are expected to match exactly.
-        let imported = engine.synthesize(text, "my-imported-voice", None, 0.0, 1234)
-            .expect("synthesize imported adapter");
+        let imported = engine.synthesize(text, "my-imported-voice", None, 0.0, 1234).expect("synthesize imported adapter");
         assert_eq!(imported.audio, audio_by_voice[0].1, "{language}: imported adapter mismatch");
-
-        // Switching away and back with the same seed must be deterministic.
         let repeated = engine.synthesize(text, "suqing", None, 0.0, 1234).expect("repeat Suqing");
         assert_eq!(repeated.audio, audio_by_voice[0].1, "{language}: voice switch changed deterministic output");
+
+        let mut streamed_audio = Vec::new();
+        let mut chunk_indices = Vec::new();
+        let summary = engine.synthesize_streaming(text, "suqing", None, 0.0, 1234, |chunk| {
+            chunk_indices.push(chunk.sentence_index);
+            streamed_audio.extend_from_slice(&chunk.audio);
+            Ok(())
+        }).expect("streaming synthesis");
+        assert_eq!(streamed_audio, audio_by_voice[0].1, "{language}: streaming waveform differs");
+        assert_eq!(summary.samples, streamed_audio.len());
+        assert_eq!(summary.chunks, chunk_indices.len());
+        assert_eq!(chunk_indices, (0..summary.chunks).collect::<Vec<_>>());
+        assert_eq!(summary.sample_rate, 24_000);
     }
 }
