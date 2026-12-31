@@ -31,4 +31,7 @@ jobs:
       - name: Run standalone TTS tests with real GGUF assets
         env:
           MILI_MODELS_DIR: ${{ github.workspace }}/tts-standalone/models
-        run: cargo test --release --manifest-path tts-standalone/Cargo.toml -- --nocapture
+        run: |
+          cargo test --release --manifest-path tts-standalone/Cargo.toml -- --nocapture
+          cargo run --release --manifest-path tts-standalone/Cargo.toml --bin mili-tts -- --models tts-standalone/models --voice suqing --text "你好，Hello world。" --output "$RUNNER_TEMP/mili-smoke.wav"
+          test -s "$RUNNER_TEMP/mili-smoke.wav"
