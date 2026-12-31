@@ -14,6 +14,7 @@ internal object BatteryAlarmPreferences {
     private const val SPEECH_ACTIVE = "speech_active"
     private const val SPEECH_MESSAGE = "speech_message"
     private const val SPEECH_KIND = "speech_kind"
+    private const val SPEECH_DISMISSED_KIND = "speech_dismissed_kind"
     private const val SPEECH_REPEAT_STAGE = "speech_repeat_stage"
     private const val SPEECH_REPEAT_COUNT = "speech_repeat_count"
     const val DEFAULT_LOW = 20
@@ -170,6 +171,18 @@ internal object BatteryAlarmPreferences {
     fun setSpeechKind(context: Context, value: SpeechKind) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(SPEECH_KIND, value.name).apply()
+    }
+
+    fun getDismissedSpeechKind(context: Context): SpeechKind {
+        val stored = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(SPEECH_DISMISSED_KIND, SpeechKind.UNKNOWN.name)
+        return runCatching { SpeechKind.valueOf(stored ?: SpeechKind.UNKNOWN.name) }
+            .getOrDefault(SpeechKind.UNKNOWN)
+    }
+
+    fun setDismissedSpeechKind(context: Context, value: SpeechKind) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(SPEECH_DISMISSED_KIND, value.name).apply()
     }
 
     fun setSpeechMessage(context: Context, value: String) {
