@@ -8,14 +8,25 @@ MODELS="$ROOT/models"
 fetch_verified() {
   local relative="$1" destination="$2" expected="$3"
   mkdir -p "$(dirname "$destination")"
-  if [[ -f "$destination" ]] && echo "$expected  $destination" | sha256sum --check --status; then
-    echo "Verified: $destination"
-    return
+  if [[ -f "$destination" ]]; then
+    local cached_hash
+    cached_hash="$(sha256sum "$destination" | awk '{print $1}')"
+    if [[ "$cached_hash" == "$expected" ]]; then
+      echo "Verified: $destination"
+      return
+    fi
   fi
   local tmp="$destination.part"
   rm -f "$tmp"
   curl --fail --location --retry 3 --retry-delay 1 "$BASE/$relative" -o "$tmp"
-  echo "$expected  $tmp" | sha256sum --check
+  local actual_hash
+  actual_hash="$(sha256sum "$tmp" | awk '{print $1}')"
+  if [[ "$actual_hash" != "$expected" ]]; then
+    echo "SHA-256 mismatch for $relative: expected $expected, got $actual_hash" >&2
+    rm -f "$tmp"
+    return 1
+  fi
+  echo "SHA-256 verified: $relative"
   mv "$tmp" "$destination"
 }
 
