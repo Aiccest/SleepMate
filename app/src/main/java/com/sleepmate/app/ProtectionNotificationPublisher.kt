@@ -46,6 +46,7 @@ internal object ProtectionNotificationPublisher {
         val statusText = "🛡️ 整机保护：$protectionStatus"
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(MainActivity.EXTRA_OPEN_PAGE, MainActivity.PAGE_SLEEP)
         }
         val contentPendingIntent = PendingIntent.getActivity(
             context, 0, openAppIntent,
@@ -79,7 +80,8 @@ internal object ProtectionNotificationPublisher {
             context,
             "电量监测已开启 · 电池温度：$temperatureText",
             BatteryAlarmService.CHANNEL_ID,
-            showStopSpeechAction = BatteryAlarmPreferences.isSpeechActive(context)
+            showStopSpeechAction = BatteryAlarmPreferences.isSpeechActive(context),
+            openPage = MainActivity.PAGE_BATTERY
         )
     }
 
@@ -97,10 +99,12 @@ internal object ProtectionNotificationPublisher {
         context: Context,
         message: String,
         channelId: String,
-        showStopSpeechAction: Boolean = false
+        showStopSpeechAction: Boolean = false,
+        openPage: String = MainActivity.PAGE_SLEEP
     ): Notification {
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(MainActivity.EXTRA_OPEN_PAGE, openPage)
         }
         val contentPendingIntent = PendingIntent.getActivity(
             context,
