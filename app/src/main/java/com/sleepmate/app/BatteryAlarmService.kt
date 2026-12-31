@@ -502,10 +502,22 @@ class BatteryAlarmService : Service() {
                                         )
                                     }
                                     handler.removeCallbacks(repeatSpeech)
-                                    handler.postDelayed(
-                                        repeatSpeech,
-                                        BatteryAlarmPreferences.nextSpeechRepeatDelayMs(this@BatteryAlarmService)
+                                    val nextRepeatDelay = BatteryAlarmPreferences.nextSpeechRepeatDelayMs(
+                                        this@BatteryAlarmService
                                     )
+                                    if (nextRepeatDelay != null) {
+                                        handler.postDelayed(repeatSpeech, nextRepeatDelay)
+                                    } else {
+                                        val completedKind = BatteryAlarmPreferences.getSpeechKind(this@BatteryAlarmService)
+                                        BatteryAlarmPreferences.setDismissedSpeechKind(this@BatteryAlarmService, completedKind)
+                                        BatteryAlarmPreferences.setSpeechActive(this@BatteryAlarmService, false)
+                                        BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
+                                        ProtectionNotificationPublisher.publishBattery(
+                                            this@BatteryAlarmService,
+                                            batteryTemperatureTenthsC
+                                        )
+                                        SleepMateLog.add(this@BatteryAlarmService, "本轮电量语音提醒已完成，停止自动重复播报")
+                                    }
                                 }
                             }
                         }
