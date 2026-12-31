@@ -31,4 +31,4 @@ jobs:
       - name: Run standalone TTS tests with real GGUF assets
         env:
           MILI_MODELS_DIR: ${{ github.workspace }}/tts-standalone/models
-        run: cargo test --manifest-path tts-standalone/Cargo.toml -- --nocapture
+        run: cargo test --release --manifest-path tts-standalone/Cargo.toml -- --nocapture
