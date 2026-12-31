@@ -17,6 +17,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -70,7 +71,8 @@ private fun CompactSlider(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     steps: Int = 0,
-    onValueChangeFinished: (() -> Unit)? = null
+    onValueChangeFinished: (() -> Unit)? = null,
+    allowTrackStart: Boolean = false
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val latestValue by rememberUpdatedState(value)
@@ -93,38 +95,60 @@ private fun CompactSlider(
                     val hitRadiusPx = with(density) { hitRadius.toPx() }
                     val trackWidthPx = (widthPx - thumbRadiusPx * 2f).coerceAtLeast(1f)
                     awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false)
+                        // Observe the initial down before the parent HorizontalPager.
+                        // Battery sliders remain thumb-only; the home interval slider
+                        // may also start from the track so it is usable without a tiny
+                        // thumb hit target.
+                        val down = awaitFirstDown(
+                            requireUnconsumed = false,
+                            pass = PointerEventPass.Initial
+                        )
                         val fraction = ((latestValue - valueRange.start) /
                             (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f))
                             .coerceIn(0f, 1f)
                         val thumbCenterX = thumbRadiusPx + trackWidthPx * fraction
                         val centerY = size.height / 2f
-                        if (kotlin.math.abs(down.position.x - thumbCenterX) > hitRadiusPx ||
-                            kotlin.math.abs(down.position.y - centerY) > hitRadiusPx
-                        ) {
+                        val startedOnThumb =
+                            kotlin.math.abs(down.position.x - thumbCenterX) <= hitRadiusPx &&
+                            kotlin.math.abs(down.position.y - centerY) <= hitRadiusPx
+                        if (!startedOnThumb && !allowTrackStart) {
                             return@awaitEachGesture
                         }
 
                         var dragValue = latestValue
-                        fun applyDelta(deltaPx: Float) {
-                            val raw = (dragValue + deltaPx / trackWidthPx *
-                                (valueRange.endInclusive - valueRange.start))
+                        fun snapToSteps(rawValue: Float): Float {
+                            val raw = rawValue.coerceIn(valueRange.start, valueRange.endInclusive)
+                            if (steps <= 0) return raw
+                            val stepSize = (valueRange.endInclusive - valueRange.start) / (steps + 1)
+                            return (valueRange.start +
+                                ((raw - valueRange.start) / stepSize).roundToInt() * stepSize)
                                 .coerceIn(valueRange.start, valueRange.endInclusive)
-                            dragValue = if (steps > 0) {
-                                val stepSize = (valueRange.endInclusive - valueRange.start) / (steps + 1)
-                                (valueRange.start + ((raw - valueRange.start) / stepSize).roundToInt() * stepSize)
-                                    .coerceIn(valueRange.start, valueRange.endInclusive)
-                            } else raw
+                        }
+                        fun applyDelta(deltaPx: Float) {
+                            val raw = dragValue + deltaPx / trackWidthPx *
+                                (valueRange.endInclusive - valueRange.start)
+                            dragValue = snapToSteps(raw)
+                            latestOnValueChange(dragValue)
+                        }
+                        fun applyTrackPosition(positionX: Float) {
+                            val fractionAtPosition = ((positionX - thumbRadiusPx) / trackWidthPx)
+                                .coerceIn(0f, 1f)
+                            dragValue = snapToSteps(
+                                valueRange.start + fractionAtPosition *
+                                    (valueRange.endInclusive - valueRange.start)
+                            )
                             latestOnValueChange(dragValue)
                         }
 
                         val dragStart = awaitHorizontalTouchSlopOrCancellation(down.id) { change, over ->
                             change.consume()
-                            applyDelta(over)
+                            if (startedOnThumb) applyDelta(over)
+                            else applyTrackPosition(change.position.x)
                         }
                         if (dragStart != null) {
                             val completed = horizontalDrag(dragStart.id) { change ->
-                                applyDelta(change.positionChange().x)
+                                if (startedOnThumb) applyDelta(change.positionChange().x)
+                                else applyTrackPosition(change.position.x)
                                 change.consume()
                             }
                             if (completed) latestOnValueChangeFinished?.invoke()
@@ -861,7 +885,7 @@ private fun HomeScreen(
                         },
                         valueRange = 5f..30f,
                         steps = 4,
-                        enabled = !running,
+                        allowTrackStart = true,
                         onValueChangeFinished = {
                             if (DetectionIntervalPreferences.saveMinutes(activity, intervalMinutes)) {
                                 SleepMateLog.record(activity, "detection interval preference saved minutes=$intervalMinutes")
@@ -915,49 +939,43 @@ private fun HomeScreen(
                 ) { Text("刷新") }
             }
 
-            // Put the ongoing notification first because it is the most visible
-            // way to confirm that SleepMate's protection service is running.
+            // Keep the notification row first, but show its explanation only
+            // while permission is missing to avoid adding permanent card height.
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
                     .clickable(
                         enabled = !activity.notificationsGranted,
                         onClick = { activity.requestNotificationsIfNeeded() }
                     )
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(
                         "运行通知",
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Text(
-                        if (activity.notificationsGranted) "已允许显示保护服务运行状态"
-                        else "开启后可在通知栏查看保护服务状态",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    if (!activity.notificationsGranted) {
+                        Text(
+                            "运行通知仅用于展示状态",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
                 Text(
                     if (activity.notificationsGranted) "已开启" else "去开启",
                     color = if (activity.notificationsGranted) Color(0xFF16845B)
                     else MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold
                 )
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-            Text(
-                "其他权限",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
             PermissionLine(
                 "摄像头访问",
                 activity.cameraGranted,
@@ -973,11 +991,20 @@ private fun HomeScreen(
                 activity.adminActive,
                 onClick = if (!activity.adminActive) ({ activity.openAdminActivation() }) else null
             )
-            Text(
-                "摄像头用于本机睡眠识别；悬浮窗用于不确定时确认状态；设备管理用于确认睡眠后自动锁屏。运行通知仅用于展示状态，不是启动监测的前提。",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+
+            val pendingPermissionHint = when {
+                !activity.cameraGranted -> "摄像头用于本机睡眠识别"
+                !activity.overlayPermissionGranted -> "悬浮窗用于不确定时确认状态"
+                !activity.adminActive -> "设备管理用于确认睡眠后自动锁屏"
+                else -> null
+            }
+            if (pendingPermissionHint != null) {
+                Text(
+                    pendingPermissionHint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
         PageContentCard {
@@ -1190,7 +1217,6 @@ private fun BatteryAlarmCard(activity: MainActivity) {
                     value = temperatureThreshold.toFloat(),
                     onValueChange = { temperatureThreshold = it.roundToInt().coerceIn(30, 50) },
                     valueRange = 30f..50f,
-                    steps = 19,
                     onValueChangeFinished = ::persistTemperatureThreshold
                 )
                 Text(
@@ -1255,7 +1281,7 @@ private fun PermissionLine(
 ) {
     val rowModifier = Modifier.fillMaxWidth()
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-        .padding(vertical = 7.dp, horizontal = 2.dp)
+        .padding(vertical = 4.dp, horizontal = 2.dp)
     Row(
         rowModifier,
         verticalAlignment = Alignment.CenterVertically
