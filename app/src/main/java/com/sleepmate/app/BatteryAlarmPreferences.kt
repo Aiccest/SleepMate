@@ -6,6 +6,8 @@ internal object BatteryAlarmPreferences {
     private const val PREFS = "sleepmate_battery_alarm"
     private const val LOW = "low_threshold"
     private const val HIGH = "high_threshold"
+    private const val TEMPERATURE_THRESHOLD = "temperature_threshold_celsius"
+    private const val TEMPERATURE_LATCHED = "temperature_latched"
     private const val MONITOR_ENABLED = "monitor_enabled"
     private const val LOW_LATCHED = "low_latched"
     private const val HIGH_LATCHED = "high_latched"
@@ -14,6 +16,7 @@ internal object BatteryAlarmPreferences {
     private const val SPEECH_KIND = "speech_kind"
     const val DEFAULT_LOW = 20
     const val DEFAULT_HIGH = 80
+    const val DEFAULT_TEMPERATURE_THRESHOLD = 40
 
     private const val QUIET_ENABLED = "quiet_hours_enabled"
     private const val QUIET_START = "quiet_hours_start_minutes"
@@ -44,10 +47,10 @@ internal object BatteryAlarmPreferences {
         else nowMinutes >= start || nowMinutes < end
     }
 
-    enum class SpeechKind { LOW, HIGH, UNKNOWN }
+    enum class SpeechKind { LOW, HIGH, HOT, UNKNOWN }
 
     data class Config(val low: Int, val high: Int, val monitorEnabled: Boolean) {
-        val enabled: Boolean get() = monitorEnabled && (low > 0 || high > 0)
+        val enabled: Boolean get() = monitorEnabled
     }
 
     fun get(context: Context): Config {
@@ -96,6 +99,29 @@ internal object BatteryAlarmPreferences {
             if (oldHigh != newHigh) setHighLatched(context, false)
         }
         return ok
+    }
+
+
+    fun getTemperatureThreshold(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt(TEMPERATURE_THRESHOLD, DEFAULT_TEMPERATURE_THRESHOLD).coerceIn(30, 50)
+
+    fun setTemperatureThreshold(context: Context, value: Int): Boolean {
+        val preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val oldValue = getTemperatureThreshold(context)
+        val newValue = value.coerceIn(30, 50)
+        val saved = preferences.edit().putInt(TEMPERATURE_THRESHOLD, newValue).commit()
+        if (saved && oldValue != newValue) setTemperatureLatched(context, false)
+        return saved
+    }
+
+    fun isTemperatureLatched(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(TEMPERATURE_LATCHED, false)
+
+    fun setTemperatureLatched(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(TEMPERATURE_LATCHED, value).apply()
     }
 
     fun isLowLatched(context: Context) =
