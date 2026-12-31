@@ -34,6 +34,8 @@ class BatteryAlarmService : Service() {
 
     private var wasInQuietHours = false
     @Volatile private var batteryTemperatureTenthsC: Int? = null
+    @Volatile private var batteryLevelPercent: Int? = null
+    @Volatile private var batteryPlugged: Boolean = false
     private val quietHoursPoll = object : Runnable {
         override fun run() {
             if (destroyed) return
@@ -49,6 +51,8 @@ class BatteryAlarmService : Service() {
             val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
             val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
             val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+            batteryLevelPercent = if (level >= 0) level * 100 / scale else null
+            batteryPlugged = plugged
             batteryTemperatureTenthsC = if (intent.hasExtra(BatteryManager.EXTRA_TEMPERATURE)) {
                 intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
                     .takeUnless { it == Int.MIN_VALUE }
@@ -172,7 +176,11 @@ class BatteryAlarmService : Service() {
                 BatteryAlarmPreferences.SpeechKind.HOT -> temperatureTenthsC == null || temperatureConditionMet
                 BatteryAlarmPreferences.SpeechKind.UNKNOWN -> false
             }
-            if (!currentAlarmStillValid) stopAlarmSpeech()
+            if (!currentAlarmStillValid) {
+                stopAlarmSpeech()
+            } else if (level >= 0) {
+                refreshActiveBatteryAlarmMessage(level, plugged, config)
+            }
         }
 
         if (isCurrentlyQuiet()) {
@@ -196,6 +204,30 @@ class BatteryAlarmService : Service() {
                 BatteryAlarmPreferences.SpeechKind.UNKNOWN -> return
             }
             startAlarmSpeech(kind, message)
+        }
+    }
+
+    private fun refreshActiveBatteryAlarmMessage(
+        level: Int,
+        plugged: Boolean,
+        config: BatteryAlarmPreferences.Config
+    ) {
+        if (!BatteryAlarmPreferences.isSpeechActive(this)) return
+        val message = when (BatteryAlarmPreferences.getSpeechKind(this)) {
+            BatteryAlarmPreferences.SpeechKind.LOW -> {
+                if (config.low <= 0 || plugged || level > config.low) return
+                if (level == config.low) "电量不足，当前电量${level}%，请及时充电。"
+                else "电量不足，请及时充电。"
+            }
+            BatteryAlarmPreferences.SpeechKind.HIGH -> {
+                if (config.high <= 0 || !plugged || level < config.high) return
+                if (level == config.high) "电量已达到${level}%，请拔掉充电器。"
+                else "电量过高，请拔掉充电器。"
+            }
+            else -> return
+        }
+        if (BatteryAlarmPreferences.getSpeechMessage(this) != message) {
+            BatteryAlarmPreferences.setSpeechMessage(this, message)
         }
     }
 
@@ -255,6 +287,7 @@ class BatteryAlarmService : Service() {
         BatteryAlarmPreferences.setSpeechKind(this, kind)
         BatteryAlarmPreferences.setSpeechMessage(this, message)
         BatteryAlarmPreferences.setSpeechActive(this, true)
+        BatteryAlarmPreferences.resetSpeechRepeatProgress(this)
         handler.removeCallbacks(repeatSpeech)
         ensureTextToSpeech()
         if (ttsReady) speakSavedMessage()
@@ -337,8 +370,14 @@ class BatteryAlarmService : Service() {
                                 if (!destroyed && textToSpeech === createdEngine &&
                                     utteranceId == activeUtteranceId &&
                                     BatteryAlarmPreferences.isSpeechActive(this@BatteryAlarmService)) {
+                                    batteryLevelPercent?.let { level ->
+                                        refreshActiveBatteryAlarmMessage(level, batteryPlugged, BatteryAlarmPreferences.get(this@BatteryAlarmService))
+                                    }
                                     handler.removeCallbacks(repeatSpeech)
-                                    handler.postDelayed(repeatSpeech, REPEAT_INTERVAL_MS)
+                                    handler.postDelayed(
+                                        repeatSpeech,
+                                        BatteryAlarmPreferences.nextSpeechRepeatDelayMs(this@BatteryAlarmService)
+                                    )
                                 }
                             }
                         }
@@ -419,6 +458,7 @@ class BatteryAlarmService : Service() {
         BatteryAlarmPreferences.setSpeechActive(this, false)
         BatteryAlarmPreferences.setSpeechMessage(this, "")
         handler.removeCallbacks(repeatSpeech)
+        BatteryAlarmPreferences.resetSpeechRepeatProgress(this)
         activeUtteranceId = null
         try { textToSpeech?.stop() } catch (_: Exception) {}
     }
@@ -461,7 +501,6 @@ class BatteryAlarmService : Service() {
         private const val UTTERANCE_ID = "sleepmate_battery_alarm"
         private const val SPEECH_RATE = 1.1f
         private const val SPEECH_PITCH = 1.0f
-        private const val REPEAT_INTERVAL_MS = 4_000L
         private const val QUIET_HOURS_POLL_MS = 60_000L
 
         fun start(context: Context) {
