@@ -973,6 +973,7 @@ private fun HomeScreen(
                         valueRange = 5f..30f,
                         steps = 4,
                         enabled = !running,
+                        allowTrackStart = true,
                         onValueChangeFinished = {
                             if (DetectionIntervalPreferences.saveMinutes(activity, intervalMinutes)) {
                                 SleepMateLog.record(activity, "detection interval preference saved minutes=$intervalMinutes")
@@ -1321,6 +1322,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
                     onValueChange = { temperatureThreshold = it.roundToInt().coerceIn(30, 50) },
                     valueRange = 30f..50f,
                     steps = 19,
+                    allowTrackStart = true,
                     onValueChangeFinished = ::persistTemperatureThreshold
                 )
                 Text(
