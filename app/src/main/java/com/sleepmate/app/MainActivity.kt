@@ -609,7 +609,11 @@ private fun SleepMateApp(activity: MainActivity) {
             when (Screen.entries.firstOrNull { it.name == screen } ?: Screen.HOME) {
                 Screen.HOME -> HorizontalPager(
                     state = pagerState,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    // On the home page, navigation to battery monitoring is handled
+                    // only by the dedicated left-edge gesture. Keep the pager swipe
+                    // enabled on the battery page so users can return to home normally.
+                    userScrollEnabled = pagerState.currentPage == 0
                 ) { page ->
                     if (page == 0) {
                         BatteryMonitorScreen(activity = activity)
@@ -618,6 +622,9 @@ private fun SleepMateApp(activity: MainActivity) {
                             activity = activity,
                             running = running,
                             screenOnDurationMs = screenOnDurationMs,
+                            onSwipeToBattery = {
+                                uiScope.launch { pagerState.animateScrollToPage(0) }
+                            },
                             onSettings = { screen = Screen.SETTINGS.name },
                             onStart = {
                         activity.refreshPermissions()
@@ -778,13 +785,58 @@ private fun HomeScreen(
     activity: MainActivity,
     running: Boolean,
     screenOnDurationMs: Long,
+    onSwipeToBattery: () -> Unit,
     onSettings: () -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit
 ) {
     var intervalMinutes by rememberSaveable { mutableStateOf(DetectionIntervalPreferences.getMinutes(activity)) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
+        Modifier
+            .fillMaxSize()
+            .pointerInput(onSwipeToBattery) {
+                val edgeWidthPx = with(density) { 28.dp.toPx() }
+                awaitEachGesture {
+                    val down = awaitFirstDown(
+                        requireUnconsumed = false,
+                        pass = PointerEventPass.Initial
+                    )
+                    // Only a touch that begins at the physical left edge can open
+                    // battery monitoring from the home page.
+                    if (down.position.x > edgeWidthPx) return@awaitEachGesture
+
+                    var totalX = 0f
+                    var totalY = 0f
+                    var activeChange: androidx.compose.ui.input.pointer.PointerInputChange?
+                    val touchSlop = viewConfiguration.touchSlop
+                    do {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        activeChange = event.changes.firstOrNull { it.id == down.id }
+                        if (activeChange != null && activeChange.pressed) {
+                            val delta = activeChange.positionChange()
+                            totalX += delta.x
+                            totalY += delta.y
+                        }
+                    } while (
+                        activeChange != null &&
+                        activeChange.pressed &&
+                        totalX * totalX + totalY * totalY < touchSlop * touchSlop
+                    )
+
+                    if (
+                        activeChange != null &&
+                        activeChange.pressed &&
+                        totalX > 0f &&
+                        kotlin.math.abs(totalX) > kotlin.math.abs(totalY)
+                    ) {
+                        activeChange.consume()
+                        onSwipeToBattery()
+                    }
+                }
+            }
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(
