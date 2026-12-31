@@ -73,8 +73,8 @@ private fun CompactSlider(
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     var sliderWidthPx by remember { mutableIntStateOf(0) }
+    var sliderHeightPx by remember { mutableIntStateOf(0) }
     val thumbRadiusPx = with(density) { 9.dp.toPx() }
-    val thumbHitRadiusPx = with(density) { 24.dp.toPx() }
     val fraction = if (valueRange.endInclusive > valueRange.start) {
         ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start))
             .coerceIn(0f, 1f)
@@ -93,17 +93,22 @@ private fun CompactSlider(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier
-            .onSizeChanged { sliderWidthPx = it.width }
-            .pointerInput(enabled, valueRange, sliderWidthPx) {
+            .onSizeChanged {
+                sliderWidthPx = it.width
+                sliderHeightPx = it.height
+            }
+            .pointerInput(enabled, valueRange, sliderWidthPx, sliderHeightPx) {
                 if (!enabled) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown(
                         requireUnconsumed = false,
                         pass = PointerEventPass.Initial
                     )
-                    // Only let gestures that begin on the thumb reach Material Slider.
-                    // Track taps are consumed so they cannot jump the selected value.
-                    if (kotlin.math.abs(down.position.x - currentThumbCenterX) > thumbHitRadiusPx) {
+                    // Only gestures starting inside the visible thumb may reach Material Slider.
+                    // Check both axes so touches elsewhere on the track or component are ignored.
+                    val dx = down.position.x - currentThumbCenterX
+                    val dy = down.position.y - sliderHeightPx / 2f
+                    if (dx * dx + dy * dy > thumbRadiusPx * thumbRadiusPx) {
                         down.consume()
                     }
                 }
