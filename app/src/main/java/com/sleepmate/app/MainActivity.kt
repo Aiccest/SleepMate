@@ -52,6 +52,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun CompactSlider(
     value: Float,
     onValueChange: (Float) -> Unit,
