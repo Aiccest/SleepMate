@@ -85,3 +85,15 @@ The CLI writes mono PCM16 WAV incrementally instead of collecting the entire out
 8. Measure host and Android sizes/performance separately. Desktop CI results are not Android measurements.
 
 No Android/JNI implementation is considered complete until the native Rust engine passes these gates.
+
+## Android native build
+
+The runtime crate also emits a `cdylib` so it can be linked as a native shared library. With the Android NDK installed and the Rust target added, build the arm64-v8a library with:
+
+```sh
+rustup target add aarch64-linux-android
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
+cargo build --release --manifest-path tts-standalone/Cargo.toml --lib --target aarch64-linux-android
+```
+
+This produces a native Rust shared library, not yet a JNI/Kotlin API. The Android CI job checks cross-compilation only; loading models and measuring latency/audio on a physical Android device remain separate acceptance gates.
