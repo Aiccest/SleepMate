@@ -505,18 +505,12 @@ private fun SleepMateApp(activity: MainActivity) {
                     modifier = Modifier.fillMaxSize()
                 ) { page ->
                     if (page == 0) {
-                        BatteryMonitorScreen(
-                            activity = activity,
-                            onSleepHome = { enterSleepHome() }
-                        )
+                        BatteryMonitorScreen(activity = activity)
                     } else {
                         HomeScreen(
                             activity = activity,
                             running = running,
                             screenOnDurationMs = screenOnDurationMs,
-                            onBatteryMonitor = {
-                                uiScope.launch { pagerState.animateScrollToPage(0) }
-                            },
                             onSettings = { screen = Screen.SETTINGS.name },
                             onPermissionManagement = { screen = Screen.PERMISSION_MANAGEMENT.name },
                             onStart = {
@@ -684,7 +678,6 @@ private fun HomeScreen(
     screenOnDurationMs: Long,
     onSettings: () -> Unit,
     onPermissionManagement: () -> Unit,
-    onBatteryMonitor: () -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit
 ) {
@@ -697,8 +690,6 @@ private fun HomeScreen(
             Modifier.fillMaxWidth().padding(horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onBatteryMonitor) { Text("‹ 电池监测") }
-            Spacer(Modifier.width(4.dp))
             Image(
                 painter = painterResource(R.drawable.ic_sleepmate_content),
                 contentDescription = "SleepMate 正式图标",
@@ -885,7 +876,7 @@ private fun HomeScreen(
 }
 
 @Composable
-private fun BatteryMonitorScreen(activity: MainActivity, onSleepHome: () -> Unit) {
+private fun BatteryMonitorScreen(activity: MainActivity) {
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
@@ -895,7 +886,6 @@ private fun BatteryMonitorScreen(activity: MainActivity, onSleepHome: () -> Unit
                 Text("SLEEPMATE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 Text("电池监测", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             }
-            TextButton(onClick = onSleepHome) { Text("睡眠监测 ›") }
         }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 4.dp),
