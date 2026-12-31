@@ -1024,11 +1024,14 @@ private fun BatteryAlarmCard(activity: MainActivity) {
             android.widget.Toast.makeText(activity, "电量报警阈值保存失败，请重试", android.widget.Toast.LENGTH_LONG).show()
             return
         }
-        try {
-            if (monitorEnabled) BatteryAlarmService.refreshThresholds(activity)
-            else BatteryAlarmService.stop(activity)
-        } catch (error: Exception) {
-            android.widget.Toast.makeText(activity, "电量监测更新失败：${error.message}", android.widget.Toast.LENGTH_LONG).show()
+        // Saving thresholds while monitoring is disabled only persists settings.
+        // Do not start a foreground service just to stop a service that is not running.
+        if (monitorEnabled) {
+            try {
+                BatteryAlarmService.refreshThresholds(activity)
+            } catch (error: Exception) {
+                android.widget.Toast.makeText(activity, "电量监测更新失败：${error.message}", android.widget.Toast.LENGTH_LONG).show()
+            }
         }
     }
 
