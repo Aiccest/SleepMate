@@ -79,19 +79,6 @@ private fun CompactSlider(
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     val currentOnValueChangeFinished by rememberUpdatedState(onValueChangeFinished)
 
-    val fraction = if (valueRange.endInclusive > valueRange.start) {
-        ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start))
-            .coerceIn(0f, 1f)
-    } else {
-        0f
-    }
-    val thumbCenterX = if (layoutDirection == LayoutDirection.Ltr) {
-        thumbRadiusPx + fraction * (sliderWidthPx - 2f * thumbRadiusPx).coerceAtLeast(0f)
-    } else {
-        sliderWidthPx - thumbRadiusPx - fraction * (sliderWidthPx - 2f * thumbRadiusPx).coerceAtLeast(0f)
-    }
-    val currentThumbCenterX by rememberUpdatedState(thumbCenterX)
-
     Slider(
         value = value,
         onValueChange = {},
@@ -109,32 +96,19 @@ private fun CompactSlider(
                         requireUnconsumed = false,
                         pass = PointerEventPass.Initial
                     )
-                    val dx = down.position.x - currentThumbCenterX
-                    val dy = down.position.y - sliderHeightPx / 2f
-
-                    // A gesture is accepted only when its initial down is inside the visible thumb.
-                    if (dx * dx + dy * dy > thumbRadiusPx * thumbRadiusPx) {
-                        return@awaitEachGesture
-                    }
-
                     down.consume()
-                    var dragged = false
-                    while (true) {
-                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                        if (!change.pressed) {
-                            change.consume()
-                            if (dragged) currentOnValueChangeFinished?.invoke()
-                            break
-                        }
 
-                        val trackWidth = (sliderWidthPx - 2f * thumbRadiusPx).coerceAtLeast(1f)
+                    val trackWidth = (sliderWidthPx - 2f * thumbRadiusPx).coerceAtLeast(1f)
+                    val range = valueRange.endInclusive - valueRange.start
+                    var lastValue = currentValue
+                    var valueChanged = false
+
+                    fun updateFromPosition(positionX: Float) {
                         val positionFraction = if (layoutDirection == LayoutDirection.Ltr) {
-                            (change.position.x - thumbRadiusPx) / trackWidth
+                            (positionX - thumbRadiusPx) / trackWidth
                         } else {
-                            (sliderWidthPx - thumbRadiusPx - change.position.x) / trackWidth
+                            (sliderWidthPx - thumbRadiusPx - positionX) / trackWidth
                         }.coerceIn(0f, 1f)
-                        val range = valueRange.endInclusive - valueRange.start
                         var nextValue = valueRange.start + positionFraction * range
                         if (steps > 0) {
                             val intervals = steps + 1
@@ -142,10 +116,26 @@ private fun CompactSlider(
                                 ((positionFraction * intervals).roundToInt().coerceIn(0, intervals) /
                                     intervals.toFloat()) * range
                         }
-                        if (nextValue != currentValue) {
+                        if (nextValue != lastValue) {
                             currentOnValueChange(nextValue)
-                            dragged = true
+                            lastValue = nextValue
+                            valueChanged = true
                         }
+                    }
+
+                    // Let users start a drag or tap anywhere on the slider track, not only on the thumb.
+                    updateFromPosition(down.position.x)
+
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) {
+                            change.consume()
+                            if (valueChanged) currentOnValueChangeFinished?.invoke()
+                            break
+                        }
+
+                        updateFromPosition(change.position.x)
                         change.consume()
                     }
                 }
