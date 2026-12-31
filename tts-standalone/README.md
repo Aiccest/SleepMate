@@ -23,7 +23,7 @@ The chibi repository stores its Cargo workspace under rust/, and Mili stores its
 
 ## Model assets
 
-Run ./scripts/download-models.sh to download and SHA-256 verify the immutable v0.3.1 model set. Model files are not committed to Git.
+Run bash ./scripts/download-models.sh to download and SHA-256 verify the immutable v0.3.1 model set. Model files are not committed to Git.
 
 ~~~text
 models/
@@ -40,8 +40,8 @@ The v0.3.1 release keeps the v0.3.0 shared trunk and Suqing/Linxi adapters uncha
 ## Build
 
 ~~~sh
-./scripts/bootstrap.sh
-./scripts/download-models.sh
+bash ./scripts/bootstrap.sh
+bash ./scripts/download-models.sh
 cargo check --manifest-path tts-standalone/Cargo.toml
 cargo test --manifest-path tts-standalone/Cargo.toml
 ~~~
