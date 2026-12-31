@@ -2,12 +2,6 @@ name: Manual SleepMate ARM64 Build
 
 on:
   workflow_dispatch:
-    inputs:
-      ref:
-        description: Branch, tag, or commit to build
-        required: true
-        default: pr4-protection-fixes
-        type: string
 
 permissions:
   contents: read
@@ -22,7 +16,7 @@ jobs:
       - name: Checkout selected source
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref }}
+          ref: pr4-protection-fixes
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
