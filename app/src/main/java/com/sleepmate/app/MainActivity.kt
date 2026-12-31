@@ -376,8 +376,8 @@ private fun SleepMateApp(activity: MainActivity) {
         pageCount = { 2 }
     )
     val uiScope = rememberCoroutineScope()
-    val sleepHomeVisible by rememberUpdatedState(
-        screen == Screen.HOME.name && pagerState.currentPage == 1
+    val mainMonitorPageVisible by rememberUpdatedState(
+        screen == Screen.HOME.name && pagerState.currentPage in 0..1
     )
     fun enterSleepHome() {
         screen = Screen.HOME.name
@@ -409,7 +409,7 @@ private fun SleepMateApp(activity: MainActivity) {
         activity.requestedMainPage = null
     }
     LaunchedEffect(pagerState.currentPage, screen) {
-        if (screen == Screen.HOME.name && pagerState.currentPage == 1) {
+        if (screen == Screen.HOME.name && pagerState.currentPage in 0..1) {
             BatteryAlarmService.stopCurrentAnnouncement(activity)
         }
     }
@@ -419,7 +419,7 @@ private fun SleepMateApp(activity: MainActivity) {
             uiScope.launch { pagerState.animateScrollToPage(1) }
         }
         activity.onHomeScreenResumed = {
-            if (sleepHomeVisible && activity.requestedMainPage != MainActivity.PAGE_BATTERY) {
+            if (mainMonitorPageVisible) {
                 BatteryAlarmService.stopCurrentAnnouncement(activity)
             }
         }
@@ -535,7 +535,7 @@ private fun SleepMateApp(activity: MainActivity) {
                     }
                 }
                 Screen.SETTINGS -> SettingsScreen(
-                    onBack = { enterHome() },
+                    onBack = { enterSleepHome() },
                     onStrategy = { screen = Screen.STRATEGY.name },
                     onAbout = { screen = Screen.ABOUT.name },
                     onLogs = { screen = Screen.LOGS.name },
@@ -563,7 +563,7 @@ private fun SleepMateApp(activity: MainActivity) {
                 )
                 Screen.PERMISSION_MANAGEMENT -> PermissionManagementScreen(
                     activity = activity,
-                    onBack = { enterHome() }
+                    onBack = { enterSleepHome() }
                 )
                 Screen.STRATEGY -> StrategyScreen(onBack = { screen = Screen.SETTINGS.name })
                 Screen.ABOUT -> AboutScreen(activity = activity, onBack = { screen = Screen.SETTINGS.name })
