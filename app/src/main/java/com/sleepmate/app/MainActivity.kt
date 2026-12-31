@@ -87,12 +87,14 @@ private fun CompactSlider(
         sliderWidthPx - thumbRadiusPx - fraction * (sliderWidthPx - 2f * thumbRadiusPx).coerceAtLeast(0f)
     }
 
+    val currentThumbCenterX by rememberUpdatedState(thumbCenterX)
+
     Slider(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier
             .onSizeChanged { sliderWidthPx = it.width }
-            .pointerInput(value, enabled, valueRange, sliderWidthPx, thumbCenterX) {
+            .pointerInput(enabled, valueRange, sliderWidthPx) {
                 if (!enabled) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown(
@@ -101,7 +103,7 @@ private fun CompactSlider(
                     )
                     // Only let gestures that begin on the thumb reach Material Slider.
                     // Track taps are consumed so they cannot jump the selected value.
-                    if (kotlin.math.abs(down.position.x - thumbCenterX) > thumbHitRadiusPx) {
+                    if (kotlin.math.abs(down.position.x - currentThumbCenterX) > thumbHitRadiusPx) {
                         down.consume()
                     }
                 }
