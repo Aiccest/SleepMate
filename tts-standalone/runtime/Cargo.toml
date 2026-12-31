@@ -5,6 +5,9 @@ edition.workspace = true
 license.workspace = true
 publish = false
 
+[lib]
+crate-type = ["rlib", "cdylib"]
+
 [dependencies]
 mili-web = { path = "../vendor/mili-tts/web/wasm" }
 chibi-core = { path = "../vendor/chibi_tts_flutter/rust/crates/core" }
