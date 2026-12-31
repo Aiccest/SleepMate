@@ -871,7 +871,6 @@ private fun HomeScreen(
                         valueRange = 5f..30f,
                         steps = 4,
                         enabled = !running,
-                        
                         onValueChangeFinished = {
                             if (DetectionIntervalPreferences.saveMinutes(activity, intervalMinutes)) {
                                 SleepMateLog.record(activity, "detection interval preference saved minutes=$intervalMinutes")
