@@ -236,6 +236,47 @@ private fun CompactSlider(
     }
 }
 
+@Composable
+private fun EdgeSwipeHandle(
+    fromLeft: Boolean,
+    onNavigate: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val screenWidthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+    val thresholdPx = with(density) { screenWidthDp.dp.toPx() * 0.30f }
+    var directedDragDistance by remember { mutableStateOf(0f) }
+    val dragState = androidx.compose.foundation.gestures.rememberDraggableState { delta ->
+        directedDragDistance += if (fromLeft) delta else -delta
+    }
+
+    Box(
+        modifier = modifier
+            .width(28.dp)
+            .fillMaxHeight()
+            .systemGestureExclusion { coordinates ->
+                androidx.compose.ui.geometry.Rect(
+                    0f,
+                    0f,
+                    coordinates.size.width.toFloat(),
+                    coordinates.size.height.toFloat()
+                )
+            }
+            .draggable(
+                state = dragState,
+                orientation = Orientation.Horizontal,
+                onDragStarted = { directedDragDistance = 0f },
+                onDragStopped = {
+                    if (directedDragDistance >= thresholdPx) {
+                        onNavigate()
+                    }
+                    directedDragDistance = 0f
+                }
+            )
+    )
+}
+
+
 private enum class Screen {
     HOME, SETTINGS, STRATEGY, ABOUT, LOGS, THEME, RECOGNITION_EXPERIMENT
 }
