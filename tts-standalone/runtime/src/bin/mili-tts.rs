@@ -50,10 +50,7 @@ fn parse_args() -> Result<Args, Box<dyn Error>> {
             args.next().ok_or_else(|| format!("missing value for {flag}"))
         };
         match flag.as_str() {
-            "--help" | "-h" => {
-                usage();
-                std::process::exit(0);
-            }
+            "--help" | "-h" => { usage(); std::process::exit(0); }
             "--models" => parsed.models = PathBuf::from(value(&mut args, "--models")?),
             "--voice" => parsed.voice = value(&mut args, "--voice")?,
             "--text" => parsed.text = value(&mut args, "--text")?,
@@ -84,22 +81,9 @@ fn parse_args() -> Result<Args, Box<dyn Error>> {
 fn run() -> Result<(), Box<dyn Error>> {
     let args = parse_args()?;
     let mut engine = TtsEngine::from_model_dir(&args.models)?;
-
     if let Some(adapter) = args.adapter {
-        engine.register_voice_file(
-            args.voice.clone(),
-            args.voice_name,
-            adapter,
-        )?;
+        engine.register_voice_file(args.voice.clone(), args.voice_name, adapter)?;
     }
-
-    let speech = engine.synthesize(
-        &args.text,
-        &args.voice,
-        args.speed,
-        args.pitch,
-        args.seed,
-    )?;
 
     let spec = hound::WavSpec {
         channels: 1,
@@ -108,17 +92,21 @@ fn run() -> Result<(), Box<dyn Error>> {
         sample_format: hound::SampleFormat::Int,
     };
     let mut writer = hound::WavWriter::create(&args.output, spec)?;
-    for sample in speech.audio {
-        let pcm = (sample.clamp(-1.0, 1.0) * i16::MAX as f32).round() as i16;
-        writer.write_sample(pcm)?;
-    }
+    let summary = engine.synthesize_streaming(
+        &args.text, &args.voice, args.speed, args.pitch, args.seed,
+        |chunk| {
+            for sample in &chunk.audio {
+                let pcm = (sample.clamp(-1.0, 1.0) * i16::MAX as f32).round() as i16;
+                writer.write_sample(pcm).map_err(|error| error.to_string())?;
+            }
+            Ok(())
+        },
+    )?;
     writer.finalize()?;
 
     eprintln!(
-        "Wrote {} at {} Hz using voice '{}'",
-        args.output.display(),
-        engine.sample_rate(),
-        args.voice
+        "Wrote {} at {} Hz using voice '{}' ({} chunks, {} samples)",
+        args.output.display(), summary.sample_rate, args.voice, summary.chunks, summary.samples
     );
     Ok(())
 }
