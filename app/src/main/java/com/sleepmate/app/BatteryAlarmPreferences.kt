@@ -14,6 +14,8 @@ internal object BatteryAlarmPreferences {
     private const val SPEECH_ACTIVE = "speech_active"
     private const val SPEECH_MESSAGE = "speech_message"
     private const val SPEECH_KIND = "speech_kind"
+    private const val SPEECH_REPEAT_STAGE = "speech_repeat_stage"
+    private const val SPEECH_REPEAT_COUNT = "speech_repeat_count"
     const val DEFAULT_LOW = 20
     const val DEFAULT_HIGH = 80
     const val DEFAULT_TEMPERATURE_THRESHOLD = 40
@@ -173,5 +175,28 @@ internal object BatteryAlarmPreferences {
     fun setSpeechMessage(context: Context, value: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(SPEECH_MESSAGE, value).apply()
+    }
+
+    fun resetSpeechRepeatProgress(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putInt(SPEECH_REPEAT_STAGE, 0)
+            .putInt(SPEECH_REPEAT_COUNT, 0)
+            .apply()
+    }
+
+    fun nextSpeechRepeatDelayMs(context: Context): Long {
+        val preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val delays = longArrayOf(4_000L, 8_000L, 15_000L, 30_000L, 60_000L, 120_000L)
+        val stage = preferences.getInt(SPEECH_REPEAT_STAGE, 0).coerceIn(0, delays.lastIndex)
+        val count = preferences.getInt(SPEECH_REPEAT_COUNT, 0).coerceIn(0, 2)
+        preferences.edit().apply {
+            if (count == 2) {
+                putInt(SPEECH_REPEAT_STAGE, (stage + 1).coerceAtMost(delays.lastIndex))
+                putInt(SPEECH_REPEAT_COUNT, 0)
+            } else {
+                putInt(SPEECH_REPEAT_COUNT, count + 1)
+            }
+        }.apply()
+        return delays[stage]
     }
 }
