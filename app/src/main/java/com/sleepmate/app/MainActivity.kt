@@ -44,6 +44,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.awaitEachGesture
+import androidx.compose.ui.input.pointer.awaitFirstDown
+import androidx.compose.ui.input.pointer.consume
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.roundToInt
 import java.util.Locale
 import androidx.lifecycle.lifecycleScope
@@ -62,10 +71,42 @@ private fun CompactSlider(
     steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null
 ) {
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    var sliderWidthPx by remember { mutableIntStateOf(0) }
+    val thumbRadiusPx = with(density) { 9.dp.toPx() }
+    val thumbHitRadiusPx = with(density) { 24.dp.toPx() }
+    val fraction = if (valueRange.endInclusive > valueRange.start) {
+        ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start))
+            .coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+    val thumbCenterX = if (layoutDirection == LayoutDirection.Ltr) {
+        thumbRadiusPx + fraction * (sliderWidthPx - 2f * thumbRadiusPx).coerceAtLeast(0f)
+    } else {
+        sliderWidthPx - thumbRadiusPx - fraction * (sliderWidthPx - 2f * thumbRadiusPx).coerceAtLeast(0f)
+    }
+
     Slider(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier,
+        modifier = modifier
+            .onSizeChanged { sliderWidthPx = it.width }
+            .pointerInput(value, enabled, valueRange, sliderWidthPx, thumbCenterX) {
+                if (!enabled) return@pointerInput
+                awaitEachGesture {
+                    val down = awaitFirstDown(
+                        requireUnconsumed = false,
+                        pass = PointerEventPass.Initial
+                    )
+                    // Only let gestures that begin on the thumb reach Material Slider.
+                    // Track taps are consumed so they cannot jump the selected value.
+                    if (kotlin.math.abs(down.position.x - thumbCenterX) > thumbHitRadiusPx) {
+                        down.consume()
+                    }
+                }
+            },
         enabled = enabled,
         valueRange = valueRange,
         steps = steps,
