@@ -81,7 +81,7 @@ class BatteryAlarmService : Service() {
         val isFirstStartCommand = !hasReceivedStartCommand
         hasReceivedStartCommand = true
         if (intent?.action == ACTION_STOP_CURRENT_ANNOUNCEMENT &&
-            BatteryAlarmPreferences.isSpeechActive(this)
+            BatteryAlarmPreferences.isSpeechPlaying(this)
         ) {
             val dismissedKind = BatteryAlarmPreferences.getSpeechKind(this)
             stopAlarmSpeech()
@@ -339,6 +339,7 @@ class BatteryAlarmService : Service() {
         BatteryAlarmPreferences.setSpeechKind(this, kind)
         BatteryAlarmPreferences.setSpeechMessage(this, message)
         BatteryAlarmPreferences.setSpeechActive(this, true)
+        BatteryAlarmPreferences.setSpeechPlaying(this, false)
         BatteryAlarmPreferences.resetSpeechRepeatProgress(this)
         ProtectionNotificationPublisher.publishBattery(this, batteryTemperatureTenthsC)
         handler.removeCallbacks(repeatSpeech)
@@ -419,12 +420,22 @@ class BatteryAlarmService : Service() {
                         Log.w(TAG, "TTS engine rejected the fixed speech rate or pitch")
                     }
                     createdEngine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                        override fun onStart(utteranceId: String?) = Unit
+                        override fun onStart(utteranceId: String?) {
+                            handler.post {
+                                if (!destroyed && textToSpeech === createdEngine &&
+                                    utteranceId == activeUtteranceId &&
+                                    BatteryAlarmPreferences.isSpeechActive(this@BatteryAlarmService)) {
+                                    BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, true)
+                                }
+                            }
+                        }
                         override fun onDone(utteranceId: String?) {
                             handler.post {
                                 if (!destroyed && textToSpeech === createdEngine &&
                                     utteranceId == activeUtteranceId &&
                                     BatteryAlarmPreferences.isSpeechActive(this@BatteryAlarmService)) {
+                                    BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
+                                    activeUtteranceId = null
                                     val lowLevel = batteryLowPercent
                                     val highLevel = batteryHighPercent
                                     if (lowLevel != null && highLevel != null) {
@@ -447,6 +458,7 @@ class BatteryAlarmService : Service() {
                                 if (!destroyed && textToSpeech === createdEngine &&
                                     utteranceId == activeUtteranceId) {
                                     activeUtteranceId = null
+                                    BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
                                     handler.removeCallbacks(repeatSpeech)
                                     BatteryAlarmPreferences.setSpeechActive(this@BatteryAlarmService, false)
                                 }
@@ -460,7 +472,15 @@ class BatteryAlarmService : Service() {
                             finishFailedUtterance(utteranceId, "TextToSpeech playback failed: error=$errorCode")
                         }
                         override fun onStop(utteranceId: String?, interrupted: Boolean) {
-                            if (!interrupted) finishFailedUtterance(utteranceId, "TextToSpeech playback stopped unexpectedly")
+                            if (!interrupted) {
+                                finishFailedUtterance(utteranceId, "TextToSpeech playback stopped unexpectedly")
+                            } else {
+                                handler.post {
+                                    if (utteranceId == activeUtteranceId) {
+                                        BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
+                                    }
+                                }
+                            }
                         }
                     })
                     ttsReady = true
@@ -502,12 +522,14 @@ class BatteryAlarmService : Service() {
             if (result == TextToSpeech.ERROR) {
                 Log.e(TAG, "TextToSpeech rejected battery alarm utterance")
                 handler.removeCallbacks(repeatSpeech)
+                BatteryAlarmPreferences.setSpeechPlaying(this, false)
                 BatteryAlarmPreferences.setSpeechActive(this, false)
             }
         } catch (error: Exception) {
             Log.e(TAG, "Unable to speak battery alarm message", error)
             if (activeUtteranceId != null) {
                 activeUtteranceId = null
+                BatteryAlarmPreferences.setSpeechPlaying(this, false)
                 handler.removeCallbacks(repeatSpeech)
                 BatteryAlarmPreferences.setSpeechActive(this, false)
             }
@@ -515,6 +537,7 @@ class BatteryAlarmService : Service() {
     }
 
     private fun stopAlarmSpeech() {
+        BatteryAlarmPreferences.setSpeechPlaying(this, false)
         BatteryAlarmPreferences.setSpeechActive(this, false)
         BatteryAlarmPreferences.setSpeechMessage(this, "")
         handler.removeCallbacks(repeatSpeech)
@@ -577,7 +600,7 @@ class BatteryAlarmService : Service() {
         }
 
         fun stopCurrentAnnouncement(context: Context) {
-            if (!BatteryAlarmPreferences.isSpeechActive(context)) return
+            if (!BatteryAlarmPreferences.isSpeechPlaying(context)) return
             val intent = Intent(context, BatteryAlarmService::class.java).apply {
                 action = ACTION_STOP_CURRENT_ANNOUNCEMENT
             }
