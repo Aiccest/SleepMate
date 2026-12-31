@@ -28,6 +28,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -161,12 +163,19 @@ private object ThemePreferences {
 }
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        const val EXTRA_OPEN_PAGE = "com.sleepmate.app.extra.OPEN_MAIN_PAGE"
+        const val PAGE_SLEEP = "sleep"
+        const val PAGE_BATTERY = "battery"
+    }
+
     var adminActive by mutableStateOf(false)
     var overlayPermissionGranted by mutableStateOf(false)
     var notificationsGranted by mutableStateOf(true)
     var cameraGranted by mutableStateOf(false)
     var onSystemHomePressed: (() -> Unit)? = null
     var onHomeScreenResumed: (() -> Unit)? = null
+    var requestedMainPage by mutableStateOf<String?>(null)
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
@@ -193,6 +202,7 @@ class MainActivity : ComponentActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedMainPage = intent?.getStringExtra(EXTRA_OPEN_PAGE)
         // Submit recovery before synchronous permission/system-service snapshots.
         // The service owns its own runtime permission checks; UI refresh is not a
         // prerequisite for restoring the user's already-enabled protection.
@@ -216,6 +226,12 @@ class MainActivity : ComponentActivity() {
             android.util.Log.w("SleepMate", "$reason automatic protection recovery failed", error)
             ProtectionService.notifyRecoveryRequired(this, ProtectionNotice.RecoveryReason.SYSTEM_REJECTED_START)
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        requestedMainPage = intent.getStringExtra(EXTRA_OPEN_PAGE)
     }
 
     override fun onResume() {
@@ -355,33 +371,57 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun SleepMateApp(activity: MainActivity) {
     var screen by rememberSaveable { mutableStateOf(Screen.HOME.name) }
+    val pagerState = rememberPagerState(
+        initialPage = if (activity.requestedMainPage == MainActivity.PAGE_BATTERY) 0 else 1,
+        pageCount = { 2 }
+    )
     val currentScreen by rememberUpdatedState(screen)
-    fun enterHome() {
-        if (screen != Screen.HOME.name) {
-            screen = Screen.HOME.name
-            BatteryAlarmService.stopCurrentAnnouncement(activity)
-        }
+    val sleepHomeVisible by rememberUpdatedState(
+        screen == Screen.HOME.name && pagerState.currentPage == 1
+    )
+    fun enterSleepHome() {
+        screen = Screen.HOME.name
+        BatteryAlarmService.stopCurrentAnnouncement(activity)
     }
     fun navigateBackOneLevel() {
         when (Screen.valueOf(screen)) {
-            Screen.HOME -> enterHome()
-            Screen.SETTINGS, Screen.PERMISSION_MANAGEMENT -> enterHome()
+            Screen.HOME -> {
+                if (pagerState.currentPage == 0) {
+                    screen = Screen.HOME.name
+                    kotlinx.coroutines.MainScope().launch { pagerState.animateScrollToPage(1) }
+                }
+            }
+            Screen.SETTINGS, Screen.PERMISSION_MANAGEMENT -> enterSleepHome()
             else -> screen = Screen.SETTINGS.name
         }
     }
-    DisposableEffect(activity) {
-        activity.onSystemHomePressed = { screen = Screen.HOME.name }
-        activity.onHomeScreenResumed = {
-            if (currentScreen == Screen.HOME.name) {
-                BatteryAlarmService.stopCurrentAnnouncement(activity)
+    LaunchedEffect(activity.requestedMainPage) {
+        when (activity.requestedMainPage) {
+            MainActivity.PAGE_BATTERY -> {
+                screen = Screen.HOME.name
+                pagerState.animateScrollToPage(0)
             }
+            MainActivity.PAGE_SLEEP -> {
+                screen = Screen.HOME.name
+                pagerState.animateScrollToPage(1)
+            }
+        }
+        activity.requestedMainPage = null
+    }
+    DisposableEffect(activity) {
+        activity.onSystemHomePressed = {
+            screen = Screen.HOME.name
+            kotlinx.coroutines.MainScope().launch { pagerState.animateScrollToPage(1) }
+        }
+        activity.onHomeScreenResumed = {
+            if (sleepHomeVisible) BatteryAlarmService.stopCurrentAnnouncement(activity)
         }
         onDispose {
             activity.onSystemHomePressed = null
             activity.onHomeScreenResumed = null
         }
     }
-    BackHandler(enabled = Screen.valueOf(screen) != Screen.HOME) {
+    BackHandler(enabled = Screen.valueOf(screen) != Screen.HOME || pagerState.currentPage != 1) {
         navigateBackOneLevel()
     }
     var themeMode by remember { mutableStateOf(ThemePreferences.getMode(activity)) }
@@ -411,13 +451,26 @@ private fun SleepMateApp(activity: MainActivity) {
         }
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             when (Screen.entries.firstOrNull { it.name == screen } ?: Screen.HOME) {
-                Screen.HOME -> HomeScreen(
-                    activity = activity,
-                    running = running,
-                    screenOnDurationMs = screenOnDurationMs,
-                    onSettings = { screen = Screen.SETTINGS.name },
-                    onPermissionManagement = { screen = Screen.PERMISSION_MANAGEMENT.name },
-                    onStart = {
+                Screen.HOME -> HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize()
+                ) { page ->
+                    if (page == 0) {
+                        BatteryMonitorScreen(
+                            activity = activity,
+                            onSleepHome = { enterSleepHome() }
+                        )
+                    } else {
+                        HomeScreen(
+                            activity = activity,
+                            running = running,
+                            screenOnDurationMs = screenOnDurationMs,
+                            onBatteryMonitor = {
+                                kotlinx.coroutines.MainScope().launch { pagerState.animateScrollToPage(0) }
+                            },
+                            onSettings = { screen = Screen.SETTINGS.name },
+                            onPermissionManagement = { screen = Screen.PERMISSION_MANAGEMENT.name },
+                            onStart = {
                         activity.refreshPermissions()
                         if (!activity.cameraGranted) activity.requestCamera()
                         else if (!activity.overlayPermissionGranted) activity.openOverlayPermission()
@@ -471,7 +524,9 @@ private fun SleepMateApp(activity: MainActivity) {
                             ).show()
                         }
                     }
-                )
+                        )
+                    }
+                }
                 Screen.SETTINGS -> SettingsScreen(
                     onBack = { enterHome() },
                     onStrategy = { screen = Screen.STRATEGY.name },
@@ -580,6 +635,7 @@ private fun HomeScreen(
     screenOnDurationMs: Long,
     onSettings: () -> Unit,
     onPermissionManagement: () -> Unit,
+    onBatteryMonitor: () -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit
 ) {
@@ -592,6 +648,8 @@ private fun HomeScreen(
             Modifier.fillMaxWidth().padding(horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            TextButton(onClick = onBatteryMonitor) { Text("‹ 电池监测") }
+            Spacer(Modifier.width(4.dp))
             Image(
                 painter = painterResource(R.drawable.ic_sleepmate_content),
                 contentDescription = "SleepMate 正式图标",
@@ -751,21 +809,20 @@ private fun HomeScreen(
             }
         }
 
-        BatteryAlarmCard(activity)
-
-        Column(Modifier.fillMaxWidth()) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Card(
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onPermissionManagement),
+            shape = RoundedCornerShape(20.dp)
+        ) {
             Row(
-                Modifier.fillMaxWidth()
-                    .clickable(onClick = onPermissionManagement)
-                    .padding(horizontal = 4.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(
-                    Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Text("权限与运行管理", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        "权限与运行管理",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
                     Text(
                         "查看权限状态与系统运行建议",
                         style = MaterialTheme.typography.bodySmall,
@@ -774,6 +831,28 @@ private fun HomeScreen(
                 }
                 Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+    }
+}
+
+@Composable
+private fun BatteryMonitorScreen(activity: MainActivity, onSleepHome: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("SLEEPMATE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text("电池监测", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            }
+            TextButton(onClick = onSleepHome) { Text("睡眠监测 ›") }
+        }
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            BatteryAlarmCard(activity)
         }
     }
 }
