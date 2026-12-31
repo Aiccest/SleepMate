@@ -35,3 +35,15 @@ jobs:
           cargo test --release --manifest-path tts-standalone/Cargo.toml -- --nocapture
           cargo run --release --manifest-path tts-standalone/Cargo.toml --bin mili-tts -- --models tts-standalone/models --voice suqing --text "你好，Hello world。" --output "$RUNNER_TEMP/mili-smoke.wav"
           test -s "$RUNNER_TEMP/mili-smoke.wav"
+          printf '这是来自 UTF-8 文件的长文本输入测试。\\nSecond sentence from file.\\n' > "$RUNNER_TEMP/mili-input.txt"
+          cargo run --release --manifest-path tts-standalone/Cargo.toml --bin mili-tts -- --models tts-standalone/models --voice suqing --text-file "$RUNNER_TEMP/mili-input.txt" --output "$RUNNER_TEMP/mili-file-smoke.wav"
+          test -s "$RUNNER_TEMP/mili-file-smoke.wav"
+          if cargo run --quiet --release --manifest-path tts-standalone/Cargo.toml --bin mili-tts -- --models tts-standalone/models --voice missing-voice --text "failure cleanup test" --output "$RUNNER_TEMP/mili-must-not-exist.wav"; then
+            echo "expected synthesis to fail for an unknown voice" >&2
+            exit 1
+          fi
+          test ! -e "$RUNNER_TEMP/mili-must-not-exist.wav"
+          if compgen -G "$RUNNER_TEMP/.mili-must-not-exist.wav.*.tmp" > /dev/null; then
+            echo "temporary WAV file was not cleaned up" >&2
+            exit 1
+          fi
