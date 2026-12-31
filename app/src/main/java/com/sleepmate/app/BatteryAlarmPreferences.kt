@@ -220,7 +220,9 @@ internal object BatteryAlarmPreferences {
     fun resetSpeechRepeatProgress(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putInt(SPEECH_REPEAT_STAGE, 0)
-            .putInt(SPEECH_REPEAT_COUNT, 0)
+            // The first utterance is played immediately when a round starts.
+            // Count it as the first of the three plays in the initial stage.
+            .putInt(SPEECH_REPEAT_COUNT, 1)
             .apply()
     }
 
@@ -229,24 +231,28 @@ internal object BatteryAlarmPreferences {
         val delays = longArrayOf(4_000L, 8_000L, 15_000L, 30_000L, 60_000L, 120_000L)
         val stage = preferences.getInt(SPEECH_REPEAT_STAGE, 0)
         if (stage !in delays.indices) return null
-        val count = preferences.getInt(SPEECH_REPEAT_COUNT, 0).coerceIn(0, 2)
-        if (stage == delays.lastIndex && count == 2) {
-            // Schedule the third two-minute repeat, then mark the round exhausted.
-            // The following utterance completion will receive null and stop the round.
+        // Count includes the utterance that has just finished. The immediate
+        // first utterance is initialized as count=1 when a round starts.
+        val count = preferences.getInt(SPEECH_REPEAT_COUNT, 1).coerceIn(1, 3)
+        if (count < 3) {
+            preferences.edit().putInt(SPEECH_REPEAT_COUNT, count + 1).apply()
+            return delays[stage]
+        }
+        if (stage == delays.lastIndex) {
+            // The third playback in the final two-minute stage has finished.
             preferences.edit()
                 .putInt(SPEECH_REPEAT_STAGE, delays.size)
                 .putInt(SPEECH_REPEAT_COUNT, 0)
                 .apply()
-            return delays[stage]
+            return null
         }
-        preferences.edit().apply {
-            if (count == 2) {
-                putInt(SPEECH_REPEAT_STAGE, stage + 1)
-                putInt(SPEECH_REPEAT_COUNT, 0)
-            } else {
-                putInt(SPEECH_REPEAT_COUNT, count + 1)
-            }
-        }.apply()
-        return delays[stage]
+        val nextStage = stage + 1
+        preferences.edit()
+            .putInt(SPEECH_REPEAT_STAGE, nextStage)
+            // The next utterance, scheduled after the next stage's interval,
+            // will be the first of that stage's three total plays.
+            .putInt(SPEECH_REPEAT_COUNT, 1)
+            .apply()
+        return delays[nextStage]
     }
 }
