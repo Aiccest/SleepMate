@@ -1448,6 +1448,7 @@ private fun LogsScreen(activity: MainActivity, onBack: () -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     SleepMateLog.clear(activity)
+                    SleepMateLog.clearExperiment(activity)
                     entries = emptyList()
                     confirmClear = false
                 }) { Text("确认清空") }
