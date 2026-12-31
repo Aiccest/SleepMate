@@ -42,8 +42,10 @@ bash ./scripts/bootstrap.sh
 bash ./scripts/download-models.sh
 cargo check
 MILI_MODELS_DIR="$PWD/models" cargo test --release -- --nocapture
-cargo run --release --bin mili-tts -- --models models --voice suqing --text "你好，Hello world。" --output speech.wav
+cargo run --release --bin mili-tts -- --models models --voice suqing --text "你好，Hello world。" --output speech.wav --benchmark
 ~~~
+
+The benchmark reports first-chunk latency, total synthesis wall time, generated audio duration, and real-time factor (RTF). RTF below 1.0 means synthesis completed faster than real-time on the machine running the command. These are host measurements; Android performance must be measured on the target device.
 
 ## Rust API
 
@@ -69,7 +71,7 @@ println!("{} chunks, {} samples at {} Hz",
 
 The callback is synchronous and invoked once per sentence. It can forward each sentence-sized waveform to a playback queue or file writer; callback errors stop synthesis. This is sentence-level incremental delivery, not token-level streaming: the upstream model still synthesizes each sentence before delivering that chunk.
 
-The CLI uses this callback to write mono PCM16 WAV incrementally instead of collecting the entire output waveform in memory. To import a compatible adapter for a one-off run, add --adapter path/to/custom.film.gguf --voice my-voice --voice-name "My Voice".
+The CLI writes mono PCM16 WAV incrementally instead of collecting the entire output waveform in memory. To import a compatible adapter for a one-off run, add --adapter path/to/custom.film.gguf --voice my-voice --voice-name "My Voice".
 
 ## Acceptance gates
 
@@ -78,6 +80,8 @@ The CLI uses this callback to write mono PCM16 WAV incrementally instead of coll
 3. Run Chinese, English, and mixed-language regression prompts through all three voices.
 4. Verify finite/non-silent outputs, peak limiting, distinct voices and deterministic output.
 5. Verify streaming chunks concatenate to the same waveform as synthesize().
-6. Measure host and Android sizes/performance separately. Desktop CI results are not Android measurements.
+6. Exercise long-form streaming and ensure callback errors stop generation immediately.
+7. Record host first-chunk latency, total synthesis time, audio duration and RTF.
+8. Measure host and Android sizes/performance separately. Desktop CI results are not Android measurements.
 
 No Android/JNI implementation is considered complete until the native Rust engine passes these gates.
