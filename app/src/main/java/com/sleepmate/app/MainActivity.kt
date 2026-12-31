@@ -75,6 +75,10 @@ private fun CompactSlider(
     var sliderWidthPx by remember { mutableIntStateOf(0) }
     var sliderHeightPx by remember { mutableIntStateOf(0) }
     val thumbRadiusPx = with(density) { 9.dp.toPx() }
+    val currentValue by rememberUpdatedState(value)
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
+    val currentOnValueChangeFinished by rememberUpdatedState(onValueChangeFinished)
+
     val fraction = if (valueRange.endInclusive > valueRange.start) {
         ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start))
             .coerceIn(0f, 1f)
@@ -87,45 +91,79 @@ private fun CompactSlider(
         sliderWidthPx - thumbRadiusPx - fraction * (sliderWidthPx - 2f * thumbRadiusPx).coerceAtLeast(0f)
     }
 
-    val currentThumbCenterX by rememberUpdatedState(thumbCenterX)
-
     Slider(
         value = value,
-        onValueChange = onValueChange,
+        onValueChange = {},
         modifier = modifier
             .onSizeChanged {
                 sliderWidthPx = it.width
                 sliderHeightPx = it.height
             }
-            .pointerInput(enabled, valueRange, sliderWidthPx, sliderHeightPx) {
-                if (!enabled) return@pointerInput
+            .pointerInput(enabled, valueRange, steps, sliderWidthPx, sliderHeightPx) {
+                if (!enabled || sliderWidthPx <= 0 || sliderHeightPx <= 0) {
+                    return@pointerInput
+                }
                 awaitEachGesture {
                     val down = awaitFirstDown(
                         requireUnconsumed = false,
                         pass = PointerEventPass.Initial
                     )
-                    // Only gestures starting inside the visible thumb may reach Material Slider.
-                    // Check both axes so touches elsewhere on the track or component are ignored.
-                    val dx = down.position.x - currentThumbCenterX
+                    val dx = down.position.x - thumbCenterX
                     val dy = down.position.y - sliderHeightPx / 2f
+
+                    // A gesture is accepted only when its initial down is inside the visible thumb.
                     if (dx * dx + dy * dy > thumbRadiusPx * thumbRadiusPx) {
-                        down.consume()
+                        return@awaitEachGesture
+                    }
+
+                    down.consume()
+                    var dragged = false
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) {
+                            change.consume()
+                            if (dragged) currentOnValueChangeFinished?.invoke()
+                            break
+                        }
+
+                        val trackWidth = (sliderWidthPx - 2f * thumbRadiusPx).coerceAtLeast(1f)
+                        val positionFraction = if (layoutDirection == LayoutDirection.Ltr) {
+                            (change.position.x - thumbRadiusPx) / trackWidth
+                        } else {
+                            (sliderWidthPx - thumbRadiusPx - change.position.x) / trackWidth
+                        }.coerceIn(0f, 1f)
+                        val range = valueRange.endInclusive - valueRange.start
+                        var nextValue = valueRange.start + positionFraction * range
+                        if (steps > 0) {
+                            val intervals = steps + 1
+                            nextValue = valueRange.start +
+                                ((positionFraction * intervals).roundToInt().coerceIn(0, intervals) /
+                                    intervals.toFloat()) * range
+                        }
+                        if (nextValue != currentValue) {
+                            currentOnValueChange(nextValue)
+                            dragged = true
+                        }
+                        change.consume()
                     }
                 }
             },
-        enabled = enabled,
+        enabled = false,
         valueRange = valueRange,
         steps = steps,
-        onValueChangeFinished = onValueChangeFinished,
+        onValueChangeFinished = null,
+        colors = SliderDefaults.colors(
+            disabledActiveTrackColor = MaterialTheme.colorScheme.primary,
+            disabledInactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledThumbColor = MaterialTheme.colorScheme.primary
+        ),
         thumb = {
             Box(
                 Modifier
                     .size(18.dp)
                     .clip(CircleShape)
-                    .background(
-                        if (enabled) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                    )
+                    .background(MaterialTheme.colorScheme.primary)
             )
         }
     )
