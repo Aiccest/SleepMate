@@ -467,8 +467,19 @@ private fun SleepMateApp(activity: MainActivity) {
             else -> screen = Screen.SETTINGS.name
         }
     }
-    LaunchedEffect(pagerState.currentPage) {
+    LaunchedEffect(
+        pagerState.currentPage,
+        pagerState.isScrollInProgress,
+        pagerState.targetPage,
+        screen
+    ) {
         val pageName = if (pagerState.currentPage == 0) "电池监测页" else "首页"
+        BatteryAlarmService.updatePagerDiagnosticSnapshot(
+            page = pagerState.currentPage,
+            screen = screen,
+            isScrollInProgress = pagerState.isScrollInProgress,
+            targetPage = pagerState.targetPage
+        )
         SleepMateLog.addExperiment(
             activity,
             "语音慢放诊断：页面状态变化；page=${pagerState.currentPage}($pageName)，" +
