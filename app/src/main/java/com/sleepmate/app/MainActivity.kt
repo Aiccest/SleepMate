@@ -69,7 +69,7 @@ private fun CompactSlider(
         valueRange = valueRange,
         steps = steps,
         onValueChangeFinished = onValueChangeFinished,
-        thumb = {
+        thumb = { _ ->
             Box(
                 Modifier
                     .size(18.dp)
