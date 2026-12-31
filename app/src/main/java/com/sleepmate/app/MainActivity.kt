@@ -923,7 +923,7 @@ private fun BatteryAlarmCard(activity: MainActivity) {
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        "在电量达到设定值时语音提醒",
+                        "电量或电池温度达到设定值时语音提醒",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
