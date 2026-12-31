@@ -59,7 +59,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CompactSlider(
     value: Float,
@@ -70,80 +69,14 @@ private fun CompactSlider(
     steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null
 ) {
-    val density = LocalDensity.current
-    val layoutDirection = LocalLayoutDirection.current
-    var sliderWidthPx by remember { mutableIntStateOf(0) }
-    var sliderHeightPx by remember { mutableIntStateOf(0) }
-    val thumbRadiusPx = with(density) { 9.dp.toPx() }
-    val currentValue by rememberUpdatedState(value)
-    val currentOnValueChange by rememberUpdatedState(onValueChange)
-    val currentOnValueChangeFinished by rememberUpdatedState(onValueChangeFinished)
-
     Slider(
         value = value,
-        onValueChange = {},
-        modifier = modifier
-            .onSizeChanged {
-                sliderWidthPx = it.width
-                sliderHeightPx = it.height
-            }
-            .pointerInput(enabled, valueRange, steps, sliderWidthPx, sliderHeightPx) {
-                if (!enabled || sliderWidthPx <= 0 || sliderHeightPx <= 0) {
-                    return@pointerInput
-                }
-                awaitEachGesture {
-                    val down = awaitFirstDown(
-                        requireUnconsumed = false,
-                        pass = PointerEventPass.Initial
-                    )
-                    down.consume()
-
-                    val trackWidth = (sliderWidthPx - 2f * thumbRadiusPx).coerceAtLeast(1f)
-                    val range = valueRange.endInclusive - valueRange.start
-                    var lastValue = currentValue
-                    var valueChanged = false
-
-                    fun updateFromPosition(positionX: Float) {
-                        val positionFraction = if (layoutDirection == LayoutDirection.Ltr) {
-                            (positionX - thumbRadiusPx) / trackWidth
-                        } else {
-                            (sliderWidthPx - thumbRadiusPx - positionX) / trackWidth
-                        }.coerceIn(0f, 1f)
-                        var nextValue = valueRange.start + positionFraction * range
-                        if (steps > 0) {
-                            val intervals = steps + 1
-                            nextValue = valueRange.start +
-                                ((positionFraction * intervals).roundToInt().coerceIn(0, intervals) /
-                                    intervals.toFloat()) * range
-                        }
-                        if (nextValue != lastValue) {
-                            currentOnValueChange(nextValue)
-                            lastValue = nextValue
-                            valueChanged = true
-                        }
-                    }
-
-                    // Let users start a drag or tap anywhere on the slider track, not only on the thumb.
-                    updateFromPosition(down.position.x)
-
-                    while (true) {
-                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                        if (!change.pressed) {
-                            change.consume()
-                            if (valueChanged) currentOnValueChangeFinished?.invoke()
-                            break
-                        }
-
-                        updateFromPosition(change.position.x)
-                        change.consume()
-                    }
-                }
-            },
+        onValueChange = onValueChange,
+        modifier = modifier,
         enabled = enabled,
         valueRange = valueRange,
         steps = steps,
-        onValueChangeFinished = null,
+        onValueChangeFinished = onValueChangeFinished,
         thumb = {
             Box(
                 Modifier
