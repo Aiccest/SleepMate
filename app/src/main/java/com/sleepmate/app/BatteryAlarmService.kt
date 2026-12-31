@@ -41,6 +41,10 @@ class BatteryAlarmService : Service() {
         SleepMateLog.addExperiment(this, "语音慢放诊断：$message")
     }
 
+    private fun speechDiagnosticContext(engine: TextToSpeech? = textToSpeech): String =
+        "页面快照=[${pagerDiagnosticSnapshot}]，serviceInstance=${System.identityHashCode(this)}，" +
+            "ttsInstance=${engine?.let { System.identityHashCode(it) } ?: "null"}"
+
     private var wasInQuietHours = false
     private var hasReceivedStartCommand = false
     @Volatile private var batteryTemperatureTenthsC: Int? = null
@@ -543,7 +547,10 @@ class BatteryAlarmService : Service() {
                                     val startedAt = SystemClock.elapsedRealtime()
                                     utteranceId?.let { id ->
                                         utteranceStartedAtMs[id] = startedAt
-                                        logSpeechDiagnostic("onStart；utteranceId=$id，elapsedRealtimeMs=$startedAt")
+                                        logSpeechDiagnostic(
+                                            "onStart；utteranceId=$id，elapsedRealtimeMs=$startedAt，" +
+                                                speechDiagnosticContext(createdEngine)
+                                        )
                                     }
                                     BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, true)
                                 }
@@ -558,7 +565,8 @@ class BatteryAlarmService : Service() {
                                     val startedAt = utteranceId?.let { utteranceStartedAtMs.remove(it) }
                                     logSpeechDiagnostic(
                                         "onDone；utteranceId=$utteranceId，durationMs=${startedAt?.let { finishedAt - it } ?: -1L}，" +
-                                            "finishElapsedRealtimeMs=$finishedAt"
+                                            "finishElapsedRealtimeMs=$finishedAt，" +
+                                                speechDiagnosticContext(createdEngine)
                                     )
                                     BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
                                     activeUtteranceId = null
@@ -591,7 +599,10 @@ class BatteryAlarmService : Service() {
                             }
                         }
                         private fun finishFailedUtterance(utteranceId: String?, detail: String) {
-                            logSpeechDiagnostic("播报失败；utteranceId=$utteranceId，detail=$detail")
+                            logSpeechDiagnostic(
+                "播报失败；utteranceId=$utteranceId，detail=$detail，" +
+                    speechDiagnosticContext(createdEngine)
+            )
                             utteranceId?.let { utteranceStartedAtMs.remove(it) }
                             Log.e(TAG, detail)
                             handler.post {
@@ -612,7 +623,10 @@ class BatteryAlarmService : Service() {
                             finishFailedUtterance(utteranceId, "TextToSpeech playback failed: error=$errorCode")
                         }
                         override fun onStop(utteranceId: String?, interrupted: Boolean) {
-                            logSpeechDiagnostic("onStop；utteranceId=$utteranceId，interrupted=$interrupted")
+                            logSpeechDiagnostic(
+                                "onStop；utteranceId=$utteranceId，interrupted=$interrupted，" +
+                                    speechDiagnosticContext(createdEngine)
+                            )
                             utteranceId?.let { utteranceStartedAtMs.remove(it) }
                             if (!interrupted) {
                                 finishFailedUtterance(utteranceId, "TextToSpeech playback stopped unexpectedly")
@@ -656,7 +670,8 @@ class BatteryAlarmService : Service() {
             logSpeechDiagnostic(
                 "调用speak；utteranceId=$utteranceId，messageLength=${message.length}，" +
                     "speechKind=${BatteryAlarmPreferences.getSpeechKind(this)}，requestedRate=$SPEECH_RATE，" +
-                    "speechActive=${BatteryAlarmPreferences.isSpeechActive(this)}"
+                    "speechActive=${BatteryAlarmPreferences.isSpeechActive(this)}，" +
+                        speechDiagnosticContext()
             )
             val result = textToSpeech?.speak(
                 message,
@@ -733,6 +748,23 @@ class BatteryAlarmService : Service() {
 
     companion object {
         const val CHANNEL_ID = "sleepmate_battery_monitor"
+
+        @Volatile
+        private var pagerDiagnosticSnapshot: String =
+            "page=unknown，screen=unknown，isScrollInProgress=unknown，targetPage=unknown"
+
+        fun updatePagerDiagnosticSnapshot(
+            page: Int,
+            screen: String,
+            isScrollInProgress: Boolean,
+            targetPage: Int
+        ) {
+            val pageName = if (page == 0) "电池监测页" else if (page == 1) "首页" else "unknown"
+            val targetPageName = if (targetPage == 0) "电池监测页" else if (targetPage == 1) "首页" else "unknown"
+            pagerDiagnosticSnapshot =
+                "page=$page($pageName)，screen=$screen，isScrollInProgress=$isScrollInProgress，" +
+                    "targetPage=$targetPage($targetPageName)"
+        }
         const val ACTION_STOP_CURRENT_ANNOUNCEMENT =
             "com.sleepmate.app.action.STOP_CURRENT_BATTERY_ANNOUNCEMENT"
         private const val ACTION_RECONCILE_STATE =
