@@ -375,10 +375,11 @@ private fun SleepMateApp(activity: MainActivity) {
         initialPage = if (activity.requestedMainPage == MainActivity.PAGE_BATTERY) 0 else 1,
         pageCount = { 2 }
     )
-    val currentScreen by rememberUpdatedState(screen)
+    val uiScope = rememberCoroutineScope()
     val sleepHomeVisible by rememberUpdatedState(
         screen == Screen.HOME.name && pagerState.currentPage == 1
     )
+    val pendingMainPage by rememberUpdatedState(activity.requestedMainPage)
     fun enterSleepHome() {
         screen = Screen.HOME.name
         BatteryAlarmService.stopCurrentAnnouncement(activity)
@@ -388,7 +389,7 @@ private fun SleepMateApp(activity: MainActivity) {
             Screen.HOME -> {
                 if (pagerState.currentPage == 0) {
                     screen = Screen.HOME.name
-                    kotlinx.coroutines.MainScope().launch { pagerState.animateScrollToPage(1) }
+                    uiScope.launch { pagerState.animateScrollToPage(1) }
                 }
             }
             Screen.SETTINGS, Screen.PERMISSION_MANAGEMENT -> enterSleepHome()
@@ -408,13 +409,20 @@ private fun SleepMateApp(activity: MainActivity) {
         }
         activity.requestedMainPage = null
     }
+    LaunchedEffect(pagerState.currentPage, screen) {
+        if (screen == Screen.HOME.name && pagerState.currentPage == 1) {
+            BatteryAlarmService.stopCurrentAnnouncement(activity)
+        }
+    }
     DisposableEffect(activity) {
         activity.onSystemHomePressed = {
             screen = Screen.HOME.name
-            kotlinx.coroutines.MainScope().launch { pagerState.animateScrollToPage(1) }
+            uiScope.launch { pagerState.animateScrollToPage(1) }
         }
         activity.onHomeScreenResumed = {
-            if (sleepHomeVisible) BatteryAlarmService.stopCurrentAnnouncement(activity)
+            if (sleepHomeVisible && pendingMainPage != MainActivity.PAGE_BATTERY) {
+                BatteryAlarmService.stopCurrentAnnouncement(activity)
+            }
         }
         onDispose {
             activity.onSystemHomePressed = null
@@ -466,7 +474,7 @@ private fun SleepMateApp(activity: MainActivity) {
                             running = running,
                             screenOnDurationMs = screenOnDurationMs,
                             onBatteryMonitor = {
-                                kotlinx.coroutines.MainScope().launch { pagerState.animateScrollToPage(0) }
+                                uiScope.launch { pagerState.animateScrollToPage(0) }
                             },
                             onSettings = { screen = Screen.SETTINGS.name },
                             onPermissionManagement = { screen = Screen.PERMISSION_MANAGEMENT.name },
