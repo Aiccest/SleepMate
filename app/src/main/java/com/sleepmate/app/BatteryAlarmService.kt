@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
@@ -33,6 +34,12 @@ class BatteryAlarmService : Service() {
     @Volatile private var activeUtteranceId: String? = null
     private var utteranceSequence = 0L
     private val handler = Handler(Looper.getMainLooper())
+    // Accessed on the main-thread handler alongside TTS callbacks.
+    private val utteranceStartedAtMs = mutableMapOf<String, Long>()
+
+    private fun logSpeechDiagnostic(message: String) {
+        SleepMateLog.addExperiment(this, "语音慢放诊断：$message")
+    }
 
     private var wasInQuietHours = false
     private var hasReceivedStartCommand = false
@@ -464,6 +471,7 @@ class BatteryAlarmService : Service() {
 
     private fun ensureTextToSpeech() {
         if (destroyed || textToSpeech != null) return
+        logSpeechDiagnostic("开始创建TTS引擎；serviceInstance=${System.identityHashCode(this)}")
         try {
             lateinit var createdEngine: TextToSpeech
             createdEngine = TextToSpeech(applicationContext) { status ->
@@ -474,6 +482,7 @@ class BatteryAlarmService : Service() {
                     return@post
                 }
                 if (status != TextToSpeech.SUCCESS) {
+                    logSpeechDiagnostic("TTS初始化失败；status=$status")
                     Log.e(TAG, "TextToSpeech initialization failed: status=$status")
                     ttsReady = false
                     BatteryAlarmPreferences.setSpeechActive(this, false)
@@ -482,11 +491,13 @@ class BatteryAlarmService : Service() {
                     return@post
                 }
                 try {
+                    logSpeechDiagnostic("TTS初始化成功；defaultEngine=${createdEngine.defaultEngine}")
                     Log.i(TAG, "TTS initialization succeeded; defaultEngine=" + createdEngine.defaultEngine)
                     createdEngine.setAudioAttributes(
                         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
                     )
+                    logSpeechDiagnostic("已设置AudioAttributes：usage=USAGE_MEDIA，contentType=CONTENT_TYPE_SPEECH")
                     val systemLocale = Locale.getDefault()
                     val languageAvailability = createdEngine.isLanguageAvailable(systemLocale)
                     val languageResult = if (languageAvailability >= TextToSpeech.LANG_AVAILABLE) {
@@ -498,6 +509,14 @@ class BatteryAlarmService : Service() {
                     val rateResult = createdEngine.setSpeechRate(SPEECH_RATE)
                     val pitchResult = createdEngine.setPitch(SPEECH_PITCH)
                     val selectedVoice = createdEngine.voice
+                    logSpeechDiagnostic(
+                        "TTS配置：systemLocale=$systemLocale，languageAvailability=$languageAvailability，" +
+                            "setLanguageResult=$languageResult，setSpeechRateResult=$rateResult，" +
+                            "requestedRate=$SPEECH_RATE，setPitchResult=$pitchResult，" +
+                            "voice=${selectedVoice?.name}，voiceLocale=${selectedVoice?.locale}，" +
+                            "voiceQuality=${selectedVoice?.quality}，voiceLatency=${selectedVoice?.latency}，" +
+                            "networkRequired=${selectedVoice?.isNetworkConnectionRequired}"
+                    )
                     Log.i(
                         TAG,
                         "TTS configuration: systemLocale=" + systemLocale +
@@ -521,6 +540,11 @@ class BatteryAlarmService : Service() {
                                 if (!destroyed && textToSpeech === createdEngine &&
                                     utteranceId == activeUtteranceId &&
                                     BatteryAlarmPreferences.isSpeechActive(this@BatteryAlarmService)) {
+                                    val startedAt = SystemClock.elapsedRealtime()
+                                    utteranceId?.let { id ->
+                                        utteranceStartedAtMs[id] = startedAt
+                                        logSpeechDiagnostic("onStart；utteranceId=$id，elapsedRealtimeMs=$startedAt")
+                                    }
                                     BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, true)
                                 }
                             }
@@ -530,6 +554,12 @@ class BatteryAlarmService : Service() {
                                 if (!destroyed && textToSpeech === createdEngine &&
                                     utteranceId == activeUtteranceId &&
                                     BatteryAlarmPreferences.isSpeechActive(this@BatteryAlarmService)) {
+                                    val finishedAt = SystemClock.elapsedRealtime()
+                                    val startedAt = utteranceId?.let { utteranceStartedAtMs.remove(it) }
+                                    logSpeechDiagnostic(
+                                        "onDone；utteranceId=$utteranceId，durationMs=${startedAt?.let { finishedAt - it } ?: -1L}，" +
+                                            "finishElapsedRealtimeMs=$finishedAt"
+                                    )
                                     BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
                                     activeUtteranceId = null
                                     val lowLevel = batteryLowPercent
@@ -561,6 +591,8 @@ class BatteryAlarmService : Service() {
                             }
                         }
                         private fun finishFailedUtterance(utteranceId: String?, detail: String) {
+                            logSpeechDiagnostic("播报失败；utteranceId=$utteranceId，detail=$detail")
+                            utteranceId?.let { utteranceStartedAtMs.remove(it) }
                             Log.e(TAG, detail)
                             handler.post {
                                 if (!destroyed && textToSpeech === createdEngine &&
@@ -580,6 +612,8 @@ class BatteryAlarmService : Service() {
                             finishFailedUtterance(utteranceId, "TextToSpeech playback failed: error=$errorCode")
                         }
                         override fun onStop(utteranceId: String?, interrupted: Boolean) {
+                            logSpeechDiagnostic("onStop；utteranceId=$utteranceId，interrupted=$interrupted")
+                            utteranceId?.let { utteranceStartedAtMs.remove(it) }
                             if (!interrupted) {
                                 finishFailedUtterance(utteranceId, "TextToSpeech playback stopped unexpectedly")
                             } else {
@@ -619,12 +653,18 @@ class BatteryAlarmService : Service() {
             handler.removeCallbacks(repeatSpeech)
             val utteranceId = "$UTTERANCE_ID-${++utteranceSequence}"
             activeUtteranceId = utteranceId
+            logSpeechDiagnostic(
+                "调用speak；utteranceId=$utteranceId，messageLength=${message.length}，" +
+                    "speechKind=${BatteryAlarmPreferences.getSpeechKind(this)}，requestedRate=$SPEECH_RATE，" +
+                    "speechActive=${BatteryAlarmPreferences.isSpeechActive(this)}"
+            )
             val result = textToSpeech?.speak(
                 message,
                 TextToSpeech.QUEUE_FLUSH,
                 null,
                 utteranceId
             ) ?: TextToSpeech.ERROR
+            logSpeechDiagnostic("speak返回；utteranceId=$utteranceId，result=$result（SUCCESS=${TextToSpeech.SUCCESS}，ERROR=${TextToSpeech.ERROR}）")
             if (result == TextToSpeech.ERROR && activeUtteranceId == utteranceId) {
                 activeUtteranceId = null
             }
@@ -670,6 +710,7 @@ class BatteryAlarmService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        logSpeechDiagnostic("BatteryAlarmService onDestroy；activeUtteranceId=$activeUtteranceId，ttsReady=$ttsReady")
         destroyed = true
         handler.removeCallbacks(quietHoursPoll)
         stopAlarmSpeech()
