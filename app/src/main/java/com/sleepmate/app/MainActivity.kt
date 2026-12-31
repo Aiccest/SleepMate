@@ -90,6 +90,7 @@ private fun CompactSlider(
     } else {
         sliderWidthPx - thumbRadiusPx - fraction * (sliderWidthPx - 2f * thumbRadiusPx).coerceAtLeast(0f)
     }
+    val currentThumbCenterX by rememberUpdatedState(thumbCenterX)
 
     Slider(
         value = value,
@@ -108,7 +109,7 @@ private fun CompactSlider(
                         requireUnconsumed = false,
                         pass = PointerEventPass.Initial
                     )
-                    val dx = down.position.x - thumbCenterX
+                    val dx = down.position.x - currentThumbCenterX
                     val dy = down.position.y - sliderHeightPx / 2f
 
                     // A gesture is accepted only when its initial down is inside the visible thumb.
