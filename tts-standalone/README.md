@@ -45,10 +45,11 @@ cd tts-standalone
 bash ./scripts/bootstrap.sh
 bash ./scripts/download-models.sh
 cargo check
-MILI_MODELS_DIR="$PWD/models" cargo test -- --nocapture
+MILI_MODELS_DIR="$PWD/models" cargo test --release -- --nocapture
+cargo run --release --bin mili-tts -- --models models --voice suqing --text "你好，Hello world。" --output /tmp/mili-smoke.wav
 ~~~
 
-The Rust API now supports both byte-based construction and `TtsEngine::from_model_dir("models")`, which loads the shared trunk, Yomi frontend, and three bundled adapters. Additional compatible adapters can be imported from files under caller-defined IDs and display names with `register_voice_file`; training a new adapter remains a separate workflow and is not part of this inference library. A command-line interface is still follow-up work.
+The Rust API now supports both byte-based construction and `TtsEngine::from_model_dir("models")`, which loads the shared trunk, Yomi frontend, and three bundled adapters. Additional compatible adapters can be imported from files under caller-defined IDs and display names with `register_voice_file`; training a new adapter remains a separate workflow and is not part of this inference library. An offline CLI is included: `cargo run --release --bin mili-tts -- --models models --voice suqing --text "你好，Hello world。" --output speech.wav` writes mono PCM16 WAV. To import a custom compatible adapter for a one-off run, add `--adapter path/to/custom.film.gguf --voice my-voice --voice-name "My Voice"`.
 
 ## Acceptance gates
 
