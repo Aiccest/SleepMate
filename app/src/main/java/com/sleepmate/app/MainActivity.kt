@@ -19,13 +19,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.awaitPointerEvent
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -140,13 +140,41 @@ private fun CompactSlider(
                             latestOnValueChange(dragValue)
                         }
 
-                        val dragStart = awaitHorizontalTouchSlopOrCancellation(down.id) { change, over ->
-                            change.consume()
-                            if (startedOnThumb) applyDelta(over)
-                            else applyTrackPosition(change.position.x)
-                        }
-                        if (dragStart != null) {
-                            val completed = horizontalDrag(dragStart.id) { change ->
+                        // Match Material3 RangeSlider's gesture arbitration:
+                        // wait for the full pointer slop, then claim only a clearly
+                        // horizontal gesture. This avoids treating a diagonal/vertical
+                        // touch as a slider drag while the parent HorizontalPager is
+                        // deciding whether to scroll.
+                        var overSlopX = 0f
+                        var overSlopY = 0f
+                        var dragChange: androidx.compose.ui.input.pointer.PointerInputChange?
+                        val touchSlop = viewConfiguration.touchSlop
+                        do {
+                            val event = awaitPointerEvent()
+                            dragChange = event.changes.firstOrNull { it.id == down.id }
+                            if (dragChange != null && dragChange.pressed) {
+                                val delta = dragChange.positionChange()
+                                overSlopX += delta.x
+                                overSlopY += delta.y
+                            }
+                        } while (
+                            dragChange != null &&
+                            dragChange.pressed &&
+                            overSlopX * overSlopX + overSlopY * overSlopY < touchSlop * touchSlop
+                        )
+
+                        if (
+                            dragChange != null &&
+                            dragChange.pressed &&
+                            kotlin.math.abs(overSlopX) > kotlin.math.abs(overSlopY)
+                        ) {
+                            // Consume the slop-crossing event so HorizontalPager cannot
+                            // also take the same horizontal gesture.
+                            dragChange.consume()
+                            if (startedOnThumb) applyDelta(overSlopX)
+                            else applyTrackPosition(dragChange.position.x)
+
+                            val completed = horizontalDrag(dragChange.id) { change ->
                                 if (startedOnThumb) applyDelta(change.positionChange().x)
                                 else applyTrackPosition(change.position.x)
                                 change.consume()
