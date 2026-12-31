@@ -6,3 +6,8 @@ members = ["runtime"]
 edition = "2021"
 license = "Apache-2.0"
 version = "0.1.0"
+
+# The upstream chibi repository keeps its Cargo workspace under rust/.
+[patch."https://github.com/kevinzhow/chibi_tts_flutter.git"]
+chibi-core = { path = "vendor/chibi_tts_flutter/rust/crates/core" }
+chibi-tts = { path = "vendor/chibi_tts_flutter/rust/crates/tts" }
