@@ -33,6 +33,7 @@ class BatteryAlarmService : Service() {
     private val handler = Handler(Looper.getMainLooper())
 
     private var wasInQuietHours = false
+    @Volatile private var batteryTemperatureTenthsC: Int? = null
     private val quietHoursPoll = object : Runnable {
         override fun run() {
             if (destroyed) return
@@ -48,6 +49,13 @@ class BatteryAlarmService : Service() {
             val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
             val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
             val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+            batteryTemperatureTenthsC = if (intent.hasExtra(BatteryManager.EXTRA_TEMPERATURE)) {
+                intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
+                    .takeUnless { it == Int.MIN_VALUE }
+            } else {
+                null
+            }
+            ProtectionNotificationPublisher.publishBattery(this@BatteryAlarmService, batteryTemperatureTenthsC)
             if (level >= 0) evaluate(level * 100 / scale, plugged)
         }
     }
@@ -67,7 +75,7 @@ class BatteryAlarmService : Service() {
 
         startForeground(
             ProtectionNotificationPublisher.BATTERY_NOTIFICATION_ID,
-            ProtectionNotificationPublisher.buildBatteryOnly(this)
+            ProtectionNotificationPublisher.buildBatteryOnly(this, batteryTemperatureTenthsC)
         )
         ensureReceiverRegistered()
         wasInQuietHours = isCurrentlyQuiet()
