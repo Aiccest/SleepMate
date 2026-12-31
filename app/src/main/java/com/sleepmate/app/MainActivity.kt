@@ -87,8 +87,12 @@ private fun CompactSlider(
                 .pointerInput(enabled, valueRange, sliderWidth, layoutDirection) {
                     if (!enabled) return@pointerInput
                     val widthPx = with(density) { sliderWidth.toPx() }
+                    // Material3's standard thumb is 20dp; its layout reserves half
+                    // the thumb width at each end of the track.
                     val thumbRadiusPx = with(density) { 10.dp.toPx() }
-                    val hitRadiusPx = with(density) { 12.dp.toPx() }
+                    // Add an 8dp touch tolerance around the visible thumb without
+                    // making the track itself draggable.
+                    val hitRadiusPx = with(density) { 18.dp.toPx() }
                     val trackWidthPx = (widthPx - thumbRadiusPx * 2f).coerceAtLeast(1f)
 
                     awaitEachGesture {
@@ -104,9 +108,10 @@ private fun CompactSlider(
                         ) 1f - fraction else fraction
                         val thumbCenterX = thumbRadiusPx + trackWidthPx * visualFraction
                         val thumbCenterY = size.height / 2f
+                        val touchDx = down.position.x - thumbCenterX
+                        val touchDy = down.position.y - thumbCenterY
                         val startedOnThumb =
-                            kotlin.math.abs(down.position.x - thumbCenterX) <= hitRadiusPx &&
-                            kotlin.math.abs(down.position.y - thumbCenterY) <= hitRadiusPx
+                            touchDx * touchDx + touchDy * touchDy <= hitRadiusPx * hitRadiusPx
 
                         // Preserve Material3 Slider's native drag behavior while
                         // ignoring gestures that begin on the track instead of the thumb.
