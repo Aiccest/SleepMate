@@ -154,7 +154,7 @@ private fun EdgeSwipeHandle(
 
     Box(
         modifier = modifier
-            .width(60.dp)
+            .width(28.dp)
             .fillMaxHeight()
             .systemGestureExclusion { coordinates ->
                 androidx.compose.ui.geometry.Rect(
@@ -1011,11 +1011,6 @@ private fun HomeScreen(
             fromLeft = true,
             onNavigate = onSwipeToBattery,
             modifier = Modifier.align(Alignment.CenterStart)
-        )
-        EdgeSwipeHandle(
-            fromLeft = false,
-            onNavigate = onSwipeToBattery,
-            modifier = Modifier.align(Alignment.CenterEnd)
         )
     }
 }
