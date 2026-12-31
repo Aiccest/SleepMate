@@ -15,17 +15,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
-import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.setProgress
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
@@ -53,8 +46,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
 import kotlin.math.roundToInt
 import java.util.Locale
 import androidx.lifecycle.lifecycleScope
@@ -70,164 +61,77 @@ private fun CompactSlider(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     steps: Int = 0,
-    onValueChangeFinished: (() -> Unit)? = null,
-    allowTrackStart: Boolean = false
+    onValueChangeFinished: (() -> Unit)? = null
 ) {
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val latestValue by rememberUpdatedState(value)
-    val latestOnValueChange by rememberUpdatedState(onValueChange)
-    val latestOnValueChangeFinished by rememberUpdatedState(onValueChangeFinished)
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
-    val activeColor = MaterialTheme.colorScheme.primary
-    val thumbRadius = 9.dp
-    val hitRadius = 24.dp
+    Slider(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth().height(48.dp),
+        enabled = enabled,
+        valueRange = valueRange,
+        steps = steps,
+        onValueChangeFinished = onValueChangeFinished
+    )
+}
 
-    BoxWithConstraints(modifier = modifier.fillMaxWidth().height(48.dp)) {
-        val sliderWidth = maxWidth
-        Box(
-            Modifier
-                .fillMaxSize()
-                .pointerInput(enabled, valueRange, sliderWidth) {
-                    if (!enabled) return@pointerInput
-                    val widthPx = with(density) { sliderWidth.toPx() }
-                    val thumbRadiusPx = with(density) { thumbRadius.toPx() }
-                    val hitRadiusPx = with(density) { hitRadius.toPx() }
-                    val trackWidthPx = (widthPx - thumbRadiusPx * 2f).coerceAtLeast(1f)
-                    awaitEachGesture {
-                        // Observe the initial down before the parent HorizontalPager.
-                        // Battery sliders remain thumb-only; the home interval slider
-                        // may also start from the track so it is usable without a tiny
-                        // thumb hit target.
-                        val down = awaitFirstDown(
-                            requireUnconsumed = false,
-                            pass = PointerEventPass.Initial
-                        )
-                        val fraction = ((latestValue - valueRange.start) /
-                            (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f))
-                            .coerceIn(0f, 1f)
-                        val thumbCenterX = thumbRadiusPx + trackWidthPx * fraction
-                        val centerY = size.height / 2f
-                        val startedOnThumb =
-                            kotlin.math.abs(down.position.x - thumbCenterX) <= hitRadiusPx &&
-                            kotlin.math.abs(down.position.y - centerY) <= hitRadiusPx
-                        if (!startedOnThumb && !allowTrackStart) {
-                            return@awaitEachGesture
-                        }
+/**
+ * Navigate only after a deliberate edge-originating horizontal swipe.
+ * The gesture must travel at least 30% of the container width before release.
+ * Vertical gestures and swipes in the opposite direction remain untouched.
+ */
+private fun Modifier.edgeSwipeToNavigate(
+    fromLeft: Boolean,
+    onNavigate: () -> Unit
+): Modifier = pointerInput(fromLeft, onNavigate) {
+    val edgeWidthPx = 28.dp.toPx()
+    awaitEachGesture {
+        val down = awaitFirstDown(
+            requireUnconsumed = false,
+            pass = PointerEventPass.Initial
+        )
+        val startsAtEdge = if (fromLeft) {
+            down.position.x <= edgeWidthPx
+        } else {
+            down.position.x >= size.width - edgeWidthPx
+        }
+        if (!startsAtEdge) return@awaitEachGesture
 
-                        var dragValue = latestValue
-                        fun snapToSteps(rawValue: Float): Float {
-                            val raw = rawValue.coerceIn(valueRange.start, valueRange.endInclusive)
-                            if (steps <= 0) return raw
-                            val stepSize = (valueRange.endInclusive - valueRange.start) / (steps + 1)
-                            return (valueRange.start +
-                                ((raw - valueRange.start) / stepSize).roundToInt() * stepSize)
-                                .coerceIn(valueRange.start, valueRange.endInclusive)
-                        }
-                        fun applyDelta(deltaPx: Float) {
-                            val raw = dragValue + deltaPx / trackWidthPx *
-                                (valueRange.endInclusive - valueRange.start)
-                            dragValue = snapToSteps(raw)
-                            latestOnValueChange(dragValue)
-                        }
-                        fun applyTrackPosition(positionX: Float) {
-                            val fractionAtPosition = ((positionX - thumbRadiusPx) / trackWidthPx)
-                                .coerceIn(0f, 1f)
-                            dragValue = snapToSteps(
-                                valueRange.start + fractionAtPosition *
-                                    (valueRange.endInclusive - valueRange.start)
-                            )
-                            latestOnValueChange(dragValue)
-                        }
+        var totalX = 0f
+        var totalY = 0f
+        var horizontalDirectionAccepted = false
+        var directionResolved = false
+        var change: androidx.compose.ui.input.pointer.PointerInputChange?
+        val touchSlop = viewConfiguration.touchSlop
 
-                        // Match Material3 RangeSlider's gesture arbitration:
-                        // wait for the full pointer slop, then claim only a clearly
-                        // horizontal gesture. This avoids treating a diagonal/vertical
-                        // touch as a slider drag while the parent HorizontalPager is
-                        // deciding whether to scroll.
-                        var overSlopX = 0f
-                        var overSlopY = 0f
-                        var dragChange: androidx.compose.ui.input.pointer.PointerInputChange?
-                        val touchSlop = viewConfiguration.touchSlop
-                        do {
-                            val event = awaitPointerEvent()
-                            dragChange = event.changes.firstOrNull { it.id == down.id }
-                            if (dragChange != null && dragChange.pressed) {
-                                val delta = dragChange.positionChange()
-                                overSlopX += delta.x
-                                overSlopY += delta.y
-                            }
-                        } while (
-                            dragChange != null &&
-                            dragChange.pressed &&
-                            overSlopX * overSlopX + overSlopY * overSlopY < touchSlop * touchSlop
-                        )
+        do {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            change = event.changes.firstOrNull { it.id == down.id }
+            if (change != null) {
+                val delta = change.positionChange()
+                totalX += delta.x
+                totalY += delta.y
 
-                        if (
-                            dragChange != null &&
-                            dragChange.pressed &&
-                            kotlin.math.abs(overSlopX) > kotlin.math.abs(overSlopY)
-                        ) {
-                            // Consume the slop-crossing event so HorizontalPager cannot
-                            // also take the same horizontal gesture.
-                            dragChange.consume()
-                            if (startedOnThumb) applyDelta(overSlopX)
-                            else applyTrackPosition(dragChange.position.x)
-
-                            val completed = horizontalDrag(dragChange.id) { change ->
-                                if (startedOnThumb) applyDelta(change.positionChange().x)
-                                else applyTrackPosition(change.position.x)
-                                change.consume()
-                            }
-                            if (completed) latestOnValueChangeFinished?.invoke()
-                        }
-                    }
+                if (!directionResolved &&
+                    totalX * totalX + totalY * totalY >= touchSlop * touchSlop
+                ) {
+                    directionResolved = true
+                    horizontalDirectionAccepted =
+                        kotlin.math.abs(totalX) > kotlin.math.abs(totalY) &&
+                            if (fromLeft) totalX > 0f else totalX < 0f
                 }
-                .semantics {
-                    progressBarRangeInfo = ProgressBarRangeInfo(
-                        value.coerceIn(valueRange.start, valueRange.endInclusive),
-                        valueRange
-                    )
-                    setProgress { requested ->
-                        latestOnValueChange(requested.coerceIn(valueRange.start, valueRange.endInclusive))
-                        true
-                    }
-                }
-        ) {
-            val fraction = ((value - valueRange.start) /
-                (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f))
-                .coerceIn(0f, 1f)
-            Canvas(Modifier.fillMaxSize()) {
-                val radiusPx = with(density) { thumbRadius.toPx() }
-                val centerY = size.height / 2f
-                val startX = radiusPx
-                val endX = (size.width - radiusPx).coerceAtLeast(startX)
-                val thumbX = startX + (endX - startX) * fraction
-                drawLine(
-                    color = trackColor,
-                    start = androidx.compose.ui.geometry.Offset(startX, centerY),
-                    end = androidx.compose.ui.geometry.Offset(endX, centerY),
-                    strokeWidth = with(density) { 4.dp.toPx() },
-                    cap = androidx.compose.ui.graphics.StrokeCap.Round
-                )
-                drawLine(
-                    color = activeColor,
-                    start = androidx.compose.ui.geometry.Offset(startX, centerY),
-                    end = androidx.compose.ui.geometry.Offset(thumbX, centerY),
-                    strokeWidth = with(density) { 4.dp.toPx() },
-                    cap = androidx.compose.ui.graphics.StrokeCap.Round
-                )
+
+                // Once the edge swipe is identified, own the rest of this gesture
+                // so no child scrollable or pager can cancel the navigation.
+                if (horizontalDirectionAccepted) change.consume()
             }
-            Box(
-                Modifier
-                    .offset(x = sliderWidth * fraction - thumbRadius)
-                    .align(Alignment.CenterStart)
-                    .size(18.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (enabled) activeColor
-                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                    )
-            )
+        } while (change != null && change.pressed)
+
+        val travelTowardPage = if (fromLeft) totalX else -totalX
+        if (
+            horizontalDirectionAccepted &&
+            travelTowardPage >= size.width * 0.30f
+        ) {
+            onNavigate()
         }
     }
 }
@@ -609,13 +513,17 @@ private fun SleepMateApp(activity: MainActivity) {
                 Screen.HOME -> HorizontalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
-                    // On the home page, navigation to battery monitoring is handled
-                    // only by the dedicated left-edge gesture. Keep the pager swipe
-                    // enabled on the battery page so users can return to home normally.
-                    userScrollEnabled = pagerState.currentPage == 0
+                    // Page changes are driven by deliberate edge swipes below;
+                    // disable Pager's own drag recognizer to avoid gesture competition.
+                    userScrollEnabled = false
                 ) { page ->
                     if (page == 0) {
-                        BatteryMonitorScreen(activity = activity)
+                        BatteryMonitorScreen(
+                            activity = activity,
+                            onSwipeToHome = {
+                                uiScope.launch { pagerState.animateScrollToPage(1) }
+                            }
+                        )
                     } else {
                         HomeScreen(
                             activity = activity,
@@ -790,50 +698,10 @@ private fun HomeScreen(
     onStop: () -> Unit
 ) {
     var intervalMinutes by rememberSaveable { mutableStateOf(DetectionIntervalPreferences.getMinutes(activity)) }
-    val density = androidx.compose.ui.platform.LocalDensity.current
     Column(
         Modifier
             .fillMaxSize()
-            .pointerInput(onSwipeToBattery) {
-                val edgeWidthPx = with(density) { 28.dp.toPx() }
-                awaitEachGesture {
-                    val down = awaitFirstDown(
-                        requireUnconsumed = false,
-                        pass = PointerEventPass.Initial
-                    )
-                    // Only a touch that begins at the physical left edge can open
-                    // battery monitoring from the home page.
-                    if (down.position.x > edgeWidthPx) return@awaitEachGesture
-
-                    var totalX = 0f
-                    var totalY = 0f
-                    var activeChange: androidx.compose.ui.input.pointer.PointerInputChange?
-                    val touchSlop = viewConfiguration.touchSlop
-                    do {
-                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                        activeChange = event.changes.firstOrNull { it.id == down.id }
-                        if (activeChange != null && activeChange.pressed) {
-                            val delta = activeChange.positionChange()
-                            totalX += delta.x
-                            totalY += delta.y
-                        }
-                    } while (
-                        activeChange != null &&
-                        activeChange.pressed &&
-                        totalX * totalX + totalY * totalY < touchSlop * touchSlop
-                    )
-
-                    if (
-                        activeChange != null &&
-                        activeChange.pressed &&
-                        totalX > 0f &&
-                        kotlin.math.abs(totalX) > kotlin.math.abs(totalY)
-                    ) {
-                        activeChange.consume()
-                        onSwipeToBattery()
-                    }
-                }
-            }
+            .edgeSwipeToNavigate(fromLeft = true, onNavigate = onSwipeToBattery)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -965,7 +833,6 @@ private fun HomeScreen(
                         valueRange = 5f..30f,
                         steps = 4,
                         enabled = !running,
-                        allowTrackStart = true,
                         onValueChangeFinished = {
                             if (DetectionIntervalPreferences.saveMinutes(activity, intervalMinutes)) {
                                 SleepMateLog.record(activity, "detection interval preference saved minutes=$intervalMinutes")
@@ -1100,8 +967,15 @@ private fun HomeScreen(
 }
 
 @Composable
-private fun BatteryMonitorScreen(activity: MainActivity) {
-    Column(Modifier.fillMaxSize()) {
+private fun BatteryMonitorScreen(
+    activity: MainActivity,
+    onSwipeToHome: () -> Unit
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .edgeSwipeToNavigate(fromLeft = false, onNavigate = onSwipeToHome)
+    ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
