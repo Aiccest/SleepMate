@@ -1,0 +1,12 @@
+[package]
+name = "mili-tts-standalone"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+chibi-core = { git = "https://github.com/kevinzhow/chibi_tts_flutter.git", rev = "f0da3a1bb62d09ccec84401378bc63c64692b373" }
+chibi-tts = { git = "https://github.com/kevinzhow/chibi_tts_flutter.git", rev = "f0da3a1bb62d09ccec84401378bc63c64692b373" }
+zh_frontend = { git = "https://github.com/kevinzhow/mili-tts.git", rev = "72c36fb7873e4e01b6928cb77bc3e277a4cde4f3", features = ["neural-yomi"] }
+en_frontend = { git = "https://github.com/kevinzhow/mili-tts.git", rev = "72c36fb7873e4e01b6928cb77bc3e277a4cde4f3" }
