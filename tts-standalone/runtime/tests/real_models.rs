@@ -1,10 +1,5 @@
 use mili_tts_standalone::TtsEngine;
-use std::{fs, path::PathBuf};
-
-fn leak_file(path: PathBuf) -> &'static [u8] {
-    let bytes = fs::read(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
-    chibi_core::memory::leak_aligned(&bytes)
-}
+use std::path::PathBuf;
 
 #[test]
 fn real_v031_models_load_synthesize_and_hot_swap() {
@@ -14,27 +9,26 @@ fn real_v031_models_load_synthesize_and_hot_swap() {
     };
     let root = PathBuf::from(root);
 
-    let trunk = leak_file(root.join("trunk/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf"));
-    let yomi = leak_file(root.join("yomi/mili-yomi-zh-q4_1.gguf"));
-
-    let mut engine = TtsEngine::from_trunk_bytes(trunk).expect("load shared trunk");
+    // Exercise the same directory-based API that standalone library consumers use.
+    let mut engine = TtsEngine::from_model_dir(&root).expect("load trunk, Yomi, and bundled voices");
     assert_eq!(engine.sample_rate(), 24_000);
-    engine.load_yomi_bytes(&yomi).expect("load neural Yomi frontend");
 
-    let adapters = [
-        ("suqing", "苏晴", "adapters/mili-tts-zh-en-v0.3.0-suqing-pn1p0-q8_0.film.gguf"),
-        ("linxi", "林溪", "adapters/mili-tts-zh-en-v0.3.0-linxi-pn1p0-q8_0.film.gguf"),
-        ("luchuan", "陆川", "adapters/mili-tts-zh-en-v0.3.0-luchuan-pn1p0-q8_0.film.gguf"),
-    ];
+    let official = engine.available_voices();
+    assert_eq!(official.len(), 3);
+    assert!(official.iter().all(|voice| voice.built_in));
 
-    for (id, name, relative) in adapters {
-        let bytes = leak_file(root.join(relative));
-        engine.register_voice(id, name, bytes, true).unwrap_or_else(|e| panic!("register {id}: {e}"));
-    }
-
-    let voices = engine.available_voices();
-    assert_eq!(voices.len(), 3);
-    assert!(voices.iter().all(|voice| voice.built_in));
+    // Import a compatible adapter under an arbitrary ID. It is intentionally the same
+    // Suqing adapter here so the imported voice should reproduce Suqing bit-for-bit.
+    engine.register_voice_file(
+        "my-imported-voice",
+        "导入的自定义音色",
+        root.join("adapters/mili-tts-zh-en-v0.3.0-suqing-pn1p0-q8_0.film.gguf"),
+    ).expect("register external adapter");
+    assert!(engine.has_voice("my-imported-voice"));
+    assert_eq!(engine.available_voices().len(), 4);
+    assert!(engine.available_voices().iter().any(|voice| {
+        voice.id == "my-imported-voice" && !voice.built_in
+    }));
 
     let prompts = [
         ("zh", "我们的太阳系有八大行星：水星、金星、地球。"),
@@ -44,7 +38,7 @@ fn real_v031_models_load_synthesize_and_hot_swap() {
 
     for (language, text) in prompts {
         let mut audio_by_voice = Vec::new();
-        for (voice_id, _, _) in adapters {
+        for voice_id in ["suqing", "linxi", "luchuan"] {
             let speech = engine.synthesize(text, voice_id, None, 0.0, 1234)
                 .unwrap_or_else(|e| panic!("{language}/{voice_id} synthesis failed: {e}"));
             assert!(!speech.audio.is_empty(), "{language}/{voice_id} returned no audio");
@@ -59,6 +53,11 @@ fn real_v031_models_load_synthesize_and_hot_swap() {
         assert_ne!(audio_by_voice[0].1, audio_by_voice[1].1, "{language}: Suqing and Linxi should differ");
         assert_ne!(audio_by_voice[0].1, audio_by_voice[2].1, "{language}: Suqing and Luchuan should differ");
         assert_ne!(audio_by_voice[1].1, audio_by_voice[2].1, "{language}: Linxi and Luchuan should differ");
+
+        // Imported adapter and the original adapter are expected to match exactly.
+        let imported = engine.synthesize(text, "my-imported-voice", None, 0.0, 1234)
+            .expect("synthesize imported adapter");
+        assert_eq!(imported.audio, audio_by_voice[0].1, "{language}: imported adapter mismatch");
 
         // Switching away and back with the same seed must be deterministic.
         let repeated = engine.synthesize(text, "suqing", None, 0.0, 1234).expect("repeat Suqing");
