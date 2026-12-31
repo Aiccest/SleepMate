@@ -899,50 +899,85 @@ private fun HomeScreen(
         }
 
         PageContentCard {
-            Text("权限状态", style = MaterialTheme.typography.titleMedium)
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "权限与通知",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                TextButton(
+                    onClick = { activity.refreshPermissions() },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                ) { Text("刷新") }
+            }
+
+            // Put the ongoing notification first because it is the most visible
+            // way to confirm that SleepMate's protection service is running.
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                    .clickable(
+                        enabled = !activity.notificationsGranted,
+                        onClick = { activity.requestNotificationsIfNeeded() }
+                    )
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "运行通知",
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        if (activity.notificationsGranted) "已允许显示保护服务运行状态"
+                        else "开启后可在通知栏查看保护服务状态",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text(
+                    if (activity.notificationsGranted) "已开启" else "去开启",
+                    color = if (activity.notificationsGranted) Color(0xFF16845B)
+                    else MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            Text(
+                "其他权限",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             PermissionLine(
-                "授权摄像头",
+                "摄像头访问",
                 activity.cameraGranted,
                 onClick = if (!activity.cameraGranted) ({ activity.requestCamera() }) else null
             )
             PermissionLine(
-                "允许显示在其他应用上层",
+                "悬浮窗显示",
                 activity.overlayPermissionGranted,
                 onClick = if (!activity.overlayPermissionGranted) ({ activity.openOverlayPermission() }) else null
             )
             PermissionLine(
-                "设备管理应用权限",
+                "设备管理（自动锁屏）",
                 activity.adminActive,
                 onClick = if (!activity.adminActive) ({ activity.openAdminActivation() }) else null
             )
-            PermissionLine(
-                "运行通知",
-                activity.notificationsGranted,
-                // Notification access is recommended for visibility, but is not
-                // a prerequisite for starting whole-device monitoring.
-                onClick = if (!activity.notificationsGranted) ({ activity.requestNotificationsIfNeeded() }) else null
-            )
-            val nextPermissionHint = when {
-                !activity.cameraGranted ->
-                    "请先允许使用摄像头，以便识别睡眠状态。"
-                !activity.overlayPermissionGranted ->
-                    "下一步：允许显示在其他应用上层，以便在摄像头无法判断时显示确认提示。"
-                !activity.adminActive ->
-                    "下一步：激活设备管理权限，才能在确认睡眠后自动锁屏；未激活仍可监测。"
-                !activity.notificationsGranted ->
-                    "下一步：建议开启运行通知，方便查看 SleepMate 的保护状态。"
-                else ->
-                    "权限已就绪，睡眠搭子可以开始工作了。"
-            }
             Text(
-                nextPermissionHint,
+                "摄像头用于本机睡眠识别；悬浮窗用于不确定时确认状态；设备管理用于确认睡眠后自动锁屏。运行通知仅用于展示状态，不是启动监测的前提。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            TextButton(
-                onClick = { activity.refreshPermissions() },
-                modifier = Modifier.align(Alignment.End)
-            ) { Text("刷新权限状态") }
         }
 
         PageContentCard {
