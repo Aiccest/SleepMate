@@ -11,6 +11,8 @@ internal object BatteryAlarmPreferences {
     private const val MONITOR_ENABLED = "monitor_enabled"
     private const val LOW_LATCHED = "low_latched"
     private const val HIGH_LATCHED = "high_latched"
+    private const val LOW_CRITICAL_LATCHED = "low_critical_latched"
+    private const val HIGH_CRITICAL_LATCHED = "high_critical_latched"
     private const val SPEECH_ACTIVE = "speech_active"
     private const val SPEECH_PLAYING = "speech_playing"
     private const val SPEECH_MESSAGE = "speech_message"
@@ -51,7 +53,7 @@ internal object BatteryAlarmPreferences {
         else nowMinutes >= start || nowMinutes < end
     }
 
-    enum class SpeechKind { LOW, HIGH, HOT, UNKNOWN }
+    enum class SpeechKind { LOW, HIGH, LOW_CRITICAL, HIGH_CRITICAL, HOT, UNKNOWN }
 
     data class Config(val low: Int, val high: Int, val monitorEnabled: Boolean) {
         val enabled: Boolean get() = monitorEnabled
@@ -142,6 +144,22 @@ internal object BatteryAlarmPreferences {
     fun setHighLatched(context: Context, value: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean(HIGH_LATCHED, value).apply()
+    }
+
+    fun isLowCriticalLatched(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(LOW_CRITICAL_LATCHED, false)
+
+    fun setLowCriticalLatched(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(LOW_CRITICAL_LATCHED, value).apply()
+    }
+
+    fun isHighCriticalLatched(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(HIGH_CRITICAL_LATCHED, false)
+
+    fun setHighCriticalLatched(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(HIGH_CRITICAL_LATCHED, value).apply()
     }
 
     fun isSpeechActive(context: Context) =
