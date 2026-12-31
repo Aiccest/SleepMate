@@ -224,6 +224,15 @@ class BatteryAlarmService : Service() {
                     config.low > 0 && !plugged && percent <= config.low &&
                         BatteryAlarmPreferences.isLowLatched(this) ->
                         BatteryAlarmPreferences.SpeechKind.LOW to "电量不足，当前电量${percent}%，请及时充电。"
+                    snapshot.hasExtra(BatteryManager.EXTRA_TEMPERATURE) &&
+                        snapshot.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) != Int.MIN_VALUE &&
+                        snapshot.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) >=
+                            BatteryAlarmPreferences.getTemperatureThreshold(this) * 10 &&
+                        BatteryAlarmPreferences.isTemperatureLatched(this) -> {
+                        val temperature = snapshot.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0
+                        BatteryAlarmPreferences.SpeechKind.HOT to
+                            "电池温度已达到${"%.1f".format(Locale.ROOT, temperature)}摄氏度，请停止高负载使用并让设备降温。"
+                    }
                     config.high > 0 && plugged && percent >= config.high &&
                         BatteryAlarmPreferences.isHighLatched(this) ->
                         BatteryAlarmPreferences.SpeechKind.HIGH to "电量已达到${percent}%，请拔掉充电器。"
@@ -266,6 +275,15 @@ class BatteryAlarmService : Service() {
                 val config = BatteryAlarmPreferences.get(this)
                 val saved = when {
                     config.low > 0 && !plugged && percent <= config.low -> BatteryAlarmPreferences.SpeechKind.LOW to "电量不足，当前电量${percent}%，请及时充电。"
+                    levelIntent.hasExtra(BatteryManager.EXTRA_TEMPERATURE) &&
+                        levelIntent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) != Int.MIN_VALUE &&
+                        levelIntent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) >=
+                            BatteryAlarmPreferences.getTemperatureThreshold(this) * 10 &&
+                        BatteryAlarmPreferences.isTemperatureLatched(this) -> {
+                        val temperature = levelIntent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0
+                        BatteryAlarmPreferences.SpeechKind.HOT to
+                            "电池温度已达到${"%.1f".format(Locale.ROOT, temperature)}摄氏度，请停止高负载使用并让设备降温。"
+                    }
                     config.high > 0 && plugged && percent >= config.high -> BatteryAlarmPreferences.SpeechKind.HIGH to "电量已达到${percent}%，请拔掉充电器。"
                     else -> null
                 }
