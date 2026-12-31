@@ -7,10 +7,10 @@ This directory contains an independent Rust TTS engine. It does not depend on Sl
 - Mili-TTS v0.3.1 bilingual engine (Mandarin, English, and code-switching).
 - One shared zh-en-l1-1 Q8_0 trunk, loaded once.
 - Three bundled FiLM adapters: Suqing (苏晴), Linxi (林溪), and Luchuan (陆川).
-- Open-ended voice registry: custom IDs can register additional Mili-compatible FiLM adapters without changing an enum or recompiling the voice list.
+- Open-ended voice registry for additional compatible FiLM adapters.
 - Neural Mandarin polyphone/prosody frontend (mili-yomi-zh v3).
 - Offline inference and in-memory adapter switching.
-- Reuse the upstream bilingual sentence splitting and token/stress alignment implementation.
+- Sentence-level streaming callback API; chunks can be written or consumed as soon as they are synthesized.
 
 ## Pinned upstream source
 
@@ -18,9 +18,7 @@ This directory contains an independent Rust TTS engine. It does not depend on Sl
 - FiLM-capable chibi runtime: kevinzhow/chibi_tts_flutter@f0da3a1bb62d09ccec84401378bc63c64692b373
 - Model release: Hugging Face kevinzhow/mili-tts@v0.3.1
 
-The upstream Mili WebAssembly crate already contains the full Rust pipeline: bilingual frontend, Yomi integration, trunk loading, FiLM adapter loading, synthesis and peak limiting. This project wraps that engine for a standalone native library rather than duplicating the phonemizer.
-
-The chibi repository stores its Cargo workspace under rust/, and Mili stores its crates in subdirectories. Run the bootstrap script before Cargo commands. It checks out both exact source revisions into the ignored vendor/ directory and patches chibi packages to their actual crate paths.
+The upstream Mili WebAssembly crate contains the bilingual frontend, Yomi integration, trunk loading, FiLM adapter loading, synthesis and peak limiting. This project wraps that engine for a standalone native library.
 
 ## Model assets
 
@@ -36,9 +34,7 @@ models/
   yomi/mili-yomi-zh-q4_1.gguf
 ~~~
 
-The v0.3.1 release keeps the v0.3.0 shared trunk and Suqing/Linxi adapters unchanged, and updates the Luchuan adapter. The Yomi Q4_1 file is pinned to the same immutable release revision. Upstream lists the trunk plus three adapters at about 5.45 MB total; Yomi adds another 1.88 MiB, so the complete model set is about 7.4 MB decimal (not counting the Rust runtime or executable).
-
-## Build
+## Build and run
 
 ~~~sh
 cd tts-standalone
@@ -46,19 +42,42 @@ bash ./scripts/bootstrap.sh
 bash ./scripts/download-models.sh
 cargo check
 MILI_MODELS_DIR="$PWD/models" cargo test --release -- --nocapture
-cargo run --release --bin mili-tts -- --models models --voice suqing --text "你好，Hello world。" --output /tmp/mili-smoke.wav
+cargo run --release --bin mili-tts -- --models models --voice suqing --text "你好，Hello world。" --output speech.wav
 ~~~
 
-The Rust API now supports both byte-based construction and `TtsEngine::from_model_dir("models")`, which loads the shared trunk, Yomi frontend, and three bundled adapters. Additional compatible adapters can be imported from files under caller-defined IDs and display names with `register_voice_file`; training a new adapter remains a separate workflow and is not part of this inference library. An offline CLI is included: `cargo run --release --bin mili-tts -- --models models --voice suqing --text "你好，Hello world。" --output speech.wav` writes mono PCM16 WAV. To import a custom compatible adapter for a one-off run, add `--adapter path/to/custom.film.gguf --voice my-voice --voice-name "My Voice"`.
+## Rust API
+
+TtsEngine::from_model_dir("models") loads the shared trunk, Yomi frontend, and three bundled adapters. Additional compatible adapters can be imported with register_voice_file.
+
+For applications that need the complete waveform, use synthesize(). For lower buffering and incremental playback/file writing, use synthesize_streaming():
+
+~~~rust
+let summary = engine.synthesize_streaming(
+    "第一句。Second sentence. 中英混合。",
+    "suqing",
+    None,
+    0.0,
+    1234,
+    |chunk| {
+        audio_output.write(&chunk.audio)?;
+        Ok(())
+    },
+)?;
+println!("{} chunks, {} samples at {} Hz",
+    summary.chunks, summary.samples, summary.sample_rate);
+~~~
+
+The callback is synchronous and invoked once per sentence. It can forward each sentence-sized waveform to a playback queue or file writer; callback errors stop synthesis. This is sentence-level incremental delivery, not token-level streaming: the upstream model still synthesizes each sentence before delivering that chunk.
+
+The CLI uses this callback to write mono PCM16 WAV incrementally instead of collecting the entire output waveform in memory. To import a compatible adapter for a one-off run, add --adapter path/to/custom.film.gguf --voice my-voice --voice-name "My Voice".
 
 ## Acceptance gates
 
 1. Build the native Rust workspace against the pinned upstream sources.
 2. Load the trunk once, Yomi once, and all three adapters; reject corrupt or incompatible GGUF files.
 3. Run Chinese, English, and mixed-language regression prompts through all three voices.
-4. Verify finite, non-silent, distinct outputs and deterministic switch-back with a fixed seed.
-5. Measure actual host and Android sizes/performance separately. Upstream desktop benchmarks are not Android measurements.
-
-The `real_models` integration test exercises the directory loader, imports an additional compatible adapter under a custom ID, then synthesizes Mandarin, English, and mixed-language prompts for every bundled voice. It checks finite/non-silent audio, peak limiting, distinct voices, exact imported-adapter parity, and deterministic switching. CI downloads the release assets, verifies their SHA-256 digests, and runs this test against the actual GGUF files.
+4. Verify finite/non-silent outputs, peak limiting, distinct voices and deterministic output.
+5. Verify streaming chunks concatenate to the same waveform as synthesize().
+6. Measure host and Android sizes/performance separately. Desktop CI results are not Android measurements.
 
 No Android/JNI implementation is considered complete until the native Rust engine passes these gates.
