@@ -586,6 +586,8 @@ class BatteryAlarmService : Service() {
         const val CHANNEL_ID = "sleepmate_battery_monitor"
         const val ACTION_STOP_CURRENT_ANNOUNCEMENT =
             "com.sleepmate.app.action.STOP_CURRENT_BATTERY_ANNOUNCEMENT"
+        private const val ACTION_RECONCILE_STATE =
+            "com.sleepmate.app.action.RECONCILE_BATTERY_MONITOR_STATE"
         private const val TAG = "SleepMate"
         private const val UTTERANCE_ID = "sleepmate_battery_alarm"
         private const val SPEECH_RATE = 1.1f
@@ -617,7 +619,13 @@ class BatteryAlarmService : Service() {
         }
 
         fun stop(context: Context) {
-            context.stopService(Intent(context, BatteryAlarmService::class.java))
+            // Route disable requests through the same ordered start-command queue as enables.
+            // onStartCommand() checks the persisted monitorEnabled value and stops only
+            // for this startId, so an older disable cannot cancel a newer enable.
+            val intent = Intent(context, BatteryAlarmService::class.java).apply {
+                action = ACTION_RECONCILE_STATE
+            }
+            ContextCompat.startForegroundService(context, intent)
         }
     }
 }
