@@ -21,6 +21,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import java.util.Locale
 import java.util.Calendar
+import kotlin.math.roundToInt
 
 /** Independent foreground service for battery threshold monitoring and spoken alerts. */
 class BatteryAlarmService : Service() {
@@ -52,7 +53,7 @@ class BatteryAlarmService : Service() {
             val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
             val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
             val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
-            batteryLevelPercent = if (level >= 0) level * 100 / scale else null
+            batteryLevelPercent = if (level >= 0) (level * 100f / scale).roundToInt() else null
             batteryPlugged = plugged
             batteryTemperatureTenthsC = if (intent.hasExtra(BatteryManager.EXTRA_TEMPERATURE)) {
                 intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
@@ -61,7 +62,7 @@ class BatteryAlarmService : Service() {
                 null
             }
             ProtectionNotificationPublisher.publishBattery(this@BatteryAlarmService, batteryTemperatureTenthsC)
-            evaluate(if (level >= 0) level * 100 / scale else -1, plugged, batteryTemperatureTenthsC)
+            evaluate(if (level >= 0) (level * 100f / scale).roundToInt() else -1, plugged, batteryTemperatureTenthsC)
         }
     }
 
@@ -288,7 +289,7 @@ class BatteryAlarmService : Service() {
             val scale = snapshot?.getIntExtra(BatteryManager.EXTRA_SCALE, 100)?.coerceAtLeast(1) ?: 100
             val plugged = snapshot?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
             if (level >= 0 && !BatteryAlarmPreferences.isSpeechActive(this)) {
-                val percent = level * 100 / scale
+                val percent = (level * 100f / scale).roundToInt()
                 val config = BatteryAlarmPreferences.get(this)
                 val dismissedKind = BatteryAlarmPreferences.getDismissedSpeechKind(this)
                 val pending = when {
@@ -347,7 +348,7 @@ class BatteryAlarmService : Service() {
             val scale = levelIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100)?.coerceAtLeast(1) ?: 100
             val plugged = levelIntent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
             if (level >= 0) {
-                val percent = level * 100 / scale
+                val percent = (level * 100f / scale).roundToInt()
                 val config = BatteryAlarmPreferences.get(this)
                 val saved = when {
                     config.low > 0 && !plugged && percent <= config.low -> BatteryAlarmPreferences.SpeechKind.LOW to "电量不足，当前电量${percent}%，请及时充电。"
