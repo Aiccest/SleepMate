@@ -42,7 +42,9 @@ bash ./scripts/bootstrap.sh
 bash ./scripts/download-models.sh
 cargo check
 MILI_MODELS_DIR="$PWD/models" cargo test --release -- --nocapture
-cargo run --release --bin mili-tts -- --models models --voice suqing --text "你好，Hello world。" --output speech.wav --benchmark\n# Or read a long UTF-8 document without putting it on the command line:\ncargo run --release --bin mili-tts -- --models models --voice suqing --text-file ./input.txt --output speech.wav --benchmark
+cargo run --release --bin mili-tts -- --models models --voice suqing --text "你好，Hello world。" --output speech.wav --benchmark
+# Or read a long UTF-8 document without putting it on the command line:
+cargo run --release --bin mili-tts -- --models models --voice suqing --text-file ./input.txt --output speech.wav --benchmark
 ~~~
 
 The benchmark reports first-chunk latency, total synthesis wall time, generated audio duration, and real-time factor (RTF). RTF below 1.0 means synthesis completed faster than real-time on the machine running the command. These are host measurements; Android performance must be measured on the target device.
