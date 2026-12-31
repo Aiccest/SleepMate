@@ -59,8 +59,10 @@ jobs:
           targets: aarch64-linux-android
       - name: Install Android NDK
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "ndk;27.2.12479018"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "ndk;27.2.12479018"
       - name: Bootstrap pinned upstream Rust sources
         run: bash tts-standalone/scripts/bootstrap.sh
       - name: Configure Android arm64 linker
