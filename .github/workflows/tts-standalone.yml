@@ -141,6 +141,65 @@ jobs:
           cd "$RUNNER_TEMP/mili_tts_ci"
           flutter pub get
           flutter build apk --debug --target-platform android-arm64
+      - name: Verify Android shared library architecture
+        run: |
+          LIB="tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so"
+          JNI_LIB="tts-standalone/android/build/libmili_tts_jni.so"
+          test -s "$LIB"
+          python3 - "$LIB" "$JNI_LIB" <<'PY'
+          import struct
+          import sys
+          from pathlib import Path
+
+          path = Path(sys.argv[1])
+          data = path.read_bytes()
+          print(f"ELF probe: size={len(data)}, ident={data[:16].hex()}, machine_bytes={data[18:20].hex()}", flush=True)
+          if len(data) < 64 or data[:4] != b"\x7fELF":
+              raise SystemExit(f"not a valid ELF file: {path}")
+          elf_class, elf_data = data[4], data[5]
+          if elf_class != 2:
+              raise SystemExit(f"expected ELF64 (EI_CLASS=2), got {elf_class}; ident={data[:16].hex()}")
+          if elf_data != 1:
+              raise SystemExit(f"expected little-endian ELF (EI_DATA=1), got {elf_data}")
+          machine = struct.unpack_from("<H", data, 18)[0]
+          if machine != 183:
+              raise SystemExit(f"expected AArch64 (e_machine=183), got {machine}; bytes={data[18:20].hex()}")
+          print(f"Verified {path}: ELF64 AArch64, {len(data)} bytes")
+          jni_path = Path(sys.argv[2])
+          jni_data = jni_path.read_bytes()
+          if len(jni_data) < 64 or jni_data[:4] != b"\x7fELF" or jni_data[4] != 2 or jni_data[5] != 1:
+              raise SystemExit(f"JNI bridge is not ELF64 little-endian: {jni_path}")
+          jni_machine = struct.unpack_from("<H", jni_data, 18)[0]
+          if jni_machine != 183:
+              raise SystemExit(f"JNI bridge is not AArch64: e_machine={jni_machine}")
+          print(f"Verified {jni_path}: ELF64 AArch64, {len(jni_data)} bytes")
+          PY
+      - name: Verify native ABI exports
+        run: |
+          NM="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm"
+          LIB="tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so"
+          JNI_LIB="tts-standalone/android/build/libmili_tts_jni.so"
+          for symbol in mili_tts_create mili_tts_destroy mili_tts_sample_rate mili_tts_synthesize mili_tts_register_voice_file mili_tts_has_voice mili_tts_voice_count mili_tts_voice_info; do
+            "$NM" -D --defined-only "$LIB" | awk '{print $NF}' | grep -Fxq "$symbol" || {
+              echo "Missing C ABI export: $symbol" >&2
+              exit 1
+            }
+          done
+          for symbol in Java_dev_mili_tts_MiliTtsPlayer_nativeCreate Java_dev_mili_tts_MiliTtsPlayer_nativeDestroy Java_dev_mili_tts_MiliTtsPlayer_nativeSynthesize Java_dev_mili_tts_MiliTtsPlayer_nativeRegisterVoice Java_dev_mili_tts_MiliTtsPlayer_nativeHasVoice Java_dev_mili_tts_MiliTtsPlayer_nativeAvailableVoices; do
+            "$NM" -D --defined-only "$JNI_LIB" | awk '{print $NF}' | grep -Fxq "$symbol" || {
+              echo "Missing JNI export: $symbol" >&2
+              exit 1
+            }
+          done
+      - name: Upload Android arm64 shared library
+        uses: actions/upload-artifact@v4
+        with:
+          name: mili-tts-android-arm64-${{ github.sha }}
+          path: |
+            tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so
+            tts-standalone/android/build/libmili_tts_jni.so
+          if-no-files-found: error
+          retention-days: 14
 
   standalone-apk:
     needs: android-arm64
@@ -206,62 +265,3 @@ jobs:
           path: tts-standalone/android/standalone-app/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
-      - name: Verify Android shared library architecture
-        run: |
-          LIB="tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so"
-          JNI_LIB="tts-standalone/android/build/libmili_tts_jni.so"
-          test -s "$LIB"
-          python3 - "$LIB" "$JNI_LIB" <<'PY'
-          import struct
-          import sys
-          from pathlib import Path
-
-          path = Path(sys.argv[1])
-          data = path.read_bytes()
-          print(f"ELF probe: size={len(data)}, ident={data[:16].hex()}, machine_bytes={data[18:20].hex()}", flush=True)
-          if len(data) < 64 or data[:4] != b"\x7fELF":
-              raise SystemExit(f"not a valid ELF file: {path}")
-          elf_class, elf_data = data[4], data[5]
-          if elf_class != 2:
-              raise SystemExit(f"expected ELF64 (EI_CLASS=2), got {elf_class}; ident={data[:16].hex()}")
-          if elf_data != 1:
-              raise SystemExit(f"expected little-endian ELF (EI_DATA=1), got {elf_data}")
-          machine = struct.unpack_from("<H", data, 18)[0]
-          if machine != 183:
-              raise SystemExit(f"expected AArch64 (e_machine=183), got {machine}; bytes={data[18:20].hex()}")
-          print(f"Verified {path}: ELF64 AArch64, {len(data)} bytes")
-          jni_path = Path(sys.argv[2])
-          jni_data = jni_path.read_bytes()
-          if len(jni_data) < 64 or jni_data[:4] != b"\x7fELF" or jni_data[4] != 2 or jni_data[5] != 1:
-              raise SystemExit(f"JNI bridge is not ELF64 little-endian: {jni_path}")
-          jni_machine = struct.unpack_from("<H", jni_data, 18)[0]
-          if jni_machine != 183:
-              raise SystemExit(f"JNI bridge is not AArch64: e_machine={jni_machine}")
-          print(f"Verified {jni_path}: ELF64 AArch64, {len(jni_data)} bytes")
-          PY
-      - name: Verify native ABI exports
-        run: |
-          NM="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm"
-          LIB="tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so"
-          JNI_LIB="tts-standalone/android/build/libmili_tts_jni.so"
-          for symbol in mili_tts_create mili_tts_destroy mili_tts_sample_rate mili_tts_synthesize mili_tts_register_voice_file mili_tts_has_voice mili_tts_voice_count mili_tts_voice_info; do
-            "$NM" -D --defined-only "$LIB" | awk '{print $NF}' | grep -Fxq "$symbol" || {
-              echo "Missing C ABI export: $symbol" >&2
-              exit 1
-            }
-          done
-          for symbol in Java_dev_mili_tts_MiliTtsPlayer_nativeCreate Java_dev_mili_tts_MiliTtsPlayer_nativeDestroy Java_dev_mili_tts_MiliTtsPlayer_nativeSynthesize Java_dev_mili_tts_MiliTtsPlayer_nativeRegisterVoice Java_dev_mili_tts_MiliTtsPlayer_nativeHasVoice Java_dev_mili_tts_MiliTtsPlayer_nativeAvailableVoices; do
-            "$NM" -D --defined-only "$JNI_LIB" | awk '{print $NF}' | grep -Fxq "$symbol" || {
-              echo "Missing JNI export: $symbol" >&2
-              exit 1
-            }
-          done
-      - name: Upload Android arm64 shared library
-        uses: actions/upload-artifact@v4
-        with:
-          name: mili-tts-android-arm64-${{ github.sha }}
-          path: |
-            tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so
-            tts-standalone/android/build/libmili_tts_jni.so
-          if-no-files-found: error
-          retention-days: 14
