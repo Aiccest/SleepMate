@@ -83,6 +83,18 @@ impl TtsEngine {
         display_name: impl Into<String>,
         path: impl AsRef<Path>,
     ) -> Result<(), String> {
+        let id = id.into();
+        let display_name = display_name.into();
+        if id.trim().is_empty() {
+            return Err("voice id must not be empty".to_string());
+        }
+        if display_name.trim().is_empty() {
+            return Err("voice display name must not be empty".to_string());
+        }
+        if self.voices.contains_key(&id) {
+            return Err(format!("voice '{}' is already registered", id));
+        }
+        // Validate metadata before allocating a process-lifetime aligned model buffer.
         let bytes = read_aligned_model(path.as_ref())?;
         self.register_voice(id, display_name, bytes, false)
     }
