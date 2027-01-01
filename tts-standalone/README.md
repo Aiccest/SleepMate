@@ -165,14 +165,15 @@ android {
 4. Call synthesis off the main thread. The callback writes synchronously to `AudioTrack`, so synthesis returns after the generated audio has been played or an error occurs:
 
 ```kotlin
+// Keep one player for the lifetime of the Android process.
+// Do not use .use {} or close it after each synthesis.
+val player = MiliTtsPlayer(filesDir.resolve("mili-models").absolutePath)
 withContext(Dispatchers.IO) {
-    MiliTtsPlayer(filesDir.resolve("mili-models").absolutePath).use { player ->
-        player.synthesize("你好，Hello world。", voiceId = "suqing")
-    }
+    player.synthesize("你好，Hello world。", voiceId = "suqing")
 }
 ```
 
-The built-in voice IDs are `suqing`, `linxi`, and `luchuan`. Speed `0f` selects the engine's language-calibrated default. `close()` releases both the native engine and AudioTrack. The JNI bridge targets Android API 23+ and arm64-v8a. API 23 compatibility still requires physical-device validation. A Flutter plugin and Dart MethodChannel client are also included in this package.
+The built-in voice IDs are `suqing`, `linxi`, and `luchuan`. Speed `0f` selects the engine's language-calibrated default. The Android player is process-scoped: do not treat it as `Closeable` and do not close it after each synthesis. Its terminal `shutdownForProcessExit()` method is only for final process teardown; because the pinned runtime retains model buffers for process lifetime, a new engine cannot be initialized in the same process afterward. The JNI bridge targets Android API 23+ and arm64-v8a. API 23 compatibility still requires physical-device validation. A Flutter plugin and Dart MethodChannel client are also included in this package.
 
 ### Flutter API
 
