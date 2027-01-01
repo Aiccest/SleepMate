@@ -42,6 +42,22 @@ fn real_v031_models_load_synthesize_and_hot_swap() {
     ).expect_err("blank voice ID must be rejected before reading an adapter");
     assert!(blank_id_error.contains("must not be empty"));
 
+    let too_long_id = "v".repeat(1024);
+    let long_id_error = engine.register_voice_file(
+        &too_long_id,
+        "Long ID",
+        &missing_adapter,
+    ).expect_err("voice ID over 1023 UTF-8 bytes must be rejected before reading an adapter");
+    assert!(long_id_error.contains("voice id exceeds the 1023-byte UTF-8 limit"));
+
+    let too_long_name = "n".repeat(1024);
+    let long_name_error = engine.register_voice_file(
+        "long-display-name",
+        &too_long_name,
+        &missing_adapter,
+    ).expect_err("display name over 1023 UTF-8 bytes must be rejected before reading an adapter");
+    assert!(long_name_error.contains("voice display name exceeds the 1023-byte UTF-8 limit"));
+
     assert!(engine.has_voice("my-imported-voice"));
     assert_eq!(engine.available_voices().len(), 4);
     assert!(engine.available_voices().iter().any(|voice| voice.id == "my-imported-voice" && !voice.built_in));
