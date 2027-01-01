@@ -62,7 +62,7 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onLoadVoice(voiceName: String): Int {
-        val id = voiceName.removePrefix("mili-").substringBeforeLast("-")
+        val id = voiceName.removePrefix("mili-").removeSuffix("-zh-CN").removeSuffix("-en-US")
         return try {
             if (engine().hasVoice(id)) TextToSpeech.SUCCESS else TextToSpeech.ERROR
         } catch (_: Throwable) {
