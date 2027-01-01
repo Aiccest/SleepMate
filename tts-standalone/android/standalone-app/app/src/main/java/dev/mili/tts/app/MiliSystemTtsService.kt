@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 class MiliSystemTtsService : TextToSpeechService() {
     companion object { private const val TAG = "MiliSystemTts" }
     @Volatile private var player: MiliTtsPlayer? = null
-    @Volatile private var cancelled = AtomicBoolean(false)
+    @Volatile private var activeCancellation = AtomicBoolean(false)
     @Volatile private var loadedLanguage = arrayOf("zho", "CHN", "")
 
     private fun engine(): MiliTtsPlayer {
@@ -154,13 +154,14 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onStop() {
-        cancelled.set(true)
+        activeCancellation.set(true)
     }
 
     override fun onSynthesizeText(request: SynthesisRequest, callback: SynthesisCallback) {
         val requestInfo = "收到系统试听请求：textLength=${request.text?.length ?: 0}, language=${request.language}, country=${request.country}, rate=${request.speechRate}, pitch=${request.pitch}, voice=${request.voiceName}"
         Log.i(TAG, requestInfo)
-        cancelled = AtomicBoolean(false)
+        val cancellation = AtomicBoolean(false)
+        activeCancellation = cancellation
         var started = false
         var streamFailed = false
         var sampleRate = 0
@@ -213,7 +214,7 @@ class MiliSystemTtsService : TextToSpeechService() {
                 text,
                 voiceId,
                 consumer = { samples, rate ->
-                    if (cancelled.get()) {
+                    if (cancellation.get()) {
                         streamFailed = true
                         return@synthesizeTo 1
                     }
@@ -251,7 +252,7 @@ class MiliSystemTtsService : TextToSpeechService() {
                     val maxChunkBytes = minOf(advertisedMax, 8192).let { it - (it % 2) }
                     var offset = 0
                     while (offset < pcm16.size) {
-                        if (cancelled.get()) {
+                        if (cancellation.get()) {
                             streamFailed = true
                             return@synthesizeTo 1
                         }
@@ -271,8 +272,8 @@ class MiliSystemTtsService : TextToSpeechService() {
                 speed = speed,
                 pitchShift = pitchShift
             )
-            if (cancelled.get() || streamFailed) {
-                Log.e(TAG, "Synthesis ended unsuccessfully: cancelled=${cancelled.get()}, streamFailed=$streamFailed")
+            if (cancellation.get() || streamFailed) {
+                Log.e(TAG, "Synthesis ended unsuccessfully: cancelled=${cancellation.get()}, streamFailed=$streamFailed")
                 callback.error()
             } else if (started) {
                 Log.i(TAG, "Synthesis completed successfully: sampleRate=$sampleRate")
