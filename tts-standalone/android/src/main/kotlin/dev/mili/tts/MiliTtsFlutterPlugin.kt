@@ -30,8 +30,9 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 }
                 worker.execute {
                     try {
-                        player?.close()
-                        player = null
+                        check(player == null) {
+                            "Mili TTS is already initialized; dispose ends this engine session and process restart is required before reinitializing"
+                        }
                         player = MiliTtsPlayer(modelDirectory)
                         replySuccess(result)
                     } catch (error: Throwable) {
