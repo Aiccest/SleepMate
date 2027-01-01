@@ -30,6 +30,13 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 
+    packaging {
+        jniLibs {
+            // Compress native libraries inside the downloadable APK; Android extracts them on install.
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // R8 removes unused AndroidX/Kotlin bytecode while preserving JNI names
