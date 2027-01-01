@@ -116,7 +116,7 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
             "dispose" -> worker.execute {
                 try {
-                    player?.close()
+                    player?.shutdownForProcessExit()
                     player = null
                     replySuccess(result)
                 } catch (error: Throwable) {
@@ -132,7 +132,7 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         channel?.setMethodCallHandler(null)
         channel = null
         worker.execute {
-            runCatching { player?.close() }
+            runCatching { player?.shutdownForProcessExit() }
             player = null
         }
         worker.shutdown()
