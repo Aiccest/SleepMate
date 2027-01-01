@@ -112,6 +112,23 @@ jobs:
               raise SystemExit(f"JNI bridge is not AArch64: e_machine={jni_machine}")
           print(f"Verified {jni_path}: ELF64 AArch64, {len(jni_data)} bytes")
           PY
+      - name: Verify native ABI exports
+        run: |
+          NM="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm"
+          LIB="tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so"
+          JNI_LIB="tts-standalone/android/build/libmili_tts_jni.so"
+          for symbol in mili_tts_create mili_tts_destroy mili_tts_sample_rate mili_tts_synthesize; do
+            "$NM" -D --defined-only "$LIB" | awk '{print $NF}' | grep -Fxq "$symbol" || {
+              echo "Missing C ABI export: $symbol" >&2
+              exit 1
+            }
+          done
+          for symbol in Java_dev_mili_tts_MiliTtsPlayer_nativeCreate Java_dev_mili_tts_MiliTtsPlayer_nativeDestroy Java_dev_mili_tts_MiliTtsPlayer_nativeSynthesize; do
+            "$NM" -D --defined-only "$JNI_LIB" | awk '{print $NF}' | grep -Fxq "$symbol" || {
+              echo "Missing JNI export: $symbol" >&2
+              exit 1
+            }
+          done
       - name: Upload Android arm64 shared library
         uses: actions/upload-artifact@v4
         with:
