@@ -35,10 +35,6 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <intent-filter>
                 <action android:name="android.speech.tts.engine.CONFIGURE_ENGINE" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
