@@ -19,7 +19,6 @@ class MainActivity : ComponentActivity() {
     private val worker = Executors.newSingleThreadExecutor()
     private lateinit var textInput: EditText
     private lateinit var voicePicker: Spinner
-    private lateinit var languagePicker: Spinner
     private lateinit var status: TextView
     private lateinit var speakButton: Button
     private lateinit var importButton: Button
@@ -50,16 +49,11 @@ class MainActivity : ComponentActivity() {
             textSize = 14f
         }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
 
-        languagePicker = Spinner(this)
-        languagePicker.adapter = ArrayAdapter(
-            this, android.R.layout.simple_spinner_dropdown_item,
-            listOf("自动识别（中文 / English）", "中文（普通话）", "English")
-        )
-        val savedLanguage = getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
-            .getInt("language_mode", 0).coerceIn(0, 2)
-        languagePicker.setSelection(savedLanguage)
-        root.addView(label("朗读语言"), match(ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(languagePicker, match(ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(label("支持语言"), match(ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(TextView(this).apply {
+            text = "中文（普通话） · English\n中英混合文本由双语前端自动识别"
+            textSize = 14f
+        }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
 
         voicePicker = Spinner(this)
         root.addView(label("音色"), match(ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -112,17 +106,10 @@ class MainActivity : ComponentActivity() {
             return
         }
         val voice = voices.getOrNull(voicePicker.selectedItemPosition) ?: "suqing"
-        val languageMode = languagePicker.selectedItemPosition.coerceIn(0, 2)
         getSharedPreferences("mili_tts_settings", MODE_PRIVATE).edit()
             .putString("voice_id", voice)
-            .putInt("language_mode", languageMode)
             .apply()
-        val languageLabel = when (languageMode) {
-            1 -> "中文"
-            2 -> "English"
-            else -> "中英自动识别"
-        }
-        setBusy(true, "正在加载模型并生成语音（$languageLabel）…")
+        setBusy(true, "正在加载双语模型并生成语音…")
         worker.execute {
             try {
                 MiliApplication.getOrCreatePlayer(this).synthesize(spokenText, voice)
@@ -217,7 +204,6 @@ class MainActivity : ComponentActivity() {
         speakButton.isEnabled = !busy
         importButton.isEnabled = !busy
         voicePicker.isEnabled = !busy
-        languagePicker.isEnabled = !busy
     }
 
     override fun onDestroy() {
