@@ -13,6 +13,10 @@ on:
       - ".github/workflows/tts-standalone.yml"
   workflow_dispatch:
 
+concurrency:
+  group: standalone-mili-tts-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
