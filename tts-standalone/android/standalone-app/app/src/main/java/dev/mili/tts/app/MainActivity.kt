@@ -154,7 +154,7 @@ class MainActivity : ComponentActivity() {
         val languageLabels = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14),0,0,0)
-            addView(TextView(this).apply { text="语言"; textSize=20f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(22,38,72)) })
+            addView(TextView(this@MainActivity).apply { text="语言"; textSize=20f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(22,38,72)) })
             addView(languageValue.apply { textSize=17f; setPadding(0,dp(2),0,0) })
         }
         languageCard.addView(languageLabels, LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f))
@@ -314,7 +314,7 @@ class MainActivity : ComponentActivity() {
             wifi.quadTo(cx, cy - dp(4), cx + dp(5), cy + dp(2))
             canvas.drawPath(wifi, p)
             p.style = Paint.Style.FILL
-            canvas.drawCircle(cx, cy + dp(6), dp(1), p)
+            canvas.drawCircle(cx, cy + dp(6), dp(1).toFloat(), p)
             p.style = Paint.Style.STROKE
             val bx = dp(60).toFloat()
             val by = h * 0.25f
