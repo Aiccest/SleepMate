@@ -61,6 +61,41 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 }
             }
 
+            "registerVoice" -> {
+                val id = call.argument<String>("id")
+                val displayName = call.argument<String>("displayName")
+                val adapterPath = call.argument<String>("adapterPath")
+                if (id.isNullOrBlank() || displayName.isNullOrBlank() || adapterPath.isNullOrBlank()) {
+                    result.error("invalid_argument", "id, displayName and adapterPath are required", null)
+                    return
+                }
+                worker.execute {
+                    try {
+                        checkNotNull(player) { "Call initialize before registerVoice" }
+                            .registerVoice(id, displayName, adapterPath)
+                        replySuccess(result)
+                    } catch (error: Throwable) {
+                        replyError(result, "register_voice_failed", error)
+                    }
+                }
+            }
+
+            "availableVoices" -> worker.execute {
+                try {
+                    val voices = checkNotNull(player) { "Call initialize before availableVoices" }
+                        .availableVoices()
+                    main.post {
+                        result.success(voices.map { mapOf(
+                            "id" to it.id,
+                            "displayName" to it.displayName,
+                            "builtIn" to it.builtIn
+                        ) })
+                    }
+                } catch (error: Throwable) {
+                    replyError(result, "voice_list_failed", error)
+                }
+            }
+
             "dispose" -> worker.execute {
                 try {
                     player?.close()
