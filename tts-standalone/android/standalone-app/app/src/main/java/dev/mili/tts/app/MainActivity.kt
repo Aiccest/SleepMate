@@ -1,0 +1,197 @@
+package dev.mili.tts.app
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.Spinner
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import java.io.File
+import java.util.concurrent.Executors
+
+class MainActivity : Activity() {
+    private val worker = Executors.newSingleThreadExecutor()
+    private lateinit var textInput: EditText
+    private lateinit var voicePicker: Spinner
+    private lateinit var status: TextView
+    private lateinit var speakButton: Button
+    private lateinit var importButton: Button
+    private var voices = listOf("suqing", "linxi", "luchuan")
+
+    private val adapterPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importAdapter(uri)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        buildUi()
+        refreshVoices()
+    }
+
+    private fun buildUi() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(24, 28, 24, 24)
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+        root.addView(TextView(this).apply {
+            text = "Mili TTS"
+            textSize = 28f
+        }, match(WRAP))
+        root.addView(TextView(this).apply {
+            text = "离线中文 · English · 中英混合语音"
+            textSize = 14f
+        }, match(WRAP))
+
+        voicePicker = Spinner(this)
+        root.addView(label("音色"), match(WRAP))
+        root.addView(voicePicker, match(WRAP))
+
+        textInput = EditText(this).apply {
+            hint = "输入要朗读的文字…"
+            minLines = 5
+            maxLines = 12
+            gravity = Gravity.TOP
+            setText("你好，欢迎使用 Mili TTS。Hello, welcome.")
+        }
+        root.addView(label("文本"), match(WRAP))
+        root.addView(textInput, LinearLayout.LayoutParams.MATCH_PARENT.let {
+            LinearLayout.LayoutParams(it, 0, 1f)
+        })
+
+        speakButton = Button(this).apply {
+            text = "生成并播放"
+            setOnClickListener { speak() }
+        }
+        root.addView(speakButton, match(WRAP))
+        importButton = Button(this).apply {
+            text = "导入兼容 FiLM 音色"
+            setOnClickListener { adapterPicker.launch(arrayOf("application/octet-stream", "*/*")) }
+        }
+        root.addView(importButton, match(WRAP))
+        status = TextView(this).apply {
+            text = "首次启动将从 APK 安装离线模型。"
+            textSize = 13f
+        }
+        root.addView(status, match(WRAP))
+        setContentView(root)
+    }
+
+    private fun label(value: String) = TextView(this).apply {
+        text = value
+        textSize = 16f
+        setPadding(0, 18, 0, 6)
+    }
+
+    private fun match(height: Int) = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT, height
+    )
+
+    private fun speak() {
+        val spokenText = textInput.text.toString()
+        if (spokenText.isBlank()) {
+            status.text = "请先输入要朗读的文本。"
+            return
+        }
+        val voice = voices.getOrNull(voicePicker.selectedItemPosition) ?: "suqing"
+        setBusy(true, "正在加载模型并生成语音…")
+        worker.execute {
+            try {
+                MiliApplication.getOrCreatePlayer(this).synthesize(spokenText, voice)
+                runOnUiThread { setBusy(false, "播放完成。") }
+            } catch (error: Throwable) {
+                runOnUiThread { setBusy(false, "生成失败：${error.message ?: error.javaClass.simpleName}") }
+            }
+        }
+    }
+
+    private fun refreshVoices(selectId: String? = null) {
+        setBusy(true, "正在准备离线音色…")
+        worker.execute {
+            try {
+                val available = MiliApplication.getOrCreatePlayer(this).availableVoices()
+                val ids = available.map { it.id }
+                runOnUiThread {
+                    voices = ids
+                    voicePicker.adapter = ArrayAdapter(
+                        this, android.R.layout.simple_spinner_dropdown_item,
+                        available.map { "${it.displayName} (${it.id})" }
+                    )
+                    if (selectId != null) {
+                        val index = ids.indexOf(selectId)
+                        if (index >= 0) voicePicker.setSelection(index)
+                    }
+                    setBusy(false, "离线引擎就绪 · ${available.size} 个音色")
+                }
+            } catch (error: Throwable) {
+                runOnUiThread { setBusy(false, "模型初始化失败：${error.message ?: error.javaClass.simpleName}") }
+            }
+        }
+    }
+
+    private fun importAdapter(uri: Uri) {
+        setBusy(true, "正在导入音色适配器…")
+        worker.execute {
+            try {
+                val name = queryDisplayName(uri).substringBeforeLast('.').ifBlank { "custom-voice" }
+                val id = "custom_" + name.lowercase().replace(Regex("[^a-z0-9_]+"), "_").trim('_')
+                require(id.length > 7) { "文件名无法生成有效音色 ID" }
+                val adapterDir = File(filesDir, "mili-models/adapters/imported").apply { mkdirs() }
+                val target = File(adapterDir, "$id.film.gguf")
+                contentResolver.openInputStream(uri).use { input ->
+                    requireNotNull(input) { "无法读取所选文件" }
+                    target.outputStream().buffered().use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        var total = 0L
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            require(total <= 64L * 1024L * 1024L) { "适配器文件超过 64 MiB 限制" }
+                            output.write(buffer, 0, count)
+                        }
+                        require(total > 0L) { "适配器文件为空" }
+                    }
+                }
+                MiliApplication.getOrCreatePlayer(this).registerVoice(id, name, target.absolutePath)
+                runOnUiThread {
+                    setBusy(false, "已导入音色：$name")
+                    refreshVoices(id)
+                }
+            } catch (error: Throwable) {
+                runOnUiThread { setBusy(false, "导入失败：${error.message ?: error.javaClass.simpleName}") }
+            }
+        }
+    }
+
+    private fun queryDisplayName(uri: Uri): String {
+        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                    if (index >= 0) return cursor.getString(index)
+                }
+            }
+        return "custom-voice.film.gguf"
+    }
+
+    private fun setBusy(busy: Boolean, message: String) {
+        status.text = message
+        speakButton.isEnabled = !busy
+        importButton.isEnabled = !busy
+        voicePicker.isEnabled = !busy
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        // The player is process-scoped by design; only stop this Activity's executor.
+        worker.shutdown()
+    }
+}

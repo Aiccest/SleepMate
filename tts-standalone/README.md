@@ -100,6 +100,23 @@ cargo build --release --manifest-path tts-standalone/Cargo.toml --lib --target a
 
 This produces a native Rust shared library, not yet a JNI/Kotlin API. The Android CI job checks cross-compilation only; loading models and measuring latency/audio on a physical Android device remain separate acceptance gates.
 
+## Independent Android APK
+
+A native, independently installable Android app lives in `android/standalone-app/`. It is not the Flutter CI host and does not depend on SleepMate. The app provides text entry, the three bundled voices, offline synthesis/playback, and import of compatible FiLM adapter files. It packages the five pinned GGUF assets in the APK; first launch copies them into app-private storage before initializing the process-scoped engine.
+
+The CI workflow builds and uploads `mili-tts-standalone-arm64-debug-apk`. The APK is arm64-v8a / Android API 24+ and is intended for sideload testing. CI verifies that both native libraries and every model file are present in the APK. This packaging check is not a substitute for real-device playback validation.
+
+Build locally after installing the Android SDK/NDK and Gradle 8.9:
+
+```sh
+bash tts-standalone/scripts/bootstrap.sh
+bash tts-standalone/scripts/download-models.sh
+# Build the arm64 Rust runtime and copy its .so to android/src/main/jniLibs/arm64-v8a/
+gradle --no-daemon -p tts-standalone/android/standalone-app :app:assembleDebug
+```
+
+The generated APK is `android/standalone-app/app/build/outputs/apk/debug/app-debug.apk`. Imported adapter files are copied into app-private storage and registered for the current process. The runtime retains aligned model buffers for process lifetime; adapter removal/replacement and reinitializing the engine in the same process are not supported.
+
 ## Native C ABI (Flutter / JNI bridge)
 
 The runtime also builds as a native shared library (`cdylib`) and exposes a small
