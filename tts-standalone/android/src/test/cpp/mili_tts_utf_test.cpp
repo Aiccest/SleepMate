@@ -25,7 +25,7 @@ int main() {
     assert(!utf16_to_utf8(lone_low, 1, encoded));
     assert(!utf16_to_utf8(embedded_nul, 3, encoded));
 
-    for (const std::string invalid : {
+    for (const std::string& invalid : {
         std::string("\xc0\x80", 2),       // overlong
         std::string("\xe2\x82", 2),       // truncated
         std::string("\xed\xa0\x80", 3),  // surrogate code point
