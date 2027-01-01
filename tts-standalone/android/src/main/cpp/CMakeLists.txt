@@ -4,6 +4,7 @@ project(mili_tts_jni LANGUAGES CXX)
 add_library(mili_tts_standalone SHARED IMPORTED)
 set_target_properties(mili_tts_standalone PROPERTIES
     IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/../jniLibs/${ANDROID_ABI}/libmili_tts_standalone.so"
+    IMPORTED_SONAME "libmili_tts_standalone.so"
 )
 
 add_library(mili_tts_jni SHARED mili_tts_jni.cpp)
