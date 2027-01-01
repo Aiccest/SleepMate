@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
             textSize = 14f
         }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
 
+
         root.addView(label("支持语言"), match(ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(TextView(this).apply {
             text = "中文（普通话） · English\n中英混合文本由双语前端自动识别"
