@@ -99,3 +99,31 @@ cargo build --release --manifest-path tts-standalone/Cargo.toml --lib --target a
 ```
 
 This produces a native Rust shared library, not yet a JNI/Kotlin API. The Android CI job checks cross-compilation only; loading models and measuring latency/audio on a physical Android device remain separate acceptance gates.
+
+## Native C ABI (Flutter / JNI bridge)
+
+The runtime also builds as a native shared library (`cdylib`) and exposes a small
+C ABI in `runtime/include/mili_tts.h`. The API supports engine creation from the
+model directory, sample-rate lookup, sentence-sized float32 mono PCM callbacks,
+and explicit destruction. UTF-8 strings are required. A speed value of zero
+selects the engine's language-calibrated default.
+
+Build for Android arm64-v8a (with the Android NDK installed and the Rust target
+added):
+
+```sh
+cargo build --release --manifest-path tts-standalone/Cargo.toml --lib --target aarch64-linux-android
+```
+
+The shared library is
+`target/aarch64-linux-android/release/libmili_tts_standalone.so`. Copy it into
+the Android application's `jniLibs/arm64-v8a/` directory and include
+`runtime/include/mili_tts.h` from the JNI bridge. The audio callback's sample
+pointer is valid only for the duration of the callback; copy samples before
+returning if playback is asynchronous.
+
+The C ABI is the native boundary, not a complete Android audio player or Dart
+plugin. A Kotlin/JNI wrapper still needs to manage the handle lifecycle, copy
+callback PCM into an audio queue (for example AudioTrack), and marshal errors
+to Dart. The CI artifact verifies the ARM64 ELF shared library; physical-device
+playback remains a separate validation step.
