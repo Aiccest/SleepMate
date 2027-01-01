@@ -92,7 +92,7 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
             val expectedFrames = framesWritten
             val timeoutMs = maxOf(5_000L, expectedFrames * 1_000L / activeSampleRate + 5_000L)
             val deadline = SystemClock.elapsedRealtime() + timeoutMs
-            while (Integer.toUnsignedLong(output.playbackHeadPosition) < expectedFrames) {
+            while ((output.playbackHeadPosition.toLong() and 0xffffffffL) < expectedFrames) {
                 check(SystemClock.elapsedRealtime() < deadline) {
                     "Timed out waiting for AudioTrack playback to drain"
                 }
