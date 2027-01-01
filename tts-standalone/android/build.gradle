@@ -52,6 +52,12 @@ android {
     }
 }
 
+// The standalone native APK reuses the AudioTrack player but does not embed Flutter.
+// Keep the Flutter MethodChannel entrypoint out of that app's compile classpath.
+if (project.hasProperty("miliTtsStandaloneApp")) {
+    android.sourceSets.main.java.exclude("**/MiliTtsFlutterPlugin.kt")
+}
+
 repositories {
     google()
     mavenCentral()

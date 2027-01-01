@@ -209,6 +209,7 @@ jobs:
       - name: Build the independent Mili TTS APK
         run: |
           gradle --no-daemon --stacktrace \
+            -PmiliTtsStandaloneApp=true \
             -p tts-standalone/android/standalone-app \
             :app:assembleDebug
       - name: Verify APK contains native libraries and all offline models
