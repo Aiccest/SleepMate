@@ -167,7 +167,7 @@ class MainActivity : ComponentActivity() {
         }
         textPanel.addView(sectionTitle("▤  输入文本"))
         textInput = EditText(this).apply {
-            hint = "请输入要朗读的文字…"
+            hint = "请输入要朗读的文字..."
             minLines = 5
             maxLines = 9
             gravity = Gravity.TOP
@@ -233,7 +233,7 @@ class MainActivity : ComponentActivity() {
             gravity = Gravity.CENTER
         }
         val preview = Button(this).apply {
-            text = "♧  试听"
+            text = "🎧  试听"
             isAllCaps = false
             textSize = 15f
             setTextColor(Color.rgb(35, 54, 91))
@@ -249,7 +249,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         val clear = Button(this).apply {
-            text = "▤  清空"
+            text = "▱  清空"
             isAllCaps = false
             textSize = 15f
             setTextColor(Color.rgb(35, 54, 91))
@@ -457,7 +457,7 @@ class MainActivity : ComponentActivity() {
                     voices = ids
                     voicePicker.adapter = ArrayAdapter(
                         this, android.R.layout.simple_spinner_dropdown_item,
-                        available.map { "${it.displayName} (${it.id})" }
+                        available.map { "${it.displayName} · ${it.id}" }
                     )
                     val preferredId = selectId
                         ?: getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
