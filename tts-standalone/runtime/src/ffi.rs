@@ -133,3 +133,87 @@ pub unsafe extern "C" fn mili_tts_synthesize(
         Ok(())
     })
 }
+
+
+/// Register a compatible FiLM adapter from a file on disk.
+#[no_mangle]
+pub unsafe extern "C" fn mili_tts_register_voice_file(
+    engine: *mut TtsEngine,
+    voice_id: *const c_char,
+    display_name: *const c_char,
+    adapter_path: *const c_char,
+    error_buffer: *mut c_char,
+    error_capacity: usize,
+) -> i32 {
+    ffi_result(error_buffer, error_capacity, || {
+        if engine.is_null() || voice_id.is_null() || display_name.is_null() || adapter_path.is_null() {
+            return Err("engine, voice_id, display_name and adapter_path must not be null".into());
+        }
+        let voice_id = CStr::from_ptr(voice_id).to_str()
+            .map_err(|e| format!("voice_id is not UTF-8: {e}"))?;
+        let display_name = CStr::from_ptr(display_name).to_str()
+            .map_err(|e| format!("display_name is not UTF-8: {e}"))?;
+        let adapter_path = CStr::from_ptr(adapter_path).to_str()
+            .map_err(|e| format!("adapter_path is not UTF-8: {e}"))?;
+        (&mut *engine).register_voice_file(voice_id, display_name, adapter_path)
+    })
+}
+
+/// Return 1 when a voice exists, 0 when it does not, and -1 for a null engine.
+#[no_mangle]
+pub unsafe extern "C" fn mili_tts_has_voice(engine: *const TtsEngine, voice_id: *const c_char) -> i32 {
+    if engine.is_null() || voice_id.is_null() {
+        return -1;
+    }
+    let Ok(voice_id) = CStr::from_ptr(voice_id).to_str() else {
+        return -1;
+    };
+    if (&*engine).has_voice(voice_id) { 1 } else { 0 }
+}
+
+/// Return the number of registered voices, or zero for a null engine.
+#[no_mangle]
+pub unsafe extern "C" fn mili_tts_voice_count(engine: *const TtsEngine) -> usize {
+    engine.as_ref().map(|value| value.available_voices().len()).unwrap_or(0)
+}
+
+fn write_string(buffer: *mut c_char, capacity: usize, value: &str, field: &str) -> Result<(), String> {
+    if buffer.is_null() || capacity == 0 {
+        return Err(format!("{field} buffer must not be null or empty"));
+    }
+    let bytes = value.as_bytes();
+    if bytes.len() >= capacity {
+        return Err(format!("{field} buffer is too small: need {} bytes", bytes.len() + 1));
+    }
+    unsafe {
+        ptr::copy_nonoverlapping(bytes.as_ptr(), buffer.cast::<u8>(), bytes.len());
+        *buffer.add(bytes.len()) = 0;
+    }
+    Ok(())
+}
+
+/// Copy metadata for a sorted voice index into caller-owned UTF-8 buffers.
+#[no_mangle]
+pub unsafe extern "C" fn mili_tts_voice_info(
+    engine: *const TtsEngine,
+    index: usize,
+    id_buffer: *mut c_char,
+    id_capacity: usize,
+    name_buffer: *mut c_char,
+    name_capacity: usize,
+    built_in_out: *mut i32,
+    error_buffer: *mut c_char,
+    error_capacity: usize,
+) -> i32 {
+    ffi_result(error_buffer, error_capacity, || {
+        if engine.is_null() || built_in_out.is_null() {
+            return Err("engine and built_in_out must not be null".into());
+        }
+        let voices = (&*engine).available_voices();
+        let voice = voices.get(index).ok_or_else(|| format!("voice index {index} is out of range"))?;
+        write_string(id_buffer, id_capacity, &voice.id, "id")?;
+        write_string(name_buffer, name_capacity, &voice.display_name, "display_name")?;
+        *built_in_out = if voice.built_in { 1 } else { 0 };
+        Ok(())
+    })
+}
