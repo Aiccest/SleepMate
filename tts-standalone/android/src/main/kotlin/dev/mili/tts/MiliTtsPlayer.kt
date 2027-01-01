@@ -100,11 +100,16 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
         if (output.state != AudioTrack.STATE_INITIALIZED) {
-            output.release()
+            runCatching { output.release() }
             error("AudioTrack initialization failed for ${sampleRate}Hz float mono PCM")
         }
-        output.play()
-        return output
+        try {
+            output.play()
+            return output
+        } catch (error: Throwable) {
+            runCatching { output.release() }
+            throw error
+        }
     }
 
     /** Wait until every accepted frame has left AudioTrack's playback buffer. */
@@ -125,11 +130,14 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
                 SystemClock.sleep(5)
             }
         } finally {
-            runCatching { output.stop() }
-            output.release()
-            track = null
-            framesWritten = 0L
-            activeSampleRate = 0
+            try {
+                runCatching { output.stop() }
+                runCatching { output.release() }
+            } finally {
+                track = null
+                framesWritten = 0L
+                activeSampleRate = 0
+            }
         }
     }
 
@@ -137,13 +145,17 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
         synchronized(this) {
             if (closed) return
             closed = true
-            track?.run {
-                runCatching { stop() }
-                release()
-            }
+            val output = track
             track = null
-            nativeDestroy(handle)
+            framesWritten = 0L
+            activeSampleRate = 0
+            if (output != null) {
+                runCatching { output.stop() }
+                runCatching { output.release() }
+            }
+            val engineHandle = handle
             handle = 0L
+            nativeDestroy(engineHandle)
         }
     }
 
