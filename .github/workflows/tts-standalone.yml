@@ -255,7 +255,8 @@ jobs:
               echo "APK is missing required payload: $entry" >&2
               exit 1
             }
-            ls -lh "$APK"
+          done
+          ls -lh "$APK"
           done
       - name: Upload standalone optimized release APK
         uses: actions/upload-artifact@v4
