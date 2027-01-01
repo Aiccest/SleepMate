@@ -1,6 +1,7 @@
 package dev.mili.tts.app
 
 import android.media.AudioFormat
+import android.util.Log
 import android.speech.tts.SynthesisRequest
 import android.speech.tts.SynthesisCallback
 import android.speech.tts.TextToSpeech
@@ -19,6 +20,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * bilingual trunk, so it is valid to expose that adapter in both locales.
  */
 class MiliSystemTtsService : TextToSpeechService() {
+    companion object { private const val TAG = "MiliSystemTts" }
     @Volatile private var player: MiliTtsPlayer? = null
     @Volatile private var cancelled = AtomicBoolean(false)
     @Volatile private var loadedLanguage = arrayOf("zho", "CHN", "")
@@ -192,6 +194,7 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onSynthesizeText(request: SynthesisRequest, callback: SynthesisCallback) {
+        Log.i(TAG, "Synthesis request received: textLength=${request.text?.length ?: 0}, language=${request.language}, country=${request.country}, rate=${request.speechRate}, pitch=${request.pitch}, voice=${request.voiceName}")
         cancelled = AtomicBoolean(false)
         var started = false
         var streamFailed = false
@@ -225,6 +228,7 @@ class MiliSystemTtsService : TextToSpeechService() {
                 "mili_tts_settings", MODE_PRIVATE
             ).getString("voice_id", "suqing") ?: "suqing"
             if (!engine().hasVoice(voiceId)) {
+                Log.e(TAG, "Requested voice is not registered: $voiceId")
                 callback.error()
                 return
             }
@@ -250,8 +254,10 @@ class MiliSystemTtsService : TextToSpeechService() {
                     }
                     if (!started) {
                         sampleRate = rate
+                        Log.i(TAG, "Starting PCM output: sampleRate=$rate, voice=$voiceId, language=$language")
                         val result = callback.start(rate, AudioFormat.ENCODING_PCM_16BIT, 1)
                         if (result != TextToSpeech.SUCCESS) {
+                            Log.e(TAG, "SynthesisCallback.start failed: $result")
                             streamFailed = true
                             return@synthesizeTo 1
                         }
@@ -271,6 +277,7 @@ class MiliSystemTtsService : TextToSpeechService() {
                     }
                     val audioResult = callback.audioAvailable(pcm16, 0, pcm16.size)
                     if (audioResult != TextToSpeech.SUCCESS) {
+                        Log.e(TAG, "SynthesisCallback.audioAvailable failed: $audioResult, bytes=${pcm16.size}")
                         streamFailed = true
                         return@synthesizeTo 1
                     }
@@ -279,11 +286,19 @@ class MiliSystemTtsService : TextToSpeechService() {
                 speed = speed,
                 pitchShift = pitchShift
             )
-            if (cancelled.get() || streamFailed) callback.error()
-            else if (started) callback.done()
-            else callback.error()
-        } catch (_: Throwable) {
-            callback.error()
+            if (cancelled.get() || streamFailed) {
+                Log.e(TAG, "Synthesis ended unsuccessfully: cancelled=${cancelled.get()}, streamFailed=$streamFailed")
+                callback.error()
+            } else if (started) {
+                Log.i(TAG, "Synthesis completed successfully: sampleRate=$sampleRate")
+                callback.done()
+            } else {
+                Log.e(TAG, "Synthesis produced no audio chunks")
+                callback.error()
+            }
+        } catch (error: Throwable) {
+            Log.e(TAG, "Synthesis failed with exception", error)
+            runCatching { callback.error() }
         }
     }
 }
