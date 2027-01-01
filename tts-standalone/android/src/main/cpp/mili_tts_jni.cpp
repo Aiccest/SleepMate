@@ -1,6 +1,8 @@
 #include <jni.h>
 #include <cstdint>
 #include <limits>
+#include <string>
+#include <vector>
 #include "mili_tts.h"
 
 namespace {
@@ -35,6 +37,85 @@ void throw_state(JNIEnv* env, const char* message) {
         env->DeleteLocalRef(type);
     }
 }
+
+bool to_utf8(JNIEnv* env, jstring value, std::string& output, const char* field) {
+    const jsize length = env->GetStringLength(value);
+    const jchar* chars = env->GetStringChars(value, nullptr);
+    if (chars == nullptr) return false;
+    output.clear();
+    output.reserve(static_cast<size_t>(length) * 3);
+    auto append = [&output](uint32_t cp) {
+        if (cp <= 0x7f) output.push_back(static_cast<char>(cp));
+        else if (cp <= 0x7ff) {
+            output.push_back(static_cast<char>(0xc0 | (cp >> 6)));
+            output.push_back(static_cast<char>(0x80 | (cp & 0x3f)));
+        } else if (cp <= 0xffff) {
+            output.push_back(static_cast<char>(0xe0 | (cp >> 12)));
+            output.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3f)));
+            output.push_back(static_cast<char>(0x80 | (cp & 0x3f)));
+        } else {
+            output.push_back(static_cast<char>(0xf0 | (cp >> 18)));
+            output.push_back(static_cast<char>(0x80 | ((cp >> 12) & 0x3f)));
+            output.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3f)));
+            output.push_back(static_cast<char>(0x80 | (cp & 0x3f)));
+        }
+    };
+    bool valid = true;
+    for (jsize i = 0; i < length; ++i) {
+        uint32_t cp = chars[i];
+        if (cp >= 0xd800 && cp <= 0xdbff) {
+            if (i + 1 >= length || chars[i + 1] < 0xdc00 || chars[i + 1] > 0xdfff) {
+                valid = false; break;
+            }
+            cp = 0x10000 + ((cp - 0xd800) << 10) + (chars[++i] - 0xdc00);
+        } else if (cp >= 0xdc00 && cp <= 0xdfff) {
+            valid = false; break;
+        }
+        append(cp);
+    }
+    env->ReleaseStringChars(value, chars);
+    if (!valid) {
+        throw_state(env, (std::string(field) + " contains an unpaired UTF-16 surrogate").c_str());
+        return false;
+    }
+    return true;
+}
+
+jstring from_utf8(JNIEnv* env, const char* value) {
+    const auto* bytes = reinterpret_cast<const unsigned char*>(value);
+    std::vector<jchar> utf16;
+    while (*bytes) {
+        uint32_t cp;
+        size_t extra;
+        if (*bytes < 0x80) { cp = *bytes++; extra = 0; }
+        else if ((*bytes & 0xe0) == 0xc0) { cp = *bytes++ & 0x1f; extra = 1; }
+        else if ((*bytes & 0xf0) == 0xe0) { cp = *bytes++ & 0x0f; extra = 2; }
+        else if ((*bytes & 0xf8) == 0xf0) { cp = *bytes++ & 0x07; extra = 3; }
+        else { throw_state(env, "native string is not valid UTF-8"); return nullptr; }
+        for (size_t i = 0; i < extra; ++i) {
+            if ((bytes[i] & 0xc0) != 0x80) {
+                throw_state(env, "native string is not valid UTF-8"); return nullptr;
+            }
+            cp = (cp << 6) | (bytes[i] & 0x3f);
+        }
+        bytes += extra;
+        if ((extra == 1 && cp < 0x80) || (extra == 2 && cp < 0x800) ||
+            (extra == 3 && cp < 0x10000) || cp > 0x10ffff ||
+            (cp >= 0xd800 && cp <= 0xdfff)) {
+            throw_state(env, "native string is not valid UTF-8"); return nullptr;
+        }
+        if (cp <= 0xffff) utf16.push_back(static_cast<jchar>(cp));
+        else {
+            cp -= 0x10000;
+            utf16.push_back(static_cast<jchar>(0xd800 + (cp >> 10)));
+            utf16.push_back(static_cast<jchar>(0xdc00 + (cp & 0x3ff)));
+        }
+    }
+    if (utf16.size() > static_cast<size_t>(std::numeric_limits<jsize>::max())) {
+        throw_state(env, "native string is too long"); return nullptr;
+    }
+    return env->NewString(utf16.data(), static_cast<jsize>(utf16.size()));
+}
 }  // namespace
 
 extern "C" JNIEXPORT jlong JNICALL
@@ -43,13 +124,12 @@ Java_dev_mili_tts_MiliTtsPlayer_nativeCreate(JNIEnv* env, jobject, jstring model
         throw_state(env, "model directory must not be null");
         return 0;
     }
-    const char* path = env->GetStringUTFChars(model_dir, nullptr);
-    if (path == nullptr) return 0;
+    std::string path;
+    if (!to_utf8(env, model_dir, path, "model directory")) return 0;
 
     MiliTtsEngine* engine = nullptr;
     char error[512] = {};
-    const int32_t status = mili_tts_create(path, &engine, error, sizeof(error));
-    env->ReleaseStringUTFChars(model_dir, path);
+    const int32_t status = mili_tts_create(path.c_str(), &engine, error, sizeof(error));
     if (status != 0) {
         throw_state(env, error[0] ? error : "failed to create Mili TTS engine");
         return 0;
@@ -71,21 +151,15 @@ Java_dev_mili_tts_MiliTtsPlayer_nativeSynthesize(
         return;
     }
 
-    const char* text_utf8 = env->GetStringUTFChars(text, nullptr);
-    if (text_utf8 == nullptr) return;
-    const char* voice_utf8 = env->GetStringUTFChars(voice, nullptr);
-    if (voice_utf8 == nullptr) {
-        env->ReleaseStringUTFChars(text, text_utf8);
-        return;
-    }
+    std::string text_utf8, voice_utf8;
+    if (!to_utf8(env, text, text_utf8, "text") ||
+        !to_utf8(env, voice, voice_utf8, "voice id")) return;
 
     jclass type = env->GetObjectClass(player);
     jmethodID callback = type == nullptr ? nullptr :
         env->GetMethodID(type, "onAudioChunk", "([FI)I");
     if (type != nullptr) env->DeleteLocalRef(type);
     if (callback == nullptr) {
-        env->ReleaseStringUTFChars(text, text_utf8);
-        env->ReleaseStringUTFChars(voice, voice_utf8);
         if (!env->ExceptionCheck()) throw_state(env, "onAudioChunk callback is missing");
         return;
     }
@@ -93,11 +167,9 @@ Java_dev_mili_tts_MiliTtsPlayer_nativeSynthesize(
     CallbackContext context{env, player, callback};
     char error[512] = {};
     const int32_t status = mili_tts_synthesize(
-        reinterpret_cast<MiliTtsEngine*>(handle), text_utf8, voice_utf8,
+        reinterpret_cast<MiliTtsEngine*>(handle), text_utf8.c_str(), voice_utf8.c_str(),
         speed, pitch, static_cast<uint32_t>(seed), forward_audio, &context,
         error, sizeof(error));
-    env->ReleaseStringUTFChars(text, text_utf8);
-    env->ReleaseStringUTFChars(voice, voice_utf8);
 
     if (status != 0 && !env->ExceptionCheck()) {
         throw_state(env, error[0] ? error : "Mili TTS synthesis failed");
@@ -112,22 +184,13 @@ Java_dev_mili_tts_MiliTtsPlayer_nativeRegisterVoice(
         throw_state(env, "engine, voice id, display name and adapter path must be valid");
         return;
     }
-    const char* id = env->GetStringUTFChars(voice_id, nullptr);
-    if (id == nullptr) return;
-    const char* name = env->GetStringUTFChars(display_name, nullptr);
-    if (name == nullptr) { env->ReleaseStringUTFChars(voice_id, id); return; }
-    const char* path = env->GetStringUTFChars(adapter_path, nullptr);
-    if (path == nullptr) {
-        env->ReleaseStringUTFChars(voice_id, id);
-        env->ReleaseStringUTFChars(display_name, name);
-        return;
-    }
+    std::string id, name, path;
+    if (!to_utf8(env, voice_id, id, "voice id") ||
+        !to_utf8(env, display_name, name, "display name") ||
+        !to_utf8(env, adapter_path, path, "adapter path")) return;
     char error[512] = {};
     const int32_t status = mili_tts_register_voice_file(
-        reinterpret_cast<MiliTtsEngine*>(handle), id, name, path, error, sizeof(error));
-    env->ReleaseStringUTFChars(voice_id, id);
-    env->ReleaseStringUTFChars(display_name, name);
-    env->ReleaseStringUTFChars(adapter_path, path);
+        reinterpret_cast<MiliTtsEngine*>(handle), id.c_str(), name.c_str(), path.c_str(), error, sizeof(error));
     if (status != 0) throw_state(env, error[0] ? error : "failed to register voice");
 }
 
@@ -137,10 +200,9 @@ Java_dev_mili_tts_MiliTtsPlayer_nativeHasVoice(JNIEnv* env, jobject, jlong handl
         throw_state(env, "engine and voice id must be valid");
         return JNI_FALSE;
     }
-    const char* id = env->GetStringUTFChars(voice_id, nullptr);
-    if (id == nullptr) return JNI_FALSE;
-    const int32_t result = mili_tts_has_voice(reinterpret_cast<MiliTtsEngine*>(handle), id);
-    env->ReleaseStringUTFChars(voice_id, id);
+    std::string id;
+    if (!to_utf8(env, voice_id, id, "voice id")) return JNI_FALSE;
+    const int32_t result = mili_tts_has_voice(reinterpret_cast<MiliTtsEngine*>(handle), id.c_str());
     if (result < 0) {
         throw_state(env, "failed to query voice registry");
         return JNI_FALSE;
@@ -179,8 +241,8 @@ Java_dev_mili_tts_MiliTtsPlayer_nativeAvailableVoices(JNIEnv* env, jobject, jlon
         }
         jobjectArray item = env->NewObjectArray(3, string_class, nullptr);
         if (item == nullptr) return nullptr;
-        jstring id_value = env->NewStringUTF(id);
-        jstring name_value = env->NewStringUTF(name);
+        jstring id_value = from_utf8(env, id);
+        jstring name_value = from_utf8(env, name);
         jstring built_value = env->NewStringUTF(built_in ? "true" : "false");
         if (id_value == nullptr || name_value == nullptr || built_value == nullptr) return nullptr;
         env->SetObjectArrayElement(item, 0, id_value);
