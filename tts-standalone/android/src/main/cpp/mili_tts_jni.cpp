@@ -31,13 +31,15 @@ jint forward_audio(void* opaque, const float* samples, size_t count, uint32_t sa
     jfloatArray chunk = env->NewFloatArray(static_cast<jsize>(count));
     if (chunk == nullptr) return 1;
     env->SetFloatArrayRegion(chunk, 0, static_cast<jsize>(count), samples);
+    jint callback_status = 1;
     if (!env->ExceptionCheck()) {
-        env->CallIntMethod(context->player, context->on_chunk, chunk,
-                           static_cast<jint>(sample_rate));
+        callback_status = env->CallIntMethod(
+            context->player, context->on_chunk, chunk, static_cast<jint>(sample_rate));
     }
     const bool failed = env->ExceptionCheck();
     env->DeleteLocalRef(chunk);
-    return failed ? 1 : 0;
+    // Propagate the Kotlin PCM sink result instead of silently reporting success.
+    return (failed || callback_status != 0) ? 1 : 0;
 }
 
 void throw_state(JNIEnv* env, const char* message) {
