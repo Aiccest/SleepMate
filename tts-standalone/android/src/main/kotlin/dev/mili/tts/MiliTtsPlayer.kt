@@ -123,17 +123,20 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
         }
     }
 
+    @Synchronized
     fun registerVoice(id: String, displayName: String, adapterPath: String) {
         check(!closed) { "MiliTtsPlayer is closed" }
         require(id.isNotBlank() && displayName.isNotBlank() && adapterPath.isNotBlank())
         nativeRegisterVoice(handle, id, displayName, adapterPath)
     }
 
+    @Synchronized
     fun hasVoice(id: String): Boolean {
         check(!closed) { "MiliTtsPlayer is closed" }
         return nativeHasVoice(handle, id)
     }
 
+    @Synchronized
     fun availableVoices(): List<MiliVoiceInfo> {
         check(!closed) { "MiliTtsPlayer is closed" }
         return nativeAvailableVoices(handle).map { row ->
