@@ -2,6 +2,9 @@ package dev.mili.tts.app
 
 import androidx.activity.ComponentActivity
 import android.net.Uri
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
@@ -11,6 +14,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import java.io.File
@@ -36,27 +40,69 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun buildUi() {
+        val page = ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(Color.rgb(246, 247, 251))
+        }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 28, 24, 24)
-            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(20), dp(24), dp(20), dp(28))
         }
-        root.addView(TextView(this).apply {
+        page.addView(root)
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(24), dp(22), dp(22))
+            background = panel(Color.rgb(31, 48, 86), dp(22))
+        }
+        header.addView(TextView(this).apply {
             text = "Mili TTS"
-            textSize = 28f
-        }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(TextView(this).apply {
-            text = "离线中文 · English · 中英混合语音"
+            textSize = 29f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        })
+        header.addView(TextView(this).apply {
+            text = "离线语音 · 自然朗读 · 中英自动识别"
             textSize = 14f
-        }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
+            setTextColor(Color.rgb(220, 228, 245))
+            setPadding(0, dp(7), 0, 0)
+        })
+        root.addView(header, match(ViewGroup.LayoutParams.WRAP_CONTENT))
 
+        val languagePanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(16), dp(18), dp(16))
+            background = panel(Color.WHITE, dp(18))
+        }
+        languagePanel.addView(TextView(this).apply {
+            text = "朗读语言"
+            textSize = 16f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.rgb(39, 48, 68))
+        })
+        languagePanel.addView(TextView(this).apply {
+            text = "中文（普通话）"
+            textSize = 17f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setTextColor(Color.rgb(43, 91, 174))
+            setPadding(0, dp(10), 0, dp(4))
+        })
+        languagePanel.addView(TextView(this).apply {
+            text = "英文和中英混合内容也可以直接朗读，系统会自动识别文本语言。"
+            textSize = 13f
+            setTextColor(Color.rgb(102, 111, 130))
+        })
+        val languageParams = match(ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(16)
+        }
+        root.addView(languagePanel, languageParams)
 
-        root.addView(label("支持语言"), match(ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(TextView(this).apply {
-            text = "中文（普通话） · English\n中英混合文本由双语前端自动识别"
-            textSize = 14f
-        }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
-
+        val voicePanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(16), dp(18), dp(16))
+            background = panel(Color.WHITE, dp(18))
+        }
+        voicePanel.addView(sectionTitle("选择音色"))
         voicePicker = Spinner(this).apply {
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
@@ -64,43 +110,83 @@ class MainActivity : ComponentActivity() {
                     getSharedPreferences("mili_tts_settings", MODE_PRIVATE).edit()
                         .putString("voice_id", selectedVoice)
                         .apply()
-                    status.text = "系统默认音色已设为：$selectedVoice"
+                    status.text = "当前默认音色：$selectedVoice"
                 }
-
                 override fun onNothingSelected(parent: AdapterView<*>?) = Unit
             }
         }
-        root.addView(label("音色"), match(ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(voicePicker, match(ViewGroup.LayoutParams.WRAP_CONTENT))
+        voicePanel.addView(voicePicker, match(dp(52)))
+        val voiceParams = match(ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(12)
+        }
+        root.addView(voicePanel, voiceParams)
 
+        val textPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(16), dp(18), dp(18))
+            background = panel(Color.WHITE, dp(18))
+        }
+        textPanel.addView(sectionTitle("输入朗读内容"))
         textInput = EditText(this).apply {
-            hint = "输入要朗读的文字…"
+            hint = "输入中文、English，或中英混合文本…"
             minLines = 5
-            maxLines = 12
+            maxLines = 10
             gravity = Gravity.TOP
+            textSize = 16f
+            setTextColor(Color.rgb(39, 48, 68))
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = panel(Color.rgb(247, 248, 251), dp(12))
             setText("你好，欢迎使用 Mili TTS。Hello, welcome.")
         }
-        root.addView(label("文本"), match(ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(textInput, ViewGroup.LayoutParams.MATCH_PARENT.let {
-            LinearLayout.LayoutParams(it, 0, 1f)
-        })
+        val inputParams = match(ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(10)
+        }
+        textPanel.addView(textInput, inputParams)
+        val textParams = match(ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(12)
+        }
+        root.addView(textPanel, textParams)
 
         speakButton = Button(this).apply {
             text = "生成并播放"
+            isAllCaps = false
+            textSize = 16f
             setOnClickListener { speak() }
         }
-        root.addView(speakButton, match(ViewGroup.LayoutParams.WRAP_CONTENT))
+        val speakParams = match(dp(54)).apply { topMargin = dp(18) }
+        root.addView(speakButton, speakParams)
+
         importButton = Button(this).apply {
-            text = "导入兼容 FiLM 音色"
+            text = "导入自定义音色（FiLM）"
+            isAllCaps = false
             setOnClickListener { adapterPicker.launch(arrayOf("application/octet-stream", "*/*")) }
         }
-        root.addView(importButton, match(ViewGroup.LayoutParams.WRAP_CONTENT))
+        val importParams = match(dp(50)).apply { topMargin = dp(8) }
+        root.addView(importButton, importParams)
+
         status = TextView(this).apply {
             text = "首次启动将从 APK 安装离线模型。"
             textSize = 13f
+            setTextColor(Color.rgb(100, 109, 128))
+            setPadding(dp(4), dp(12), dp(4), 0)
         }
         root.addView(status, match(ViewGroup.LayoutParams.WRAP_CONTENT))
-        setContentView(root)
+        setContentView(page)
+    }
+
+    private fun sectionTitle(value: String) = TextView(this).apply {
+        text = value
+        textSize = 16f
+        typeface = Typeface.DEFAULT_BOLD
+        setTextColor(Color.rgb(39, 48, 68))
+        setPadding(0, 0, 0, dp(8))
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun panel(color: Int, radius: Int) = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = radius.toFloat()
     }
 
     private fun label(value: String) = TextView(this).apply {
