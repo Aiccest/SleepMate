@@ -157,10 +157,16 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onLoadVoice(voiceName: String): Int {
+        // TextToSpeech.setLanguage() calls loadVoice() synchronously before enabling
+        // language-dependent controls. Do not initialize/copy the native model here:
+        // validate against the lightweight voice registry and defer native startup
+        // until onSynthesizeText(). Synthesis still checks engine().hasVoice() before
+        // invoking the native synthesizer, so stale or invalid adapters fail safely.
         val parsed = parseVoiceName(voiceName) ?: return TextToSpeech.ERROR
-        return try {
-            if (engine().hasVoice(parsed.first)) TextToSpeech.SUCCESS else TextToSpeech.ERROR
-        } catch (_: Throwable) {
+        val availableIds = availableVoiceMetadata().map { it.first }.toSet()
+        return if (parsed.first in availableIds) {
+            TextToSpeech.SUCCESS
+        } else {
             TextToSpeech.ERROR
         }
     }
