@@ -1,5 +1,6 @@
 #include <jni.h>
 #include <cstdint>
+#include <exception>
 #include <limits>
 #include <string>
 #include <vector>
@@ -11,6 +12,15 @@ struct CallbackContext {
     JNIEnv* env;
     jobject player;
     jmethodID on_chunk;
+};
+
+struct ScopedStringChars {
+    JNIEnv* env;
+    jstring value;
+    const jchar* chars;
+    ~ScopedStringChars() {
+        if (chars != nullptr) env->ReleaseStringChars(value, chars);
+    }
 };
 
 jint forward_audio(void* opaque, const float* samples, size_t count, uint32_t sample_rate) {
@@ -41,11 +51,12 @@ void throw_state(JNIEnv* env, const char* message) {
 
 bool to_utf8(JNIEnv* env, jstring value, std::string& output, const char* field) {
     const jsize length = env->GetStringLength(value);
+    if (env->ExceptionCheck()) return false;
     const jchar* chars = env->GetStringChars(value, nullptr);
     if (chars == nullptr) return false;
+    const ScopedStringChars release{env, value, chars};
     std::vector<uint16_t> utf16(static_cast<size_t>(length));
     for (jsize i = 0; i < length; ++i) utf16[static_cast<size_t>(i)] = chars[i];
-    env->ReleaseStringChars(value, chars);
     if (!mili_tts::jni_utf::utf16_to_utf8(utf16.data(), utf16.size(), output)) {
         throw_state(env, (std::string(field) + " contains invalid UTF-16 or embedded NUL").c_str());
         return false;
@@ -73,7 +84,7 @@ jstring from_utf8(JNIEnv* env, const std::string& value) {
 }  // namespace
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_dev_mili_tts_MiliTtsPlayer_nativeCreate(JNIEnv* env, jobject, jstring model_dir) {
+Java_dev_mili_tts_MiliTtsPlayer_nativeCreate(JNIEnv* env, jobject, jstring model_dir) try {
     if (model_dir == nullptr) {
         throw_state(env, "model directory must not be null");
         return 0;
@@ -89,17 +100,29 @@ Java_dev_mili_tts_MiliTtsPlayer_nativeCreate(JNIEnv* env, jobject, jstring model
         return 0;
     }
     return reinterpret_cast<jlong>(engine);
+} catch (const std::exception& error) {
+    throw_state(env, error.what());
+    return 0;
+} catch (...) {
+    throw_state(env, "unexpected native exception");
+    return 0;
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_dev_mili_tts_MiliTtsPlayer_nativeDestroy(JNIEnv*, jobject, jlong handle) {
+Java_dev_mili_tts_MiliTtsPlayer_nativeDestroy(JNIEnv* env, jobject, jlong handle) try {
     mili_tts_destroy(reinterpret_cast<MiliTtsEngine*>(handle));
+} catch (const std::exception& error) {
+    throw_state(env, error.what());
+    return;
+} catch (...) {
+    throw_state(env, "unexpected native exception");
+    return;
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_dev_mili_tts_MiliTtsPlayer_nativeSynthesize(
     JNIEnv* env, jobject player, jlong handle, jstring text, jstring voice,
-    jfloat speed, jfloat pitch, jint seed) {
+    jfloat speed, jfloat pitch, jint seed) try {
     if (handle == 0 || text == nullptr || voice == nullptr) {
         throw_state(env, "engine, text and voice must be valid");
         return;
@@ -128,12 +151,18 @@ Java_dev_mili_tts_MiliTtsPlayer_nativeSynthesize(
     if (status != 0 && !env->ExceptionCheck()) {
         throw_state(env, error[0] ? error : "Mili TTS synthesis failed");
     }
+} catch (const std::exception& error) {
+    throw_state(env, error.what());
+    return;
+} catch (...) {
+    throw_state(env, "unexpected native exception");
+    return;
 }
 
 
 extern "C" JNIEXPORT void JNICALL
 Java_dev_mili_tts_MiliTtsPlayer_nativeRegisterVoice(
-    JNIEnv* env, jobject, jlong handle, jstring voice_id, jstring display_name, jstring adapter_path) {
+    JNIEnv* env, jobject, jlong handle, jstring voice_id, jstring display_name, jstring adapter_path) try {
     if (handle == 0 || voice_id == nullptr || display_name == nullptr || adapter_path == nullptr) {
         throw_state(env, "engine, voice id, display name and adapter path must be valid");
         return;
@@ -146,10 +175,16 @@ Java_dev_mili_tts_MiliTtsPlayer_nativeRegisterVoice(
     const int32_t status = mili_tts_register_voice_file(
         reinterpret_cast<MiliTtsEngine*>(handle), id.c_str(), name.c_str(), path.c_str(), error, sizeof(error));
     if (status != 0) throw_state(env, error[0] ? error : "failed to register voice");
+} catch (const std::exception& error) {
+    throw_state(env, error.what());
+    return;
+} catch (...) {
+    throw_state(env, "unexpected native exception");
+    return;
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_dev_mili_tts_MiliTtsPlayer_nativeHasVoice(JNIEnv* env, jobject, jlong handle, jstring voice_id) {
+Java_dev_mili_tts_MiliTtsPlayer_nativeHasVoice(JNIEnv* env, jobject, jlong handle, jstring voice_id) try {
     if (handle == 0 || voice_id == nullptr) {
         throw_state(env, "engine and voice id must be valid");
         return JNI_FALSE;
@@ -162,10 +197,16 @@ Java_dev_mili_tts_MiliTtsPlayer_nativeHasVoice(JNIEnv* env, jobject, jlong handl
         return JNI_FALSE;
     }
     return result == 1 ? JNI_TRUE : JNI_FALSE;
+} catch (const std::exception& error) {
+    throw_state(env, error.what());
+    return JNI_FALSE;
+} catch (...) {
+    throw_state(env, "unexpected native exception");
+    return JNI_FALSE;
 }
 
 extern "C" JNIEXPORT jobjectArray JNICALL
-Java_dev_mili_tts_MiliTtsPlayer_nativeAvailableVoices(JNIEnv* env, jobject, jlong handle) {
+Java_dev_mili_tts_MiliTtsPlayer_nativeAvailableVoices(JNIEnv* env, jobject, jlong handle) try {
     if (handle == 0) {
         throw_state(env, "engine is not initialized");
         return nullptr;
@@ -212,4 +253,10 @@ Java_dev_mili_tts_MiliTtsPlayer_nativeAvailableVoices(JNIEnv* env, jobject, jlon
     env->DeleteLocalRef(string_class);
     env->DeleteLocalRef(string_array_class);
     return voices;
+} catch (const std::exception& error) {
+    throw_state(env, error.what());
+    return nullptr;
+} catch (...) {
+    throw_state(env, "unexpected native exception");
+    return nullptr;
 }
