@@ -235,7 +235,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: mili-tts-android-arm64-${{ github.sha }}
-          path: "$RUNNER_TEMP/mili-native-artifacts"
+          path: ${{ runner.temp }}/mili-native-artifacts
       - name: Stage native runtime for the Android library module
         run: |
           RUNTIME="$(find "$RUNNER_TEMP/mili-native-artifacts" -type f -name libmili_tts_standalone.so | head -n 1)"
