@@ -48,7 +48,9 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
     /** Called synchronously by the native sentence-streaming callback. */
     @Suppress("unused")
     private fun onAudioChunk(samples: FloatArray, sampleRate: Int): Int {
-        if (closed || samples.isEmpty()) return 1
+        if (closed || samples.isEmpty() || sampleRate <= 0) return 1
+        if (samples.any { !it.isFinite() }) return 1
+        if (activeSampleRate != 0 && activeSampleRate != sampleRate) return 1
         val output = track ?: createTrack(sampleRate).also { track = it }
         var offset = 0
         while (offset < samples.size) {
@@ -78,13 +80,18 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
             sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT
         )
         check(minimum > 0) { "AudioTrack does not support ${sampleRate}Hz float mono PCM" }
-        return AudioTrack.Builder()
+        val output = AudioTrack.Builder()
             .setAudioAttributes(attributes)
             .setAudioFormat(format)
             .setBufferSizeInBytes(maxOf(minimum, sampleRate / 2 * 4))
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
-            .also { it.play() }
+        if (output.state != AudioTrack.STATE_INITIALIZED) {
+            output.release()
+            error("AudioTrack initialization failed for ${sampleRate}Hz float mono PCM")
+        }
+        output.play()
+        return output
     }
 
     /** Wait until every accepted frame has left AudioTrack's playback buffer. */
