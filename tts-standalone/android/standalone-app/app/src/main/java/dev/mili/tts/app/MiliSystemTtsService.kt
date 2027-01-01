@@ -286,16 +286,30 @@ class MiliSystemTtsService : TextToSpeechService() {
                         pcm16[i * 2] = (scaled and 0xff).toByte()
                         pcm16[i * 2 + 1] = ((scaled ushr 8) and 0xff).toByte()
                     }
-                    val audioResult = callback.audioAvailable(pcm16, 0, pcm16.size)
-                    if (audioResult != TextToSpeech.SUCCESS) {
-                        Log.e(TAG, "SynthesisCallback.audioAvailable failed: $audioResult, bytes=${pcm16.size}")
-                        TtsDiagnostics.record(this, "Android 接收 PCM 失败：result=$audioResult, bytes=${pcm16.size}")
-                        streamFailed = true
-                        return@synthesizeTo 1
+                    // Android's SynthesisCallback rejects buffers larger than its
+                    // advertised maximum (commonly 8 KiB). Native synthesis may emit
+                    // a much larger PCM block, so forward it in bounded, 16-bit-aligned slices.
+                    val advertisedMax = callback.maxBufferSize.coerceAtLeast(2)
+                    val maxChunkBytes = minOf(advertisedMax, 8192).let { it - (it % 2) }
+                    var offset = 0
+                    while (offset < pcm16.size) {
+                        if (cancelled.get()) {
+                            streamFailed = true
+                            return@synthesizeTo 1
+                        }
+                        val length = minOf(maxChunkBytes, pcm16.size - offset)
+                        val audioResult = callback.audioAvailable(pcm16, offset, length)
+                        if (audioResult != TextToSpeech.SUCCESS) {
+                            Log.e(TAG, "SynthesisCallback.audioAvailable failed: $audioResult, offset=$offset, bytes=$length, totalBytes=${pcm16.size}, maxBuffer=$advertisedMax")
+                            TtsDiagnostics.record(this, "Android 接收 PCM 失败：result=$audioResult, offset=$offset, bytes=$length, totalBytes=${pcm16.size}, maxBuffer=$advertisedMax")
+                            streamFailed = true
+                            return@synthesizeTo 1
+                        }
+                        offset += length
+                        chunkCount += 1
+                        totalPcmBytes += length
+                        if (chunkCount == 1) TtsDiagnostics.record(this, "首个 PCM 音频块已交给 Android：$length bytes（native block=${pcm16.size} bytes）")
                     }
-                    chunkCount += 1
-                    totalPcmBytes += pcm16.size
-                    if (chunkCount == 1) TtsDiagnostics.record(this, "首个 PCM 音频块已交给 Android：${pcm16.size} bytes")
                     0
                 },
                 speed = speed,
