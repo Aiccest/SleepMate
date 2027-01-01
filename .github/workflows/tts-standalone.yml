@@ -158,7 +158,7 @@ jobs:
           NM="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm"
           LIB="tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so"
           JNI_LIB="tts-standalone/android/build/libmili_tts_jni.so"
-          for symbol in mili_tts_create mili_tts_destroy mili_tts_sample_rate mili_tts_synthesize; do
+          for symbol in mili_tts_create mili_tts_destroy mili_tts_sample_rate mili_tts_synthesize mili_tts_register_voice_file mili_tts_has_voice mili_tts_voice_count mili_tts_voice_info; do
             "$NM" -D --defined-only "$LIB" | awk '{print $NF}' | grep -Fxq "$symbol" || {
               echo "Missing C ABI export: $symbol" >&2
               exit 1
