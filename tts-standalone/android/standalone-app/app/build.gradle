@@ -29,6 +29,18 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+
+    buildTypes {
+        release {
+            // R8 removes unused AndroidX/Kotlin bytecode while preserving JNI names
+            // through the library module's consumer ProGuard rules.
+            minifyEnabled true
+            shrinkResources true
+            // CI release artifact is signed with the debug key for install/testing only.
+            signingConfig signingConfigs.debug
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
 }
 
 dependencies {
