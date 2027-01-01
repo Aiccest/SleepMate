@@ -28,6 +28,20 @@ fn real_v031_models_load_synthesize_and_hot_swap() {
         "导入的自定义音色",
         root.join("adapters/mili-tts-zh-en-v0.3.0-suqing-pn1p0-q8_0.film.gguf"),
     ).expect("register external adapter");
+    let missing_adapter = root.join("adapters/this-file-must-not-be-read.gguf");
+    let duplicate_error = engine.register_voice_file(
+        "my-imported-voice",
+        "Duplicate ID",
+        &missing_adapter,
+    ).expect_err("duplicate voice ID must be rejected before reading or allocating an adapter");
+    assert!(duplicate_error.contains("already registered"));
+    let blank_id_error = engine.register_voice_file(
+        "   ",
+        "Blank ID",
+        &missing_adapter,
+    ).expect_err("blank voice ID must be rejected before reading an adapter");
+    assert!(blank_id_error.contains("must not be empty"));
+
     assert!(engine.has_voice("my-imported-voice"));
     assert_eq!(engine.available_voices().len(), 4);
     assert!(engine.available_voices().iter().any(|voice| voice.id == "my-imported-voice" && !voice.built_in));
