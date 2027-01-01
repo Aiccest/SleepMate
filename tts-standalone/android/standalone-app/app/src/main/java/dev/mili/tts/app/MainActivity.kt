@@ -82,7 +82,7 @@ class MainActivity : ComponentActivity() {
             setTextColor(Color.rgb(22, 38, 72))
         })
         brandText.addView(TextView(this).apply {
-            text = "高品质离线语音合成引擎"
+            text = "文字转语音 · 高品质离线合成"
             textSize = 14f
             setTextColor(Color.rgb(100, 116, 148))
         })
@@ -109,9 +109,9 @@ class MainActivity : ComponentActivity() {
             setPadding(dp(18), dp(16), dp(18), dp(16))
             background = panel(Color.WHITE, dp(22))
         }
-        textPanel.addView(sectionTitle("▤  输入文本"))
+        textPanel.addView(sectionTitle("✎  文字转语音"))
         textInput = EditText(this).apply {
-            hint = "请输入要朗读的文字…"
+            hint = "输入或粘贴文字，点击下方按钮生成并播放语音…"
             minLines = 5
             maxLines = 9
             gravity = Gravity.TOP
