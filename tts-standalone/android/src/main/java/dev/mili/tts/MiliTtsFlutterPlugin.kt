@@ -31,6 +31,7 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 worker.execute {
                     try {
                         player?.close()
+                        player = null
                         player = MiliTtsPlayer(modelDirectory)
                         replySuccess(result)
                     } catch (error: Throwable) {
