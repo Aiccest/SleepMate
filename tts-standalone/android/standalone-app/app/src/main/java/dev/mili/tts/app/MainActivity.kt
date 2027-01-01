@@ -104,20 +104,6 @@ class MainActivity : ComponentActivity() {
         }
         root.addView(infoCard("♫", "音色选择", voicePicker), cardParams())
 
-        val languageBody = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        languageBody.addView(TextView(this).apply {
-            text = "中文（普通话）"
-            textSize = 17f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.rgb(35, 91, 174))
-        })
-        languageBody.addView(TextView(this).apply {
-            text = "英文及中英混合文本也可直接朗读，自动识别"
-            textSize = 12f
-            setTextColor(Color.rgb(112, 124, 151))
-        })
-        root.addView(infoCard("◎", "语言", languageBody), cardParams())
-
         val textPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(16), dp(18), dp(16))
