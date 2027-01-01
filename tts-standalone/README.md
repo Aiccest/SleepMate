@@ -155,6 +155,32 @@ withContext(Dispatchers.IO) {
 }
 ```
 
-The built-in voice IDs are `suqing`, `linxi`, and `luchuan`. Speed `0f` selects the engine's language-calibrated default. `close()` releases both the native engine and AudioTrack. The current JNI bridge targets Android API 24+ and arm64-v8a; it is a minimal playback host, not a complete Flutter plugin or Dart API. A Flutter app can call this Kotlin API through a small MethodChannel or expose the same C ABI through Dart FFI.
+The built-in voice IDs are `suqing`, `linxi`, and `luchuan`. Speed `0f` selects the engine's language-calibrated default. `close()` releases both the native engine and AudioTrack. The JNI bridge targets Android API 24+ and arm64-v8a. A Flutter plugin and Dart MethodChannel client are also included in this package.
+
+### Flutter API
+
+Add the local package to the Flutter application's `pubspec.yaml`:
+
+```yaml
+dependencies:
+  mili_tts_standalone:
+    path: ../path/to/SleepMate/tts-standalone
+```
+
+Copy the model asset directory to app-private storage (for example with `path_provider`), then use the Dart client:
+
+```dart
+import 'package:mili_tts_standalone/mili_tts.dart';
+
+final tts = MiliTts();
+await tts.initialize(modelDirectory: modelsDirectory);
+await tts.synthesize(
+  text: '你好，Hello world。',
+  voiceId: 'suqing',
+);
+await tts.dispose();
+```
+
+The MethodChannel plugin serializes calls on a worker thread. `initialize` loads the model once; `synthesize` resolves after playback drains; `dispose` releases the engine. Supported built-in voice IDs are `suqing`, `linxi`, and `luchuan`. Flutter receives platform errors as `PlatformException`.
 
 CI verifies both native shared libraries and uploads them together. It does not replace physical-device testing: model loading, actual AudioTrack output, interruption behavior, latency, memory use, and packaging still need validation on an Android device.
