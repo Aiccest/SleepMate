@@ -80,16 +80,17 @@ jobs:
 
           path = Path(sys.argv[1])
           data = path.read_bytes()
+          print(f"ELF probe: size={len(data)}, ident={data[:16].hex()}, machine_bytes={data[18:20].hex()}", flush=True)
           if len(data) < 64 or data[:4] != b"\x7fELF":
               raise SystemExit(f"not a valid ELF file: {path}")
-          if data[4] != 2:
-              raise SystemExit(f"expected ELF64 (EI_CLASS=2), got {data[4]}")
-          endian = "<" if data[5] == 1 else ">" if data[5] == 2 else None
-          if endian is None:
-              raise SystemExit(f"invalid ELF byte order: {data[5]}")
-          machine = struct.unpack_from(endian + "H", data, 18)[0]
+          elf_class, elf_data = data[4], data[5]
+          if elf_class != 2:
+              raise SystemExit(f"expected ELF64 (EI_CLASS=2), got {elf_class}; ident={data[:16].hex()}")
+          if elf_data != 1:
+              raise SystemExit(f"expected little-endian ELF (EI_DATA=1), got {elf_data}")
+          machine = struct.unpack_from("<H", data, 18)[0]
           if machine != 183:
-              raise SystemExit(f"expected AArch64 (e_machine=183), got {machine}")
+              raise SystemExit(f"expected AArch64 (e_machine=183), got {machine}; bytes={data[18:20].hex()}")
           print(f"Verified {path}: ELF64 AArch64, {len(data)} bytes")
           PY
       - name: Upload Android arm64 shared library
