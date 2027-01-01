@@ -59,13 +59,21 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        brand.addView(TextView(this).apply {
-            text = "≋"
-            textSize = 48f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(Color.rgb(40, 125, 246))
+        val waveform = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(dp(64), dp(70)))
+            setPadding(0, 0, dp(12), 0)
+        }
+        listOf(22, 38, 52, 34, 20).forEachIndexed { index, height ->
+            waveform.addView(TextView(this).apply {
+                text = " "
+                background = panel(Color.rgb(40, 125, 246), dp(8))
+            }, LinearLayout.LayoutParams(dp(7), dp(height)).apply {
+                marginStart = dp(3)
+                marginEnd = dp(3)
+            })
+        }
+        brand.addView(waveform, LinearLayout.LayoutParams(dp(68), dp(70)))
         val brandText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         brandText.addView(TextView(this).apply {
             text = "Mili TTS"
@@ -82,6 +90,8 @@ class MainActivity : ComponentActivity() {
         root.addView(brand, match(dp(78)))
 
         voicePicker = Spinner(this).apply {
+            setPadding(dp(10), dp(2), dp(10), dp(2))
+            background = panel(Color.rgb(239, 243, 253), dp(16))
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
                     val selectedVoice = voices.getOrNull(position) ?: return
@@ -183,6 +193,13 @@ class MainActivity : ComponentActivity() {
         val preview = Button(this).apply {
             text = "♫  试听"
             isAllCaps = false
+            textSize = 15f
+            setTextColor(Color.rgb(35, 54, 91))
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(246, 248, 255))
+                setStroke(dp(2), Color.rgb(218, 226, 245))
+                cornerRadius = dp(28).toFloat()
+            }
             setOnClickListener {
                 textInput.setText("你好，欢迎使用 Mili TTS。Hello, welcome.")
                 textInput.setSelection(textInput.text.length)
@@ -190,8 +207,15 @@ class MainActivity : ComponentActivity() {
             }
         }
         val clear = Button(this).apply {
-            text = "清空"
+            text = "▤  清空"
             isAllCaps = false
+            textSize = 15f
+            setTextColor(Color.rgb(35, 54, 91))
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(246, 248, 255))
+                setStroke(dp(2), Color.rgb(218, 226, 245))
+                cornerRadius = dp(28).toFloat()
+            }
             setOnClickListener { textInput.text.clear(); status.text = "文本已清空。" }
         }
         actions.addView(preview, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(6) })
