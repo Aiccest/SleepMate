@@ -3,10 +3,15 @@ package dev.mili.tts.app
 import androidx.activity.ComponentActivity
 import android.net.Uri
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.AdapterView
@@ -70,13 +75,7 @@ class MainActivity : ComponentActivity() {
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(Color.rgb(10, 17, 32))
         }, LinearLayout.LayoutParams(0, dp(34), 1f))
-        fakeStatus.addView(TextView(this).apply {
-            text = "▮▮▮  ◉  ▰"
-            textSize = 17f
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            setTextColor(Color.rgb(10, 17, 32))
-        })
+        fakeStatus.addView(StatusGlyphsView(this), LinearLayout.LayoutParams(dp(82), dp(24)))
         root.addView(fakeStatus, match(dp(36)))
 
         val brand = LinearLayout(this).apply {
@@ -111,12 +110,9 @@ class MainActivity : ComponentActivity() {
             setTextColor(Color.rgb(100, 116, 148))
         })
         brand.addView(brandText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val settings = TextView(this).apply {
-            text = "⚙"
-            textSize = 34f
-            gravity = Gravity.CENTER
-            setTextColor(Color.rgb(22, 38, 72))
+        val settings = GearIconView(this).apply {
             setOnClickListener { adapterPicker.launch(arrayOf("application/octet-stream", "*/*")) }
+            contentDescription = "导入自定义音色"
         }
         brand.addView(settings, LinearLayout.LayoutParams(dp(54), dp(58)))
         root.addView(brand, match(dp(94)))
@@ -276,8 +272,7 @@ class MainActivity : ComponentActivity() {
             background = panel(Color.rgb(232, 240, 255), dp(20))
         }
         root.addView(tips, match(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(22) })
-        val wave = View(this).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(220,232,255), Color.rgb(178,207,255), Color.rgb(238,244,255))) }
-        root.addView(wave, match(dp(42)))
+        root.addView(BottomWaveView(this), match(dp(76)))
 
         importButton = Button(this).apply {
             text = "导入自定义音色（FiLM）"
