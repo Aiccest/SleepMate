@@ -79,6 +79,11 @@ jobs:
           cmake --build "$RUNNER_TEMP/mili-tts-jni-build" --config Release
           mkdir -p tts-standalone/android/build
           cp "$RUNNER_TEMP/mili-tts-jni-build/libmili_tts_jni.so" tts-standalone/android/build/
+      - name: Set up JDK 17 for Android Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
       - name: Set up Flutter SDK
         uses: subosito/flutter-action@v2
         with:
