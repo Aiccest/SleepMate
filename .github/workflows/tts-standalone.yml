@@ -108,6 +108,8 @@ jobs:
                   gradle = gradle_file.read_text()
                   gradle = gradle.replace("minSdk = flutter.minSdkVersion", "minSdk = 24")
                   gradle = gradle.replace("minSdkVersion flutter.minSdkVersion", "minSdkVersion 24")
+                  gradle = gradle.replace("ndkVersion = flutter.ndkVersion", 'ndkVersion = "27.2.12479018"')
+                  gradle = gradle.replace("ndkVersion flutter.ndkVersion", 'ndkVersion "27.2.12479018"')
                   gradle_file.write_text(gradle)
           PY
           cd "$RUNNER_TEMP/mili_tts_ci"
