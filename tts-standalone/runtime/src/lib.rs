@@ -54,6 +54,26 @@ pub struct TtsEngine {
     voices: HashMap<VoiceId, RegisteredVoice>,
 }
 
+// The JNI voice-info bridge currently copies each UTF-8 field into a 1024-byte
+// caller-owned buffer, including the trailing NUL byte.
+const MAX_VOICE_METADATA_BYTES: usize = 1023;
+
+fn validate_voice_metadata(id: &str, display_name: &str) -> Result<(), String> {
+    if id.trim().is_empty() {
+        return Err("voice id must not be empty".to_string());
+    }
+    if display_name.trim().is_empty() {
+        return Err("voice display name must not be empty".to_string());
+    }
+    if id.len() > MAX_VOICE_METADATA_BYTES {
+        return Err(format!("voice id exceeds the {}-byte UTF-8 limit", MAX_VOICE_METADATA_BYTES));
+    }
+    if display_name.len() > MAX_VOICE_METADATA_BYTES {
+        return Err(format!("voice display name exceeds the {}-byte UTF-8 limit", MAX_VOICE_METADATA_BYTES));
+    }
+    Ok(())
+}
+
 impl TtsEngine {
     /// Load the complete bundled model directory: one trunk, one Yomi frontend, and
     /// the three official FiLM adapters. Model buffers remain aligned and alive
@@ -85,12 +105,7 @@ impl TtsEngine {
     ) -> Result<(), String> {
         let id = id.into();
         let display_name = display_name.into();
-        if id.trim().is_empty() {
-            return Err("voice id must not be empty".to_string());
-        }
-        if display_name.trim().is_empty() {
-            return Err("voice display name must not be empty".to_string());
-        }
+        validate_voice_metadata(&id, &display_name)?;
         if self.voices.contains_key(&id) {
             return Err(format!("voice '{}' is already registered", id));
         }
@@ -118,12 +133,7 @@ impl TtsEngine {
     ) -> Result<(), String> {
         let id = id.into();
         let display_name = display_name.into();
-        if id.trim().is_empty() {
-            return Err("voice id must not be empty".to_string());
-        }
-        if display_name.trim().is_empty() {
-            return Err("voice display name must not be empty".to_string());
-        }
+        validate_voice_metadata(&id, &display_name)?;
         if self.voices.contains_key(&id) {
             return Err(format!("voice '{}' is already registered", id));
         }
@@ -260,6 +270,19 @@ mod tests {
 
     #[test]
     fn empty_voice_id_is_rejected_before_loading_adapter() {
-        assert!("   ".trim().is_empty());
+        assert!(validate_voice_metadata("   ", "Voice").is_err());
+    }
+
+    #[test]
+    fn voice_metadata_must_fit_the_jni_utf8_buffers() {
+        let max = "v".repeat(MAX_VOICE_METADATA_BYTES);
+        let too_long = "v".repeat(MAX_VOICE_METADATA_BYTES + 1);
+        assert!(validate_voice_metadata(&max, "Voice").is_ok());
+        assert!(validate_voice_metadata(&too_long, "Voice").is_err());
+        assert!(validate_voice_metadata("voice", &too_long).is_err());
+
+        // The limit is in UTF-8 bytes, not Unicode scalar values.
+        let multibyte = "音".repeat(MAX_VOICE_METADATA_BYTES / 3 + 1);
+        assert!(validate_voice_metadata("voice", &multibyte).is_err());
     }
 }
