@@ -194,6 +194,7 @@ class MiliSystemTtsService : TextToSpeechService() {
     override fun onSynthesizeText(request: SynthesisRequest, callback: SynthesisCallback) {
         cancelled = AtomicBoolean(false)
         var started = false
+        var streamFailed = false
         var sampleRate = 0
         try {
             val text = request.text.orEmpty()
@@ -239,15 +240,27 @@ class MiliSystemTtsService : TextToSpeechService() {
                 text,
                 voiceId,
                 consumer = { samples, rate ->
-                    if (cancelled.get()) return@synthesizeTo 1
-                    if (rate <= 0 || samples.isEmpty()) return@synthesizeTo 1
+                    if (cancelled.get()) {
+                        streamFailed = true
+                        return@synthesizeTo 1
+                    }
+                    if (rate <= 0 || samples.isEmpty()) {
+                        streamFailed = true
+                        return@synthesizeTo 1
+                    }
                     if (!started) {
                         sampleRate = rate
                         val result = callback.start(rate, AudioFormat.ENCODING_PCM_16BIT, 1)
-                        if (result != TextToSpeech.SUCCESS) return@synthesizeTo 1
+                        if (result != TextToSpeech.SUCCESS) {
+                            streamFailed = true
+                            return@synthesizeTo 1
+                        }
                         started = true
                     }
-                    if (rate != sampleRate) return@synthesizeTo 1
+                    if (rate != sampleRate) {
+                        streamFailed = true
+                        return@synthesizeTo 1
+                    }
 
                     val pcm16 = ByteArray(samples.size * 2)
                     for (i in samples.indices) {
@@ -257,13 +270,16 @@ class MiliSystemTtsService : TextToSpeechService() {
                         pcm16[i * 2 + 1] = ((scaled ushr 8) and 0xff).toByte()
                     }
                     val audioResult = callback.audioAvailable(pcm16, 0, pcm16.size)
-                    if (audioResult != TextToSpeech.SUCCESS) return@synthesizeTo 1
+                    if (audioResult != TextToSpeech.SUCCESS) {
+                        streamFailed = true
+                        return@synthesizeTo 1
+                    }
                     0
                 },
                 speed = speed,
                 pitchShift = pitchShift
             )
-            if (cancelled.get()) callback.error()
+            if (cancelled.get() || streamFailed) callback.error()
             else if (started) callback.done()
             else callback.error()
         } catch (_: Throwable) {
