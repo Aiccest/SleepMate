@@ -1,11 +1,6 @@
 package dev.mili.tts.app
 
 import androidx.activity.ComponentActivity
-import android.app.AlertDialog
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
-import android.widget.ScrollView
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
@@ -100,41 +95,12 @@ class MainActivity : ComponentActivity() {
             setOnClickListener { adapterPicker.launch(arrayOf("application/octet-stream", "*/*")) }
         }
         root.addView(importButton, match(ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(Button(this).apply {
-            text = "系统 TTS 诊断 / 查看日志"
-            setOnClickListener { showDiagnostics() }
-        }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
         status = TextView(this).apply {
             text = "首次启动将从 APK 安装离线模型。"
             textSize = 13f
         }
         root.addView(status, match(ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(root)
-    }
-
-    private fun showDiagnostics() {
-        val content = TtsDiagnostics.read(this).ifBlank {
-            "目前还没有系统 TTS 试听记录。\n\n请先清空（如有旧记录），然后打开手机系统的「文字转语音输出」设置，选择 Mili TTS 并点击试听，再回到这里查看。"
-        }
-        val textView = TextView(this).apply {
-            text = content
-            textSize = 13f
-            setTextIsSelectable(true)
-            setPadding(24, 16, 24, 16)
-        }
-        val scroll = ScrollView(this).apply { addView(textView) }
-        AlertDialog.Builder(this)
-            .setTitle("系统 TTS 诊断记录")
-            .setView(scroll)
-            .setPositiveButton("复制全部") { _, _ ->
-                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clipboard.setPrimaryClip(ClipData.newPlainText("Mili TTS diagnostics", TtsDiagnostics.read(this)))
-            }
-            .setNeutralButton("清空记录") { _, _ ->
-                TtsDiagnostics.clear(this)
-            }
-            .setNegativeButton("关闭", null)
-            .show()
     }
 
     private fun label(value: String) = TextView(this).apply {
