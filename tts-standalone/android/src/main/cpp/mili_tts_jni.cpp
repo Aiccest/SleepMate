@@ -71,34 +71,40 @@ bool to_utf8(JNIEnv* env, jstring value, std::string& output, const char* field)
         } else if (cp >= 0xdc00 && cp <= 0xdfff) {
             valid = false; break;
         }
+        if (cp == 0) { valid = false; break; }
         append(cp);
     }
     env->ReleaseStringChars(value, chars);
     if (!valid) {
-        throw_state(env, (std::string(field) + " contains an unpaired UTF-16 surrogate").c_str());
+        throw_state(env, (std::string(field) + " contains an unpaired surrogate or embedded NUL").c_str());
         return false;
     }
     return true;
 }
 
-jstring from_utf8(JNIEnv* env, const char* value) {
-    const auto* bytes = reinterpret_cast<const unsigned char*>(value);
+jstring from_utf8(JNIEnv* env, const std::string& value) {
+    const auto* bytes = reinterpret_cast<const unsigned char*>(value.data());
+    size_t offset = 0;
     std::vector<jchar> utf16;
-    while (*bytes) {
+    while (offset < value.size()) {
         uint32_t cp;
         size_t extra;
-        if (*bytes < 0x80) { cp = *bytes++; extra = 0; }
-        else if ((*bytes & 0xe0) == 0xc0) { cp = *bytes++ & 0x1f; extra = 1; }
-        else if ((*bytes & 0xf0) == 0xe0) { cp = *bytes++ & 0x0f; extra = 2; }
-        else if ((*bytes & 0xf8) == 0xf0) { cp = *bytes++ & 0x07; extra = 3; }
+        const unsigned char lead = bytes[offset++];
+        if (lead < 0x80) { cp = lead; extra = 0; }
+        else if ((lead & 0xe0) == 0xc0) { cp = lead & 0x1f; extra = 1; }
+        else if ((lead & 0xf0) == 0xe0) { cp = lead & 0x0f; extra = 2; }
+        else if ((lead & 0xf8) == 0xf0) { cp = lead & 0x07; extra = 3; }
         else { throw_state(env, "native string is not valid UTF-8"); return nullptr; }
+        if (extra > value.size() - offset) {
+            throw_state(env, "native string is not valid UTF-8"); return nullptr;
+        }
         for (size_t i = 0; i < extra; ++i) {
-            if ((bytes[i] & 0xc0) != 0x80) {
+            if ((bytes[offset + i] & 0xc0) != 0x80) {
                 throw_state(env, "native string is not valid UTF-8"); return nullptr;
             }
-            cp = (cp << 6) | (bytes[i] & 0x3f);
+            cp = (cp << 6) | (bytes[offset + i] & 0x3f);
         }
-        bytes += extra;
+        offset += extra;
         if ((extra == 1 && cp < 0x80) || (extra == 2 && cp < 0x800) ||
             (extra == 3 && cp < 0x10000) || cp > 0x10ffff ||
             (cp >= 0xd800 && cp <= 0xdfff)) {
@@ -241,8 +247,8 @@ Java_dev_mili_tts_MiliTtsPlayer_nativeAvailableVoices(JNIEnv* env, jobject, jlon
         }
         jobjectArray item = env->NewObjectArray(3, string_class, nullptr);
         if (item == nullptr) return nullptr;
-        jstring id_value = from_utf8(env, id);
-        jstring name_value = from_utf8(env, name);
+        jstring id_value = from_utf8(env, std::string(id));
+        jstring name_value = from_utf8(env, std::string(name));
         jstring built_value = env->NewStringUTF(built_in ? "true" : "false");
         if (id_value == nullptr || name_value == nullptr || built_value == nullptr) return nullptr;
         env->SetObjectArrayElement(item, 0, id_value);
