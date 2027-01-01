@@ -230,6 +230,29 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Prepare SleepMate release signing key
+        if: github.event_name != 'pull_request'
+        env:
+          SLEEPMATE_KEYSTORE_BASE64: ${{ secrets.SLEEPMATE_KEYSTORE_BASE64 }}
+          SLEEPMATE_STORE_PASSWORD: ${{ secrets.SLEEPMATE_STORE_PASSWORD }}
+          SLEEPMATE_KEY_ALIAS: ${{ secrets.SLEEPMATE_KEY_ALIAS }}
+          SLEEPMATE_KEY_PASSWORD: ${{ secrets.SLEEPMATE_KEY_PASSWORD }}
+        run: |
+          for name in SLEEPMATE_KEYSTORE_BASE64 SLEEPMATE_STORE_PASSWORD SLEEPMATE_KEY_ALIAS SLEEPMATE_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required GitHub secret: $name" >&2
+              exit 1
+            fi
+          done
+          KEYSTORE="$RUNNER_TEMP/sleepmate-signing-2026.jks"
+          printf '%s' "$SLEEPMATE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          {
+            echo "MILI_TTS_KEYSTORE_FILE=$KEYSTORE"
+            echo "MILI_TTS_STORE_PASSWORD=$SLEEPMATE_STORE_PASSWORD"
+            echo "MILI_TTS_KEY_ALIAS=$SLEEPMATE_KEY_ALIAS"
+            echo "MILI_TTS_KEY_PASSWORD=$SLEEPMATE_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
       - name: Build debug and optimized release APKs
         run: |
           gradle --no-daemon --stacktrace \
