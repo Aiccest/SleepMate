@@ -1,6 +1,6 @@
 package dev.mili.tts.app
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
@@ -15,7 +15,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import java.io.File
 import java.util.concurrent.Executors
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private val worker = Executors.newSingleThreadExecutor()
     private lateinit var textInput: EditText
     private lateinit var voicePicker: Spinner
