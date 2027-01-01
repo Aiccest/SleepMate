@@ -47,11 +47,11 @@ class MainActivity : ComponentActivity() {
         root.addView(TextView(this).apply {
             text = "离线中文 · English · 中英混合语音"
             textSize = 14f
-        }, match(WRAP))
+        }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
 
         voicePicker = Spinner(this)
-        root.addView(label("音色"), match(WRAP))
-        root.addView(voicePicker, match(WRAP))
+        root.addView(label("音色"), match(ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(voicePicker, match(ViewGroup.LayoutParams.WRAP_CONTENT))
 
         textInput = EditText(this).apply {
             hint = "输入要朗读的文字…"
@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
             gravity = Gravity.TOP
             setText("你好，欢迎使用 Mili TTS。Hello, welcome.")
         }
-        root.addView(label("文本"), match(WRAP))
+        root.addView(label("文本"), match(ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(textInput, ViewGroup.LayoutParams.MATCH_PARENT.let {
             LinearLayout.LayoutParams(it, 0, 1f)
         })
@@ -69,17 +69,17 @@ class MainActivity : ComponentActivity() {
             text = "生成并播放"
             setOnClickListener { speak() }
         }
-        root.addView(speakButton, match(WRAP))
+        root.addView(speakButton, match(ViewGroup.LayoutParams.WRAP_CONTENT))
         importButton = Button(this).apply {
             text = "导入兼容 FiLM 音色"
             setOnClickListener { adapterPicker.launch(arrayOf("application/octet-stream", "*/*")) }
         }
-        root.addView(importButton, match(WRAP))
+        root.addView(importButton, match(ViewGroup.LayoutParams.WRAP_CONTENT))
         status = TextView(this).apply {
             text = "首次启动将从 APK 安装离线模型。"
             textSize = 13f
         }
-        root.addView(status, match(WRAP))
+        root.addView(status, match(ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(root)
     }
 
