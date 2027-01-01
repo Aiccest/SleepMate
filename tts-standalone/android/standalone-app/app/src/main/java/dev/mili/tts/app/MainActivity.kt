@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), 0, dp(20), dp(24))
+            setPadding(dp(16), 0, dp(16), dp(24))
         }
         page.addView(root)
 
@@ -96,17 +96,17 @@ class MainActivity : ComponentActivity() {
                 marginEnd = dp(3)
             })
         }
-        brand.addView(waveform, LinearLayout.LayoutParams(dp(68), dp(70)))
+        brand.addView(waveform, LinearLayout.LayoutParams(dp(64), dp(70)))
         val brandText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         brandText.addView(TextView(this).apply {
             text = "Mili TTS"
-            textSize = 29f
+            textSize = 30f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(Color.rgb(22, 38, 72))
         })
         brandText.addView(TextView(this).apply {
             text = "高品质语音合成引擎"
-            textSize = 14f
+            textSize = 16f
             typeface = Typeface.create("sans-serif", Typeface.NORMAL)
             setTextColor(Color.rgb(100, 116, 148))
         })
@@ -141,7 +141,7 @@ class MainActivity : ComponentActivity() {
         val languageCard = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(18), dp(15), dp(18), dp(15))
+            setPadding(dp(18), dp(12), dp(18), dp(12))
             background = panel(Color.WHITE, dp(24))
         }
         languageCard.addView(TextView(this).apply {
@@ -179,7 +179,7 @@ class MainActivity : ComponentActivity() {
             background = panel(Color.rgb(232, 238, 251), dp(16))
             setText("")
         }
-        textPanel.addView(textInput, match(dp(170)))
+        textPanel.addView(textInput, match(dp(136)))
         val count = TextView(this).apply {
             text = "${textInput.text.length} / 500"
             textSize = 12f
@@ -377,7 +377,7 @@ class MainActivity : ComponentActivity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(18), dp(16), dp(18), dp(16))
+            setPadding(dp(18), dp(12), dp(18), dp(12))
             background = panel(Color.WHITE, dp(20))
         }
         card.addView(TextView(this).apply {
