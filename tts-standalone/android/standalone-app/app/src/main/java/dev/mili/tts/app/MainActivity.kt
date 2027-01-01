@@ -139,6 +139,7 @@ class MainActivity : ComponentActivity() {
         setBusy(true, "正在导入音色适配器…")
         worker.execute {
             try {
+                val player = MiliApplication.getOrCreatePlayer(this)
                 val name = queryDisplayName(uri).substringBeforeLast('.').take(80).ifBlank { "custom-voice" }
                 val id = "custom_" + name.lowercase().replace(Regex("[^a-z0-9_]+"), "_").trim('_')
                 require(id.length > 7) { "文件名无法生成有效音色 ID" }
@@ -161,7 +162,7 @@ class MainActivity : ComponentActivity() {
                 }
                 File(adapterDir, "$id.display-name").writeText(name, Charsets.UTF_8)
                 try {
-                    MiliApplication.getOrCreatePlayer(this).registerVoice(id, name, target.absolutePath)
+                    player.registerVoice(id, name, target.absolutePath)
                 } catch (error: Throwable) {
                     target.delete()
                     File(adapterDir, "$id.display-name").delete()
