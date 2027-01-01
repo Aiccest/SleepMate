@@ -4,6 +4,8 @@
 use std::{collections::HashMap, path::Path};
 use mili_web::Mili;
 
+mod ffi;
+
 fn read_aligned_model(path: &Path) -> Result<&'static [u8], String> {
     let bytes = std::fs::read(path)
         .map_err(|error| format!("failed to read model {}: {error}", path.display()))?;
