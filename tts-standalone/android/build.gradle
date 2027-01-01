@@ -22,7 +22,7 @@ android {
     ndkVersion "27.2.12479018"
 
     defaultConfig {
-        minSdk 24
+        minSdk 23
         ndk {
             // The Rust runtime is currently built and shipped for arm64-v8a only.
             abiFilters "arm64-v8a"
