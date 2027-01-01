@@ -1,5 +1,20 @@
 import 'package:flutter/services.dart';
 
+/// Metadata for an installed Mili voice.
+class MiliVoice {
+  const MiliVoice({required this.id, required this.displayName, required this.builtIn});
+
+  final String id;
+  final String displayName;
+  final bool builtIn;
+
+  factory MiliVoice.fromMap(Map<Object?, Object?> value) => MiliVoice(
+        id: value['id']! as String,
+        displayName: value['displayName']! as String,
+        builtIn: value['builtIn']! as bool,
+      );
+}
+
 /// Flutter MethodChannel client for the standalone offline Mili TTS engine.
 ///
 /// Call [initialize] once with the absolute path to the model directory.
@@ -28,6 +43,26 @@ class MiliTts {
       'pitchShift': pitchShift,
       'seed': seed,
     });
+  }
+
+  Future<void> registerVoice({
+    required String id,
+    required String displayName,
+    required String adapterPath,
+  }) {
+    return _channel.invokeMethod<void>('registerVoice', {
+      'id': id,
+      'displayName': displayName,
+      'adapterPath': adapterPath,
+    });
+  }
+
+  Future<List<MiliVoice>> availableVoices() async {
+    final values = await _channel.invokeListMethod<Object?>('availableVoices');
+    return (values ?? const <Object?>[])
+        .whereType<Map<Object?, Object?>>()
+        .map(MiliVoice.fromMap)
+        .toList(growable: false);
   }
 
   Future<void> dispose() {
