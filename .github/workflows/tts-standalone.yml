@@ -71,7 +71,7 @@ jobs:
         run: cargo build --release --manifest-path tts-standalone/Cargo.toml --lib --target aarch64-linux-android
       - name: Verify Android shared library architecture
         run: |
-          LIB="target/aarch64-linux-android/release/libmili_tts_standalone.so"
+          LIB="tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so"
           test -s "$LIB"
           python3 - "$LIB" <<'PY'
           import struct
@@ -97,6 +97,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mili-tts-android-arm64-${{ github.sha }}
-          path: target/aarch64-linux-android/release/libmili_tts_standalone.so
+          path: tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so
           if-no-files-found: error
           retention-days: 14
