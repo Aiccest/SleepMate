@@ -27,6 +27,7 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
     private var framesWritten = 0L
     private var activeSampleRate = 0
     private var closed = false
+    @Volatile private var chunkConsumer: ((FloatArray, Int) -> Int)? = null
 
     init {
         System.loadLibrary("mili_tts_standalone")
@@ -56,10 +57,34 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
         }
     }
 
+    /** Synthesize into a caller-provided PCM sink, e.g. Android's system TTS callback. */
+    @Synchronized
+    fun synthesizeTo(
+        text: String,
+        voiceId: String,
+        consumer: (FloatArray, Int) -> Int,
+        speed: Float = 0f,
+        pitchShift: Float = 0f,
+        seed: Int = 0
+    ) {
+        check(!closed) { "MiliTtsPlayer is closed" }
+        require(text.isNotBlank()) { "text must not be blank" }
+        require(voiceId.isNotBlank()) { "voiceId must not be blank" }
+        check(chunkConsumer == null) { "another PCM consumer is already active" }
+        chunkConsumer = consumer
+        try {
+            nativeSynthesize(handle, text, voiceId, speed, pitchShift, seed)
+        } finally {
+            chunkConsumer = null
+            drainAndReleaseTrack()
+        }
+    }
+
     /** Called synchronously by the native sentence-streaming callback. */
     @Suppress("unused")
     private fun onAudioChunk(samples: FloatArray, sampleRate: Int): Int {
         if (closed || samples.isEmpty() || sampleRate <= 0) return 1
+        chunkConsumer?.let { sink -> return sink(samples, sampleRate) }
         if (samples.any { !it.isFinite() }) return 1
         if (activeSampleRate != 0 && activeSampleRate != sampleRate) return 1
         val output = track ?: createTrack(sampleRate).also {
