@@ -88,7 +88,7 @@ class MiliSystemTtsService : TextToSpeechService() {
                 callback.error()
                 return
             }
-            val requested = request.voiceName?.removePrefix("mili-")?.substringBeforeLast("-")
+            val requested = request.voiceName?.removePrefix("mili-")?.removeSuffix("-zh-CN")?.removeSuffix("-en-US")
             val voiceId = requested?.takeIf { id ->
                 runCatching { engine().hasVoice(id) }.getOrDefault(false)
             } ?: "suqing"
