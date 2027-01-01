@@ -81,6 +81,23 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 }
             }
 
+            "hasVoice" -> {
+                val id = call.argument<String>("id")
+                if (id.isNullOrBlank()) {
+                    result.error("invalid_argument", "id is required", null)
+                    return
+                }
+                worker.execute {
+                    try {
+                        val exists = checkNotNull(player) { "Call initialize before hasVoice" }
+                            .hasVoice(id)
+                        main.post { result.success(exists) }
+                    } catch (error: Throwable) {
+                        replyError(result, "voice_query_failed", error)
+                    }
+                }
+            }
+
             "availableVoices" -> worker.execute {
                 try {
                     val voices = checkNotNull(player) { "Call initialize before availableVoices" }
