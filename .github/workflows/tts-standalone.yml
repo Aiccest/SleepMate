@@ -260,7 +260,11 @@ jobs:
             "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml > "$RUNNER_TEMP/mili-manifest.txt"
             grep -Fq 'dev.mili.tts.app.MiliSystemTtsService' "$RUNNER_TEMP/mili-manifest.txt"
             grep -Fq 'android.intent.action.TTS_SERVICE' "$RUNNER_TEMP/mili-manifest.txt"
-            grep -Fq 'android.permission.BIND_TEXT_SERVICE' "$RUNNER_TEMP/mili-manifest.txt"
+            grep -Fq 'android.intent.category.DEFAULT' "$RUNNER_TEMP/mili-manifest.txt"
+            if grep -Fq 'android.permission.BIND_TEXT_SERVICE' "$RUNNER_TEMP/mili-manifest.txt"; then
+              echo "TTS service must not use the spellchecker-only BIND_TEXT_SERVICE signature permission" >&2
+              exit 1
+            fi
           done
       - name: Upload standalone optimized release APK
         uses: actions/upload-artifact@v4
