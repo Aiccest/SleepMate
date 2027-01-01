@@ -103,9 +103,9 @@ This produces a native Rust shared library, not yet a JNI/Kotlin API. The Androi
 ## Native C ABI (Flutter / JNI bridge)
 
 The runtime also builds as a native shared library (`cdylib`) and exposes a small
-C ABI in `runtime/include/mili_tts.h`. The API supports engine creation from the
-model directory, sample-rate lookup, sentence-sized float32 mono PCM callbacks,
-and explicit destruction. UTF-8 strings are required. A speed value of zero
+C ABI in `runtime/include/mili_tts.h`. The API supports engine creation from the model directory, sample-rate lookup,
+sentence-sized float32 mono PCM callbacks, explicit destruction, dynamic adapter
+registration, voice existence checks, and voice metadata enumeration. UTF-8 strings are required. A speed value of zero
 selects the engine's language-calibrated default.
 
 Build for Android arm64-v8a (with the Android NDK installed and the Rust target
@@ -184,3 +184,8 @@ await tts.dispose();
 The MethodChannel plugin serializes calls on a worker thread. `initialize` loads the model once; `synthesize` resolves after playback drains; `dispose` releases the engine. Supported built-in voice IDs are `suqing`, `linxi`, and `luchuan`. Flutter receives platform errors as `PlatformException`.
 
 CI verifies both native shared libraries and uploads them together. It does not replace physical-device testing: model loading, actual AudioTrack output, interruption behavior, latency, memory use, and packaging still need validation on an Android device.
+
+
+### Voice registry and model-memory lifetime
+
+The Android/Flutter bridge exposes `registerVoice` and `availableVoices` after engine initialization. Adapter registration is append-only for the lifetime of the process: the pinned upstream runtime requires aligned model buffers with a static lifetime and deliberately retains those buffers. Destroying the engine does not reclaim those model/adapter allocations. Do not repeatedly initialize engines or import the same adapter in a long-lived process; duplicate IDs are rejected before allocating another aligned adapter buffer. Adapter removal/replacement is not currently supported. This memory-lifetime limitation must be resolved or explicitly budgeted before treating unrestricted user imports as production-ready.
