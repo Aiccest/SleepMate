@@ -1,7 +1,8 @@
 use mili_tts_standalone::TtsEngine;
 use std::path::PathBuf;
 
-fn load_real_engine() -> Option<TtsEngine> {
+#[test]
+fn request_validation_and_repeated_inference_are_stable() {
     let root = match std::env::var("MILI_MODELS_DIR") {
         Ok(root) => PathBuf::from(root),
         Err(error) if std::env::var("CI").as_deref() == Ok("true") => {
@@ -9,15 +10,10 @@ fn load_real_engine() -> Option<TtsEngine> {
         }
         Err(_) => {
             eprintln!("skipping real-model request validation: MILI_MODELS_DIR is not set");
-            return None;
+            return;
         }
     };
-    Some(TtsEngine::from_model_dir(root).expect("load pinned v0.3.1 model assets"))
-}
-
-#[test]
-fn rejects_invalid_requests_before_running_inference() {
-    let Some(engine) = load_real_engine() else { return };
+    let engine = TtsEngine::from_model_dir(root).expect("load pinned v0.3.1 model assets");
 
     assert!(engine.synthesize("", "suqing", None, 0.0, 1)
         .err().expect("empty text must fail").contains("text must not be empty"));
@@ -35,13 +31,8 @@ fn rejects_invalid_requests_before_running_inference() {
             .err().expect("non-finite pitch must be rejected");
         assert!(error.contains("pitch_shift must be finite"), "unexpected pitch error: {error}");
     }
-}
 
-#[test]
-fn repeated_synthesis_is_finite_nonempty_and_deterministic() {
-    let Some(engine) = load_real_engine() else { return };
     let prompt = "连续合成稳定性测试。This checks repeated inference on one engine.";
-
     let baseline = engine.synthesize(prompt, "suqing", None, 0.0, 0x5eed)
         .expect("baseline synthesis");
     assert!(!baseline.audio.is_empty());
