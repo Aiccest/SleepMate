@@ -17,7 +17,7 @@ object TtsDiagnostics {
         val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val stamp = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.ROOT).format(Date())
         val old = prefs.getString(KEY_ENTRIES, "").orEmpty()
-        val next = (old + if (old.isEmpty()) "" else "\n" + "[$stamp] $message")
+        val next = old + (if (old.isEmpty()) "" else "\n") + "[$stamp] $message"
         val bounded = next.lines().takeLast(MAX_ENTRIES).joinToString("\n").takeLast(MAX_CHARS)
         prefs.edit().putString(KEY_ENTRIES, bounded).apply()
     }
