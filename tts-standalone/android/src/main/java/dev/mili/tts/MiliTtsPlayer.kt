@@ -3,6 +3,7 @@ package dev.mili.tts
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.os.SystemClock
 import java.io.Closeable
 
 /**
@@ -14,6 +15,8 @@ import java.io.Closeable
 class MiliTtsPlayer(modelDirectory: String) : Closeable {
     private var handle: Long
     private var track: AudioTrack? = null
+    private var framesWritten = 0L
+    private var activeSampleRate = 0
     private var closed = false
 
     init {
@@ -33,7 +36,11 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
         check(!closed) { "MiliTtsPlayer is closed" }
         require(text.isNotBlank()) { "text must not be blank" }
         require(voiceId.isNotBlank()) { "voiceId must not be blank" }
-        nativeSynthesize(handle, text, voiceId, speed, pitchShift, seed)
+        try {
+            nativeSynthesize(handle, text, voiceId, speed, pitchShift, seed)
+        } finally {
+            drainAndReleaseTrack()
+        }
     }
 
     /** Called synchronously by the native sentence-streaming callback. */
@@ -48,11 +55,14 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
             )
             if (written <= 0) return 1
             offset += written
+            framesWritten += written.toLong()
         }
         return 0
     }
 
     private fun createTrack(sampleRate: Int): AudioTrack {
+        framesWritten = 0L
+        activeSampleRate = sampleRate
         val format = AudioFormat.Builder()
             .setSampleRate(sampleRate)
             .setEncoding(AudioFormat.ENCODING_PCM_FLOAT)
@@ -73,6 +83,28 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
             .also { it.play() }
+    }
+
+    /** Wait until every accepted frame has left AudioTrack's playback buffer. */
+    private fun drainAndReleaseTrack() {
+        val output = track ?: return
+        try {
+            val expectedFrames = framesWritten
+            val timeoutMs = maxOf(5_000L, expectedFrames * 1_000L / activeSampleRate + 5_000L)
+            val deadline = SystemClock.elapsedRealtime() + timeoutMs
+            while (Integer.toUnsignedLong(output.playbackHeadPosition) < expectedFrames) {
+                check(SystemClock.elapsedRealtime() < deadline) {
+                    "Timed out waiting for AudioTrack playback to drain"
+                }
+                SystemClock.sleep(5)
+            }
+        } finally {
+            runCatching { output.stop() }
+            output.release()
+            track = null
+            framesWritten = 0L
+            activeSampleRate = 0
+        }
     }
 
     override fun close() {
