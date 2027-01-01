@@ -256,7 +256,8 @@ class MiliSystemTtsService : TextToSpeechService() {
                         pcm16[i * 2] = (scaled and 0xff).toByte()
                         pcm16[i * 2 + 1] = ((scaled ushr 8) and 0xff).toByte()
                     }
-                    callback.audioAvailable(pcm16, 0, pcm16.size)
+                    val audioResult = callback.audioAvailable(pcm16, 0, pcm16.size)
+                    if (audioResult != TextToSpeech.SUCCESS) return@synthesizeTo 1
                 },
                 speed = speed,
                 pitchShift = pitchShift
