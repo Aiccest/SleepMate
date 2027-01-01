@@ -49,7 +49,7 @@ class MiliSystemTtsService : TextToSpeechService() {
 
     override fun onGetLanguage(): Array<String> = arrayOf("zh", "CN", "")
 
-    override fun onGetVoices(): Set<Voice> {
+    override fun onGetVoices(): List<Voice> {
         val voices = runCatching { engine().availableVoices() }.getOrDefault(emptyList())
         return voices.flatMap { voice ->
             listOf(
@@ -58,7 +58,7 @@ class MiliSystemTtsService : TextToSpeechService() {
                 Voice("mili-${voice.id}-en-US", Locale.US,
                     Voice.QUALITY_NORMAL, Voice.LATENCY_NORMAL, false, emptySet())
             )
-        }.toSet()
+        }
     }
 
     override fun onLoadVoice(voiceName: String): Int {
