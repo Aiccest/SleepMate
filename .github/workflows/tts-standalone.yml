@@ -25,6 +25,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Test JNI Unicode conversion helpers
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror \
+            -I tts-standalone/android/src/main/cpp \
+            tts-standalone/android/src/test/cpp/mili_tts_utf_test.cpp \
+            -o "$RUNNER_TEMP/mili-tts-utf-test"
+          "$RUNNER_TEMP/mili-tts-utf-test"
       - uses: dtolnay/rust-toolchain@stable
       - name: Bootstrap pinned upstream Rust sources
         run: bash tts-standalone/scripts/bootstrap.sh
