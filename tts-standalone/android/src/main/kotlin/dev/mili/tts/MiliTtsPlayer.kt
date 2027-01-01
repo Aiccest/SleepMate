@@ -156,14 +156,14 @@ class MiliTtsPlayer(modelDirectory: String) {
                 val now = SystemClock.elapsedRealtime()
                 val head = output.playbackHeadPosition
                 check(output.state == AudioTrack.STATE_INITIALIZED &&
-                    output.playState == AudioTrack.PLAYSTATE_PLAYING) {
+                    output.playState != AudioTrack.PLAYSTATE_STOPPED) {
                     "AudioTrack stopped before playback drained"
                 }
                 if (head != lastHead) {
                     lastHead = head
                     lastProgressAt = now
                 } else {
-                    check(now - lastProgressAt < 1_000L) {
+                    check(now - lastProgressAt < 1_500L) {
                         "AudioTrack playback head stalled before drain completed"
                     }
                 }
