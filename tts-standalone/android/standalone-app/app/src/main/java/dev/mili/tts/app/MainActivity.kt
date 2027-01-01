@@ -37,6 +37,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = Color.rgb(224, 235, 255)
+        window.navigationBarColor = Color.rgb(247, 249, 255)
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         buildUi()
         refreshVoices()
     }
@@ -51,7 +55,7 @@ class MainActivity : ComponentActivity() {
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(28), dp(20), dp(26))
+            setPadding(dp(20), dp(18), dp(20), dp(24))
         }
         page.addView(root)
 
@@ -82,12 +86,20 @@ class MainActivity : ComponentActivity() {
             setTextColor(Color.rgb(22, 38, 72))
         })
         brandText.addView(TextView(this).apply {
-            text = "文字转语音 · 高品质离线合成"
+            text = "高品质语音合成引擎"
             textSize = 14f
             setTextColor(Color.rgb(100, 116, 148))
         })
-        brand.addView(brandText)
-        root.addView(brand, match(dp(78)))
+        brand.addView(brandText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val settings = TextView(this).apply {
+            text = "⚙"
+            textSize = 34f
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(22, 38, 72))
+            setOnClickListener { adapterPicker.launch(arrayOf("application/octet-stream", "*/*")) }
+        }
+        brand.addView(settings, LinearLayout.LayoutParams(dp(54), dp(58)))
+        root.addView(brand, match(dp(94)))
 
         voicePicker = Spinner(this).apply {
             setPadding(dp(10), dp(2), dp(10), dp(2))
@@ -103,15 +115,22 @@ class MainActivity : ComponentActivity() {
             }
         }
         root.addView(infoCard("♫", "音色选择", voicePicker), cardParams())
+        val languageValue = TextView(this).apply {
+            text = "中文（普通话）                         ›"
+            textSize = 16f
+            setTextColor(Color.rgb(100, 116, 148))
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        root.addView(infoCard("◎", "语言", languageValue), cardParams())
 
         val textPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(16), dp(18), dp(16))
             background = panel(Color.WHITE, dp(22))
         }
-        textPanel.addView(sectionTitle("✎  文字转语音"))
+        textPanel.addView(sectionTitle("▤  输入文本"))
         textInput = EditText(this).apply {
-            hint = "输入或粘贴文字，点击下方按钮生成并播放语音…"
+            hint = "请输入要朗读的文字…"
             minLines = 5
             maxLines = 9
             gravity = Gravity.TOP
@@ -120,7 +139,7 @@ class MainActivity : ComponentActivity() {
             setHintTextColor(Color.rgb(132, 145, 174))
             setPadding(dp(14), dp(14), dp(14), dp(14))
             background = panel(Color.rgb(239, 243, 252), dp(16))
-            setText("你好，欢迎使用 Mili TTS。Hello, welcome.")
+            setText("")
         }
         textPanel.addView(textInput, match(dp(170)))
         val count = TextView(this).apply {
@@ -177,7 +196,7 @@ class MainActivity : ComponentActivity() {
             gravity = Gravity.CENTER
         }
         val preview = Button(this).apply {
-            text = "♫  试听"
+            text = "♧  试听"
             isAllCaps = false
             textSize = 15f
             setTextColor(Color.rgb(35, 54, 91))
@@ -209,7 +228,7 @@ class MainActivity : ComponentActivity() {
         root.addView(actions, match(dp(58)).apply { topMargin = dp(8) })
 
         val tips = TextView(this).apply {
-            text = "ⓘ   ✓  中英文混合文本，自动识别朗读\n     ✓  多种音色，随心选择\n     ✓  离线合成，流畅自然"
+            text = "ⓘ   ✓  中英文混合文本，自动识别朗读\n     ✓  支持多种音色，随心选择\n     ✓  高品质语音，流畅自然"
             textSize = 13f
             setTextColor(Color.rgb(85, 105, 145))
             setPadding(dp(18), dp(16), dp(18), dp(16))
@@ -222,7 +241,7 @@ class MainActivity : ComponentActivity() {
             isAllCaps = false
             setOnClickListener { adapterPicker.launch(arrayOf("application/octet-stream", "*/*")) }
         }
-        root.addView(importButton, match(dp(48)).apply { topMargin = dp(12) })
+        importButton.visibility = android.view.View.GONE
         status = TextView(this).apply {
             text = "首次启动将从 APK 安装离线模型。"
             textSize = 12f
@@ -237,7 +256,7 @@ class MainActivity : ComponentActivity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setPadding(dp(18), dp(16), dp(18), dp(16))
             background = panel(Color.WHITE, dp(20))
         }
         card.addView(TextView(this).apply {
@@ -248,10 +267,11 @@ class MainActivity : ComponentActivity() {
             background = panel(Color.rgb(91, 126, 244), dp(32))
         }, LinearLayout.LayoutParams(dp(48), dp(48)))
         val body = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(14), 0, 0, 0)
-            addView(sectionTitle(title))
-            addView(content)
+            addView(sectionTitle(title), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(content, LinearLayout.LayoutParams(dp(150), ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         card.addView(body, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         return card
@@ -263,7 +283,7 @@ class MainActivity : ComponentActivity() {
 
     private fun sectionTitle(value: String) = TextView(this).apply {
         text = value
-        textSize = 16f
+        textSize = 18f
         typeface = Typeface.DEFAULT_BOLD
         setTextColor(Color.rgb(39, 48, 68))
         setPadding(0, 0, 0, dp(8))
