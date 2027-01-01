@@ -190,18 +190,24 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onStop() {
+        TtsDiagnostics.record(this, "系统停止了当前合成请求 (onStop)")
         cancelled.set(true)
     }
 
     override fun onSynthesizeText(request: SynthesisRequest, callback: SynthesisCallback) {
-        Log.i(TAG, "Synthesis request received: textLength=${request.text?.length ?: 0}, language=${request.language}, country=${request.country}, rate=${request.speechRate}, pitch=${request.pitch}, voice=${request.voiceName}")
+        val requestInfo = "收到系统试听请求：textLength=${request.text?.length ?: 0}, language=${request.language}, country=${request.country}, rate=${request.speechRate}, pitch=${request.pitch}, voice=${request.voiceName}"
+        Log.i(TAG, requestInfo)
+        TtsDiagnostics.record(this, requestInfo)
         cancelled = AtomicBoolean(false)
         var started = false
         var streamFailed = false
         var sampleRate = 0
+        var chunkCount = 0
+        var totalPcmBytes = 0L
         try {
             val text = request.text.orEmpty()
             if (text.isBlank()) {
+                TtsDiagnostics.record(this, "合成失败：系统传入的文本为空")
                 callback.error()
                 return
             }
@@ -220,6 +226,7 @@ class MiliSystemTtsService : TextToSpeechService() {
                 }
             }
             if (language.isEmpty()) {
+                TtsDiagnostics.record(this, "合成失败：无法识别语言，request.language=${request.language}, loaded=${loadedLanguage.contentToString()}")
                 callback.error()
                 return
             }
@@ -229,6 +236,7 @@ class MiliSystemTtsService : TextToSpeechService() {
             ).getString("voice_id", "suqing") ?: "suqing"
             if (!engine().hasVoice(voiceId)) {
                 Log.e(TAG, "Requested voice is not registered: $voiceId")
+                TtsDiagnostics.record(this, "合成失败：音色未注册 voice=$voiceId")
                 callback.error()
                 return
             }
@@ -255,15 +263,18 @@ class MiliSystemTtsService : TextToSpeechService() {
                     if (!started) {
                         sampleRate = rate
                         Log.i(TAG, "Starting PCM output: sampleRate=$rate, voice=$voiceId, language=$language")
+                        TtsDiagnostics.record(this, "PCM 输出启动：sampleRate=$rate, voice=$voiceId, language=$language")
                         val result = callback.start(rate, AudioFormat.ENCODING_PCM_16BIT, 1)
                         if (result != TextToSpeech.SUCCESS) {
                             Log.e(TAG, "SynthesisCallback.start failed: $result")
+                            TtsDiagnostics.record(this, "Android callback.start 失败：result=$result, sampleRate=$rate")
                             streamFailed = true
                             return@synthesizeTo 1
                         }
                         started = true
                     }
                     if (rate != sampleRate) {
+                        TtsDiagnostics.record(this, "合成失败：采样率中途变化 ${sampleRate} -> $rate")
                         streamFailed = true
                         return@synthesizeTo 1
                     }
@@ -278,9 +289,13 @@ class MiliSystemTtsService : TextToSpeechService() {
                     val audioResult = callback.audioAvailable(pcm16, 0, pcm16.size)
                     if (audioResult != TextToSpeech.SUCCESS) {
                         Log.e(TAG, "SynthesisCallback.audioAvailable failed: $audioResult, bytes=${pcm16.size}")
+                        TtsDiagnostics.record(this, "Android 接收 PCM 失败：result=$audioResult, bytes=${pcm16.size}")
                         streamFailed = true
                         return@synthesizeTo 1
                     }
+                    chunkCount += 1
+                    totalPcmBytes += pcm16.size
+                    if (chunkCount == 1) TtsDiagnostics.record(this, "首个 PCM 音频块已交给 Android：${pcm16.size} bytes")
                     0
                 },
                 speed = speed,
@@ -288,16 +303,20 @@ class MiliSystemTtsService : TextToSpeechService() {
             )
             if (cancelled.get() || streamFailed) {
                 Log.e(TAG, "Synthesis ended unsuccessfully: cancelled=${cancelled.get()}, streamFailed=$streamFailed")
+                TtsDiagnostics.record(this, "合成未成功结束：cancelled=${cancelled.get()}, streamFailed=$streamFailed, chunks=$chunkCount, pcmBytes=$totalPcmBytes")
                 callback.error()
             } else if (started) {
                 Log.i(TAG, "Synthesis completed successfully: sampleRate=$sampleRate")
+                TtsDiagnostics.record(this, "合成完成：sampleRate=$sampleRate, chunks=$chunkCount, pcmBytes=$totalPcmBytes")
                 callback.done()
             } else {
                 Log.e(TAG, "Synthesis produced no audio chunks")
+                TtsDiagnostics.record(this, "合成没有产生音频块：native 未回调 PCM consumer")
                 callback.error()
             }
         } catch (error: Throwable) {
             Log.e(TAG, "Synthesis failed with exception", error)
+            TtsDiagnostics.record(this, "合成抛出异常：${error.javaClass.simpleName}: ${error.message ?: "无错误描述"}")
             runCatching { callback.error() }
         }
     }
