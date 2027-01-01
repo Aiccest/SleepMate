@@ -164,7 +164,7 @@ jobs:
               exit 1
             }
           done
-          for symbol in Java_dev_mili_tts_MiliTtsPlayer_nativeCreate Java_dev_mili_tts_MiliTtsPlayer_nativeDestroy Java_dev_mili_tts_MiliTtsPlayer_nativeSynthesize; do
+          for symbol in Java_dev_mili_tts_MiliTtsPlayer_nativeCreate Java_dev_mili_tts_MiliTtsPlayer_nativeDestroy Java_dev_mili_tts_MiliTtsPlayer_nativeSynthesize Java_dev_mili_tts_MiliTtsPlayer_nativeRegisterVoice Java_dev_mili_tts_MiliTtsPlayer_nativeHasVoice Java_dev_mili_tts_MiliTtsPlayer_nativeAvailableVoices; do
             "$NM" -D --defined-only "$JNI_LIB" | awk '{print $NF}' | grep -Fxq "$symbol" || {
               echo "Missing JNI export: $symbol" >&2
               exit 1
