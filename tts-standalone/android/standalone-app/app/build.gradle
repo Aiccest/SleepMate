@@ -37,14 +37,25 @@ android {
         }
     }
 
+    signingConfigs {
+        // Reuse SleepMate's protected keystore so standalone TTS updates keep a stable certificate.
+        if (System.getenv("MILI_TTS_KEYSTORE_FILE")) {
+            sleepmate {
+                storeFile file(System.getenv("MILI_TTS_KEYSTORE_FILE"))
+                storePassword System.getenv("MILI_TTS_STORE_PASSWORD")
+                keyAlias System.getenv("MILI_TTS_KEY_ALIAS")
+                keyPassword System.getenv("MILI_TTS_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             // R8 removes unused AndroidX/Kotlin bytecode while preserving JNI names
             // through the library module's consumer ProGuard rules.
             minifyEnabled true
             shrinkResources true
-            // CI release artifact is signed with the debug key for install/testing only.
-            signingConfig signingConfigs.debug
+            signingConfig System.getenv("MILI_TTS_KEYSTORE_FILE") ? signingConfigs.sleepmate : signingConfigs.debug
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
         }
     }
