@@ -51,20 +51,18 @@ class MiliSystemTtsService : TextToSpeechService() {
 
     override fun onGetVoices(): Set<Voice> {
         val voices = runCatching { engine().availableVoices() }.getOrDefault(emptyList())
-        return voices.map { voice ->
-            Voice(
-                "mili-${voice.id}",
-                Locale.SIMPLIFIED_CHINESE,
-                Voice.QUALITY_NORMAL,
-                Voice.LATENCY_NORMAL,
-                false,
-                emptySet()
+        return voices.flatMap { voice ->
+            listOf(
+                Voice("mili-${voice.id}-zh-CN", Locale.SIMPLIFIED_CHINESE,
+                    Voice.QUALITY_NORMAL, Voice.LATENCY_NORMAL, false, emptySet()),
+                Voice("mili-${voice.id}-en-US", Locale.US,
+                    Voice.QUALITY_NORMAL, Voice.LATENCY_NORMAL, false, emptySet())
             )
         }.toSet()
     }
 
     override fun onLoadVoice(voiceName: String): Int {
-        val id = voiceName.removePrefix("mili-")
+        val id = voiceName.removePrefix("mili-").substringBeforeLast("-")
         return try {
             if (engine().hasVoice(id)) TextToSpeech.SUCCESS else TextToSpeech.ERROR
         } catch (_: Throwable) {
@@ -73,7 +71,7 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onGetDefaultVoiceNameFor(lang: String, country: String, variant: String): String {
-        return "mili-suqing"
+        return if (lang.equals("en", true)) "mili-suqing-en-US" else "mili-suqing-zh-CN"
     }
 
     override fun onStop() {
@@ -90,7 +88,7 @@ class MiliSystemTtsService : TextToSpeechService() {
                 callback.error()
                 return
             }
-            val requested = request.voiceName?.removePrefix("mili-")
+            val requested = request.voiceName?.removePrefix("mili-")?.substringBeforeLast("-")
             val voiceId = requested?.takeIf { id ->
                 runCatching { engine().hasVoice(id) }.getOrDefault(false)
             } ?: "suqing"
