@@ -141,6 +141,21 @@ class MiliSystemTtsService : TextToSpeechService() {
         return id.takeIf { it.isNotBlank() }?.let { it to suffix }
     }
 
+    /**
+     * Voice names are engine-defined identifiers (for example, mili-suqing-zh-CN),
+     * not BCP-47 language tags. Validate them against the lightweight metadata list
+     * instead of TextToSpeechService's default locale-based implementation.
+     */
+    override fun onIsValidVoiceName(voiceName: String): Int {
+        val parsed = parseVoiceName(voiceName) ?: return TextToSpeech.ERROR
+        val availableIds = availableVoiceMetadata().map { it.first }.toSet()
+        return if (parsed.first in availableIds) {
+            TextToSpeech.SUCCESS
+        } else {
+            TextToSpeech.ERROR
+        }
+    }
+
     override fun onLoadVoice(voiceName: String): Int {
         val parsed = parseVoiceName(voiceName) ?: return TextToSpeech.ERROR
         return try {
