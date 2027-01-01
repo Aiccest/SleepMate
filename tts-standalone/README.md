@@ -94,7 +94,7 @@ The runtime crate also emits a `cdylib` so it can be linked as a native shared l
 
 ```sh
 rustup target add aarch64-linux-android
-export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android23-clang"
 cargo build --release --manifest-path tts-standalone/Cargo.toml --lib --target aarch64-linux-android
 ```
 
@@ -104,7 +104,7 @@ This produces a native Rust shared library, not yet a JNI/Kotlin API. The Androi
 
 A native, independently installable Android app lives in `android/standalone-app/`. It is not the Flutter CI host and does not depend on SleepMate. The app provides text entry, the three bundled voices, offline synthesis/playback, and import of compatible FiLM adapter files. It packages the five pinned GGUF assets in the APK; first launch copies them into app-private storage before initializing the process-scoped engine.
 
-The CI workflow builds and uploads `mili-tts-standalone-arm64-debug-apk`. The APK is arm64-v8a / Android API 24+ and is intended for sideload testing. CI verifies that both native libraries and every model file are present in the APK. This packaging check is not a substitute for real-device playback validation.
+The CI workflow builds and uploads debug and optimized release APKs. The APKs target arm64-v8a and Android API 23+ (Android 6.0+); devices must run a 64-bit ARM Android userspace. They are intended for sideload testing. CI verifies that both native libraries and every model file are present in the APK. This packaging check is not a substitute for real-device playback validation.
 
 Build locally after installing the Android SDK/NDK and Gradle 8.9:
 
@@ -149,7 +149,7 @@ The repository now includes a minimal Android JNI/AudioTrack bridge under `andro
 ```kotlin
 android {
     defaultConfig {
-        minSdk = 24
+        minSdk = 23
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild {
             cmake { cppFlags += "-std=c++17" }
@@ -172,7 +172,7 @@ withContext(Dispatchers.IO) {
 }
 ```
 
-The built-in voice IDs are `suqing`, `linxi`, and `luchuan`. Speed `0f` selects the engine's language-calibrated default. `close()` releases both the native engine and AudioTrack. The JNI bridge targets Android API 24+ and arm64-v8a. A Flutter plugin and Dart MethodChannel client are also included in this package.
+The built-in voice IDs are `suqing`, `linxi`, and `luchuan`. Speed `0f` selects the engine's language-calibrated default. `close()` releases both the native engine and AudioTrack. The JNI bridge targets Android API 23+ and arm64-v8a. API 23 compatibility still requires physical-device validation. A Flutter plugin and Dart MethodChannel client are also included in this package.
 
 ### Flutter API
 
