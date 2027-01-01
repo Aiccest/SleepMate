@@ -108,23 +108,24 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onGetVoices(): List<Voice> = buildList {
+        val locales = listOf(
+            "zh-CN" to Locale.SIMPLIFIED_CHINESE,
+            "zh-TW" to Locale.TRADITIONAL_CHINESE,
+            "zh-HK" to Locale.Builder().setLanguage("zh").setRegion("HK").build(),
+            "en-US" to Locale.US,
+            "en-GB" to Locale.UK
+        )
         availableVoiceMetadata().forEach { (id, _) ->
-            add(Voice(
-                voiceName(id, "zh-CN"),
-                Locale.SIMPLIFIED_CHINESE,
-                Voice.QUALITY_NORMAL,
-                Voice.LATENCY_NORMAL,
-                false,
-                emptySet()
-            ))
-            add(Voice(
-                voiceName(id, "en-US"),
-                Locale.US,
-                Voice.QUALITY_NORMAL,
-                Voice.LATENCY_NORMAL,
-                false,
-                emptySet()
-            ))
+            locales.forEach { (tag, locale) ->
+                add(Voice(
+                    voiceName(id, tag),
+                    locale,
+                    Voice.QUALITY_NORMAL,
+                    Voice.LATENCY_NORMAL,
+                    false,
+                    emptySet()
+                ))
+            }
         }
     }
 
@@ -132,11 +133,8 @@ class MiliSystemTtsService : TextToSpeechService() {
 
     private fun parseVoiceName(name: String?): Pair<String, String>? {
         if (name.isNullOrBlank() || !name.startsWith("mili-")) return null
-        val suffix = when {
-            name.endsWith("-zh-CN") -> "-zh-CN"
-            name.endsWith("-en-US") -> "-en-US"
-            else -> return null
-        }
+        val suffix = listOf("-zh-CN", "-zh-TW", "-zh-HK", "-en-US", "-en-GB")
+            .firstOrNull(name::endsWith) ?: return null
         val id = name.removePrefix("mili-").removeSuffix(suffix)
         return id.takeIf { it.isNotBlank() }?.let { it to suffix }
     }
@@ -173,7 +171,15 @@ class MiliSystemTtsService : TextToSpeechService() {
 
     override fun onGetDefaultVoiceNameFor(lang: String, country: String, variant: String): String {
         val language = normalizedLanguage(lang)
-        val locale = if (language == "en") "en-US" else "zh-CN"
+        val region = normalizedRegion(language, country)
+        val locale = when (language) {
+            "en" -> if (region == "GB") "en-GB" else "en-US"
+            else -> when (region) {
+                "TW" -> "zh-TW"
+                "HK" -> "zh-HK"
+                else -> "zh-CN"
+            }
+        }
         val prefs = getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
         val preferred = prefs.getString("voice_id", "suqing") ?: "suqing"
         val available = availableVoiceMetadata().map { it.first }.toSet()
@@ -199,9 +205,9 @@ class MiliSystemTtsService : TextToSpeechService() {
             val requestedVoice = parseVoiceName(request.voiceName)
             // Some OEM engines omit SynthesisRequest.language when a Voice was selected.
             // Prefer the explicit voice locale, then the request locale, then loaded language.
-            val voiceLanguage = when (requestedVoice?.second) {
-                "-en-US" -> "en"
-                "-zh-CN" -> "zh"
+            val voiceLanguage = when {
+                requestedVoice?.second?.startsWith("-en-") == true -> "en"
+                requestedVoice?.second?.startsWith("-zh-") == true -> "zh"
                 else -> ""
             }
             val language = voiceLanguage.ifEmpty {
