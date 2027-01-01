@@ -11,42 +11,49 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Android system TTS engine adapter. The same process-scoped Mili runtime is shared
- * with the standalone UI; PCM is forwarded to the system synthesis callback.
+ * Android system TTS adapter for the bilingual Mili zh/en model.
+ *
+ * The upstream readBilingual frontend detects Mandarin/English segments from
+ * the supplied text. Each registered FiLM adapter is trained for the same
+ * bilingual trunk, so it is valid to expose that adapter in both locales.
  */
 class MiliSystemTtsService : TextToSpeechService() {
     @Volatile private var player: MiliTtsPlayer? = null
     @Volatile private var cancelled = AtomicBoolean(false)
+    @Volatile private var loadedLanguage = arrayOf("zho", "CHN", "")
 
     private fun engine(): MiliTtsPlayer {
         player?.let { return it }
         return MiliApplication.getOrCreatePlayer(this).also { player = it }
     }
 
-    /**
-     * TextToSpeechService supplies ISO-3 language and country codes here
-     * (for example zho/CHN and eng/USA), not the ISO-2 codes used by Locale tags.
-     * Accept both forms because some vendor implementations pass ISO-2 values.
-     */
-    override fun onIsLanguageAvailable(lang: String, country: String, variant: String): Int {
-        val language = lang.lowercase(Locale.ROOT)
+    private fun normalizedLanguage(lang: String): String = when (lang.lowercase(Locale.ROOT)) {
+        "zh", "zho", "cmn" -> "zh"
+        "en", "eng" -> "en"
+        else -> ""
+    }
+
+    private fun normalizedRegion(language: String, country: String): String {
         val region = country.uppercase(Locale.ROOT)
-        val languageSupported = when (language) {
-            "zh", "zho", "cmn" -> true
-            "en", "eng" -> true
-            else -> false
+        return when {
+            language == "zh" && region in setOf("CN", "CHN") -> "CN"
+            language == "zh" && region in setOf("TW", "TWN") -> "TW"
+            language == "zh" && region in setOf("HK", "HKG") -> "HK"
+            language == "en" && region in setOf("US", "USA") -> "US"
+            language == "en" && region in setOf("GB", "GBR") -> "GB"
+            else -> ""
         }
-        if (!languageSupported) return TextToSpeech.LANG_NOT_SUPPORTED
+    }
 
-        if (region.isBlank()) return TextToSpeech.LANG_AVAILABLE
-
-        val regionSupported = when (language) {
-            "zh", "zho", "cmn" -> region in setOf("CN", "CHN", "TW", "TWN", "HK", "HKG")
-            "en", "eng" -> region in setOf("US", "USA", "GB", "GBR")
-            else -> false
-        }
-        return if (regionSupported) TextToSpeech.LANG_COUNTRY_AVAILABLE
-        else TextToSpeech.LANG_AVAILABLE
+    override fun onIsLanguageAvailable(lang: String, country: String, variant: String): Int {
+        val language = normalizedLanguage(lang)
+        if (language.isEmpty()) return TextToSpeech.LANG_NOT_SUPPORTED
+        if (country.isBlank()) return TextToSpeech.LANG_AVAILABLE
+        val region = normalizedRegion(language, country)
+        if (region.isNotEmpty()) return TextToSpeech.LANG_COUNTRY_AVAILABLE
+        // The bilingual trunk can synthesize the language with its default locale,
+        // but do not claim that an arbitrary requested region is specifically supported.
+        return TextToSpeech.LANG_AVAILABLE
     }
 
     override fun onLoadLanguage(lang: String, country: String, variant: String): Int {
@@ -54,42 +61,79 @@ class MiliSystemTtsService : TextToSpeechService() {
         if (availability == TextToSpeech.LANG_NOT_SUPPORTED) return availability
         return try {
             engine()
+            val language = normalizedLanguage(lang)
+            val region = normalizedRegion(language, country)
+            loadedLanguage = when (language) {
+                "en" -> arrayOf("eng", if (region == "GB") "GBR" else "USA", variant)
+                else -> arrayOf("zho", when (region) {
+                    "TW" -> "TWN"
+                    "HK" -> "HKG"
+                    else -> "CHN"
+                }, variant)
+            }
             availability
         } catch (_: Throwable) {
             TextToSpeech.LANG_NOT_SUPPORTED
         }
     }
 
-    // ISO-3 codes are required by the legacy TextToSpeechService contract.
-    override fun onGetLanguage(): Array<String> = arrayOf("zho", "CHN", "")
+    override fun onGetLanguage(): Array<String> = loadedLanguage.copyOf()
 
     override fun onGetVoices(): List<Voice> {
-        val voices = runCatching { engine().availableVoices() }.getOrDefault(emptyList())
-        return voices.flatMap { voice ->
-            listOf(
-                Voice("mili-${voice.id}-zh-CN", Locale.SIMPLIFIED_CHINESE,
-                    Voice.QUALITY_NORMAL, Voice.LATENCY_NORMAL, false, emptySet()),
-                Voice("mili-${voice.id}-en-US", Locale.US,
-                    Voice.QUALITY_NORMAL, Voice.LATENCY_NORMAL, false, emptySet())
-            )
+        val voices = engine().availableVoices()
+        return buildList {
+            voices.forEach { voice ->
+                add(Voice(
+                    voiceName(voice.id, "zh-CN"),
+                    Locale.SIMPLIFIED_CHINESE,
+                    Voice.QUALITY_NORMAL,
+                    Voice.LATENCY_NORMAL,
+                    false,
+                    emptySet()
+                ))
+                add(Voice(
+                    voiceName(voice.id, "en-US"),
+                    Locale.US,
+                    Voice.QUALITY_NORMAL,
+                    Voice.LATENCY_NORMAL,
+                    false,
+                    emptySet()
+                ))
+            }
         }
     }
 
+    private fun voiceName(id: String, locale: String) = "mili-$id-$locale"
+
+    private fun parseVoiceName(name: String?): Pair<String, String>? {
+        if (name.isNullOrBlank() || !name.startsWith("mili-")) return null
+        val suffix = when {
+            name.endsWith("-zh-CN") -> "-zh-CN"
+            name.endsWith("-en-US") -> "-en-US"
+            else -> return null
+        }
+        val id = name.removePrefix("mili-").removeSuffix(suffix)
+        return id.takeIf { it.isNotBlank() }?.let { it to suffix }
+    }
+
     override fun onLoadVoice(voiceName: String): Int {
-        val id = voiceName.removePrefix("mili-").removeSuffix("-zh-CN").removeSuffix("-en-US")
+        val parsed = parseVoiceName(voiceName) ?: return TextToSpeech.ERROR
         return try {
-            if (engine().hasVoice(id)) TextToSpeech.SUCCESS else TextToSpeech.ERROR
+            if (engine().hasVoice(parsed.first)) TextToSpeech.SUCCESS else TextToSpeech.ERROR
         } catch (_: Throwable) {
             TextToSpeech.ERROR
         }
     }
 
     override fun onGetDefaultVoiceNameFor(lang: String, country: String, variant: String): String {
-        return if (lang.equals("en", true) || lang.equals("eng", true)) {
-            "mili-suqing-en-US"
-        } else {
-            "mili-suqing-zh-CN"
-        }
+        val language = normalizedLanguage(lang)
+        val locale = if (language == "en") "en-US" else "zh-CN"
+        val prefs = getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
+        val preferred = prefs.getString("voice_id", "suqing") ?: "suqing"
+        val id = runCatching {
+            if (engine().hasVoice(preferred)) preferred else "suqing"
+        }.getOrDefault("suqing")
+        return voiceName(id, locale)
     }
 
     override fun onStop() {
@@ -106,31 +150,55 @@ class MiliSystemTtsService : TextToSpeechService() {
                 callback.error()
                 return
             }
-            val requested = request.voiceName?.removePrefix("mili-")?.removeSuffix("-zh-CN")?.removeSuffix("-en-US")
-            val voiceId = requested?.takeIf { id ->
-                runCatching { engine().hasVoice(id) }.getOrDefault(false)
-            } ?: "suqing"
 
-            engine().synthesizeTo(text, voiceId, consumer = { samples, rate ->
-                if (cancelled.get()) return@synthesizeTo 1
-                if (rate <= 0 || samples.isEmpty()) return@synthesizeTo 1
-                if (!started) {
-                    sampleRate = rate
-                    val result = callback.start(rate, AudioFormat.ENCODING_PCM_16BIT, 1)
-                    if (result != TextToSpeech.SUCCESS) return@synthesizeTo 1
-                    started = true
-                }
-                if (rate != sampleRate) return@synthesizeTo 1
+            val language = normalizedLanguage(request.language.orEmpty())
+            if (language.isEmpty()) {
+                callback.error()
+                return
+            }
 
-                val pcm16 = ByteArray(samples.size * 2)
-                for (i in samples.indices) {
-                    val value = samples[i].coerceIn(-1f, 1f)
-                    val scaled = (value * if (value < 0f) 32768f else 32767f).toInt()
-                    pcm16[i * 2] = (scaled and 0xff).toByte()
-                    pcm16[i * 2 + 1] = ((scaled ushr 8) and 0xff).toByte()
-                }
-                callback.audioAvailable(pcm16, 0, pcm16.size)
-            })
+            val requestedVoice = parseVoiceName(request.voiceName)
+            val voiceId = requestedVoice?.first ?: getSharedPreferences(
+                "mili_tts_settings", MODE_PRIVATE
+            ).getString("voice_id", "suqing") ?: "suqing"
+            if (!engine().hasVoice(voiceId)) {
+                callback.error()
+                return
+            }
+
+            // Android's neutral rate/pitch is 100. Mili accepts 1.0 as the
+            // neutral speed override and a zero pitch shift.
+            val speechRate = request.speechRate.coerceIn(1, 400)
+            val pitch = request.pitch.coerceIn(1, 400)
+            val speed = speechRate / 100f
+            val pitchShift = (pitch - 100) / 100f
+
+            engine().synthesizeTo(
+                text,
+                voiceId,
+                consumer = { samples, rate ->
+                    if (cancelled.get()) return@synthesizeTo 1
+                    if (rate <= 0 || samples.isEmpty()) return@synthesizeTo 1
+                    if (!started) {
+                        sampleRate = rate
+                        val result = callback.start(rate, AudioFormat.ENCODING_PCM_16BIT, 1)
+                        if (result != TextToSpeech.SUCCESS) return@synthesizeTo 1
+                        started = true
+                    }
+                    if (rate != sampleRate) return@synthesizeTo 1
+
+                    val pcm16 = ByteArray(samples.size * 2)
+                    for (i in samples.indices) {
+                        val value = samples[i].coerceIn(-1f, 1f)
+                        val scaled = (value * if (value < 0f) 32768f else 32767f).toInt()
+                        pcm16[i * 2] = (scaled and 0xff).toByte()
+                        pcm16[i * 2 + 1] = ((scaled ushr 8) and 0xff).toByte()
+                    }
+                    callback.audioAvailable(pcm16, 0, pcm16.size)
+                },
+                speed = speed,
+                pitchShift = pitchShift
+            )
             if (cancelled.get()) callback.error()
             else if (started) callback.done()
             else callback.error()
