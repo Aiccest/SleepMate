@@ -176,7 +176,7 @@ class MiliSystemTtsService : TextToSpeechService() {
             val requestedVoice = parseVoiceName(request.voiceName)
             // Prefer the selected system voice locale, then request locale, then loaded language.
             val voiceLocale = requestedVoice?.second?.removePrefix("-")?.replace('-', '_')
-                ?.substringBefore('_')
+                ?.substringBefore('-')
             val language = normalizedLanguage(voiceLocale.orEmpty())
                 .ifEmpty { normalizedLanguage(request.language.orEmpty()) }
                 .ifEmpty { normalizedLanguage(loadedLanguage[0]) }
