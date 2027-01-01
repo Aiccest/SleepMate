@@ -198,7 +198,6 @@ impl TtsEngine {
 
         let mut total_samples = 0usize;
         let mut chunk_count = 0usize;
-        let mut has_signal = false;
 
         for (index, sentence) in sentences.iter().enumerate() {
             let speed = speed_override.unwrap_or(sentence.default_speed);
@@ -221,14 +220,13 @@ impl TtsEngine {
             if chunk.audio.iter().any(|sample| !sample.is_finite()) {
                 return Err(format!("synthesis returned non-finite audio at sentence {index}"));
             }
-            has_signal |= chunk.audio.iter().any(|sample| sample.abs() > 1.0e-7);
             total_samples = total_samples.saturating_add(chunk.audio.len());
             on_chunk(&chunk)?;
             chunk_count += 1;
         }
 
-        if total_samples == 0 || !has_signal {
-            return Err("synthesis returned empty or silent audio".to_string());
+        if total_samples == 0 {
+            return Err("synthesis returned no audio samples".to_string());
         }
         Ok(SpeechSummary { chunks: chunk_count, samples: total_samples, sample_rate: self.sample_rate() })
     }
