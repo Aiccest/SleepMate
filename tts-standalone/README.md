@@ -122,8 +122,39 @@ the Android application's `jniLibs/arm64-v8a/` directory and include
 pointer is valid only for the duration of the callback; copy samples before
 returning if playback is asynchronous.
 
-The C ABI is the native boundary, not a complete Android audio player or Dart
-plugin. A Kotlin/JNI wrapper still needs to manage the handle lifecycle, copy
-callback PCM into an audio queue (for example AudioTrack), and marshal errors
-to Dart. The CI artifact verifies the ARM64 ELF shared library; physical-device
-playback remains a separate validation step.
+The repository now includes a minimal Android JNI/AudioTrack bridge under `android/src/main`. The bridge calls the C ABI synchronously and writes each sentence-sized float32 mono chunk to a streaming `AudioTrack`. It is built and ELF-checked in CI together with the Rust runtime.
+
+### Integrate into an Android host
+
+1. Copy the contents of `tts-standalone/android/src/main/` into the Android application's `app/src/main/` directory. This includes the Kotlin class, CMake project, and the `jniLibs` directory created during CI. For a local build, first build the Rust library and copy it to `app/src/main/jniLibs/arm64-v8a/libmili_tts_standalone.so`.
+2. In the app module's Gradle configuration, enable CMake and restrict this initial bridge to arm64-v8a:
+
+```kotlin
+android {
+    defaultConfig {
+        minSdk = 24
+        ndk { abiFilters += "arm64-v8a" }
+        externalNativeBuild {
+            cmake { cppFlags += "-std=c++17" }
+        }
+    }
+    externalNativeBuild {
+        cmake { path = file("src/main/cpp/CMakeLists.txt") }
+    }
+}
+```
+
+3. Put the complete model directory in app-private storage, preserving the `trunk/`, `yomi/`, and `adapters/` subdirectories, then construct the player with that directory's absolute path.
+4. Call synthesis off the main thread. The callback writes synchronously to `AudioTrack`, so synthesis returns after the generated audio has been played or an error occurs:
+
+```kotlin
+withContext(Dispatchers.IO) {
+    MiliTtsPlayer(filesDir.resolve("mili-models").absolutePath).use { player ->
+        player.synthesize("你好，Hello world。", voiceId = "suqing")
+    }
+}
+```
+
+The built-in voice IDs are `suqing`, `linxi`, and `luchuan`. Speed `0f` selects the engine's language-calibrated default. `close()` releases both the native engine and AudioTrack. The current JNI bridge targets Android API 24+ and arm64-v8a; it is a minimal playback host, not a complete Flutter plugin or Dart API. A Flutter app can call this Kotlin API through a small MethodChannel or expose the same C ABI through Dart FFI.
+
+CI verifies both native shared libraries and uploads them together. It does not replace physical-device testing: model loading, actual AudioTrack output, interruption behavior, latency, memory use, and packaging still need validation on an Android device.
