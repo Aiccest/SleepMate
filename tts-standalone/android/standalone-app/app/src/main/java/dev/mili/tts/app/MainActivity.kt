@@ -116,7 +116,7 @@ class MainActivity : ComponentActivity() {
         }
         root.addView(infoCard("♫", "音色选择", voicePicker), cardParams())
         val languageValue = TextView(this).apply {
-            text = "中文（普通话）                         ›"
+            text = "中文（普通话）   ›"
             textSize = 16f
             setTextColor(Color.rgb(100, 116, 148))
             gravity = Gravity.CENTER_VERTICAL
@@ -264,7 +264,7 @@ class MainActivity : ComponentActivity() {
             textSize = 25f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            background = panel(Color.rgb(91, 126, 244), dp(32))
+            background = panel(if (symbol == "♫") Color.rgb(145, 111, 247) else Color.rgb(48, 145, 246), dp(32))
         }, LinearLayout.LayoutParams(dp(48), dp(48)))
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -286,7 +286,7 @@ class MainActivity : ComponentActivity() {
         textSize = 18f
         typeface = Typeface.DEFAULT_BOLD
         setTextColor(Color.rgb(39, 48, 68))
-        setPadding(0, 0, 0, dp(8))
+        setPadding(0, 0, 0, 0)
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
