@@ -4,7 +4,6 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.SystemClock
-import java.io.Closeable
 import java.util.concurrent.atomic.AtomicBoolean
 
 data class MiliVoiceInfo(val id: String, val displayName: String, val builtIn: Boolean)
@@ -15,7 +14,7 @@ data class MiliVoiceInfo(val id: String, val displayName: String, val builtIn: B
  * Call [synthesize] from a worker thread: synthesis and blocking AudioTrack writes
  * run on the calling thread. Model files must be present in the supplied directory.
  */
-class MiliTtsPlayer(modelDirectory: String) : Closeable {
+class MiliTtsPlayer(modelDirectory: String) {
     companion object {
         // The pinned upstream runtime retains aligned model buffers for process lifetime.
         // Never create a second engine in this process, even after close() or failed init.
@@ -148,10 +147,27 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
             val expectedFrames = framesWritten
             val timeoutMs = maxOf(5_000L, expectedFrames * 1_000L / activeSampleRate + 5_000L)
             val deadline = SystemClock.elapsedRealtime() + timeoutMs
-            while ((output.playbackHeadPosition.toLong() and 0xffffffffL) < expectedFrames) {
-                check(SystemClock.elapsedRealtime() < deadline) {
-                    "Timed out waiting for AudioTrack playback to drain"
+            // A single synthesis is far shorter than the ~49.7-hour 32-bit frame-counter
+            // wrap interval at 24 kHz. Keep the signed counter simple and detect a
+            // stalled/invalid track instead of pretending to unwrap a full counter.
+            var lastHead = output.playbackHeadPosition
+            var lastProgressAt = SystemClock.elapsedRealtime()
+            while (output.playbackHeadPosition.toLong() < expectedFrames) {
+                val now = SystemClock.elapsedRealtime()
+                val head = output.playbackHeadPosition
+                check(output.state == AudioTrack.STATE_INITIALIZED &&
+                    output.playState == AudioTrack.PLAYSTATE_PLAYING) {
+                    "AudioTrack stopped before playback drained"
                 }
+                if (head != lastHead) {
+                    lastHead = head
+                    lastProgressAt = now
+                } else {
+                    check(now - lastProgressAt < 1_000L) {
+                        "AudioTrack playback head stalled before drain completed"
+                    }
+                }
+                check(now < deadline) { "Timed out waiting for AudioTrack playback to drain" }
                 SystemClock.sleep(5)
             }
         } finally {
@@ -166,7 +182,8 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
         }
     }
 
-    override fun close() {
+    /** Terminal native teardown. The process cannot initialize another engine afterward. */
+    fun shutdownForProcessExit() {
         synchronized(this) {
             if (closed) return
             closed = true
