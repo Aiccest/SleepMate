@@ -4,6 +4,7 @@ import android.app.Activity
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
+import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -42,7 +43,7 @@ class MainActivity : Activity() {
         root.addView(TextView(this).apply {
             text = "Mili TTS"
             textSize = 28f
-        }, match(WRAP))
+        }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(TextView(this).apply {
             text = "离线中文 · English · 中英混合语音"
             textSize = 14f
@@ -60,7 +61,7 @@ class MainActivity : Activity() {
             setText("你好，欢迎使用 Mili TTS。Hello, welcome.")
         }
         root.addView(label("文本"), match(WRAP))
-        root.addView(textInput, LinearLayout.LayoutParams.MATCH_PARENT.let {
+        root.addView(textInput, ViewGroup.LayoutParams.MATCH_PARENT.let {
             LinearLayout.LayoutParams(it, 0, 1f)
         })
 
