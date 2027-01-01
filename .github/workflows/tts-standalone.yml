@@ -62,7 +62,7 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" "ndk;27.2.12479018"
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
       - name: Bootstrap pinned upstream Rust sources
         run: bash tts-standalone/scripts/bootstrap.sh
       - name: Configure Android arm64 linker
@@ -79,6 +79,30 @@ jobs:
           cmake --build "$RUNNER_TEMP/mili-tts-jni-build" --config Release
           mkdir -p tts-standalone/android/build
           cp "$RUNNER_TEMP/mili-tts-jni-build/libmili_tts_jni.so" tts-standalone/android/build/
+      - name: Set up Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.29.3"
+          channel: stable
+          cache: true
+      - name: Build Flutter host against the standalone plugin
+        run: |
+          flutter create --platforms=android --project-name mili_tts_ci "$RUNNER_TEMP/mili_tts_ci"
+          python3 - "$RUNNER_TEMP/mili_tts_ci/pubspec.yaml" "$GITHUB_WORKSPACE/tts-standalone" <<'PY'
+          import sys
+          from pathlib import Path
+
+          pubspec = Path(sys.argv[1])
+          text = pubspec.read_text()
+          dependency = f"  mili_tts_standalone:\n    path: {sys.argv[2]}\n"
+          anchor = "dependencies:\n"
+          if anchor not in text:
+              raise SystemExit("generated Flutter host has no dependencies section")
+          pubspec.write_text(text.replace(anchor, anchor + dependency, 1))
+          PY
+          cd "$RUNNER_TEMP/mili_tts_ci"
+          flutter pub get
+          flutter build apk --debug --target-platform android-arm64
       - name: Verify Android shared library architecture
         run: |
           LIB="tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so"
