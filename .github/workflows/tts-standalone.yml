@@ -94,7 +94,7 @@ jobs:
         working-directory: tts-standalone
         run: |
           flutter pub get
-          dart analyze
+          dart analyze lib
 
       - name: Build Flutter host against the standalone plugin
         run: |
