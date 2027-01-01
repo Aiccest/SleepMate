@@ -63,9 +63,12 @@ jstring from_utf8(JNIEnv* env, const std::string& value) {
         throw_state(env, "native string is too long");
         return nullptr;
     }
-    return env->NewString(
-        utf16.empty() ? nullptr : reinterpret_cast<const jchar*>(utf16.data()),
-        static_cast<jsize>(utf16.size()));
+    // JNI requires a valid pointer even when the requested string length is zero.
+    static constexpr jchar empty_string = 0;
+    const jchar* chars = utf16.empty()
+        ? &empty_string
+        : reinterpret_cast<const jchar*>(utf16.data());
+    return env->NewString(chars, static_cast<jsize>(utf16.size()));
 }
 }  // namespace
 
