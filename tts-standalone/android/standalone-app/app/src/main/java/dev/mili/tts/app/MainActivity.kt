@@ -290,6 +290,88 @@ class MainActivity : ComponentActivity() {
         setContentView(page)
     }
 
+
+    private inner class StatusGlyphsView(context: android.content.Context) : View(context) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            p.color = Color.rgb(10, 17, 32)
+            val h = height.toFloat()
+            for (i in 0..3) {
+                val bh = h * (0.28f + i * 0.15f)
+                canvas.drawRoundRect(RectF(dp(3).toFloat() + i * dp(5), h * 0.82f - bh,
+                    dp(6).toFloat() + i * dp(5), h * 0.82f), dp(1).toFloat(), dp(1).toFloat(), p)
+            }
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = dp(1.8).toFloat()
+            val cx = dp(43).toFloat()
+            val cy = h * 0.58f
+            val wifi = Path()
+            wifi.moveTo(cx - dp(9), cy - dp(2))
+            wifi.quadTo(cx, cy - dp(11), cx + dp(9), cy - dp(2))
+            wifi.moveTo(cx - dp(5), cy + dp(2))
+            wifi.quadTo(cx, cy - dp(4), cx + dp(5), cy + dp(2))
+            canvas.drawPath(wifi, p)
+            p.style = Paint.Style.FILL
+            canvas.drawCircle(cx, cy + dp(6), dp(1), p)
+            p.style = Paint.Style.STROKE
+            val bx = dp(60).toFloat()
+            val by = h * 0.25f
+            canvas.drawRoundRect(RectF(bx, by, bx + dp(18), by + dp(12)), dp(2).toFloat(), dp(2).toFloat(), p)
+            canvas.drawRect(bx + dp(18), by + dp(3), bx + dp(20), by + dp(9), p)
+            p.style = Paint.Style.FILL
+            canvas.drawRoundRect(RectF(bx + dp(2), by + dp(2), bx + dp(14), by + dp(10)), dp(1).toFloat(), dp(1).toFloat(), p)
+        }
+    }
+
+    private inner class GearIconView(context: android.content.Context) : View(context) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(22, 38, 72)
+            style = Paint.Style.STROKE
+            strokeWidth = dp(2).toFloat()
+        }
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val cx = width / 2f
+            val cy = height / 2f
+            val radius = dp(11).toFloat()
+            for (i in 0 until 8) {
+                val a = Math.PI * i / 4.0
+                canvas.drawLine(cx + kotlin.math.cos(a).toFloat() * radius,
+                    cy + kotlin.math.sin(a).toFloat() * radius,
+                    cx + kotlin.math.cos(a).toFloat() * (radius + dp(4)),
+                    cy + kotlin.math.sin(a).toFloat() * (radius + dp(4)), p)
+            }
+            canvas.drawCircle(cx, cy, radius, p)
+            canvas.drawCircle(cx, cy, dp(3).toFloat(), p)
+        }
+    }
+
+    private inner class BottomWaveView(context: android.content.Context) : View(context) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val w = width.toFloat()
+            val h = height.toFloat()
+            val back = Path()
+            back.moveTo(0f, h * 0.42f)
+            back.cubicTo(w * 0.24f, h * 0.05f, w * 0.52f, h * 0.92f, w, h * 0.28f)
+            back.lineTo(w, h)
+            back.lineTo(0f, h)
+            back.close()
+            p.color = Color.argb(105, 190, 214, 255)
+            canvas.drawPath(back, p)
+            val front = Path()
+            front.moveTo(0f, h * 0.68f)
+            front.cubicTo(w * 0.32f, h * 0.22f, w * 0.68f, h * 1.02f, w, h * 0.55f)
+            front.lineTo(w, h)
+            front.lineTo(0f, h)
+            front.close()
+            p.color = Color.argb(95, 220, 232, 255)
+            canvas.drawPath(front, p)
+        }
+    }
+
     private fun infoCard(symbol: String, title: String, content: android.view.View): LinearLayout {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
