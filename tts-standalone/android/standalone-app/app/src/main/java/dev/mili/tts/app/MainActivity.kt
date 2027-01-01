@@ -303,7 +303,7 @@ class MainActivity : ComponentActivity() {
                     dp(6).toFloat() + i * dp(5), h * 0.82f), dp(1).toFloat(), dp(1).toFloat(), p)
             }
             p.style = Paint.Style.STROKE
-            p.strokeWidth = dp(1.8).toFloat()
+            p.strokeWidth = dp(2).toFloat()
             val cx = dp(43).toFloat()
             val cy = h * 0.58f
             val wifi = Path()
