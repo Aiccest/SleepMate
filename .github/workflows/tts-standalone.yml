@@ -100,7 +100,7 @@ jobs:
       - name: Bootstrap pinned upstream Rust sources
         run: bash tts-standalone/scripts/bootstrap.sh
       - name: Configure Android arm64 linker
-        run: echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
+        run: echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android23-clang" >> "$GITHUB_ENV"
       - name: Build native TTS shared library for Android arm64-v8a
         env:
           RUSTFLAGS: "-C link-arg=-Wl,-soname,libmili_tts_standalone.so"
@@ -113,7 +113,7 @@ jobs:
           cp tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so tts-standalone/android/src/main/jniLibs/arm64-v8a/
           cmake -S tts-standalone/android/src/main/cpp -B "$RUNNER_TEMP/mili-tts-jni-build" \
             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.2.12479018/build/cmake/android.toolchain.cmake" \
-            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DCMAKE_BUILD_TYPE=Release
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-23 -DCMAKE_BUILD_TYPE=Release
           cmake --build "$RUNNER_TEMP/mili-tts-jni-build" --config Release
           mkdir -p tts-standalone/android/build
           "$STRIP" --strip-unneeded "$RUNNER_TEMP/mili-tts-jni-build/libmili_tts_jni.so"
