@@ -258,6 +258,57 @@ mod tests {
     use super::*;
 
     #[test]
+    fn real_yomi_frontend_resolves_polyphones_and_emits_prosodic_boundaries() {
+        let root = match std::env::var("MILI_MODELS_DIR") {
+            Ok(root) => root,
+            Err(error) => {
+                if std::env::var("CI").as_deref() == Ok("true") {
+                    panic!("MILI_MODELS_DIR is required in CI for Yomi frontend coverage ({error})");
+                }
+                eprintln!("skipping real Yomi frontend test: MILI_MODELS_DIR is not set");
+                return;
+            }
+        };
+        let engine = TtsEngine::from_model_dir(root).expect("load trunk, Yomi, and bundled voices");
+
+        // The three context-dependent readings are xing2, hang2, and hang2.
+        // Inspect frontend output directly rather than inferring pronunciation from audio.
+        let text = "一行人去中国银行，行长出来迎接";
+        let sentences = engine.engine.read_bilingual(text);
+        assert_eq!(sentences.len(), 1, "polyphone prompt should remain one sentence");
+        let pinyin = &sentences[0].pinyin;
+        assert!(pinyin.iter().any(|p| p == "xing2"), "expected 行 in 一行人 to resolve as xing2; got {pinyin:?}");
+        assert!(
+            pinyin.iter().filter(|p| p.as_str() == "hang2").count() >= 2,
+            "expected 银行 and 行长 to resolve as hang2; got {pinyin:?}"
+        );
+
+        // Verify punctuation and neural prosodic break tokens survive bilingual
+        // sentence reading; this checks frontend structure, not subjective audio quality.
+        let prosody = engine.engine.read_bilingual(
+            "今天，我们先读短句。接下来读一个更长的句子，看看停顿是否合理。"
+        );
+        assert!(!prosody.is_empty(), "Chinese prosody prompt produced no sentences");
+        let symbols: Vec<&str> = prosody.iter().flat_map(|s| s.symbols.iter().map(String::as_str)).collect();
+        assert!(symbols.iter().any(|s| *s == ","), "Chinese comma was lost: {symbols:?}");
+        assert!(symbols.iter().any(|s| *s == "."), "Chinese full stop was lost: {symbols:?}");
+        assert!(
+            symbols.iter().any(|s| *s == "#1" || *s == "#2"),
+            "expected at least one prosodic break token; got {symbols:?}"
+        );
+
+        let mixed = engine.engine.read_bilingual(
+            "这个 audio pipeline 的 latency 很低，我们继续测试 streaming output。"
+        );
+        assert!(!mixed.is_empty(), "mixed-language prompt produced no sentences");
+        assert!(
+            mixed.iter().any(|s| s.language == "cs"),
+            "expected code-switched frontend sentence; got {:?}",
+            mixed.iter().map(|s| s.language).collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
     fn voice_ids_are_open_ended_strings_not_a_fixed_enum() {
         let custom = VoiceInfo {
             id: "my-custom-voice".to_string(),
