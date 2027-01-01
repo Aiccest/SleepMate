@@ -37,10 +37,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(224, 235, 255)
+        window.setFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN, android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
         window.navigationBarColor = Color.rgb(247, 249, 255)
         @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         buildUi()
         refreshVoices()
     }
@@ -58,6 +58,26 @@ class MainActivity : ComponentActivity() {
             setPadding(dp(20), dp(18), dp(20), dp(24))
         }
         page.addView(root)
+
+        val fakeStatus = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), 0, dp(8), 0)
+        }
+        fakeStatus.addView(TextView(this).apply {
+            text = "9:41"
+            textSize = 19f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setTextColor(Color.rgb(10, 17, 32))
+        }, LinearLayout.LayoutParams(0, dp(34), 1f))
+        fakeStatus.addView(TextView(this).apply {
+            text = "▮▮▮  ◉  ▰"
+            textSize = 17f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            setTextColor(Color.rgb(10, 17, 32))
+        })
+        root.addView(fakeStatus, match(dp(36)))
 
         val brand = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -116,12 +136,33 @@ class MainActivity : ComponentActivity() {
         }
         root.addView(infoCard("♫", "音色选择", voicePicker), cardParams())
         val languageValue = TextView(this).apply {
-            text = "中文（普通话）   ›"
+            text = "中文（普通话）"
             textSize = 16f
             setTextColor(Color.rgb(100, 116, 148))
             gravity = Gravity.CENTER_VERTICAL
         }
-        root.addView(infoCard("◎", "语言", languageValue), cardParams())
+        val languageCard = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(18), dp(15), dp(18), dp(15))
+            background = panel(Color.WHITE, dp(24))
+        }
+        languageCard.addView(TextView(this).apply {
+            text = "◎"
+            textSize = 28f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = panel(Color.rgb(48,145,246), dp(32))
+        }, LinearLayout.LayoutParams(dp(48),dp(48)))
+        val languageLabels = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14),0,0,0)
+            addView(TextView(this).apply { text="语言"; textSize=20f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(22,38,72)) })
+            addView(languageValue.apply { textSize=17f; setPadding(0,dp(2),0,0) })
+        }
+        languageCard.addView(languageLabels, LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f))
+        languageCard.addView(TextView(this).apply { text="›"; textSize=38f; setTextColor(Color.rgb(87,101,132)) })
+        root.addView(languageCard, cardParams())
 
         val textPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -137,8 +178,8 @@ class MainActivity : ComponentActivity() {
             textSize = 17f
             setTextColor(Color.rgb(32, 48, 80))
             setHintTextColor(Color.rgb(132, 145, 174))
-            setPadding(dp(14), dp(14), dp(14), dp(14))
-            background = panel(Color.rgb(239, 243, 252), dp(16))
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = panel(Color.rgb(232, 238, 251), dp(16))
             setText("")
         }
         textPanel.addView(textInput, match(dp(170)))
@@ -186,10 +227,10 @@ class MainActivity : ComponentActivity() {
             background = GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
                 intArrayOf(Color.rgb(75, 145, 255), Color.rgb(30, 111, 246))
-            ).apply { cornerRadius = dp(32).toFloat() }
+            ).apply { cornerRadius = dp(42).toFloat() }
             setOnClickListener { speak() }
         }
-        root.addView(speakButton, match(dp(62)).apply { topMargin = dp(18) })
+        root.addView(speakButton, match(dp(62)).apply { topMargin = dp(22) })
 
         val actions = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -203,7 +244,7 @@ class MainActivity : ComponentActivity() {
             background = GradientDrawable().apply {
                 setColor(Color.rgb(246, 248, 255))
                 setStroke(dp(2), Color.rgb(218, 226, 245))
-                cornerRadius = dp(28).toFloat()
+                cornerRadius = dp(38).toFloat()
             }
             setOnClickListener {
                 textInput.setText("你好，欢迎使用 Mili TTS。Hello, welcome.")
@@ -234,7 +275,9 @@ class MainActivity : ComponentActivity() {
             setPadding(dp(18), dp(16), dp(18), dp(16))
             background = panel(Color.rgb(232, 240, 255), dp(20))
         }
-        root.addView(tips, match(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(18) })
+        root.addView(tips, match(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(22) })
+        val wave = View(this).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(220,232,255), Color.rgb(178,207,255), Color.rgb(238,244,255))) }
+        root.addView(wave, match(dp(42)))
 
         importButton = Button(this).apply {
             text = "导入自定义音色（FiLM）"
