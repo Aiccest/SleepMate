@@ -49,18 +49,12 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onIsLanguageAvailable(lang: String, country: String, variant: String): Int {
-        // Publish Mandarin as the only Android system language. English and mixed
-        // text remain supported by automatic language detection in the bilingual model.
-        if (normalizedLanguage(lang) != "zh") return TextToSpeech.LANG_NOT_SUPPORTED
-        // Publish exactly one locale to Android: Simplified Chinese (China).
-        // Do not advertise zh-TW / zh-HK or other regional variants as separate
-        // selectable languages; bilingual text detection happens inside synthesis.
+        val language = normalizedLanguage(lang)
+        if (language.isEmpty()) return TextToSpeech.LANG_NOT_SUPPORTED
         if (country.isBlank()) return TextToSpeech.LANG_AVAILABLE
-        return if (country.equals("CN", ignoreCase = true) || country.equals("CHN", ignoreCase = true)) {
-            TextToSpeech.LANG_COUNTRY_AVAILABLE
-        } else {
-            TextToSpeech.LANG_NOT_SUPPORTED
-        }
+        val region = normalizedRegion(language, country)
+        return if (region.isNotEmpty()) TextToSpeech.LANG_COUNTRY_AVAILABLE
+        else TextToSpeech.LANG_NOT_SUPPORTED
     }
 
     override fun onLoadLanguage(lang: String, country: String, variant: String): Int {
@@ -116,14 +110,10 @@ class MiliSystemTtsService : TextToSpeechService() {
     override fun onGetVoices(): List<Voice> = listOf(
         // Android system settings get exactly one selectable Voice. The app's own
         // voice picker continues to manage built-in and imported adapters.
-        Voice(
-            voiceName(systemVoiceId, "zh-CN"),
-            Locale.SIMPLIFIED_CHINESE,
-            Voice.QUALITY_NORMAL,
-            Voice.LATENCY_NORMAL,
-            false,
-            emptySet()
-        )
+        Voice(voiceName(systemVoiceId, "zh-CN"), Locale.SIMPLIFIED_CHINESE,
+            Voice.QUALITY_NORMAL, Voice.LATENCY_NORMAL, false, emptySet()),
+        Voice(voiceName(systemVoiceId, "en-US"), Locale.US,
+            Voice.QUALITY_NORMAL, Voice.LATENCY_NORMAL, false, emptySet())
     )
 
     private val systemVoiceId = "default"
@@ -132,7 +122,7 @@ class MiliSystemTtsService : TextToSpeechService() {
 
     private fun parseVoiceName(name: String?): Pair<String, String>? {
         if (name.isNullOrBlank() || !name.startsWith("mili-")) return null
-        val suffix = "-zh-CN".takeIf(name::endsWith) ?: return null
+        val suffix = listOf("-zh-CN", "-en-US").firstOrNull(name::endsWith) ?: return null
         val id = name.removePrefix("mili-").removeSuffix(suffix)
         return id.takeIf { it.isNotBlank() }?.let { it to suffix }
     }
@@ -158,10 +148,9 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onGetDefaultVoiceNameFor(lang: String, country: String, variant: String): String {
-        // Expose the same Chinese (Mandarin) system voice for every request.
-        // The bilingual frontend detects English segments from the actual text.
-        // Keep adapter choice internal; Android sees one stable Chinese voice.
-        return voiceName(systemVoiceId, "zh-CN")
+        // Publish a locale-matching system voice; the model still detects mixed-language segments.
+        return if (normalizedLanguage(lang) == "en") voiceName(systemVoiceId, "en-US")
+        else voiceName(systemVoiceId, "zh-CN")
     }
 
     override fun onStop() {
@@ -185,9 +174,11 @@ class MiliSystemTtsService : TextToSpeechService() {
             }
 
             val requestedVoice = parseVoiceName(request.voiceName)
-            // Some OEM engines omit SynthesisRequest.language when a Voice was selected.
-            // Prefer the explicit voice locale, then the request locale, then loaded language.
-            val language = normalizedLanguage(request.language.orEmpty())
+            // Prefer the selected system voice locale, then request locale, then loaded language.
+            val voiceLocale = requestedVoice?.second?.removePrefix("-")?.replace('-', '_')
+                ?.substringBefore('_')
+            val language = normalizedLanguage(voiceLocale.orEmpty())
+                .ifEmpty { normalizedLanguage(request.language.orEmpty()) }
                 .ifEmpty { normalizedLanguage(loadedLanguage[0]) }
                 .ifEmpty { "zh" }
             if (language.isEmpty()) {
