@@ -120,7 +120,7 @@ jstring from_utf8(JNIEnv* env, const std::string& value) {
     if (utf16.size() > static_cast<size_t>(std::numeric_limits<jsize>::max())) {
         throw_state(env, "native string is too long"); return nullptr;
     }
-    return env->NewString(utf16.data(), static_cast<jsize>(utf16.size()));
+    return env->NewString(utf16.empty() ? nullptr : utf16.data(), static_cast<jsize>(utf16.size()));
 }
 }  // namespace
 
@@ -249,7 +249,7 @@ Java_dev_mili_tts_MiliTtsPlayer_nativeAvailableVoices(JNIEnv* env, jobject, jlon
         if (item == nullptr) return nullptr;
         jstring id_value = from_utf8(env, std::string(id));
         jstring name_value = from_utf8(env, std::string(name));
-        jstring built_value = env->NewStringUTF(built_in ? "true" : "false");
+        jstring built_value = from_utf8(env, built_in ? std::string("true") : std::string("false"));
         if (id_value == nullptr || name_value == nullptr || built_value == nullptr) return nullptr;
         env->SetObjectArrayElement(item, 0, id_value);
         env->SetObjectArrayElement(item, 1, name_value);
