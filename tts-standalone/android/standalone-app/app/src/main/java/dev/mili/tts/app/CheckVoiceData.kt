@@ -6,7 +6,8 @@ import android.speech.tts.TextToSpeech
 
 /**
  * Reports the languages bundled in this APK to Android's TTS data checker.
- * Android expects ISO-639-3 language codes here.
+ * Android compares these entries against the engine's ISO-639-3 language
+ * and ISO-3166 alpha-3 country pair returned by onGetLanguage().
  */
 class CheckVoiceData : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,7 +20,7 @@ class CheckVoiceData : Activity() {
     private fun intentResult() = android.content.Intent().apply {
         putStringArrayListExtra(
             TextToSpeech.Engine.EXTRA_AVAILABLE_VOICES,
-            arrayListOf("zho", "eng")
+            arrayListOf("zho-CHN", "eng-USA")
         )
         putStringArrayListExtra(
             TextToSpeech.Engine.EXTRA_UNAVAILABLE_VOICES,
