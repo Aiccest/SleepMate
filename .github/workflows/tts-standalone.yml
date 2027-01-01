@@ -257,6 +257,10 @@ jobs:
             }
           done
           ls -lh "$APK"
+            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml > "$RUNNER_TEMP/mili-manifest.txt"
+            grep -Fq 'dev.mili.tts.app.MiliSystemTtsService' "$RUNNER_TEMP/mili-manifest.txt"
+            grep -Fq 'android.intent.action.TTS_SERVICE' "$RUNNER_TEMP/mili-manifest.txt"
+            grep -Fq 'android.permission.BIND_TEXT_SERVICE' "$RUNNER_TEMP/mili-manifest.txt"
           done
       - name: Upload standalone optimized release APK
         uses: actions/upload-artifact@v4
