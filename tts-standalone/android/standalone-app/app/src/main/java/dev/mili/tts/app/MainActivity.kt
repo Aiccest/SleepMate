@@ -1,11 +1,9 @@
 package dev.mili.tts.app
 
 import android.app.Activity
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
-import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -131,7 +129,7 @@ class MainActivity : Activity() {
                     setBusy(false, "离线引擎就绪 · ${available.size} 个音色")
                 }
             } catch (error: Throwable) {
-                runOnUiThread { setBusy(false, "模型初始化失败：${error.message ?: error.javaClass.simpleName}") }
+                runOnUiThread { setBusy(false, "模型初始化失败：${error.message ?: error.javaClass.simpleName}。若此前初始化失败，请完全退出应用后重新启动。") }
             }
         }
     }
@@ -140,7 +138,7 @@ class MainActivity : Activity() {
         setBusy(true, "正在导入音色适配器…")
         worker.execute {
             try {
-                val name = queryDisplayName(uri).substringBeforeLast('.').ifBlank { "custom-voice" }
+                val name = queryDisplayName(uri).substringBeforeLast('.').take(80).ifBlank { "custom-voice" }
                 val id = "custom_" + name.lowercase().replace(Regex("[^a-z0-9_]+"), "_").trim('_')
                 require(id.length > 7) { "文件名无法生成有效音色 ID" }
                 val adapterDir = File(filesDir, "mili-models/adapters/imported").apply { mkdirs() }
