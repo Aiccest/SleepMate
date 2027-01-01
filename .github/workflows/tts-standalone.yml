@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 jobs:
-  rust-check:
+  jni-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,6 +32,29 @@ jobs:
             tts-standalone/android/src/test/cpp/mili_tts_utf_test.cpp \
             -o "$RUNNER_TEMP/mili-tts-utf-test"
           "$RUNNER_TEMP/mili-tts-utf-test"
+
+  flutter-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.29.3"
+          channel: stable
+          cache: true
+      - name: Analyze standalone Flutter plugin Dart API
+        working-directory: tts-standalone
+        run: |
+          flutter pub get
+          dart analyze lib
+      - name: Test standalone Flutter plugin API
+        working-directory: tts-standalone
+        run: flutter test
+
+  rust-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - name: Bootstrap pinned upstream Rust sources
         run: bash tts-standalone/scripts/bootstrap.sh
@@ -101,16 +124,6 @@ jobs:
           flutter-version: "3.29.3"
           channel: stable
           cache: true
-      - name: Analyze standalone Flutter plugin Dart API
-        working-directory: tts-standalone
-        run: |
-          flutter pub get
-          dart analyze lib
-
-      - name: Test standalone Flutter plugin API
-        working-directory: tts-standalone
-        run: flutter test
-
       - name: Build Flutter host against the standalone plugin
         run: |
           flutter create --platforms=android --project-name mili_tts_ci "$RUNNER_TEMP/mili_tts_ci"
@@ -202,7 +215,7 @@ jobs:
           retention-days: 14
 
   standalone-apk:
-    needs: android-arm64
+    needs: [android-arm64, rust-check, jni-check, flutter-check]
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
