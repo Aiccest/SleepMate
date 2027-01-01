@@ -3,6 +3,7 @@ package dev.mili.tts.app
 import android.app.Application
 import android.content.Context
 import dev.mili.tts.MiliTtsPlayer
+import android.util.Log
 import java.io.File
 
 /**
@@ -12,6 +13,8 @@ import java.io.File
 class MiliApplication : Application() {
     companion object {
         @Volatile private var player: MiliTtsPlayer? = null
+
+        private const val TAG = "MiliApplication"
 
         @Synchronized
         fun getOrCreatePlayer(context: Context): MiliTtsPlayer {
@@ -40,10 +43,9 @@ class MiliApplication : Application() {
                         ?: id.removePrefix("custom_").replace('_', ' ')
                     try {
                         player.registerVoice(id, displayName, adapter.absolutePath)
-                    } catch (_: Throwable) {
-                        // A corrupt or incompatible persisted import must not block built-in voices.
-                        adapter.delete()
-                        nameFile.delete()
+                    } catch (error: Exception) {
+                        // Keep the user's file: a transient I/O/native failure is not proof of corruption.
+                        Log.w(TAG, "Could not restore imported voice $id; keeping files for retry", error)
                     }
                 }
         }
