@@ -69,11 +69,22 @@ jobs:
         run: echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
       - name: Build native TTS shared library for Android arm64-v8a
         run: cargo build --release --manifest-path tts-standalone/Cargo.toml --lib --target aarch64-linux-android
+      - name: Build JNI AudioTrack bridge
+        run: |
+          mkdir -p tts-standalone/android/src/main/jniLibs/arm64-v8a
+          cp tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so tts-standalone/android/src/main/jniLibs/arm64-v8a/
+          cmake -S tts-standalone/android/src/main/cpp -B "$RUNNER_TEMP/mili-tts-jni-build" \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.2.12479018/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/mili-tts-jni-build" --config Release
+          mkdir -p tts-standalone/android/build
+          cp "$RUNNER_TEMP/mili-tts-jni-build/libmili_tts_jni.so" tts-standalone/android/build/
       - name: Verify Android shared library architecture
         run: |
           LIB="tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so"
+          JNI_LIB="tts-standalone/android/build/libmili_tts_jni.so"
           test -s "$LIB"
-          python3 - "$LIB" <<'PY'
+          python3 - "$LIB" "$JNI_LIB" <<'PY'
           import struct
           import sys
           from pathlib import Path
@@ -92,11 +103,19 @@ jobs:
           if machine != 183:
               raise SystemExit(f"expected AArch64 (e_machine=183), got {machine}; bytes={data[18:20].hex()}")
           print(f"Verified {path}: ELF64 AArch64, {len(data)} bytes")
+          jni_path = Path(sys.argv[2])
+          jni_data = jni_path.read_bytes()
+          if len(jni_data) < 64 or jni_data[:4] != b"\\x7fELF" or jni_data[4] != 2 or jni_data[5] != 1:
+              raise SystemExit(f"JNI bridge is not ELF64 little-endian: {jni_path}")
+          jni_machine = struct.unpack_from("<H", jni_data, 18)[0]
+          if jni_machine != 183:
+              raise SystemExit(f"JNI bridge is not AArch64: e_machine={jni_machine}")
+          print(f"Verified {jni_path}: ELF64 AArch64, {len(jni_data)} bytes")
           PY
       - name: Upload Android arm64 shared library
         uses: actions/upload-artifact@v4
         with:
           name: mili-tts-android-arm64-${{ github.sha }}
-          path: tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so
+          path: |\n            tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so\n            tts-standalone/android/build/libmili_tts_jni.so
           if-no-files-found: error
           retention-days: 14
