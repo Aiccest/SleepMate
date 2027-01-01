@@ -87,13 +87,13 @@ class MainActivity : ComponentActivity() {
             gravity = Gravity.CENTER
             setPadding(0, 0, dp(12), 0)
         }
-        listOf(22, 38, 52, 34, 20).forEachIndexed { index, height ->
+        listOf(24, 42, 64, 48, 34, 20).forEachIndexed { index, height ->
             waveform.addView(TextView(this).apply {
                 text = " "
                 background = panel(Color.rgb(40, 125, 246), dp(8))
             }, LinearLayout.LayoutParams(dp(7), dp(height)).apply {
-                marginStart = dp(3)
-                marginEnd = dp(3)
+                marginStart = dp(2)
+                marginEnd = dp(2)
             })
         }
         brand.addView(waveform, LinearLayout.LayoutParams(dp(64), dp(70)))
