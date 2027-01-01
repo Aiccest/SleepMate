@@ -13,6 +13,8 @@ void main() {
     channel.setMockMethodCallHandler((call) async {
       calls.add(call);
       switch (call.method) {
+        case 'hasVoice':
+          return true;
         case 'availableVoices':
           return <Object?>[
             <String, Object?>{
@@ -52,12 +54,14 @@ void main() {
       displayName: '自定义',
       adapterPath: '/data/user/0/app/files/custom.film.gguf',
     );
+    expect(await tts.hasVoice(id: 'custom'), isTrue);
     await tts.dispose();
 
     expect(calls.map((call) => call.method), [
       'initialize',
       'synthesize',
       'registerVoice',
+      'hasVoice',
       'dispose',
     ]);
     expect(calls[0].arguments, {
@@ -75,6 +79,7 @@ void main() {
       'displayName': '自定义',
       'adapterPath': '/data/user/0/app/files/custom.film.gguf',
     });
+    expect(calls[3].arguments, {'id': 'custom'});
   });
 
   test('decodes built-in and imported voice metadata', () async {
