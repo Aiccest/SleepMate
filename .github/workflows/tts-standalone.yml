@@ -96,6 +96,10 @@ jobs:
           flutter pub get
           dart analyze lib
 
+      - name: Test standalone Flutter plugin API
+        working-directory: tts-standalone
+        run: flutter test
+
       - name: Build Flutter host against the standalone plugin
         run: |
           flutter create --platforms=android --project-name mili_tts_ci "$RUNNER_TEMP/mili_tts_ci"
