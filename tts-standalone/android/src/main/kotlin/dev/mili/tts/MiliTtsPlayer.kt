@@ -5,6 +5,7 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.SystemClock
 import java.io.Closeable
+import java.util.concurrent.atomic.AtomicBoolean
 
 data class MiliVoiceInfo(val id: String, val displayName: String, val builtIn: Boolean)
 
@@ -15,6 +16,12 @@ data class MiliVoiceInfo(val id: String, val displayName: String, val builtIn: B
  * run on the calling thread. Model files must be present in the supplied directory.
  */
 class MiliTtsPlayer(modelDirectory: String) : Closeable {
+    companion object {
+        // The pinned upstream runtime retains aligned model buffers for process lifetime.
+        // Never create a second engine in this process, even after close() or failed init.
+        private val processEngineClaimed = AtomicBoolean(false)
+    }
+
     private var handle: Long
     private var track: AudioTrack? = null
     private var framesWritten = 0L
@@ -24,7 +31,11 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
     init {
         System.loadLibrary("mili_tts_standalone")
         System.loadLibrary("mili_tts_jni")
+        check(processEngineClaimed.compareAndSet(false, true)) {
+            "Mili TTS supports one engine initialization attempt per process; restart the process to initialize again"
+        }
         handle = nativeCreate(modelDirectory)
+        check(handle != 0L) { "native Mili TTS engine creation returned a null handle" }
     }
 
     @Synchronized
@@ -51,7 +62,10 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
         if (closed || samples.isEmpty() || sampleRate <= 0) return 1
         if (samples.any { !it.isFinite() }) return 1
         if (activeSampleRate != 0 && activeSampleRate != sampleRate) return 1
-        val output = track ?: createTrack(sampleRate).also { track = it }
+        val output = track ?: createTrack(sampleRate).also {
+            track = it
+            activeSampleRate = sampleRate
+        }
         var offset = 0
         while (offset < samples.size) {
             val written = output.write(
@@ -66,7 +80,6 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
 
     private fun createTrack(sampleRate: Int): AudioTrack {
         framesWritten = 0L
-        activeSampleRate = sampleRate
         val format = AudioFormat.Builder()
             .setSampleRate(sampleRate)
             .setEncoding(AudioFormat.ENCODING_PCM_FLOAT)
@@ -96,7 +109,11 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
 
     /** Wait until every accepted frame has left AudioTrack's playback buffer. */
     private fun drainAndReleaseTrack() {
-        val output = track ?: return
+        val output = track ?: run {
+            framesWritten = 0L
+            activeSampleRate = 0
+            return
+        }
         try {
             val expectedFrames = framesWritten
             val timeoutMs = maxOf(5_000L, expectedFrames * 1_000L / activeSampleRate + 5_000L)
