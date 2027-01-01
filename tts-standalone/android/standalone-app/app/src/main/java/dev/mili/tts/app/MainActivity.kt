@@ -159,7 +159,14 @@ class MainActivity : ComponentActivity() {
                         require(total > 0L) { "适配器文件为空" }
                     }
                 }
-                MiliApplication.getOrCreatePlayer(this).registerVoice(id, name, target.absolutePath)
+                File(adapterDir, "$id.display-name").writeText(name, Charsets.UTF_8)
+                try {
+                    MiliApplication.getOrCreatePlayer(this).registerVoice(id, name, target.absolutePath)
+                } catch (error: Throwable) {
+                    target.delete()
+                    File(adapterDir, "$id.display-name").delete()
+                    throw error
+                }
                 runOnUiThread {
                     setBusy(false, "已导入音色：$name")
                     refreshVoices(id)

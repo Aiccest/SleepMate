@@ -19,7 +19,33 @@ class MiliApplication : Application() {
             val app = context.applicationContext
             val modelDir = File(app.filesDir, "mili-models")
             installModelsIfNeeded(app, modelDir)
-            return MiliTtsPlayer(modelDir.absolutePath).also { player = it }
+            val instance = MiliTtsPlayer(modelDir.absolutePath)
+            restoreImportedVoices(instance, modelDir)
+            player = instance
+            return instance
+        }
+
+        private fun restoreImportedVoices(player: MiliTtsPlayer, modelDir: File) {
+            val imported = File(modelDir, "adapters/imported")
+            imported.listFiles()
+                ?.filter { it.isFile && it.name.endsWith(".film.gguf") }
+                ?.sortedBy { it.name }
+                ?.forEach { adapter ->
+                    val id = adapter.name.removeSuffix(".film.gguf")
+                    val nameFile = File(imported, "$id.display-name")
+                    val displayName = nameFile.takeIf { it.isFile }
+                        ?.readText(Charsets.UTF_8)
+                        ?.take(80)
+                        ?.ifBlank { null }
+                        ?: id.removePrefix("custom_").replace('_', ' ')
+                    try {
+                        player.registerVoice(id, displayName, adapter.absolutePath)
+                    } catch (_: Throwable) {
+                        // A corrupt or incompatible persisted import must not block built-in voices.
+                        adapter.delete()
+                        nameFile.delete()
+                    }
+                }
         }
 
         private fun installModelsIfNeeded(context: Context, destination: File) {
