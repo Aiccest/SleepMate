@@ -105,7 +105,7 @@ jobs:
           print(f"Verified {path}: ELF64 AArch64, {len(data)} bytes")
           jni_path = Path(sys.argv[2])
           jni_data = jni_path.read_bytes()
-          if len(jni_data) < 64 or jni_data[:4] != b"\\x7fELF" or jni_data[4] != 2 or jni_data[5] != 1:
+          if len(jni_data) < 64 or jni_data[:4] != b"\x7fELF" or jni_data[4] != 2 or jni_data[5] != 1:
               raise SystemExit(f"JNI bridge is not ELF64 little-endian: {jni_path}")
           jni_machine = struct.unpack_from("<H", jni_data, 18)[0]
           if jni_machine != 183:
@@ -116,6 +116,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mili-tts-android-arm64-${{ github.sha }}
-          path: |\n            tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so\n            tts-standalone/android/build/libmili_tts_jni.so
+          path: |
+            tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so
+            tts-standalone/android/build/libmili_tts_jni.so
           if-no-files-found: error
           retention-days: 14
