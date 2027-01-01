@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(18), dp(20), dp(24))
+            setPadding(dp(20), 0, dp(20), dp(24))
         }
         page.addView(root)
 
@@ -107,6 +107,7 @@ class MainActivity : ComponentActivity() {
         brandText.addView(TextView(this).apply {
             text = "高品质语音合成引擎"
             textSize = 14f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
             setTextColor(Color.rgb(100, 116, 148))
         })
         brand.addView(brandText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
