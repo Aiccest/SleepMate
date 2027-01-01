@@ -23,31 +23,45 @@ class MiliSystemTtsService : TextToSpeechService() {
         return MiliApplication.getOrCreatePlayer(this).also { player = it }
     }
 
+    /**
+     * TextToSpeechService supplies ISO-3 language and country codes here
+     * (for example zho/CHN and eng/USA), not the ISO-2 codes used by Locale tags.
+     * Accept both forms because some vendor implementations pass ISO-2 values.
+     */
     override fun onIsLanguageAvailable(lang: String, country: String, variant: String): Int {
-        if (lang.equals("zh", true) || lang.equals("cmn", true)) {
-            return if (country.isBlank() || country.equals("CN", true) ||
-                country.equals("TW", true) || country.equals("HK", true)) {
-                TextToSpeech.LANG_COUNTRY_AVAILABLE
-            } else TextToSpeech.LANG_AVAILABLE
+        val language = lang.lowercase(Locale.ROOT)
+        val region = country.uppercase(Locale.ROOT)
+        val languageSupported = when (language) {
+            "zh", "zho", "cmn" -> true
+            "en", "eng" -> true
+            else -> false
         }
-        if (lang.equals("en", true)) {
-            return if (country.isBlank() || country.equals("US", true) ||
-                country.equals("GB", true)) TextToSpeech.LANG_COUNTRY_AVAILABLE
-            else TextToSpeech.LANG_AVAILABLE
+        if (!languageSupported) return TextToSpeech.LANG_NOT_SUPPORTED
+
+        if (region.isBlank()) return TextToSpeech.LANG_AVAILABLE
+
+        val regionSupported = when (language) {
+            "zh", "zho", "cmn" -> region in setOf("CN", "CHN", "TW", "TWN", "HK", "HKG")
+            "en", "eng" -> region in setOf("US", "USA", "GB", "GBR")
+            else -> false
         }
-        return TextToSpeech.LANG_NOT_SUPPORTED
+        return if (regionSupported) TextToSpeech.LANG_COUNTRY_AVAILABLE
+        else TextToSpeech.LANG_AVAILABLE
     }
 
     override fun onLoadLanguage(lang: String, country: String, variant: String): Int {
+        val availability = onIsLanguageAvailable(lang, country, variant)
+        if (availability == TextToSpeech.LANG_NOT_SUPPORTED) return availability
         return try {
             engine()
-            onIsLanguageAvailable(lang, country, variant)
+            availability
         } catch (_: Throwable) {
             TextToSpeech.LANG_NOT_SUPPORTED
         }
     }
 
-    override fun onGetLanguage(): Array<String> = arrayOf("zh", "CN", "")
+    // ISO-3 codes are required by the legacy TextToSpeechService contract.
+    override fun onGetLanguage(): Array<String> = arrayOf("zho", "CHN", "")
 
     override fun onGetVoices(): List<Voice> {
         val voices = runCatching { engine().availableVoices() }.getOrDefault(emptyList())
@@ -71,7 +85,11 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onGetDefaultVoiceNameFor(lang: String, country: String, variant: String): String {
-        return if (lang.equals("en", true)) "mili-suqing-en-US" else "mili-suqing-zh-CN"
+        return if (lang.equals("en", true) || lang.equals("eng", true)) {
+            "mili-suqing-en-US"
+        } else {
+            "mili-suqing-zh-CN"
+        }
     }
 
     override fun onStop() {
