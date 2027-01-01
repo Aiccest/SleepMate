@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include "mili_tts.h"
+#include "mili_tts_utf.h"
 
 namespace {
 struct CallbackContext {
@@ -42,85 +43,29 @@ bool to_utf8(JNIEnv* env, jstring value, std::string& output, const char* field)
     const jsize length = env->GetStringLength(value);
     const jchar* chars = env->GetStringChars(value, nullptr);
     if (chars == nullptr) return false;
-    output.clear();
-    output.reserve(static_cast<size_t>(length) * 3);
-    auto append = [&output](uint32_t cp) {
-        if (cp <= 0x7f) output.push_back(static_cast<char>(cp));
-        else if (cp <= 0x7ff) {
-            output.push_back(static_cast<char>(0xc0 | (cp >> 6)));
-            output.push_back(static_cast<char>(0x80 | (cp & 0x3f)));
-        } else if (cp <= 0xffff) {
-            output.push_back(static_cast<char>(0xe0 | (cp >> 12)));
-            output.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3f)));
-            output.push_back(static_cast<char>(0x80 | (cp & 0x3f)));
-        } else {
-            output.push_back(static_cast<char>(0xf0 | (cp >> 18)));
-            output.push_back(static_cast<char>(0x80 | ((cp >> 12) & 0x3f)));
-            output.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3f)));
-            output.push_back(static_cast<char>(0x80 | (cp & 0x3f)));
-        }
-    };
-    bool valid = true;
-    for (jsize i = 0; i < length; ++i) {
-        uint32_t cp = chars[i];
-        if (cp >= 0xd800 && cp <= 0xdbff) {
-            if (i + 1 >= length || chars[i + 1] < 0xdc00 || chars[i + 1] > 0xdfff) {
-                valid = false; break;
-            }
-            cp = 0x10000 + ((cp - 0xd800) << 10) + (chars[++i] - 0xdc00);
-        } else if (cp >= 0xdc00 && cp <= 0xdfff) {
-            valid = false; break;
-        }
-        if (cp == 0) { valid = false; break; }
-        append(cp);
-    }
+    std::vector<uint16_t> utf16(static_cast<size_t>(length));
+    for (jsize i = 0; i < length; ++i) utf16[static_cast<size_t>(i)] = chars[i];
     env->ReleaseStringChars(value, chars);
-    if (!valid) {
-        throw_state(env, (std::string(field) + " contains an unpaired surrogate or embedded NUL").c_str());
+    if (!mili_tts::jni_utf::utf16_to_utf8(utf16.data(), utf16.size(), output)) {
+        throw_state(env, (std::string(field) + " contains invalid UTF-16 or embedded NUL").c_str());
         return false;
     }
     return true;
 }
 
 jstring from_utf8(JNIEnv* env, const std::string& value) {
-    const auto* bytes = reinterpret_cast<const unsigned char*>(value.data());
-    size_t offset = 0;
-    std::vector<jchar> utf16;
-    while (offset < value.size()) {
-        uint32_t cp;
-        size_t extra;
-        const unsigned char lead = bytes[offset++];
-        if (lead < 0x80) { cp = lead; extra = 0; }
-        else if ((lead & 0xe0) == 0xc0) { cp = lead & 0x1f; extra = 1; }
-        else if ((lead & 0xf0) == 0xe0) { cp = lead & 0x0f; extra = 2; }
-        else if ((lead & 0xf8) == 0xf0) { cp = lead & 0x07; extra = 3; }
-        else { throw_state(env, "native string is not valid UTF-8"); return nullptr; }
-        if (extra > value.size() - offset) {
-            throw_state(env, "native string is not valid UTF-8"); return nullptr;
-        }
-        for (size_t i = 0; i < extra; ++i) {
-            if ((bytes[offset + i] & 0xc0) != 0x80) {
-                throw_state(env, "native string is not valid UTF-8"); return nullptr;
-            }
-            cp = (cp << 6) | (bytes[offset + i] & 0x3f);
-        }
-        offset += extra;
-        if ((extra == 1 && cp < 0x80) || (extra == 2 && cp < 0x800) ||
-            (extra == 3 && cp < 0x10000) || cp > 0x10ffff ||
-            (cp >= 0xd800 && cp <= 0xdfff)) {
-            throw_state(env, "native string is not valid UTF-8"); return nullptr;
-        }
-        if (cp <= 0xffff) utf16.push_back(static_cast<jchar>(cp));
-        else {
-            cp -= 0x10000;
-            utf16.push_back(static_cast<jchar>(0xd800 + (cp >> 10)));
-            utf16.push_back(static_cast<jchar>(0xdc00 + (cp & 0x3ff)));
-        }
+    std::vector<uint16_t> utf16;
+    if (!mili_tts::jni_utf::utf8_to_utf16(value, utf16)) {
+        throw_state(env, "native string is not valid UTF-8");
+        return nullptr;
     }
     if (utf16.size() > static_cast<size_t>(std::numeric_limits<jsize>::max())) {
-        throw_state(env, "native string is too long"); return nullptr;
+        throw_state(env, "native string is too long");
+        return nullptr;
     }
-    return env->NewString(utf16.empty() ? nullptr : utf16.data(), static_cast<jsize>(utf16.size()));
+    return env->NewString(
+        utf16.empty() ? nullptr : reinterpret_cast<const jchar*>(utf16.data()),
+        static_cast<jsize>(utf16.size()));
 }
 }  // namespace
 
