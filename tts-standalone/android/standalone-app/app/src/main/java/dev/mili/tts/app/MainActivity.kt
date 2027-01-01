@@ -143,6 +143,7 @@ class MainActivity : ComponentActivity() {
                 val name = queryDisplayName(uri).substringBeforeLast('.').take(80).ifBlank { "custom-voice" }
                 val id = "custom_" + name.lowercase().replace(Regex("[^a-z0-9_]+"), "_").trim('_')
                 require(id.length > 7) { "文件名无法生成有效音色 ID" }
+                require(!player.hasVoice(id)) { "该音色 ID 已存在，请重命名适配器文件后再导入" }
                 val adapterDir = File(filesDir, "mili-models/adapters/imported").apply { mkdirs() }
                 val target = File(adapterDir, "$id.film.gguf")
                 contentResolver.openInputStream(uri).use { input ->

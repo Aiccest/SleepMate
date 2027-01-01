@@ -70,6 +70,10 @@ class MiliApplication : Application() {
                     }
                     check(target.isFile && target.length() > 0L) { "Model asset is empty: $relative" }
                 }
+                val existingImports = File(destination, "adapters/imported")
+                if (existingImports.isDirectory) {
+                    existingImports.copyRecursively(File(staging, "adapters/imported"), overwrite = true)
+                }
                 destination.deleteRecursively()
                 check(staging.renameTo(destination)) { "Cannot install bundled model assets" }
             } catch (error: Throwable) {
