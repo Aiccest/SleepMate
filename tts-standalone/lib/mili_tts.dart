@@ -57,6 +57,10 @@ class MiliTts {
     });
   }
 
+  Future<bool> hasVoice({required String id}) async {
+    return await _channel.invokeMethod<bool>('hasVoice', {'id': id}) ?? false;
+  }
+
   Future<List<MiliVoice>> availableVoices() async {
     final values = await _channel.invokeListMethod<Object?>('availableVoices');
     return (values ?? const <Object?>[])
