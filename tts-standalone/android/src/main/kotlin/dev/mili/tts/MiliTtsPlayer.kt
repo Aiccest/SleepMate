@@ -121,6 +121,27 @@ class MiliTtsPlayer(modelDirectory: String) : Closeable {
         }
     }
 
+    fun registerVoice(id: String, displayName: String, adapterPath: String) {
+        check(!closed) { "MiliTtsPlayer is closed" }
+        require(id.isNotBlank() && displayName.isNotBlank() && adapterPath.isNotBlank())
+        nativeRegisterVoice(handle, id, displayName, adapterPath)
+    }
+
+    fun hasVoice(id: String): Boolean {
+        check(!closed) { "MiliTtsPlayer is closed" }
+        return nativeHasVoice(handle, id)
+    }
+
+    fun availableVoices(): List<MiliVoiceInfo> {
+        check(!closed) { "MiliTtsPlayer is closed" }
+        return nativeAvailableVoices(handle).map { row ->
+            MiliVoiceInfo(row[0], row[1], row[2].toBoolean())
+        }
+    }
+
+    private external fun nativeRegisterVoice(handle: Long, id: String, displayName: String, adapterPath: String)
+    private external fun nativeHasVoice(handle: Long, id: String): Boolean
+    private external fun nativeAvailableVoices(handle: Long): Array<Array<String>>
     private external fun nativeCreate(modelDirectory: String): Long
     private external fun nativeDestroy(handle: Long)
     private external fun nativeSynthesize(
