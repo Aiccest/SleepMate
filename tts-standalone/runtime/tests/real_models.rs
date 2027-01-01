@@ -3,9 +3,17 @@ use std::path::PathBuf;
 
 #[test]
 fn real_v031_models_load_synthesize_and_hot_swap() {
-    let Ok(root) = std::env::var("MILI_MODELS_DIR") else {
-        eprintln!("skipping real model test: MILI_MODELS_DIR is not set");
-        return;
+    let root = match std::env::var("MILI_MODELS_DIR") {
+        Ok(root) => root,
+        Err(error) => {
+            // Local developer runs may omit the large model download, but CI must
+            // never report this integration test as passed without loading GGUFs.
+            if std::env::var("CI").as_deref() == Ok("true") {
+                panic!("MILI_MODELS_DIR is required in CI; refusing to skip real-model coverage ({error})");
+            }
+            eprintln!("skipping real model test for local run: MILI_MODELS_DIR is not set");
+            return;
+        }
     };
     let root = PathBuf::from(root);
     let mut engine = TtsEngine::from_model_dir(&root).expect("load trunk, Yomi, and bundled voices");
