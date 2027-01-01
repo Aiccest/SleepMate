@@ -1,12 +1,12 @@
 package dev.mili.tts
 
-data class MiliVoiceInfo(val id: String, val displayName: String, val builtIn: Boolean)
-
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.SystemClock
 import java.io.Closeable
+
+data class MiliVoiceInfo(val id: String, val displayName: String, val builtIn: Boolean)
 
 /**
  * Minimal Android AudioTrack host for the standalone Mili TTS runtime.
