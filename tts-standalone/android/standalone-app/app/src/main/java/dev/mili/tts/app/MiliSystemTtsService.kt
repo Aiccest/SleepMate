@@ -154,12 +154,7 @@ class MiliSystemTtsService : TextToSpeechService() {
         // until onSynthesizeText(). Synthesis still checks engine().hasVoice() before
         // invoking the native synthesizer, so stale or invalid adapters fail safely.
         val parsed = parseVoiceName(voiceName) ?: return TextToSpeech.ERROR
-        val availableIds = availableVoiceMetadata().map { it.first }.toSet()
-        return if (parsed.first in availableIds) {
-            TextToSpeech.SUCCESS
-        } else {
-            TextToSpeech.ERROR
-        }
+        return if (parsed.first == systemVoiceId) TextToSpeech.SUCCESS else TextToSpeech.ERROR
     }
 
     override fun onGetDefaultVoiceNameFor(lang: String, country: String, variant: String): String {
