@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.AdapterView
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -61,7 +62,19 @@ class MainActivity : ComponentActivity() {
             textSize = 14f
         }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
 
-        voicePicker = Spinner(this)
+        voicePicker = Spinner(this).apply {
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
+                    val selectedVoice = voices.getOrNull(position) ?: return
+                    getSharedPreferences("mili_tts_settings", MODE_PRIVATE).edit()
+                        .putString("voice_id", selectedVoice)
+                        .apply()
+                    status.text = "系统默认音色已设为：$selectedVoice"
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            }
+        }
         root.addView(label("音色"), match(ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(voicePicker, match(ViewGroup.LayoutParams.WRAP_CONTENT))
 
@@ -167,11 +180,17 @@ class MainActivity : ComponentActivity() {
                         this, android.R.layout.simple_spinner_dropdown_item,
                         available.map { "${it.displayName} (${it.id})" }
                     )
-                    if (selectId != null) {
-                        val index = ids.indexOf(selectId)
-                        if (index >= 0) voicePicker.setSelection(index)
+                    val preferredId = selectId
+                        ?: getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
+                            .getString("voice_id", "suqing")
+                    val index = ids.indexOf(preferredId)
+                    if (index >= 0) {
+                        voicePicker.setSelection(index)
+                    } else if (ids.isNotEmpty()) {
+                        voicePicker.setSelection(0)
                     }
-                    setBusy(false, "离线引擎就绪 · ${available.size} 个音色")
+                    val activeId = ids.getOrNull(voicePicker.selectedItemPosition) ?: "未知"
+                    setBusy(false, "离线引擎就绪 · 系统默认音色：$activeId · ${available.size} 个音色")
                 }
             } catch (error: Throwable) {
                 runOnUiThread { setBusy(false, "模型初始化失败：${error.message ?: error.javaClass.simpleName}。若此前初始化失败，请完全退出应用后重新启动。") }
