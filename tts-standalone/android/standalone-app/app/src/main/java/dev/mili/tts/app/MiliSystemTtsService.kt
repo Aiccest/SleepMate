@@ -109,34 +109,24 @@ class MiliSystemTtsService : TextToSpeechService() {
         return result.entries.map { it.key to it.value }
     }
 
-    override fun onGetVoices(): List<Voice> = buildList {
-        val locales = listOf(
-            "zh-CN" to Locale.SIMPLIFIED_CHINESE,
-            "zh-TW" to Locale.TRADITIONAL_CHINESE,
-            "zh-HK" to Locale.Builder().setLanguage("zh").setRegion("HK").build(),
-            "en-US" to Locale.US,
-            "en-GB" to Locale.UK
+    override fun onGetVoices(): List<Voice> = availableVoiceMetadata().map { (id, _) ->
+        // Advertise one system language only. The bilingual frontend still detects
+        // English and mixed-language text automatically during synthesis.
+        Voice(
+            voiceName(id, "zh-CN"),
+            Locale.SIMPLIFIED_CHINESE,
+            Voice.QUALITY_NORMAL,
+            Voice.LATENCY_NORMAL,
+            false,
+            emptySet()
         )
-        availableVoiceMetadata().forEach { (id, _) ->
-            locales.forEach { (tag, locale) ->
-                add(Voice(
-                    voiceName(id, tag),
-                    locale,
-                    Voice.QUALITY_NORMAL,
-                    Voice.LATENCY_NORMAL,
-                    false,
-                    emptySet()
-                ))
-            }
-        }
     }
 
     private fun voiceName(id: String, locale: String) = "mili-$id-$locale"
 
     private fun parseVoiceName(name: String?): Pair<String, String>? {
         if (name.isNullOrBlank() || !name.startsWith("mili-")) return null
-        val suffix = listOf("-zh-CN", "-zh-TW", "-zh-HK", "-en-US", "-en-GB")
-            .firstOrNull(name::endsWith) ?: return null
+        val suffix = "-zh-CN".takeIf(name::endsWith) ?: return null
         val id = name.removePrefix("mili-").removeSuffix(suffix)
         return id.takeIf { it.isNotBlank() }?.let { it to suffix }
     }
@@ -172,21 +162,13 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onGetDefaultVoiceNameFor(lang: String, country: String, variant: String): String {
-        val language = normalizedLanguage(lang)
-        val region = normalizedRegion(language, country)
-        val locale = when (language) {
-            "en" -> if (region == "GB") "en-GB" else "en-US"
-            else -> when (region) {
-                "TW" -> "zh-TW"
-                "HK" -> "zh-HK"
-                else -> "zh-CN"
-            }
-        }
+        // Expose the same Chinese (Mandarin) system voice for every request.
+        // The bilingual frontend detects English segments from the actual text.
         val prefs = getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
         val preferred = prefs.getString("voice_id", "suqing") ?: "suqing"
         val available = availableVoiceMetadata().map { it.first }.toSet()
         val id = preferred.takeIf { it in available } ?: "suqing"
-        return voiceName(id, locale)
+        return voiceName(id, "zh-CN")
     }
 
     override fun onStop() {
