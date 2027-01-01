@@ -20,19 +20,19 @@ fn rejects_invalid_requests_before_running_inference() {
     let Some(engine) = load_real_engine() else { return };
 
     assert!(engine.synthesize("", "suqing", None, 0.0, 1)
-        .unwrap_err().contains("text must not be empty"));
+        .err().expect("empty text must fail").contains("text must not be empty"));
     assert!(engine.synthesize("hello", "missing-voice", None, 0.0, 1)
-        .unwrap_err().contains("not registered"));
+        .err().expect("unknown voice must fail").contains("not registered"));
 
     for speed in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.0, -0.5] {
         let error = engine.synthesize("hello", "suqing", Some(speed), 0.0, 1)
-            .expect_err("invalid speed must be rejected");
+            .err().expect("invalid speed must be rejected");
         assert!(error.contains("speed must be a finite positive number"), "unexpected speed error: {error}");
     }
 
     for pitch in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
         let error = engine.synthesize("hello", "suqing", None, pitch, 1)
-            .expect_err("non-finite pitch must be rejected");
+            .err().expect("non-finite pitch must be rejected");
         assert!(error.contains("pitch_shift must be finite"), "unexpected pitch error: {error}");
     }
 }
