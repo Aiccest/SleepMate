@@ -90,6 +90,12 @@ jobs:
           flutter-version: "3.29.3"
           channel: stable
           cache: true
+      - name: Analyze standalone Flutter plugin Dart API
+        working-directory: tts-standalone
+        run: |
+          flutter pub get
+          dart analyze
+
       - name: Build Flutter host against the standalone plugin
         run: |
           flutter create --platforms=android --project-name mili_tts_ci "$RUNNER_TEMP/mili_tts_ci"
