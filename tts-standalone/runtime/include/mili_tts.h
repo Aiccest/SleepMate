@@ -30,6 +30,29 @@ int32_t mili_tts_create(
 void mili_tts_destroy(MiliTtsEngine *engine);
 uint32_t mili_tts_sample_rate(const MiliTtsEngine *engine);
 
+/* Dynamic voice registry. Buffers are caller-owned UTF-8 strings. */
+int32_t mili_tts_register_voice_file(
+    MiliTtsEngine *engine,
+    const char *voice_id_utf8,
+    const char *display_name_utf8,
+    const char *adapter_path_utf8,
+    char *error_buffer,
+    size_t error_capacity
+);
+int32_t mili_tts_has_voice(const MiliTtsEngine *engine, const char *voice_id_utf8);
+size_t mili_tts_voice_count(const MiliTtsEngine *engine);
+int32_t mili_tts_voice_info(
+    const MiliTtsEngine *engine,
+    size_t index,
+    char *id_buffer,
+    size_t id_capacity,
+    char *name_buffer,
+    size_t name_capacity,
+    int32_t *built_in_out,
+    char *error_buffer,
+    size_t error_capacity
+);
+
 /* speed=0 selects the language-calibrated default. */
 int32_t mili_tts_synthesize(
     const MiliTtsEngine *engine,
