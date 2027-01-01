@@ -116,7 +116,7 @@ cargo build --release --manifest-path tts-standalone/Cargo.toml --lib --target a
 ```
 
 The shared library is
-`target/aarch64-linux-android/release/libmili_tts_standalone.so`. Copy it into
+`tts-standalone/target/aarch64-linux-android/release/libmili_tts_standalone.so`. Copy it into
 the Android application's `jniLibs/arm64-v8a/` directory and include
 `runtime/include/mili_tts.h` from the JNI bridge. The audio callback's sample
 pointer is valid only for the duration of the callback; copy samples before
