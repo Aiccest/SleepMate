@@ -52,11 +52,14 @@ class MiliSystemTtsService : TextToSpeechService() {
         // Publish Mandarin as the only Android system language. English and mixed
         // text remain supported by automatic language detection in the bilingual model.
         if (normalizedLanguage(lang) != "zh") return TextToSpeech.LANG_NOT_SUPPORTED
+        // Publish exactly one locale to Android: Simplified Chinese (China).
+        // Do not advertise zh-TW / zh-HK or other regional variants as separate
+        // selectable languages; bilingual text detection happens inside synthesis.
         if (country.isBlank()) return TextToSpeech.LANG_AVAILABLE
-        return if (normalizedRegion("zh", country) in setOf("CN", "TW", "HK")) {
+        return if (country.equals("CN", ignoreCase = true) || country.equals("CHN", ignoreCase = true)) {
             TextToSpeech.LANG_COUNTRY_AVAILABLE
         } else {
-            TextToSpeech.LANG_AVAILABLE
+            TextToSpeech.LANG_NOT_SUPPORTED
         }
     }
 
