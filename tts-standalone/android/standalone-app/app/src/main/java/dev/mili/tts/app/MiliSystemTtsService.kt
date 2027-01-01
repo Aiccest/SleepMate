@@ -113,18 +113,20 @@ class MiliSystemTtsService : TextToSpeechService() {
         return result.entries.map { it.key to it.value }
     }
 
-    override fun onGetVoices(): List<Voice> = availableVoiceMetadata().map { (id, _) ->
-        // Advertise one system language only. The bilingual frontend still detects
-        // English and mixed-language text automatically during synthesis.
+    override fun onGetVoices(): List<Voice> = listOf(
+        // Android system settings get exactly one selectable Voice. The app's own
+        // voice picker continues to manage built-in and imported adapters.
         Voice(
-            voiceName(id, "zh-CN"),
+            voiceName(systemVoiceId, "zh-CN"),
             Locale.SIMPLIFIED_CHINESE,
             Voice.QUALITY_NORMAL,
             Voice.LATENCY_NORMAL,
             false,
             emptySet()
         )
-    }
+    )
+
+    private val systemVoiceId = "default"
 
     private fun voiceName(id: String, locale: String) = "mili-$id-$locale"
 
@@ -142,12 +144,7 @@ class MiliSystemTtsService : TextToSpeechService() {
      */
     override fun onIsValidVoiceName(voiceName: String): Int {
         val parsed = parseVoiceName(voiceName) ?: return TextToSpeech.ERROR
-        val availableIds = availableVoiceMetadata().map { it.first }.toSet()
-        return if (parsed.first in availableIds) {
-            TextToSpeech.SUCCESS
-        } else {
-            TextToSpeech.ERROR
-        }
+        return if (parsed.first == systemVoiceId) TextToSpeech.SUCCESS else TextToSpeech.ERROR
     }
 
     override fun onLoadVoice(voiceName: String): Int {
@@ -168,11 +165,8 @@ class MiliSystemTtsService : TextToSpeechService() {
     override fun onGetDefaultVoiceNameFor(lang: String, country: String, variant: String): String {
         // Expose the same Chinese (Mandarin) system voice for every request.
         // The bilingual frontend detects English segments from the actual text.
-        val prefs = getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
-        val preferred = prefs.getString("voice_id", "suqing") ?: "suqing"
-        val available = availableVoiceMetadata().map { it.first }.toSet()
-        val id = preferred.takeIf { it in available } ?: "suqing"
-        return voiceName(id, "zh-CN")
+        // Keep adapter choice internal; Android sees one stable Chinese voice.
+        return voiceName(systemVoiceId, "zh-CN")
     }
 
     override fun onStop() {
@@ -206,9 +200,15 @@ class MiliSystemTtsService : TextToSpeechService() {
                 return
             }
 
-            val voiceId = requestedVoice?.first ?: getSharedPreferences(
+            val preferredVoice = getSharedPreferences(
                 "mili_tts_settings", MODE_PRIVATE
             ).getString("voice_id", "suqing") ?: "suqing"
+            // The one Android system voice delegates to the adapter selected in the app.
+            val voiceId = if (requestedVoice == null || requestedVoice.first == systemVoiceId) {
+                preferredVoice
+            } else {
+                requestedVoice.first
+            }
             if (!engine().hasVoice(voiceId)) {
                 Log.e(TAG, "Requested voice is not registered: $voiceId")
                 callback.error()
