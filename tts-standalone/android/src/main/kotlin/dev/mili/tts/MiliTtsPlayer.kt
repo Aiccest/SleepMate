@@ -147,27 +147,18 @@ class MiliTtsPlayer(modelDirectory: String) {
             val expectedFrames = framesWritten
             val timeoutMs = maxOf(5_000L, expectedFrames * 1_000L / activeSampleRate + 5_000L)
             val deadline = SystemClock.elapsedRealtime() + timeoutMs
-            // A single synthesis is far shorter than the ~49.7-hour 32-bit frame-counter
-            // wrap interval at 24 kHz. Keep the signed counter simple and detect a
-            // stalled/invalid track instead of pretending to unwrap a full counter.
-            var lastHead = output.playbackHeadPosition
-            var lastProgressAt = SystemClock.elapsedRealtime()
-            while (output.playbackHeadPosition.toLong() < expectedFrames) {
-                val now = SystemClock.elapsedRealtime()
-                val head = output.playbackHeadPosition
+            // Android documents this Int counter as unsigned. A single synthesis is
+            // expected to be far shorter than one full 32-bit wrap interval.
+            while (Integer.toUnsignedLong(output.playbackHeadPosition) < expectedFrames) {
                 check(output.state == AudioTrack.STATE_INITIALIZED &&
                     output.playState != AudioTrack.PLAYSTATE_STOPPED) {
                     "AudioTrack stopped before playback drained"
                 }
-                if (head != lastHead) {
-                    lastHead = head
-                    lastProgressAt = now
-                } else {
-                    check(now - lastProgressAt < 1_500L) {
-                        "AudioTrack playback head stalled before drain completed"
-                    }
+                check(SystemClock.elapsedRealtime() < deadline) {
+                    "Timed out waiting for AudioTrack playback to drain"
                 }
-                check(now < deadline) { "Timed out waiting for AudioTrack playback to drain" }
+                // Do not impose an arbitrary short no-progress timeout: playback can
+                // pause temporarily during audio routing/interruption recovery.
                 SystemClock.sleep(5)
             }
         } finally {
