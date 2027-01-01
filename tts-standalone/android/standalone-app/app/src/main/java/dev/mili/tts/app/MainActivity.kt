@@ -1,7 +1,7 @@
 package dev.mili.tts.app
 
 import androidx.activity.ComponentActivity
-import androidx.appcompat.app.AlertDialog
+import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
