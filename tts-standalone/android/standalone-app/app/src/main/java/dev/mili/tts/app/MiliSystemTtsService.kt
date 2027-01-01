@@ -49,14 +49,15 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onIsLanguageAvailable(lang: String, country: String, variant: String): Int {
-        val language = normalizedLanguage(lang)
-        if (language.isEmpty()) return TextToSpeech.LANG_NOT_SUPPORTED
+        // Publish Mandarin as the only Android system language. English and mixed
+        // text remain supported by automatic language detection in the bilingual model.
+        if (normalizedLanguage(lang) != "zh") return TextToSpeech.LANG_NOT_SUPPORTED
         if (country.isBlank()) return TextToSpeech.LANG_AVAILABLE
-        val region = normalizedRegion(language, country)
-        if (region.isNotEmpty()) return TextToSpeech.LANG_COUNTRY_AVAILABLE
-        // The bilingual trunk can synthesize the language with its default locale,
-        // but do not claim that an arbitrary requested region is specifically supported.
-        return TextToSpeech.LANG_AVAILABLE
+        return if (normalizedRegion("zh", country) in setOf("CN", "TW", "HK")) {
+            TextToSpeech.LANG_COUNTRY_AVAILABLE
+        } else {
+            TextToSpeech.LANG_AVAILABLE
+        }
     }
 
     override fun onLoadLanguage(lang: String, country: String, variant: String): Int {
@@ -194,16 +195,9 @@ class MiliSystemTtsService : TextToSpeechService() {
             val requestedVoice = parseVoiceName(request.voiceName)
             // Some OEM engines omit SynthesisRequest.language when a Voice was selected.
             // Prefer the explicit voice locale, then the request locale, then loaded language.
-            val voiceLanguage = when {
-                requestedVoice?.second?.startsWith("-en-") == true -> "en"
-                requestedVoice?.second?.startsWith("-zh-") == true -> "zh"
-                else -> ""
-            }
-            val language = voiceLanguage.ifEmpty {
-                normalizedLanguage(request.language.orEmpty()).ifEmpty {
-                    normalizedLanguage(loadedLanguage[0])
-                }
-            }
+            val language = normalizedLanguage(request.language.orEmpty())
+                .ifEmpty { normalizedLanguage(loadedLanguage[0]) }
+                .ifEmpty { "zh" }
             if (language.isEmpty()) {
                 callback.error()
                 return
