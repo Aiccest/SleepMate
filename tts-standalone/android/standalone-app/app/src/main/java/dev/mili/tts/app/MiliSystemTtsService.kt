@@ -128,8 +128,13 @@ class MiliSystemTtsService : TextToSpeechService() {
         return if (parsed.first == systemVoiceId) TextToSpeech.SUCCESS else TextToSpeech.ERROR
     }
 
-    override fun onGetDefaultVoiceNameFor(lang: String, country: String, variant: String): String {
-        // Chinese (China) is the only locale published by this engine.
+    override fun onGetDefaultVoiceNameFor(lang: String, country: String, variant: String): String? {
+        // Android may query this for every locale shown in system settings.
+        // Returning the zh-CN voice unconditionally makes unsupported locales
+        // appear to have a default Mili voice despite onIsLanguageAvailable().
+        if (onIsLanguageAvailable(lang, country, variant) == TextToSpeech.LANG_NOT_SUPPORTED) {
+            return null
+        }
         return voiceName(systemVoiceId, "zh-CN")
     }
 
