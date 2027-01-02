@@ -338,64 +338,6 @@ class MainActivity : ComponentActivity() {
         setContentView(page)
     }
 
-    private fun renderVoiceOptions() {
-        voiceOptions.removeAllViews()
-        voiceEntries.forEachIndexed { index, (id, displayName) ->
-            val selected = id == selectedVoiceId
-            val option = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(14), dp(12), dp(14), dp(12))
-                background = GradientDrawable().apply {
-                    setColor(if (selected) Color.rgb(235, 243, 255) else Color.rgb(248, 250, 254))
-                    cornerRadius = dp(16).toFloat()
-                    setStroke(dp(1), if (selected) Color.rgb(91, 145, 239) else Color.rgb(235, 239, 247))
-                }
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    selectedVoiceId = id
-                    getSharedPreferences("mili_tts_settings", MODE_PRIVATE).edit().putString("voice_id", id).apply()
-                    renderVoiceOptions()
-                    status.text = "当前音色：$displayName"
-                }
-            }
-            val description = when (id) {
-                "suqing" -> "温柔自然 · 适合日常聆听"
-                "linxi" -> "清晰柔和 · 适合长篇朗读"
-                "luchuan" -> "沉稳自然 · 适合资讯与文章"
-                else -> "自定义音色 · FiLM 适配器"
-            }
-            val info = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                addView(TextView(this@MainActivity).apply {
-                    text = displayName
-                    textSize = 15f
-                    typeface = Typeface.DEFAULT_BOLD
-                    setTextColor(Color.rgb(35, 54, 91))
-                })
-                addView(TextView(this@MainActivity).apply {
-                    text = description
-                    textSize = 11f
-                    setTextColor(Color.rgb(112, 127, 157))
-                    setPadding(0, dp(3), 0, 0)
-                })
-            }
-            option.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            option.addView(TextView(this).apply {
-                text = if (selected) "✓" else ""
-                textSize = 17f
-                typeface = Typeface.DEFAULT_BOLD
-                gravity = Gravity.CENTER
-                setTextColor(Color.rgb(45, 119, 239))
-                background = if (selected) panel(Color.rgb(215, 231, 255), dp(18)) else null
-            }, LinearLayout.LayoutParams(dp(28), dp(28)))
-            voiceOptions.addView(option, match(ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                if (index > 0) topMargin = dp(8)
-            })
-        }
-    }
-
     private fun availableVoiceLabel(id: String): String = when (id) {
         "suqing" -> "苏晴"
         "linxi" -> "林溪"
