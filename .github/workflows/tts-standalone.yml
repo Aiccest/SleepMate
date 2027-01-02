@@ -234,9 +234,11 @@ jobs:
           flutter create --platforms=android --project-name mili_tts_compile_host "$RUNNER_TEMP/mili_tts_compile_host"
           cd "$RUNNER_TEMP/mili_tts_compile_host"
           flutter pub add mili_tts_standalone --path "$GITHUB_WORKSPACE/tts-standalone"
+          sed -i '/defaultConfig {/a\\        minSdkVersion 23' android/app/build.gradle
+          sed -i '/android {/a\\    ndkVersion "27.2.12479018"' android/app/build.gradle
       - name: Compile Flutter plugin Android Kotlin and JNI integration
         working-directory: ${{ runner.temp }}/mili_tts_compile_host
-        run: flutter build apk --debug
+        run: flutter build apk --debug --target-platform android-arm64
 
   standalone-apk:
     needs: [android-arm64, rust-check, jni-check, flutter-check]
