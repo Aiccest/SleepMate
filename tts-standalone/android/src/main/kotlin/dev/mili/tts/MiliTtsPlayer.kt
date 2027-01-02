@@ -17,7 +17,7 @@ data class MiliVoiceInfo(val id: String, val displayName: String, val builtIn: B
 class MiliTtsPlayer(modelDirectory: String) {
     companion object {
         // The pinned upstream runtime retains aligned model buffers for process lifetime.
-        // Never create a second engine in this process, even after close() or failed init.
+        // Never create a second engine in this process, even after shutdown or failed init.
         private val processEngineClaimed = AtomicBoolean(false)
     }
 
@@ -32,7 +32,7 @@ class MiliTtsPlayer(modelDirectory: String) {
         System.loadLibrary("mili_tts_standalone")
         System.loadLibrary("mili_tts_jni")
         check(processEngineClaimed.compareAndSet(false, true)) {
-            "Mili TTS supports one engine initialization attempt per process; restart the process to initialize again"
+            "Mili TTS allows one initialization attempt per process. A failed nativeCreate may already have retained model buffers; restart the process before retrying."
         }
         handle = nativeCreate(modelDirectory)
         check(handle != 0L) { "native Mili TTS engine creation returned a null handle" }
@@ -75,7 +75,8 @@ class MiliTtsPlayer(modelDirectory: String) {
             nativeSynthesize(handle, text, voiceId, speed, pitchShift, seed)
         } finally {
             chunkConsumer = null
-            drainAndReleaseTrack()
+            // Sink mode never creates a local AudioTrack.
+            if (track != null) drainAndReleaseTrack()
         }
     }
 
@@ -155,7 +156,7 @@ class MiliTtsPlayer(modelDirectory: String) {
                     "AudioTrack stopped before playback drained"
                 }
                 check(SystemClock.elapsedRealtime() < deadline) {
-                    "Timed out waiting for AudioTrack playback to drain"
+                    "Timed out waiting for AudioTrack playback to drain; audio focus or routing may have paused playback"
                 }
                 // Do not impose an arbitrary short no-progress timeout: playback can
                 // pause temporarily during audio routing/interruption recovery.
