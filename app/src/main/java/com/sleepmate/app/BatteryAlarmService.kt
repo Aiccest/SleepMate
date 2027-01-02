@@ -271,15 +271,20 @@ class BatteryAlarmService : Service() {
         }
 
         val lowPending = lowConditionMet && BatteryAlarmPreferences.isLowLatched(this) &&
-            !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW)
+            !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW) &&
+            !BatteryAlarmPreferences.isSpeechDeferred(this, BatteryAlarmPreferences.SpeechKind.LOW)
         val highPending = highConditionMet && BatteryAlarmPreferences.isHighLatched(this) &&
-            !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH)
+            !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH) &&
+            !BatteryAlarmPreferences.isSpeechDeferred(this, BatteryAlarmPreferences.SpeechKind.HIGH)
         val lowCriticalPending = lowCriticalConditionMet && BatteryAlarmPreferences.isLowCriticalLatched(this) &&
-            !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW_CRITICAL)
+            !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW_CRITICAL) &&
+            !BatteryAlarmPreferences.isSpeechDeferred(this, BatteryAlarmPreferences.SpeechKind.LOW_CRITICAL)
         val highCriticalPending = highCriticalConditionMet && BatteryAlarmPreferences.isHighCriticalLatched(this) &&
-            !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH_CRITICAL)
+            !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH_CRITICAL) &&
+            !BatteryAlarmPreferences.isSpeechDeferred(this, BatteryAlarmPreferences.SpeechKind.HIGH_CRITICAL)
         val temperaturePending = temperatureConditionMet && BatteryAlarmPreferences.isTemperatureLatched(this) &&
-            !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HOT)
+            !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HOT) &&
+            !BatteryAlarmPreferences.isSpeechDeferred(this, BatteryAlarmPreferences.SpeechKind.HOT)
 
         if (!BatteryAlarmPreferences.isSpeechActive(this) &&
             (temperaturePending || lowPending || highPending || lowCriticalPending || highCriticalPending)) {
@@ -302,6 +307,40 @@ class BatteryAlarmService : Service() {
                 BatteryAlarmPreferences.SpeechKind.UNKNOWN -> return
             }
             startAlarmSpeech(kind, message)
+        }
+    }
+
+    private fun hasPendingOtherAlarm(
+        currentKind: BatteryAlarmPreferences.SpeechKind,
+        lowLevel: Int,
+        highLevel: Int,
+        plugged: Boolean,
+        temperatureTenthsC: Int?
+    ): Boolean {
+        val config = BatteryAlarmPreferences.get(this)
+        val temperatureThreshold = BatteryAlarmPreferences.getTemperatureThreshold(this)
+        val pending = listOf(
+            BatteryAlarmPreferences.SpeechKind.LOW to
+                (currentKind != BatteryAlarmPreferences.SpeechKind.LOW && config.low > 0 &&
+                    !plugged && lowLevel <= config.low && BatteryAlarmPreferences.isLowLatched(this)),
+            BatteryAlarmPreferences.SpeechKind.HIGH to
+                (currentKind != BatteryAlarmPreferences.SpeechKind.HIGH && config.high > 0 &&
+                    plugged && highLevel >= config.high && BatteryAlarmPreferences.isHighLatched(this)),
+            BatteryAlarmPreferences.SpeechKind.LOW_CRITICAL to
+                (currentKind != BatteryAlarmPreferences.SpeechKind.LOW_CRITICAL && !plugged &&
+                    lowLevel <= 10 && BatteryAlarmPreferences.isLowCriticalLatched(this)),
+            BatteryAlarmPreferences.SpeechKind.HIGH_CRITICAL to
+                (currentKind != BatteryAlarmPreferences.SpeechKind.HIGH_CRITICAL && plugged &&
+                    highLevel >= 100 && BatteryAlarmPreferences.isHighCriticalLatched(this)),
+            BatteryAlarmPreferences.SpeechKind.HOT to
+                (currentKind != BatteryAlarmPreferences.SpeechKind.HOT && temperatureTenthsC != null &&
+                    temperatureTenthsC >= temperatureThreshold * 10 &&
+                    BatteryAlarmPreferences.isTemperatureLatched(this))
+        )
+        return pending.any { (kind, conditionMet) ->
+            conditionMet &&
+                !BatteryAlarmPreferences.isSpeechDismissed(this, kind) &&
+                !BatteryAlarmPreferences.isSpeechDeferred(this, kind)
         }
     }
 
@@ -421,6 +460,7 @@ class BatteryAlarmService : Service() {
             stopAlarmSpeech()
             return
         }
+        BatteryAlarmPreferences.setSpeechDeferred(this, kind, false)
         BatteryAlarmPreferences.setSpeechKind(this, kind)
         BatteryAlarmPreferences.setSpeechMessage(this, message)
         BatteryAlarmPreferences.setSpeechActive(this, true)
@@ -583,20 +623,38 @@ class BatteryAlarmService : Service() {
                                     val nextRepeatDelay = BatteryAlarmPreferences.nextSpeechRepeatDelayMs(
                                         this@BatteryAlarmService
                                     )
-                                    if (nextRepeatDelay != null) {
+                                    val completedKind = BatteryAlarmPreferences.getSpeechKind(this@BatteryAlarmService)
+                                    val latestLow = batteryLowPercent
+                                    val latestHigh = batteryHighPercent
+                                    val anotherAlarmPending = latestLow != null && latestHigh != null &&
+                                        hasPendingOtherAlarm(
+                                            completedKind, latestLow, latestHigh, batteryPlugged,
+                                            batteryTemperatureTenthsC
+                                        )
+                                    if (anotherAlarmPending) {
+                                        // Yield after this utterance so a newly-triggered alarm is not
+                                        // held behind the current alarm's long repeat schedule.
+                                        BatteryAlarmPreferences.setSpeechDeferred(this@BatteryAlarmService, completedKind, true)
+                                        BatteryAlarmPreferences.setSpeechActive(this@BatteryAlarmService, false)
+                                        BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
+                                        BatteryAlarmPreferences.setSpeechMessage(this@BatteryAlarmService, "")
+                                        BatteryAlarmPreferences.resetSpeechRepeatProgress(this@BatteryAlarmService)
+                                        SleepMateLog.add(this@BatteryAlarmService, "检测到其他待播警报，当前警报让出播报队列")
+                                        if (latestLow != null && latestHigh != null) {
+                                            evaluate(latestLow, latestHigh, batteryPlugged, batteryTemperatureTenthsC)
+                                        }
+                                    } else if (nextRepeatDelay != null) {
                                         handler.postDelayed(repeatSpeech, nextRepeatDelay)
                                     } else {
-                                        val completedKind = BatteryAlarmPreferences.getSpeechKind(this@BatteryAlarmService)
                                         BatteryAlarmPreferences.setSpeechDismissed(this@BatteryAlarmService, completedKind, true)
                                         BatteryAlarmPreferences.setSpeechActive(this@BatteryAlarmService, false)
                                         BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
+                                        BatteryAlarmPreferences.clearDeferredSpeechKinds(this@BatteryAlarmService)
                                         ProtectionNotificationPublisher.publishBattery(
                                             this@BatteryAlarmService,
                                             batteryTemperatureTenthsC
                                         )
                                         SleepMateLog.add(this@BatteryAlarmService, "本轮电量语音提醒已完成，停止自动重复播报")
-                                        val latestLow = batteryLowPercent
-                                        val latestHigh = batteryHighPercent
                                         if (latestLow != null && latestHigh != null) {
                                             evaluate(latestLow, latestHigh, batteryPlugged, batteryTemperatureTenthsC)
                                         }
