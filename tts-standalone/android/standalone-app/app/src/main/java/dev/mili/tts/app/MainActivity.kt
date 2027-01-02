@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
     private var voiceEntries: List<Pair<String, String>> = emptyList()
     private var voices = listOf("suqing", "linxi", "luchuan")
     private var managementPageVisible = false
+    private var showHomeVoiceChoices = false
     private var managementStatus: TextView? = null
 
     private val adapterPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -194,7 +195,7 @@ class MainActivity : ComponentActivity() {
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(16), dp(16), dp(14))
-            background = whiteCard(dp(14))
+            background = whiteCard(dp(6))
             elevation = dp(2).toFloat()
 
             addView(sectionTitle("正在使用的音色"))
@@ -210,7 +211,7 @@ class MainActivity : ComponentActivity() {
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(16), dp(16), dp(12))
-            background = whiteCard(dp(22))
+            background = whiteCard(dp(6))
             elevation = dp(2).toFloat()
 
             addView(sectionTitle("输入要朗读的内容"))
@@ -227,7 +228,7 @@ class MainActivity : ComponentActivity() {
                 setPadding(dp(14), dp(14), dp(14), dp(14))
                 background = GradientDrawable().apply {
                     setColor(Color.rgb(250, 251, 255))
-                    cornerRadius = dp(12).toFloat()
+                    cornerRadius = dp(6).toFloat()
                     setStroke(dp(1), Color.rgb(236, 240, 248))
                 }
                 filters = arrayOf(InputFilter.LengthFilter(500))
@@ -313,7 +314,7 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(10), dp(7), dp(8), dp(7))
-            background = whiteCard(dp(12))
+            background = whiteCard(dp(6))
             elevation = dp(1).toFloat()
             isClickable = true
             isFocusable = true
@@ -409,7 +410,7 @@ class MainActivity : ComponentActivity() {
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
         profile.addView(TextView(this).apply {
-            text = "切换音色  ›"
+            text = if (showHomeVoiceChoices) "收起  ‹" else "切换音色  ›"
             textSize = 13f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
@@ -417,14 +418,55 @@ class MainActivity : ComponentActivity() {
             setPadding(dp(12), dp(9), dp(12), dp(9))
             background = GradientDrawable().apply {
                 setColor(Color.WHITE)
-                cornerRadius = dp(12).toFloat()
+                cornerRadius = dp(6).toFloat()
                 setStroke(dp(1), Color.rgb(147, 197, 253))
             }
             isClickable = true
             isFocusable = true
-            setOnClickListener { showVoiceManagement() }
+            setOnClickListener {
+                showHomeVoiceChoices = !showHomeVoiceChoices
+                renderVoiceOptions()
+            }
         })
         voiceOptions.addView(profile)
+
+        if (showHomeVoiceChoices) {
+            val builtInVoices = listOf("suqing", "linxi", "luchuan")
+                .mapNotNull { id -> voiceEntries.firstOrNull { it.first == id } }
+            val choices = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            builtInVoices.forEachIndexed { index, (id, name) ->
+                val selected = id == selectedVoiceId
+                val option = TextView(this).apply {
+                    text = name
+                    textSize = 12f
+                    typeface = Typeface.DEFAULT_BOLD
+                    gravity = Gravity.CENTER
+                    setTextColor(if (selected) Color.WHITE else Color.rgb(55, 75, 110))
+                    setPadding(dp(8), dp(9), dp(8), dp(9))
+                    background = GradientDrawable().apply {
+                        setColor(if (selected) Color.rgb(37, 99, 235) else Color.rgb(245, 248, 253))
+                        cornerRadius = dp(5).toFloat()
+                        setStroke(dp(1), if (selected) Color.rgb(37, 99, 235) else Color.rgb(225, 232, 242))
+                    }
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        selectedVoiceId = id
+                        getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
+                            .edit().putString("voice_id", id).apply()
+                        showHomeVoiceChoices = false
+                        renderVoiceOptions()
+                    }
+                }
+                choices.addView(option, LinearLayout.LayoutParams(0, dp(36), 1f).apply {
+                    if (index > 0) marginStart = dp(6)
+                })
+            }
+            voiceOptions.addView(choices, match(dp(36)).apply { topMargin = dp(10) })
+        }
     }
 
     private fun avatarEmoji(id: String): String = when (id) {
@@ -439,6 +481,7 @@ class MainActivity : ComponentActivity() {
 
     private fun showVoiceManagement() {
         managementPageVisible = true
+        showHomeVoiceChoices = false
         window.statusBarColor = Color.rgb(232, 242, 255)
         window.navigationBarColor = Color.rgb(247, 250, 255)
 
@@ -456,27 +499,13 @@ class MainActivity : ComponentActivity() {
         page.addView(root, match(ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(page)
 
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        header.addView(TextView(this).apply {
-            text = "‹  返回"
-            textSize = 15f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.rgb(37, 99, 235))
-            setPadding(0, dp(8), dp(12), dp(8))
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { buildHomeUi(); refreshVoices(selectedVoiceId) }
-        })
-        header.addView(TextView(this).apply {
+        root.addView(TextView(this).apply {
             text = "音色管理"
-            textSize = 20f
+            textSize = 22f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.rgb(28, 40, 72))
+            setPadding(dp(2), dp(8), 0, dp(8))
         })
-        root.addView(header)
 
         root.addView(TextView(this).apply {
             text = "选择当前朗读音色，或导入兼容的 FiLM 适配器。"
@@ -488,7 +517,7 @@ class MainActivity : ComponentActivity() {
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(8), dp(12), dp(8))
-            background = whiteCard(dp(18))
+            background = whiteCard(dp(6))
         }
 
         voiceEntries.forEachIndexed { index, (id, name) ->
@@ -496,10 +525,10 @@ class MainActivity : ComponentActivity() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(12), dp(12), dp(12), dp(12))
+                setPadding(dp(12), dp(10), dp(12), dp(10))
                 background = GradientDrawable().apply {
                     setColor(if (selected) Color.rgb(239, 246, 255) else Color.WHITE)
-                    cornerRadius = dp(14).toFloat()
+                    cornerRadius = dp(6).toFloat()
                     setStroke(dp(1), if (selected) Color.rgb(147, 197, 253) else Color.rgb(236, 240, 248))
                 }
                 isClickable = true
@@ -511,14 +540,9 @@ class MainActivity : ComponentActivity() {
                     showVoiceManagement()
                 }
             }
-            row.addView(TextView(this).apply {
-                text = avatarEmoji(id)
-                textSize = 28f
-                gravity = Gravity.CENTER
-            }, LinearLayout.LayoutParams(dp(44), dp(44)))
             row.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(10), 0, 0, 0)
+                setPadding(0, 0, 0, 0)
                 addView(TextView(this@MainActivity).apply {
                     text = "$name · ${id.replaceFirstChar { it.uppercase() }}"
                     textSize = 15f
@@ -526,7 +550,7 @@ class MainActivity : ComponentActivity() {
                     setTextColor(Color.rgb(28, 40, 72))
                 })
                 addView(TextView(this@MainActivity).apply {
-                    text = if (id in listOf("suqing", "linxi", "luchuan")) "内置音色" else "已导入"
+                    text = if (id in listOf("suqing", "linxi", "luchuan")) "普通话 / English · 内置音色" else "普通话 / English · 已导入"
                     textSize = 12f
                     setTextColor(Color.rgb(110, 126, 158))
                     setPadding(0, dp(2), 0, 0)
@@ -541,7 +565,7 @@ class MainActivity : ComponentActivity() {
                     setPadding(dp(8), dp(4), dp(8), dp(4))
                     background = GradientDrawable().apply {
                         setColor(Color.rgb(219, 234, 254))
-                        cornerRadius = dp(10).toFloat()
+                        cornerRadius = dp(5).toFloat()
                     }
                 })
             }
@@ -560,7 +584,7 @@ class MainActivity : ComponentActivity() {
             setPadding(dp(16), dp(14), dp(16), dp(14))
             background = GradientDrawable().apply {
                 setColor(Color.rgb(239, 246, 255))
-                cornerRadius = dp(16).toFloat()
+                cornerRadius = dp(6).toFloat()
                 setStroke(dp(1), Color.rgb(191, 219, 254))
             }
             isClickable = true
