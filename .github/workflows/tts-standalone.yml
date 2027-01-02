@@ -236,21 +236,46 @@ jobs:
           flutter pub add mili_tts_standalone --path "$GITHUB_WORKSPACE/tts-standalone"
           python3 - <<'PY'
           from pathlib import Path
-          import re
 
           android = Path("android/app")
           gradle_file = next((p for p in (android / "build.gradle.kts", android / "build.gradle") if p.is_file()), None)
           if gradle_file is None:
               raise SystemExit("Flutter host Android app Gradle file was not generated")
-          text = gradle_file.read_text()
-          if gradle_file.suffix == ".kts":
-              text, count = re.subn(r"(?m)^(\s*)minSdk\s*=.*$", r"\1minSdk = 23", text, count=1)
-              if count == 0:
-                  text, count = re.subn(r"(?m)^(\s*)defaultConfig\s*\{", r"\1defaultConfig {\n\1    minSdk = 23", text, count=1)
-              if count == 0:
-                  raise SystemExit("Could not configure minSdk in Kotlin DSL host")
-              if re.search(r"(?m)^\s*ndkVersion\s*=", text):
-                  text = re.sub(r'(?m)^\s*ndkVersion\s*=.*
+
+          lines = gradle_file.read_text().splitlines()
+          kotlin_dsl = gradle_file.suffix == ".kts"
+          min_key = "minSdk" if kotlin_dsl else "minSdkVersion"
+          ndk_line = '    ndkVersion = "27.2.12479018"' if kotlin_dsl else '    ndkVersion "27.2.12479018"'
+
+          for index, line in enumerate(lines):
+              stripped = line.strip()
+              if stripped.startswith(min_key):
+                  lines[index] = line[:len(line) - len(line.lstrip())] + ( "minSdk = 23" if kotlin_dsl else "minSdkVersion 23")
+                  break
+          else:
+              for index, line in enumerate(lines):
+                  if line.strip() == "defaultConfig {":
+                      indent = line[:len(line) - len(line.lstrip())] + "    "
+                      lines.insert(index + 1, indent + ("minSdk = 23" if kotlin_dsl else "minSdkVersion 23"))
+                      break
+              else:
+                  raise SystemExit("Could not locate defaultConfig in Flutter host Gradle file")
+
+          for index, line in enumerate(lines):
+              if line.strip().startswith("ndkVersion"):
+                  lines[index] = ndk_line
+                  break
+          else:
+              for index, line in enumerate(lines):
+                  if line.strip() == "android {":
+                      lines.insert(index + 1, ndk_line)
+                      break
+              else:
+                  raise SystemExit("Could not locate android block in Flutter host Gradle file")
+
+          gradle_file.write_text("\n".join(lines) + "\n")
+          print(f"Configured {gradle_file}: minSdk 23, NDK 27.2.12479018")
+          PY
       - name: Compile Flutter plugin Android Kotlin and JNI integration
         working-directory: ${{ runner.temp }}/mili_tts_compile_host
         run: flutter build apk --debug --target-platform android-arm64
