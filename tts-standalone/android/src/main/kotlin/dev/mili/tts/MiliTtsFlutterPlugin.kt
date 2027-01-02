@@ -15,9 +15,10 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         private val processLock = Any()
         @Volatile private var processPlayer: MiliTtsPlayer? = null
         @Volatile private var processModelDirectory: String? = null
+        @Volatile private var processDisposed = false
     }
 
-    private val worker = Executors.newSingleThreadExecutor()
+    @Volatile private var worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private var channel: MethodChannel? = null
 
@@ -39,6 +40,9 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 worker.execute {
                     try {
                         synchronized(processLock) {
+                            check(!processDisposed) {
+                                "Mili TTS was disposed; restart the Android process before initializing again"
+                            }
                             val existing = processPlayer
                             if (existing != null) {
                                 check(processModelDirectory == modelDirectory) {
@@ -132,9 +136,12 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             "dispose" -> worker.execute {
                 try {
                     synchronized(processLock) {
-                        processPlayer?.shutdownForProcessExit()
-                        processPlayer = null
-                        processModelDirectory = null
+                        if (!processDisposed) {
+                            processPlayer?.shutdownForProcessExit()
+                            // Native model buffers and the one-init guard are process-scoped.
+                            // Keep the terminal state visible; do not pretend re-init is possible.
+                            processDisposed = true
+                        }
                     }
                     replySuccess(result)
                 } catch (error: Throwable) {
