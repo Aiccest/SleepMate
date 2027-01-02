@@ -13,6 +13,7 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.speech.tts.TextToSpeech
 import android.text.Editable
 import android.text.InputFilter
 import android.text.SpannableString
@@ -612,6 +613,11 @@ class MainActivity : ComponentActivity() {
     // region Actions
 
     private fun openSystemTtsSettings() {
+        // Avoid showing setup guidance when Mili TTS is already the system default.
+        if (TextToSpeech.getDefaultEngine(this) == packageName) {
+            setBusy(false, "Mili TTS 已是默认系统语音引擎。")
+            return
+        }
         val intents = listOf(
             Intent("com.android.settings.TTS_SETTINGS"),
             Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
