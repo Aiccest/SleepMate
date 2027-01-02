@@ -664,12 +664,7 @@ class BatteryAlarmService : Service() {
                                     } else {
                                         BatteryAlarmPreferences.setSpeechDismissed(this@BatteryAlarmService, completedKind, true)
                                         BatteryAlarmPreferences.setSpeechActive(this@BatteryAlarmService, false)
-                                        BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
                                         BatteryAlarmPreferences.clearDeferredSpeechKinds(this@BatteryAlarmService)
-                                        ProtectionNotificationPublisher.publishBattery(
-                                            this@BatteryAlarmService,
-                                            batteryTemperatureTenthsC
-                                        )
                                         SleepMateLog.add(this@BatteryAlarmService, "本轮电量语音提醒已完成，停止自动重复播报")
                                         if (latestLow != null && latestHigh != null) {
                                             evaluate(latestLow, latestHigh, batteryPlugged, batteryTemperatureTenthsC)
