@@ -238,40 +238,58 @@ jobs:
           from pathlib import Path
 
           android = Path("android/app")
-          gradle_file = next((p for p in (android / "build.gradle.kts", android / "build.gradle") if p.is_file()), None)
+          candidates = (android / "build.gradle.kts", android / "build.gradle")
+          gradle_file = next((path for path in candidates if path.is_file()), None)
           if gradle_file is None:
-              raise SystemExit("Flutter host Android app Gradle file was not generated")
+              raise SystemExit("Flutter host Gradle file was not generated")
 
           lines = gradle_file.read_text().splitlines()
           kotlin_dsl = gradle_file.suffix == ".kts"
-          min_key = "minSdk" if kotlin_dsl else "minSdkVersion"
-          ndk_line = '    ndkVersion = "27.2.12479018"' if kotlin_dsl else '    ndkVersion "27.2.12479018"'
+          min_setting = "minSdk = 23" if kotlin_dsl else "minSdkVersion 23"
+          ndk_setting = 'ndkVersion = "27.2.12479018"' if kotlin_dsl else 'ndkVersion "27.2.12479018"'
 
-          for index, line in enumerate(lines):
-              stripped = line.strip()
-              if stripped.startswith(min_key):
-                  lines[index] = line[:len(line) - len(line.lstrip())] + ( "minSdk = 23" if kotlin_dsl else "minSdkVersion 23")
-                  break
-          else:
-              for index, line in enumerate(lines):
-                  if line.strip() == "defaultConfig {":
-                      indent = line[:len(line) - len(line.lstrip())] + "    "
-                      lines.insert(index + 1, indent + ("minSdk = 23" if kotlin_dsl else "minSdkVersion 23"))
-                      break
-              else:
-                  raise SystemExit("Could not locate defaultConfig in Flutter host Gradle file")
+          def set_setting(block, key, setting):
+              start = next((i for i, line in enumerate(lines) if line.strip() == block + " {"), None)
+              if start is None:
+                  raise SystemExit("Missing " + block + " block")
+              depth = 1
+              for i in range(start + 1, len(lines)):
+                  stripped = lines[i].strip()
+                  if stripped.endswith("{"):
+                      depth += 1
+                  if stripped == "}":
+                      depth -= 1
+                      if depth == 0:
+                          lines.insert(i, "        " + setting)
+                          return
+                  if depth == 1 and stripped.startswith(key):
+                      lines[i] = "        " + setting
+                      return
+              raise SystemExit("Unclosed " + block + " block")
 
-          for index, line in enumerate(lines):
-              if line.strip().startswith("ndkVersion"):
-                  lines[index] = ndk_line
+          set_setting("defaultConfig", "minSdk", min_setting) if kotlin_dsl else set_setting("defaultConfig", "minSdkVersion", min_setting)
+          # ndkVersion belongs directly in android {}, not defaultConfig.
+          android_start = next((i for i, line in enumerate(lines) if line.strip() == "android {"), None)
+          if android_start is None:
+              raise SystemExit("Missing android block")
+          depth = 1
+          inserted = False
+          for i in range(android_start + 1, len(lines)):
+              stripped = lines[i].strip()
+              if depth == 1 and stripped.startswith("ndkVersion"):
+                  lines[i] = "    " + ndk_setting
+                  inserted = True
                   break
-          else:
-              for index, line in enumerate(lines):
-                  if line.strip() == "android {":
-                      lines.insert(index + 1, ndk_line)
+              if stripped.endswith("{"):
+                  depth += 1
+              if stripped == "}":
+                  depth -= 1
+                  if depth == 0:
+                      lines.insert(i, "    " + ndk_setting)
+                      inserted = True
                       break
-              else:
-                  raise SystemExit("Could not locate android block in Flutter host Gradle file")
+          if not inserted:
+              raise SystemExit("Could not set NDK version")
 
           gradle_file.write_text("\n".join(lines) + "\n")
           print(f"Configured {gradle_file}: minSdk 23, NDK 27.2.12479018")
