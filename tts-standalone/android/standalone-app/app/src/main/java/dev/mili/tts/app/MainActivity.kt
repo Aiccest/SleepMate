@@ -29,6 +29,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import java.io.File
 import java.util.concurrent.Executors
@@ -55,6 +56,7 @@ class MainActivity : ComponentActivity() {
     private var managementPageVisible = false
     private var showHomeVoiceChoices = false
     private var managementStatus: TextView? = null
+    private lateinit var pageBackCallback: OnBackPressedCallback
 
     private val adapterPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) importAdapter(uri)
@@ -68,6 +70,19 @@ class MainActivity : ComponentActivity() {
         window.decorView.systemUiVisibility =
             View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         buildHomeUi()
+        pageBackCallback = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                if (managementPageVisible) {
+                    buildHomeUi()
+                    refreshVoices(selectedVoiceId)
+                } else if (showHomeVoiceChoices) {
+                    showHomeVoiceChoices = false
+                    renderVoiceOptions()
+                    isEnabled = false
+                }
+            }
+        }
+        onBackPressedDispatcher.addCallback(this, pageBackCallback)
         refreshVoices()
     }
 
@@ -76,6 +91,7 @@ class MainActivity : ComponentActivity() {
     private fun buildHomeUi() {
         managementPageVisible = false
         managementStatus = null
+        if (::pageBackCallback.isInitialized) pageBackCallback.isEnabled = showHomeVoiceChoices
 
         val page = ScrollView(this).apply {
             isFillViewport = true
@@ -176,19 +192,8 @@ class MainActivity : ComponentActivity() {
         val full = "让文字自然地说出来。"
         val span = SpannableString(full)
         val accent = Color.rgb(37, 99, 235)
-        val deep = Color.rgb(30, 64, 175)
-        // 自然地 slightly deeper blue as in the mock
-        val start = full.indexOf("自然地")
         span.setSpan(ForegroundColorSpan(Color.rgb(32, 43, 58)), 0, full.indexOf("自然地"), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         span.setSpan(ForegroundColorSpan(accent), full.indexOf("自然地"), full.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        if (start >= 0) {
-            span.setSpan(
-                ForegroundColorSpan(deep),
-                start,
-                start + "自然地".length,
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
-        }
         return span
     }
 
@@ -287,15 +292,11 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.HORIZONTAL
 
             val system = actionTile(
-                iconColor = Color.rgb(59, 130, 246),
-                glyph = "⚙",
                 title = "系统语音引擎",
                 subtitle = "设置为 Android 默认 TTS"
             ) { openSystemTtsSettings() }
 
             importButton = actionTile(
-                iconColor = Color.rgb(59, 130, 246),
-                glyph = "🎨",
                 title = "音色管理",
                 subtitle = "导入和管理自定义音色"
             ) { showVoiceManagement() }
@@ -305,8 +306,6 @@ class MainActivity : ComponentActivity() {
         }
 
     private fun actionTile(
-        iconColor: Int,
-        glyph: String,
         title: String,
         subtitle: String,
         onClick: () -> Unit
@@ -321,20 +320,9 @@ class MainActivity : ComponentActivity() {
             isFocusable = true
             setOnClickListener { onClick() }
 
-            addView(TextView(this@MainActivity).apply {
-                text = glyph
-                textSize = 15f
-                gravity = Gravity.CENTER
-                setTextColor(iconColor)
-                background = GradientDrawable().apply {
-                    setColor(Color.rgb(235, 244, 255))
-                    cornerRadius = dp(12).toFloat()
-                }
-            }, LinearLayout.LayoutParams(dp(28), dp(28)))
-
             addView(LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(10), 0, 0, 0)
+                setPadding(dp(2), 0, 0, 0)
                 addView(TextView(this@MainActivity).apply {
                     text = title
                     textSize = 12.5f
