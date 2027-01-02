@@ -481,17 +481,29 @@ class MainActivity : ComponentActivity() {
     private fun importAdapter(uri: Uri) {
         setBusy(true, "正在导入音色适配器…")
         worker.execute {
+            val adapterDir = File(filesDir, "mili-models/adapters/imported")
+            var staging: File? = null
+            var stagingName: File? = null
+            var target: File? = null
+            var nameFile: File? = null
             try {
                 val player = MiliApplication.getOrCreatePlayer(this)
                 val name = queryDisplayName(uri).substringBeforeLast('.').take(80).ifBlank { "custom-voice" }
                 val id = "custom_" + name.lowercase().replace(Regex("[^a-z0-9_]+"), "_").trim('_')
                 require(id.length > 7) { "文件名无法生成有效音色 ID" }
                 require(!player.hasVoice(id)) { "该音色 ID 已存在，请重命名适配器文件后再导入" }
-                val adapterDir = File(filesDir, "mili-models/adapters/imported").apply { mkdirs() }
-                val target = File(adapterDir, "$id.film.gguf")
+                check(adapterDir.mkdirs() || adapterDir.isDirectory) { "无法创建音色目录" }
+
+                // Stage both files first so interrupted/failed copies never appear as
+                // persisted adapters that the next process startup will try to restore.
+                val suffix = System.nanoTime().toString()
+                staging = File(adapterDir, ".$id.$suffix.tmp")
+                stagingName = File(adapterDir, ".$id.$suffix.name.tmp")
+                target = File(adapterDir, "$id.film.gguf")
+                nameFile = File(adapterDir, "$id.display-name")
                 contentResolver.openInputStream(uri).use { input ->
                     requireNotNull(input) { "无法读取所选文件" }
-                    target.outputStream().buffered().use { output ->
+                    staging!!.outputStream().buffered().use { output ->
                         val buffer = ByteArray(64 * 1024)
                         var total = 0L
                         while (true) {
@@ -504,12 +516,20 @@ class MainActivity : ComponentActivity() {
                         require(total > 0L) { "适配器文件为空" }
                     }
                 }
-                File(adapterDir, "$id.display-name").writeText(name, Charsets.UTF_8)
+                stagingName!!.writeText(name, Charsets.UTF_8)
+                if (target!!.exists()) check(target!!.delete()) { "无法替换残留的适配器文件" }
+                check(staging!!.renameTo(target!!)) { "无法保存适配器文件" }
+                if (nameFile!!.exists()) check(nameFile!!.delete()) { "无法替换音色名称文件" }
+                if (!stagingName!!.renameTo(nameFile!!)) {
+                    target!!.delete()
+                    error("无法保存音色名称文件")
+                }
+
                 try {
-                    player.registerVoice(id, name, target.absolutePath)
+                    player.registerVoice(id, name, target!!.absolutePath)
                 } catch (error: Throwable) {
-                    target.delete()
-                    File(adapterDir, "$id.display-name").delete()
+                    target!!.delete()
+                    nameFile!!.delete()
                     throw error
                 }
                 runOnUiThread {
@@ -517,6 +537,8 @@ class MainActivity : ComponentActivity() {
                     refreshVoices(id)
                 }
             } catch (error: Throwable) {
+                staging?.delete()
+                stagingName?.delete()
                 runOnUiThread { setBusy(false, "导入失败：${error.message ?: error.javaClass.simpleName}") }
             }
         }
