@@ -762,6 +762,8 @@ class BatteryAlarmService : Service() {
         BatteryAlarmPreferences.setSpeechPlaying(this, false)
         BatteryAlarmPreferences.setSpeechActive(this, false)
         BatteryAlarmPreferences.setSpeechMessage(this, "")
+        // A stopped utterance must not leave other pending alarms permanently deferred.
+        BatteryAlarmPreferences.clearDeferredSpeechKinds(this)
         handler.removeCallbacks(repeatSpeech)
         BatteryAlarmPreferences.resetSpeechRepeatProgress(this)
         activeUtteranceId = null
