@@ -244,13 +244,13 @@ jobs:
               raise SystemExit("Flutter host Android app Gradle file was not generated")
           text = gradle_file.read_text()
           if gradle_file.suffix == ".kts":
-              text, count = re.subn(r"(?m)^(\\s*)minSdk\\s*=.*$", r"\\1minSdk = 23", text, count=1)
+              text, count = re.subn(r"(?m)^(\s*)minSdk\s*=.*$", r"\1minSdk = 23", text, count=1)
               if count == 0:
-                  text, count = re.subn(r"(?m)^(\\s*)defaultConfig\\s*\\{", r"\\1defaultConfig {\\n\\1    minSdk = 23", text, count=1)
+                  text, count = re.subn(r"(?m)^(\s*)defaultConfig\s*\{", r"\1defaultConfig {\n\1    minSdk = 23", text, count=1)
               if count == 0:
                   raise SystemExit("Could not configure minSdk in Kotlin DSL host")
-              if re.search(r"(?m)^\\s*ndkVersion\\s*=", text):
-                  text = re.sub(r'(?m)^\\s*ndkVersion\\s*=.*
+              if re.search(r"(?m)^\s*ndkVersion\s*=", text):
+                  text = re.sub(r'(?m)^\s*ndkVersion\s*=.*
       - name: Compile Flutter plugin Android Kotlin and JNI integration
         working-directory: ${{ runner.temp }}/mili_tts_compile_host
         run: flutter build apk --debug --target-platform android-arm64
@@ -363,15 +363,15 @@ jobs:
           retention-days: 30
 , '    ndkVersion = "27.2.12479018"', text, count=1)
               else:
-                  text = re.sub(r"(?m)^(\\s*)android\\s*\\{", r'\\1android {\\n\\1    ndkVersion = "27.2.12479018"', text, count=1)
+                  text = re.sub(r"(?m)^(\s*)android\s*\{", r'\1android {\n\1    ndkVersion = "27.2.12479018"', text, count=1)
           else:
-              text, count = re.subn(r"(?m)^(\\s*)minSdkVersion\\s+.*$", r"\\1minSdkVersion 23", text, count=1)
+              text, count = re.subn(r"(?m)^(\s*)minSdkVersion\s+.*$", r"\1minSdkVersion 23", text, count=1)
               if count == 0:
-                  text, count = re.subn(r"(?m)^(\\s*)defaultConfig\\s*\\{", r"\\1defaultConfig {\\n\\1    minSdkVersion 23", text, count=1)
+                  text, count = re.subn(r"(?m)^(\s*)defaultConfig\s*\{", r"\1defaultConfig {\n\1    minSdkVersion 23", text, count=1)
               if count == 0:
                   raise SystemExit("Could not configure minSdk in Groovy host")
-              if re.search(r"(?m)^\\s*ndkVersion\\s+", text):
-                  text = re.sub(r'(?m)^\\s*ndkVersion\\s+.*
+              if re.search(r"(?m)^\s*ndkVersion\s+", text):
+                  text = re.sub(r'(?m)^\s*ndkVersion\s+.*
       - name: Compile Flutter plugin Android Kotlin and JNI integration
         working-directory: ${{ runner.temp }}/mili_tts_compile_host
         run: flutter build apk --debug --target-platform android-arm64
@@ -484,7 +484,7 @@ jobs:
           retention-days: 30
 , '    ndkVersion "27.2.12479018"', text, count=1)
               else:
-                  text = re.sub(r"(?m)^(\\s*)android\\s*\\{", r'\\1android {\\n\\1    ndkVersion "27.2.12479018"', text, count=1)
+                  text = re.sub(r"(?m)^(\s*)android\s*\{", r'\1android {\n\1    ndkVersion "27.2.12479018"', text, count=1)
           gradle_file.write_text(text)
           print(f"Configured {gradle_file}: minSdk 23, NDK 27.2.12479018")
           PY
