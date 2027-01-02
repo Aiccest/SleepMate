@@ -748,6 +748,7 @@ class MainActivity : ComponentActivity() {
             var nameFile: File? = null
             var adapterBackup: File? = null
             var nameBackup: File? = null
+            var transactionMarker: File? = null
             var adapterCommitted = false
             var nameCommitted = false
             try {
@@ -764,10 +765,12 @@ class MainActivity : ComponentActivity() {
                 stagingName = File(adapterDir, "$id.display-name.partial")
                 adapterBackup = File(adapterDir, "$id.film.gguf.backup")
                 nameBackup = File(adapterDir, "$id.display-name.backup")
+                transactionMarker = File(adapterDir, "$id.importing")
                 staging!!.delete()
                 stagingName!!.delete()
                 adapterBackup!!.delete()
                 nameBackup!!.delete()
+                transactionMarker!!.delete()
 
                 contentResolver.openInputStream(uri).use { input ->
                     requireNotNull(input) { "无法读取适配器文件" }
@@ -789,6 +792,8 @@ class MainActivity : ComponentActivity() {
                 }
                 stagingName!!.writeText(name, Charsets.UTF_8)
 
+                // Mark the pair as uncommitted before publishing either file.
+                transactionMarker!!.writeText("importing", Charsets.UTF_8)
                 // Back up both sidecar files before publishing either new file.
                 if (target!!.exists()) check(target!!.renameTo(adapterBackup!!)) { "无法备份已有适配器文件" }
                 if (nameFile!!.exists()) {
@@ -807,6 +812,7 @@ class MainActivity : ComponentActivity() {
                 } catch (error: Throwable) {
                     throw error
                 }
+                transactionMarker!!.delete()
                 adapterBackup!!.delete()
                 nameBackup!!.delete()
                 runOnUiThread {
@@ -816,6 +822,7 @@ class MainActivity : ComponentActivity() {
             } catch (error: Throwable) {
                 staging?.delete()
                 stagingName?.delete()
+                transactionMarker?.delete()
                 if (adapterCommitted) target?.delete()
                 if (nameCommitted) nameFile?.delete()
                 if (adapterBackup?.exists() == true) adapterBackup!!.renameTo(target!!)
