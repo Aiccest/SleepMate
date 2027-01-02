@@ -429,42 +429,31 @@ class MainActivity : ComponentActivity() {
     private fun showHomeVoiceWheel(anchor: View) {
         voiceWheelPopup?.dismiss()
 
+        val rowHeight = dp(42)
+        val currentIndex = voiceEntries.indexOfFirst { it.first == selectedVoiceId }.coerceAtLeast(0)
         val wheel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
             background = GradientDrawable().apply {
-                setColor(Color.rgb(250, 252, 255))
-                cornerRadius = dp(6).toFloat()
-                setStroke(dp(1), Color.rgb(225, 232, 242))
+                setColor(Color.TRANSPARENT)
             }
-            setPadding(dp(4), 0, dp(4), 0)
         }
-        val selectorScroll = ScrollView(this).apply {
-            isFillViewport = false
-            overScrollMode = View.OVER_SCROLL_NEVER
-            isVerticalScrollBarEnabled = false
-            clipToPadding = false
-            addView(wheel, FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ))
-        }
-        wheel.addView(View(this), match(dp(61)))
-        voiceEntries.forEachIndexed { index, (id, name) ->
-            val selected = id == selectedVoiceId
-            val option = TextView(this).apply {
-                text = name
-                textSize = if (selected) 14f else 12f
-                typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+
+        fun makeVoiceRow(index: Int, isCenter: Boolean): TextView {
+            val (id, name) = voiceEntries[index]
+            return TextView(this).apply {
+                text = if (isCenter) "切换音色" else name
+                textSize = if (isCenter) 13f else 12f
+                typeface = if (isCenter) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
                 gravity = Gravity.CENTER
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
-                alpha = if (selected) 1f else 0.58f
-                setTextColor(if (selected) Color.rgb(37, 99, 235) else Color.rgb(75, 94, 126))
-                setPadding(dp(2), dp(8), dp(2), dp(8))
-                background = if (selected) GradientDrawable().apply {
-                    setColor(Color.rgb(232, 242, 255))
-                    cornerRadius = dp(5).toFloat()
+                alpha = if (isCenter) 1f else 0.62f
+                setTextColor(Color.rgb(37, 99, 235))
+                setPadding(dp(8), 0, dp(8), 0)
+                background = if (isCenter) GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(6).toFloat()
+                    setStroke(dp(1), Color.rgb(147, 197, 253))
                 } else null
                 isClickable = true
                 isFocusable = true
@@ -479,13 +468,21 @@ class MainActivity : ComponentActivity() {
                     renderVoiceOptions()
                 }
             }
-            wheel.addView(option, match(dp(42)).apply {
-                if (index > 0) topMargin = dp(2)
-            })
         }
-        wheel.addView(View(this), match(dp(61)))
 
-        val popup = PopupWindow(selectorScroll, anchor.width, dp(164), true).apply {
+        val aboveIndex = (currentIndex - 1).coerceAtLeast(0)
+        val belowIndex = (currentIndex + 1).coerceAtMost(voiceEntries.lastIndex)
+        wheel.addView(makeVoiceRow(aboveIndex, false), LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, rowHeight
+        ))
+        wheel.addView(makeVoiceRow(currentIndex, true), LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, rowHeight
+        ))
+        wheel.addView(makeVoiceRow(belowIndex, false), LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, rowHeight
+        ))
+
+        val popup = PopupWindow(wheel, anchor.width, rowHeight * 3, true).apply {
             isOutsideTouchable = true
             isTouchable = true
             elevation = dp(8).toFloat()
@@ -501,11 +498,10 @@ class MainActivity : ComponentActivity() {
             }
         }
         voiceWheelPopup = popup
-        popup.showAsDropDown(anchor, 0, dp(4))
-        selectorScroll.post {
-            val selectedIndex = voiceEntries.indexOfFirst { it.first == selectedVoiceId }.coerceAtLeast(0)
-            selectorScroll.scrollTo(0, selectedIndex * dp(44))
-        }
+        val location = IntArray(2)
+        anchor.getLocationOnScreen(location)
+        popup.showAtLocation(anchor.rootView, Gravity.TOP or Gravity.START,
+            location[0], location[1] - rowHeight)
     }
 
     private fun avatarEmoji(id: String): String = when (id) {
@@ -895,8 +891,8 @@ class MainActivity : ComponentActivity() {
             val left = (w - side) / 2f
             val top = (h - side) / 2f
             canvas.drawRoundRect(RectF(left, top, left + side, top + side), side * 0.30f, side * 0.30f, backgroundPaint)
-            val barW = side * 0.075f
-            val gap = side * 0.075f
+            val barW = side * (6f / 108f)
+            val gap = side * (7f / 108f)
             val heights = floatArrayOf(0.355f, 1.0f, 0.484f, 0.677f, 0.355f)
             val total = heights.size * barW + (heights.size - 1) * gap
             var x = left + (side - total) / 2f
