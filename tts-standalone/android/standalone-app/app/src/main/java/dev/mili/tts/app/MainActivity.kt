@@ -370,115 +370,109 @@ class MainActivity : ComponentActivity() {
     private fun renderVoiceOptions() {
         if (!::voiceOptions.isInitialized) return
         voiceOptions.removeAllViews()
-
         val selectedName = voiceEntries.firstOrNull { it.first == selectedVoiceId }?.second
             ?: availableVoiceLabel(selectedVoiceId)
         val latin = selectedVoiceId.replaceFirstChar { it.uppercase() }
 
-        // Compact active voice row: name and language on the left, switch action on the right.
-        val profile = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+        if (!showHomeVoiceChoices) {
+            val profile = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            profile.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, 0, dp(8), 0)
+                addView(TextView(this@MainActivity).apply {
+                    text = "$selectedName · $latin"
+                    textSize = 17f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setTextColor(Color.rgb(28, 40, 72))
+                })
+                addView(TextView(this@MainActivity).apply {
+                    text = "普通话 / English"
+                    textSize = 13f
+                    setTextColor(Color.rgb(110, 126, 158))
+                    setPadding(0, dp(4), 0, 0)
+                })
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            profile.addView(TextView(this).apply {
+                text = "切换音色  ›"
+                textSize = 13f
+                typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+                setTextColor(Color.rgb(37, 99, 235))
+                setPadding(dp(12), dp(9), dp(12), dp(9))
+                background = GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(6).toFloat()
+                    setStroke(dp(1), Color.rgb(147, 197, 253))
+                }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    showHomeVoiceChoices = true
+                    pageBackCallback.isEnabled = true
+                    renderVoiceOptions()
+                }
+            })
+            voiceOptions.addView(profile)
+            return
         }
 
-        profile.addView(LinearLayout(this).apply {
+        // The original switch row expands in place into a full-width vertical wheel.
+        val wheel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, 0, dp(8), 0)
-            addView(TextView(this@MainActivity).apply {
-                text = "$selectedName · $latin"
-                textSize = 17f
-                typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.rgb(28, 40, 72))
-            })
-            addView(TextView(this@MainActivity).apply {
-                text = "普通话 / English"
-                textSize = 13f
-                setTextColor(Color.rgb(110, 126, 158))
-                setPadding(0, dp(4), 0, 0)
-            })
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-
-        profile.addView(TextView(this).apply {
-            text = if (showHomeVoiceChoices) "收起  ‹" else "切换音色  ›"
-            textSize = 13f
-            typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setTextColor(Color.rgb(37, 99, 235))
-            setPadding(dp(12), dp(9), dp(12), dp(9))
             background = GradientDrawable().apply {
-                setColor(Color.WHITE)
+                setColor(Color.rgb(250, 252, 255))
                 cornerRadius = dp(6).toFloat()
-                setStroke(dp(1), Color.rgb(147, 197, 253))
+                setStroke(dp(1), Color.rgb(225, 232, 242))
             }
-            isClickable = true
-            isFocusable = true
-            setOnClickListener {
-                showHomeVoiceChoices = !showHomeVoiceChoices
-                pageBackCallback.isEnabled = managementPageVisible || showHomeVoiceChoices
-                renderVoiceOptions()
-            }
-        })
-        voiceOptions.addView(profile)
-
-        if (showHomeVoiceChoices) {
-            val choices = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply {
-                    setColor(Color.rgb(250, 252, 255))
-                    cornerRadius = dp(6).toFloat()
-                    setStroke(dp(1), Color.rgb(225, 232, 242))
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val selectorScroll = ScrollView(this).apply {
+            isFillViewport = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            isVerticalScrollBarEnabled = false
+            clipToPadding = false
+            addView(wheel, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        }
+        voiceEntries.forEachIndexed { index, (id, name) ->
+            val selected = id == selectedVoiceId
+            val option = TextView(this).apply {
+                text = "$name  ·  ${id.replaceFirstChar { it.uppercase() }}"
+                textSize = if (selected) 15f else 13f
+                typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                gravity = Gravity.CENTER
+                alpha = if (selected) 1f else 0.58f
+                setTextColor(if (selected) Color.rgb(37, 99, 235) else Color.rgb(75, 94, 126))
+                setPadding(dp(8), dp(10), dp(8), dp(10))
+                background = if (selected) GradientDrawable().apply {
+                    setColor(Color.rgb(232, 242, 255))
+                    cornerRadius = dp(5).toFloat()
+                } else null
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    selectedVoiceId = id
+                    getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
+                        .edit().putString("voice_id", id).apply()
+                    showHomeVoiceChoices = false
+                    pageBackCallback.isEnabled = false
+                    renderVoiceOptions()
                 }
-                setPadding(dp(5), dp(4), dp(5), dp(4))
             }
-            val selectorScroll = ScrollView(this).apply {
-                isFillViewport = false
-                overScrollMode = View.OVER_SCROLL_NEVER
-                isVerticalScrollBarEnabled = false
-                clipToPadding = false
-                addView(choices, FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ))
-            }
-            voiceEntries.forEachIndexed { index, (id, name) ->
-                val selected = id == selectedVoiceId
-                val option = TextView(this).apply {
-                    text = "$name  ·  ${id.replaceFirstChar { it.uppercase() }}"
-                    textSize = 12f
-                    typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                    gravity = Gravity.CENTER
-                    setTextColor(if (selected) Color.WHITE else Color.rgb(55, 75, 110))
-                    setPadding(dp(8), dp(10), dp(8), dp(10))
-                    background = GradientDrawable().apply {
-                        setColor(if (selected) Color.rgb(37, 99, 235) else Color.TRANSPARENT)
-                        cornerRadius = dp(5).toFloat()
-                    }
-                    isClickable = true
-                    isFocusable = true
-                    setOnClickListener {
-                        selectedVoiceId = id
-                        getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
-                            .edit().putString("voice_id", id).apply()
-                        showHomeVoiceChoices = false
-                        pageBackCallback.isEnabled = false
-                        renderVoiceOptions()
-                    }
-                }
-                choices.addView(option, match(dp(38)).apply {
-                    if (index > 0) topMargin = dp(3)
-                })
-            }
-            val selectorRow = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.END
-                addView(selectorScroll, LinearLayout.LayoutParams(dp(156), dp(132)))
-            }
-            voiceOptions.addView(selectorRow, match(dp(132)).apply { topMargin = dp(8) })
-            selectorScroll.post {
-                val selectedIndex = voiceEntries.indexOfFirst { it.first == selectedVoiceId }.coerceAtLeast(0)
-                val rowHeight = dp(41)
-                selectorScroll.scrollTo(0, (selectedIndex * rowHeight - (selectorScroll.height - rowHeight) / 2).coerceAtLeast(0))
-            }
+            wheel.addView(option, match(dp(42)).apply {
+                if (index > 0) topMargin = dp(2)
+            })
+        }
+        voiceOptions.addView(selectorScroll, match(dp(164)))
+        selectorScroll.post {
+            val selectedIndex = voiceEntries.indexOfFirst { it.first == selectedVoiceId }.coerceAtLeast(0)
+            selectorScroll.scrollTo(0, (selectedIndex * dp(44)).coerceAtLeast(0))
         }
     }
 
@@ -853,22 +847,31 @@ class MainActivity : ComponentActivity() {
 
     /** Brand waveform mark in the header. */
     private class WaveformIconView(context: android.content.Context) : View(context) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(37, 99, 235)
+        private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(230, 240, 255)
+            style = Paint.Style.FILL
+        }
+        private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(37, 99, 210)
             style = Paint.Style.FILL
         }
 
         override fun onDraw(canvas: Canvas) {
             val w = width.toFloat()
             val h = height.toFloat()
-            val barW = w * 0.11f
-            val gap = w * 0.07f
-            val heights = floatArrayOf(0.35f, 0.55f, 0.85f, 1.0f, 0.7f, 0.45f, 0.3f)
-            var x = (w - (heights.size * barW + (heights.size - 1) * gap)) / 2f
+            val side = minOf(w, h)
+            val left = (w - side) / 2f
+            val top = (h - side) / 2f
+            canvas.drawRoundRect(RectF(left, top, left + side, top + side), side * 0.30f, side * 0.30f, backgroundPaint)
+            val barW = side * 0.075f
+            val gap = side * 0.075f
+            val heights = floatArrayOf(0.30f, 0.52f, 0.78f, 0.48f, 0.28f)
+            val total = heights.size * barW + (heights.size - 1) * gap
+            var x = left + (side - total) / 2f
             for (ratio in heights) {
-                val barH = h * ratio * 0.72f
-                val top = (h - barH) / 2f
-                canvas.drawRoundRect(RectF(x, top, x + barW, top + barH), barW, barW, paint)
+                val barH = side * ratio
+                val y = top + (side - barH) / 2f
+                canvas.drawRoundRect(RectF(x, y, x + barW, y + barH), barW, barW, wavePaint)
                 x += barW + gap
             }
         }
