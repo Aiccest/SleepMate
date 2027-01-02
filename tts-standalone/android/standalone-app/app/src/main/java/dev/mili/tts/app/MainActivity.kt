@@ -27,6 +27,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.PopupWindow
 import android.widget.ScrollView
 import android.widget.TextView
@@ -145,7 +146,14 @@ class MainActivity : ComponentActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(2), dp(4), dp(2), dp(4))
 
-            addView(WaveformIconView(this@MainActivity), LinearLayout.LayoutParams(dp(28), dp(28)))
+            addView(ImageView(this@MainActivity).apply {
+                setImageResource(R.drawable.ic_mili_tts_foreground)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(219, 234, 254))
+                    cornerRadius = dp(28) * 0.30f
+                }
+            }, LinearLayout.LayoutParams(dp(28), dp(28)))
 
             addView(TextView(this@MainActivity).apply {
                 text = "Mili TTS"
@@ -934,38 +942,6 @@ class MainActivity : ComponentActivity() {
 
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density + 0.5f).toInt()
-
-    /** Brand waveform mark in the header. */
-    private class WaveformIconView(context: android.content.Context) : View(context) {
-        private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(219, 234, 254)
-            style = Paint.Style.FILL
-        }
-        private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(37, 99, 210)
-            style = Paint.Style.FILL
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            val w = width.toFloat()
-            val h = height.toFloat()
-            val side = minOf(w, h)
-            val left = (w - side) / 2f
-            val top = (h - side) / 2f
-            canvas.drawRoundRect(RectF(left, top, left + side, top + side), side * 0.30f, side * 0.30f, backgroundPaint)
-            val barW = side * (6f / 108f)
-            val gap = side * (7f / 108f)
-            val heights = floatArrayOf(0.355f, 1.0f, 0.484f, 0.677f, 0.355f)
-            val total = heights.size * barW + (heights.size - 1) * gap
-            var x = left + (side - total) / 2f
-            for (ratio in heights) {
-                val barH = side * ratio
-                val y = top + (side - barH) / 2f
-                canvas.drawRoundRect(RectF(x, y, x + barW, y + barH), barW, barW, wavePaint)
-                x += barW + gap
-            }
-        }
-    }
 
     /** Soft mic illustration on the hero right side. */
     private class MicIllustrationView(context: android.content.Context) : View(context) {
