@@ -903,6 +903,16 @@ class MainActivity : ComponentActivity() {
 
     // endregion
 
+    @Deprecated("Use the system back gesture")
+    override fun onBackPressed() {
+        if (managementPageVisible) {
+            buildHomeUi()
+            refreshVoices(selectedVoiceId)
+        } else {
+            super.onBackPressed()
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         worker.shutdown()
