@@ -197,6 +197,47 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  flutter-android-plugin-check:
+    needs: [android-arm64]
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.29.3"
+          channel: stable
+          cache: true
+      - name: Install Android SDK and NDK
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+      - name: Download Android arm64 runtime
+        uses: actions/download-artifact@v4
+        with:
+          name: mili-tts-android-arm64-${{ github.sha }}
+          path: ${{ runner.temp }}/mili-native-artifacts
+      - name: Stage runtime for Flutter plugin native build
+        run: |
+          RUNTIME="$(find "$RUNNER_TEMP/mili-native-artifacts" -type f -name libmili_tts_standalone.so | head -n 1)"
+          test -n "$RUNTIME" && test -s "$RUNTIME"
+          mkdir -p tts-standalone/android/src/main/jniLibs/arm64-v8a
+          cp "$RUNTIME" tts-standalone/android/src/main/jniLibs/arm64-v8a/libmili_tts_standalone.so
+      - name: Create temporary Flutter Android host
+        run: |
+          flutter create --platforms=android --project-name mili_tts_compile_host "$RUNNER_TEMP/mili_tts_compile_host"
+          cd "$RUNNER_TEMP/mili_tts_compile_host"
+          flutter pub add mili_tts_standalone --path "$GITHUB_WORKSPACE/tts-standalone"
+      - name: Compile Flutter plugin Android Kotlin and JNI integration
+        working-directory: ${{ runner.temp }}/mili_tts_compile_host
+        run: flutter build apk --debug
+
   standalone-apk:
     needs: [android-arm64, rust-check, jni-check, flutter-check]
     runs-on: ubuntu-latest
