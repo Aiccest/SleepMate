@@ -605,6 +605,10 @@ class BatteryAlarmService : Service() {
                                         )
                                     }
                                     BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, true)
+                                    ProtectionNotificationPublisher.publishBattery(
+                                        this@BatteryAlarmService,
+                                        batteryTemperatureTenthsC
+                                    )
                                 }
                             }
                         }
@@ -671,6 +675,10 @@ class BatteryAlarmService : Service() {
                                             evaluate(latestLow, latestHigh, batteryPlugged, batteryTemperatureTenthsC)
                                         }
                                     }
+                                    ProtectionNotificationPublisher.publishBattery(
+                                        this@BatteryAlarmService,
+                                        batteryTemperatureTenthsC
+                                    )
                                 }
                             }
                         }
@@ -689,6 +697,10 @@ class BatteryAlarmService : Service() {
                                     BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
                                     handler.removeCallbacks(repeatSpeech)
                                     BatteryAlarmPreferences.setSpeechActive(this@BatteryAlarmService, false)
+                                    ProtectionNotificationPublisher.publishBattery(
+                                        this@BatteryAlarmService,
+                                        batteryTemperatureTenthsC
+                                    )
                                 }
                             }
                         }
@@ -711,6 +723,10 @@ class BatteryAlarmService : Service() {
                                 handler.post {
                                     if (utteranceId == activeUtteranceId) {
                                         BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
+                                        ProtectionNotificationPublisher.publishBattery(
+                                            this@BatteryAlarmService,
+                                            batteryTemperatureTenthsC
+                                        )
                                     }
                                 }
                             }
