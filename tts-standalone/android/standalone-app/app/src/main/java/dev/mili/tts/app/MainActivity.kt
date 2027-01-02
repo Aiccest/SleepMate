@@ -819,7 +819,9 @@ class MainActivity : ComponentActivity() {
                 } catch (error: Throwable) {
                     throw error
                 }
-                transactionMarker!!.delete()
+                check(transactionMarker!!.delete()) {
+                    "音色文件已发布，但无法提交导入事务；请重启应用恢复文件状态"
+                }
                 adapterBackup!!.delete()
                 nameBackup!!.delete()
                 runOnUiThread {
