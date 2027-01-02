@@ -746,6 +746,10 @@ class MainActivity : ComponentActivity() {
             var stagingName: File? = null
             var target: File? = null
             var nameFile: File? = null
+            var adapterBackup: File? = null
+            var nameBackup: File? = null
+            var adapterCommitted = false
+            var nameCommitted = false
             try {
                 val player = MiliApplication.getOrCreatePlayer(this)
                 val name = queryDisplayName(uri).substringBeforeLast('.').take(80).ifBlank { "custom-voice" }
@@ -753,43 +757,58 @@ class MainActivity : ComponentActivity() {
                 require(id.length > 7) { "文件名无法生成有效音色 ID" }
                 require(!player.hasVoice(id)) { "该音色 ID 已存在，请重命名适配器文件后再导入" }
                 check(adapterDir.mkdirs() || adapterDir.isDirectory) { "无法创建音色目录" }
+
                 target = File(adapterDir, "$id.film.gguf")
                 nameFile = File(adapterDir, "$id.display-name")
                 staging = File(adapterDir, "$id.film.gguf.partial")
                 stagingName = File(adapterDir, "$id.display-name.partial")
+                adapterBackup = File(adapterDir, "$id.film.gguf.backup")
+                nameBackup = File(adapterDir, "$id.display-name.backup")
                 staging!!.delete()
                 stagingName!!.delete()
+                adapterBackup!!.delete()
+                nameBackup!!.delete()
+
                 contentResolver.openInputStream(uri).use { input ->
                     requireNotNull(input) { "无法读取适配器文件" }
-                    staging!!.outputStream().use { output ->
+                    staging!!.outputStream().buffered().use { output ->
                         val buffer = ByteArray(64 * 1024)
                         var total = 0L
                         while (true) {
                             val count = input.read(buffer)
-                            if (count <= 0) break
+                            if (count < 0) break
+                            if (count == 0) continue
                             total += count
+                            require(total <= MAX_IMPORTED_ADAPTER_BYTES) {
+                                "适配器文件超过 1 GiB，无法导入"
+                            }
                             output.write(buffer, 0, count)
                         }
                         require(total > 0L) { "适配器文件为空" }
                     }
                 }
                 stagingName!!.writeText(name, Charsets.UTF_8)
+
+                // Back up both sidecar files before publishing either new file.
+                if (target!!.exists()) check(target!!.renameTo(adapterBackup!!)) { "无法备份已有适配器文件" }
+                if (nameFile!!.exists()) {
+                    if (!nameFile!!.renameTo(nameBackup!!)) {
+                        adapterBackup!!.renameTo(target!!)
+                        error("无法备份已有音色名称文件")
+                    }
+                }
                 check(staging!!.renameTo(target!!)) { "无法保存适配器文件" }
-                if (nameFile!!.exists() && !nameFile!!.delete()) {
-                    target!!.delete()
-                    error("无法替换音色名称文件")
-                }
-                if (!stagingName!!.renameTo(nameFile!!)) {
-                    target!!.delete()
-                    error("无法保存音色名称文件")
-                }
+                adapterCommitted = true
+                check(stagingName!!.renameTo(nameFile!!)) { "无法保存音色名称文件" }
+                nameCommitted = true
+
                 try {
                     player.registerVoice(id, name, target!!.absolutePath)
                 } catch (error: Throwable) {
-                    target!!.delete()
-                    nameFile!!.delete()
                     throw error
                 }
+                adapterBackup!!.delete()
+                nameBackup!!.delete()
                 runOnUiThread {
                     setBusy(false, "已导入音色：$name")
                     refreshVoices(id)
@@ -797,11 +816,19 @@ class MainActivity : ComponentActivity() {
             } catch (error: Throwable) {
                 staging?.delete()
                 stagingName?.delete()
+                if (adapterCommitted) target?.delete()
+                if (nameCommitted) nameFile?.delete()
+                if (adapterBackup?.exists() == true) adapterBackup!!.renameTo(target!!)
+                if (nameBackup?.exists() == true) nameBackup!!.renameTo(nameFile!!)
                 runOnUiThread {
                     setBusy(false, "导入失败：${error.message ?: error.javaClass.simpleName}")
                 }
             }
         }
+    }
+
+    companion object {
+        private const val MAX_IMPORTED_ADAPTER_BYTES = 1024L * 1024L * 1024L
     }
 
     private fun queryDisplayName(uri: Uri): String {
