@@ -28,7 +28,6 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ImageView
-import android.widget.PopupWindow
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -56,10 +55,7 @@ class MainActivity : ComponentActivity() {
 
     private var selectedVoiceId: String = "suqing"
     private var voiceEntries: List<Pair<String, String>> = emptyList()
-    private var voices = listOf("suqing", "linxi", "luchuan")
     private var managementPageVisible = false
-    private var showHomeVoiceChoices = false
-    private var voiceWheelPopup: PopupWindow? = null
     private var managementStatus: TextView? = null
     private lateinit var pageBackCallback: OnBackPressedCallback
 
@@ -76,13 +72,6 @@ class MainActivity : ComponentActivity() {
                 if (managementPageVisible) {
                     buildHomeUi()
                     refreshVoices(selectedVoiceId)
-                } else if (showHomeVoiceChoices) {
-                    voiceWheelPopup?.dismiss()
-                    voiceWheelPopup = null
-                    showHomeVoiceChoices = false
-                    renderVoiceOptions()
-                    isEnabled = false
-                }
             }
         }
         onBackPressedDispatcher.addCallback(this, pageBackCallback)
@@ -94,7 +83,7 @@ class MainActivity : ComponentActivity() {
     private fun buildHomeUi() {
         managementPageVisible = false
         managementStatus = null
-        if (::pageBackCallback.isInitialized) pageBackCallback.isEnabled = showHomeVoiceChoices
+        if (::pageBackCallback.isInitialized) pageBackCallback.isEnabled = false
 
         val page = ScrollView(this).apply {
             isFillViewport = true
@@ -398,9 +387,6 @@ class MainActivity : ComponentActivity() {
     private fun renderVoiceOptions() {
         if (!::voiceOptions.isInitialized) return
         voiceOptions.removeAllViews()
-        voiceWheelPopup?.dismiss()
-        voiceWheelPopup = null
-        showHomeVoiceChoices = false
         if (::pageBackCallback.isInitialized) pageBackCallback.isEnabled = false
 
         val profile = LinearLayout(this).apply {
@@ -534,19 +520,12 @@ class MainActivity : ComponentActivity() {
         wheel.initialize(initialIndex)
     }
 
-    private fun avatarEmoji(id: String): String = when (id) {
-        "suqing", "linxi" -> "👩🏻"
-        "luchuan" -> "👨🏻"
-        else -> "🎙"
-    }
-
     // endregion
 
     // region Voice management page
 
     private fun showVoiceManagement() {
         managementPageVisible = true
-        showHomeVoiceChoices = false
         if (::pageBackCallback.isInitialized) pageBackCallback.isEnabled = true
         window.statusBarColor = themeColor(Color.rgb(232, 242, 255), Color.rgb(18, 27, 43))
         window.navigationBarColor = themeColor(Color.rgb(247, 250, 255), Color.rgb(13, 20, 33))
@@ -710,25 +689,6 @@ class MainActivity : ComponentActivity() {
         setBusy(false, "无法打开系统 TTS 设置，请在系统设置中手动选择。")
     }
 
-    private fun previewVoice(voiceId: String) {
-        setBusy(true, "正在试听${availableVoiceLabel(voiceId)}…")
-        worker.execute {
-            try {
-                MiliApplication.getOrCreatePlayer(this).synthesize(
-                    "你好，欢迎使用 Mili TTS。Hello, welcome to Mili.",
-                    voiceId
-                )
-                runOnUiThread {
-                    setBusy(false, "试听完成。当前音色仍为${availableVoiceLabel(selectedVoiceId)}。")
-                }
-            } catch (error: Throwable) {
-                runOnUiThread {
-                    setBusy(false, "试听失败：${error.message ?: error.javaClass.simpleName}")
-                }
-            }
-        }
-    }
-
     private fun speak() {
         val spokenText = textInput.text?.toString()?.trim().orEmpty()
         if (spokenText.isEmpty()) {
@@ -756,7 +716,6 @@ class MainActivity : ComponentActivity() {
                 val available = MiliApplication.getOrCreatePlayer(this).availableVoices()
                 val ids = available.map { it.id }
                 runOnUiThread {
-                    voices = ids
                     voiceEntries = available.map { it.id to it.displayName }
                     val preferredId = selectId
                         ?: getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
