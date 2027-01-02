@@ -18,6 +18,7 @@ internal object BatteryAlarmPreferences {
     private const val SPEECH_MESSAGE = "speech_message"
     private const val SPEECH_KIND = "speech_kind"
     private const val SPEECH_DISMISSED_KIND = "speech_dismissed_kind"
+    private const val SPEECH_DEFERRED_PREFIX = "speech_deferred_"
     private const val SPEECH_REPEAT_STAGE = "speech_repeat_stage"
     private const val SPEECH_REPEAT_COUNT = "speech_repeat_count"
     const val DEFAULT_LOW = 20
@@ -230,6 +231,26 @@ internal object BatteryAlarmPreferences {
         migrateDismissedSpeechKinds(context)
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean("speech_dismissed_${kind.name.lowercase()}", false)
+    }
+
+    fun isSpeechDeferred(context: Context, kind: SpeechKind): Boolean {
+        if (kind == SpeechKind.UNKNOWN) return false
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("$SPEECH_DEFERRED_PREFIX${kind.name.lowercase()}", false)
+    }
+
+    fun setSpeechDeferred(context: Context, kind: SpeechKind, deferred: Boolean) {
+        if (kind == SpeechKind.UNKNOWN) return
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean("$SPEECH_DEFERRED_PREFIX${kind.name.lowercase()}", deferred).apply()
+    }
+
+    fun clearDeferredSpeechKinds(context: Context) {
+        val editor = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        SpeechKind.values().filter { it != SpeechKind.UNKNOWN }.forEach { kind ->
+            editor.putBoolean("$SPEECH_DEFERRED_PREFIX${kind.name.lowercase()}", false)
+        }
+        editor.apply()
     }
 
     fun setSpeechDismissed(context: Context, kind: SpeechKind, dismissed: Boolean) {
