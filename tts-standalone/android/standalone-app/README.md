@@ -28,8 +28,9 @@ phone's preferred TTS engine (not just used from the Mili app).
    **Settings → Accessibility → Text-to-speech output**; Samsung may place it under
    **General management → Text-to-speech**).
 3. Under **Preferred engine**, choose **Mili TTS**.
-4. Use the engine settings/voice picker, if shown, to choose a Mili voice. The engine
-   advertises Suqing, Linxi, and Luchuan for Chinese and English locale requests.
+4. The Android system TTS service exposes one system voice for Chinese (China).
+   To choose Suqing, Linxi, Luchuan, or an imported adapter, open the Mili TTS app
+   and select the voice there. System TTS uses the voice currently selected in the app.
 5. Test it with the system **Play** button or an app that uses Android's TextToSpeech API.
 
 The engine is offline after its first-run model installation. System TTS output is
