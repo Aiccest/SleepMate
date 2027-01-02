@@ -437,67 +437,134 @@ class MainActivity : ComponentActivity() {
 
     private fun showHomeVoiceWheel(anchor: View) {
         voiceWheelPopup?.dismiss()
+        if (voiceEntries.isEmpty()) return
 
         val rowHeight = dp(42)
-        val currentIndex = voiceEntries.indexOfFirst { it.first == selectedVoiceId }.coerceAtLeast(0)
-        val wheel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply {
-                setColor(Color.TRANSPARENT)
-            }
-        }
+        val confirmHeight = dp(44)
+        val initialIndex = voiceEntries.indexOfFirst { it.first == selectedVoiceId }
+            .coerceAtLeast(0)
+        var candidateIndex = initialIndex
+        var rows: List<TextView> = emptyList()
 
-        fun makeVoiceRow(index: Int, isCenter: Boolean): TextView {
-            val (id, name) = voiceEntries[index]
-            return TextView(this).apply {
-                text = if (isCenter) "切换音色" else name
-                textSize = if (isCenter) 13f else 12f
-                typeface = if (isCenter) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                gravity = Gravity.CENTER
-                maxLines = 1
-                ellipsize = android.text.TextUtils.TruncateAt.END
-                alpha = if (isCenter) 1f else 0.62f
-                setTextColor(themeColor(Color.rgb(37, 99, 235), Color.rgb(96, 165, 250)))
-                setPadding(dp(8), 0, dp(8), 0)
-                background = if (isCenter) GradientDrawable().apply {
+        fun updateRows() {
+            rows.forEachIndexed { index, row ->
+                val isCenter = index == candidateIndex
+                row.alpha = if (isCenter) 1f else 0.58f
+                row.textSize = if (isCenter) 14f else 12f
+                row.typeface = if (isCenter) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                row.background = if (isCenter) GradientDrawable().apply {
                     setColor(themeColor(Color.WHITE, Color.rgb(25, 36, 54)))
                     cornerRadius = dp(6).toFloat()
                     setStroke(dp(1), themeColor(Color.rgb(147, 197, 253), Color.rgb(64, 113, 177)))
                 } else null
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    selectedVoiceId = id
-                    getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
-                        .edit().putString("voice_id", id).apply()
-                    showHomeVoiceChoices = false
-                    pageBackCallback.isEnabled = false
-                    voiceWheelPopup?.dismiss()
-                    voiceWheelPopup = null
-                    renderVoiceOptions()
-                }
             }
         }
 
-        val aboveIndex = (currentIndex - 1).coerceAtLeast(0)
-        val belowIndex = (currentIndex + 1).coerceAtMost(voiceEntries.lastIndex)
-        wheel.addView(makeVoiceRow(aboveIndex, false), LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, rowHeight
-        ))
-        wheel.addView(makeVoiceRow(currentIndex, true), LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, rowHeight
-        ))
-        wheel.addView(makeVoiceRow(belowIndex, false), LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, rowHeight
-        ))
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(6), rowHeight, dp(6), rowHeight)
+        }
+        rows = voiceEntries.mapIndexed { index, entry ->
+            TextView(this).apply {
+                text = entry.second
+                gravity = Gravity.CENTER
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setTextColor(themeColor(Color.rgb(37, 99, 235), Color.rgb(96, 165, 250)))
+                setPadding(dp(8), 0, dp(8), 0)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    // Tapping an item moves it to the center; confirmation applies it.
+                    scrollView?.smoothScrollTo(0, index * rowHeight)
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, rowHeight
+                )
+            }.also { list.addView(it) }
+        }
 
-        val popup = PopupWindow(wheel, anchor.width, rowHeight * 3, true).apply {
+        val scrollView = object : ScrollView(this) {
+            private var snapping = false
+            override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+                super.onScrollChanged(l, t, oldl, oldt)
+                candidateIndex = ((t + rowHeight / 2) / rowHeight)
+                    .coerceIn(0, voiceEntries.lastIndex)
+                updateRows()
+            }
+
+            override fun onTouchEvent(event: MotionEvent): Boolean {
+                val handled = super.onTouchEvent(event)
+                if (event.actionMasked == MotionEvent.ACTION_UP ||
+                    event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                    postDelayed({
+                        if (!snapping) {
+                            snapping = true
+                            smoothScrollTo(0, candidateIndex * rowHeight)
+                            postDelayed({ snapping = false }, 220)
+                        }
+                    }, 80)
+                }
+                return handled
+            }
+        }.apply {
+            isFillViewport = false
+            isVerticalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(list, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        }
+
+        val confirm = TextView(this).apply {
+            text = "确认使用：${voiceEntries[initialIndex].second}"
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                setColor(themeColor(Color.rgb(37, 99, 235), Color.rgb(59, 130, 246)))
+                cornerRadius = dp(6).toFloat()
+            }
+            setOnClickListener {
+                val chosen = voiceEntries[candidateIndex].first
+                selectedVoiceId = chosen
+                getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
+                    .edit().putString("voice_id", chosen).apply()
+                showHomeVoiceChoices = false
+                pageBackCallback.isEnabled = false
+                voiceWheelPopup?.dismiss()
+                voiceWheelPopup = null
+                renderVoiceOptions()
+            }
+        }
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, 0, dp(4))
+            background = GradientDrawable().apply {
+                setColor(themeColor(Color.rgb(239, 246, 255), Color.rgb(20, 31, 49)))
+                cornerRadius = dp(8).toFloat()
+                setStroke(dp(1), themeColor(Color.rgb(191, 219, 254), Color.rgb(55, 83, 121)))
+            }
+            addView(scrollView, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, rowHeight * 3
+            ))
+            addView(confirm, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, confirmHeight
+            ).apply {
+                marginStart = dp(6)
+                marginEnd = dp(6)
+            })
+        }
+
+        val popup = PopupWindow(
+            content, anchor.width, rowHeight * 3 + confirmHeight + dp(4), true
+        ).apply {
             isOutsideTouchable = true
             isTouchable = true
             elevation = dp(8).toFloat()
-            setBackgroundDrawable(GradientDrawable().apply {
-                setColor(Color.TRANSPARENT)
-            })
+            setBackgroundDrawable(GradientDrawable().apply { setColor(Color.TRANSPARENT) })
             setOnDismissListener {
                 if (showHomeVoiceChoices) {
                     showHomeVoiceChoices = false
@@ -507,10 +574,19 @@ class MainActivity : ComponentActivity() {
             }
         }
         voiceWheelPopup = popup
+        updateRows()
+        scrollView.post { scrollView.scrollTo(0, initialIndex * rowHeight) }
+        scrollView.viewTreeObserver.addOnScrollChangedListener {
+            if (candidateIndex in voiceEntries.indices) {
+                confirm.text = "确认使用：${voiceEntries[candidateIndex].second}"
+            }
+        }
         val location = IntArray(2)
         anchor.getLocationOnScreen(location)
-        popup.showAtLocation(anchor.rootView, Gravity.TOP or Gravity.START,
-            location[0], location[1] - rowHeight)
+        popup.showAtLocation(
+            anchor.rootView, Gravity.TOP or Gravity.START,
+            location[0], location[1] - rowHeight
+        )
     }
 
     private fun avatarEmoji(id: String): String = when (id) {
