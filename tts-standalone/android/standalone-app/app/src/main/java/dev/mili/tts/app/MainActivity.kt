@@ -318,14 +318,17 @@ class MainActivity : ComponentActivity() {
                 require(id.length > 7) { "文件名无法生成有效音色 ID" }
                 require(!player.hasVoice(id)) { "该音色 ID 已存在，请重命名适配器文件后再导入" }
                 check(adapterDir.mkdirs() || adapterDir.isDirectory) { "无法创建音色目录" }
+                target = File(adapterDir, "$id.film.gguf")
+                nameFile = File(adapterDir, "$id.display-name")
+                // A file can remain on disk even when a previous restore failed.
+                // Never treat hasVoice(false) as permission to overwrite user data.
+                require(!target!!.exists()) { "同名适配器文件已存在，请先备份或重命名后再导入" }
 
                 // Stage both files first so interrupted/failed copies never appear as
                 // persisted adapters that the next process startup will try to restore.
                 val suffix = System.nanoTime().toString()
                 staging = File(adapterDir, ".$id.$suffix.tmp")
                 stagingName = File(adapterDir, ".$id.$suffix.name.tmp")
-                target = File(adapterDir, "$id.film.gguf")
-                nameFile = File(adapterDir, "$id.display-name")
                 contentResolver.openInputStream(uri).use { input ->
                     requireNotNull(input) { "无法读取所选文件" }
                     staging!!.outputStream().buffered().use { output ->
@@ -342,7 +345,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 stagingName!!.writeText(name, Charsets.UTF_8)
-                if (target!!.exists()) check(target!!.delete()) { "无法替换残留的适配器文件" }
                 check(staging!!.renameTo(target!!)) { "无法保存适配器文件" }
                 if (nameFile!!.exists() && !nameFile!!.delete()) {
                     target!!.delete()
