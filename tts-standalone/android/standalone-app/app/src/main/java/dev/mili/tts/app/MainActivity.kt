@@ -799,8 +799,14 @@ class MainActivity : ComponentActivity() {
                 }
                 stagingName!!.writeText(name, Charsets.UTF_8)
 
-                // Mark the pair as uncommitted before publishing either file.
-                transactionMarker!!.writeText("importing", Charsets.UTF_8)
+                // Record which files existed before publishing, so recovery can
+                // distinguish an already-restored original from an uncommitted new file.
+                val adapterExistedBeforeImport = target!!.exists()
+                val nameExistedBeforeImport = nameFile!!.exists()
+                transactionMarker!!.writeText(
+                    "adapterExisted=$adapterExistedBeforeImport\nnameExisted=$nameExistedBeforeImport",
+                    Charsets.UTF_8
+                )
                 // Back up both sidecar files before publishing either new file.
                 if (target!!.exists()) check(target!!.renameTo(adapterBackup!!)) { "无法备份已有适配器文件" }
                 if (nameFile!!.exists()) {
