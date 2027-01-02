@@ -750,6 +750,7 @@ class BatteryAlarmService : Service() {
                 BatteryAlarmPreferences.setSpeechPlaying(this, false)
                 BatteryAlarmPreferences.setSpeechActive(this, false)
                 BatteryAlarmPreferences.clearDeferredSpeechKinds(this)
+                ProtectionNotificationPublisher.publishBattery(this, batteryTemperatureTenthsC)
             }
         } catch (error: Exception) {
             Log.e(TAG, "Unable to speak battery alarm message", error)
@@ -759,6 +760,7 @@ class BatteryAlarmService : Service() {
                 handler.removeCallbacks(repeatSpeech)
                 BatteryAlarmPreferences.setSpeechActive(this, false)
                 BatteryAlarmPreferences.clearDeferredSpeechKinds(this)
+                ProtectionNotificationPublisher.publishBattery(this, batteryTemperatureTenthsC)
             }
         }
     }
