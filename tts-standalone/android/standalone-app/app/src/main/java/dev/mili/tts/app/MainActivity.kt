@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -42,10 +41,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.setFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN, android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        // Keep the native status bar visible and blend it into the page header.
+        window.statusBarColor = Color.rgb(224, 235, 255)
         window.navigationBarColor = Color.rgb(247, 249, 255)
         @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        window.decorView.systemUiVisibility =
+            android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+                android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         buildUi()
         refreshVoices()
     }
@@ -63,20 +65,6 @@ class MainActivity : ComponentActivity() {
             setPadding(dp(16), 0, dp(16), dp(24))
         }
         page.addView(root)
-
-        val fakeStatus = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(8), 0, dp(8), 0)
-        }
-        fakeStatus.addView(TextView(this).apply {
-            text = "9:41"
-            textSize = 19f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(Color.rgb(10, 17, 32))
-        }, LinearLayout.LayoutParams(0, dp(34), 1f))
-        fakeStatus.addView(StatusGlyphsView(this), LinearLayout.LayoutParams(dp(82), dp(24)))
-        root.addView(fakeStatus, match(dp(36)))
 
         val brand = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -291,39 +279,6 @@ class MainActivity : ComponentActivity() {
         setContentView(page)
     }
 
-
-    private inner class StatusGlyphsView(context: android.content.Context) : View(context) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-            p.color = Color.rgb(10, 17, 32)
-            val h = height.toFloat()
-            for (i in 0..3) {
-                val bh = h * (0.28f + i * 0.15f)
-                canvas.drawRoundRect(RectF(dp(3).toFloat() + i * dp(5), h * 0.82f - bh,
-                    dp(6).toFloat() + i * dp(5), h * 0.82f), dp(1).toFloat(), dp(1).toFloat(), p)
-            }
-            p.style = Paint.Style.STROKE
-            p.strokeWidth = dp(2).toFloat()
-            val cx = dp(43).toFloat()
-            val cy = h * 0.58f
-            val wifi = Path()
-            wifi.moveTo(cx - dp(9), cy - dp(2))
-            wifi.quadTo(cx, cy - dp(11), cx + dp(9), cy - dp(2))
-            wifi.moveTo(cx - dp(5), cy + dp(2))
-            wifi.quadTo(cx, cy - dp(4), cx + dp(5), cy + dp(2))
-            canvas.drawPath(wifi, p)
-            p.style = Paint.Style.FILL
-            canvas.drawCircle(cx, cy + dp(6), dp(1).toFloat(), p)
-            p.style = Paint.Style.STROKE
-            val bx = dp(60).toFloat()
-            val by = h * 0.25f
-            canvas.drawRoundRect(RectF(bx, by, bx + dp(18), by + dp(12)), dp(2).toFloat(), dp(2).toFloat(), p)
-            canvas.drawRect(bx + dp(18), by + dp(3), bx + dp(20), by + dp(9), p)
-            p.style = Paint.Style.FILL
-            canvas.drawRoundRect(RectF(bx + dp(2), by + dp(2), bx + dp(14), by + dp(10)), dp(1).toFloat(), dp(1).toFloat(), p)
-        }
-    }
 
     private inner class GearIconView(context: android.content.Context) : View(context) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
