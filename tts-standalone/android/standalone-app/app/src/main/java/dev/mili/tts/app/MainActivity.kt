@@ -106,49 +106,12 @@ class MainActivity : ComponentActivity() {
         }
         voiceCard.addView(sectionTitle("选择朗读音色"))
         voiceCard.addView(TextView(this).apply {
-            text = "切换内置音色，或导入兼容的 FiLM 音色适配器"; textSize = 12f
+            text = "选择喜欢的声音；更多音色可在音色管理中添加"; textSize = 12f
             setTextColor(Color.rgb(112,127,157)); setPadding(0,dp(5),0,dp(10))
         })
         voiceOptions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         voiceCard.addView(voiceOptions, match(ViewGroup.LayoutParams.WRAP_CONTENT))
-        importButton = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = panel(Color.rgb(235, 242, 255), dp(16))
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { adapterPicker.launch(arrayOf("application/octet-stream", "*/*")) }
-            addView(TextView(this@MainActivity).apply {
-                text = "+"
-                textSize = 25f
-                gravity = Gravity.CENTER
-                typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.rgb(45, 119, 239))
-            }, LinearLayout.LayoutParams(dp(38), dp(38)))
-            val addText = LinearLayout(this@MainActivity).apply {
-                orientation = LinearLayout.VERTICAL
-                addView(TextView(this@MainActivity).apply {
-                    text = "添加音色"
-                    textSize = 14f
-                    typeface = Typeface.DEFAULT_BOLD
-                    setTextColor(Color.rgb(35, 54, 91))
-                })
-                addView(TextView(this@MainActivity).apply {
-                    text = "导入兼容的 FiLM 音色适配器"
-                    textSize = 11f
-                    setTextColor(Color.rgb(112, 127, 157))
-                    setPadding(0, dp(3), 0, 0)
-                })
-            }
-            addView(addText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(TextView(this@MainActivity).apply {
-                text = "›"
-                textSize = 24f
-                setTextColor(Color.rgb(91, 132, 205))
-            })
-        }
-        voiceCard.addView(importButton, match(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+        importButton = View(this) // Replaced with the management-page action when opened.
         root.addView(voiceCard, cardParams())
 
         val textPanel = LinearLayout(this).apply {
@@ -201,11 +164,13 @@ class MainActivity : ComponentActivity() {
         root.addView(speakButton,match(dp(58)).apply { topMargin=dp(16) })
 
         val destinations = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        val voiceManagement = secondaryAction("♫","音色管理","查看与添加音色") { showVoiceManagement() }
         val systemTts = secondaryAction("▤","系统语音引擎","前往 Android TTS 设置") {
             try { startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS")) }
             catch (_: Exception) { status.text = "无法直接打开系统 TTS 设置，请在系统设置中搜索“文字转语音”。" }
         }
-        destinations.addView(systemTts, match(dp(94)))
+        destinations.addView(voiceManagement, LinearLayout.LayoutParams(0, dp(94), 1f).apply { marginEnd = dp(6) })
+        destinations.addView(systemTts, LinearLayout.LayoutParams(0, dp(94), 1f).apply { marginStart = dp(6) })
         root.addView(destinations, match(dp(100)).apply { topMargin = dp(14) })
 
         root.addView(TextView(this).apply {
@@ -219,6 +184,133 @@ class MainActivity : ComponentActivity() {
             setTextColor(Color.rgb(105,119,146)); setPadding(dp(4),dp(13),dp(4),0)
         }
         root.addView(status,match(ViewGroup.LayoutParams.WRAP_CONTENT))
+        setContentView(page)
+    }
+
+    private fun showVoiceManagement() {
+        val page = ScrollView(this).apply {
+            isFillViewport = true
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.rgb(224, 235, 255), Color.rgb(247, 249, 255), Color.WHITE))
+        }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(18), dp(20), dp(28))
+        }
+        page.addView(root)
+
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        header.addView(TextView(this).apply {
+            text = "‹"; textSize = 32f; gravity = Gravity.CENTER
+            setTextColor(Color.rgb(45, 119, 239)); background = panel(Color.WHITE, dp(16))
+            setOnClickListener { buildUi(); refreshVoices(selectedVoiceId) }
+        }, LinearLayout.LayoutParams(dp(46), dp(46)))
+        header.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0)
+            addView(TextView(this@MainActivity).apply {
+                text = "音色管理"; textSize = 23f; typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.rgb(22, 38, 72))
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "管理内置音色与导入的 FiLM 音色"; textSize = 12f
+                setTextColor(Color.rgb(100, 116, 148))
+            })
+        })
+        root.addView(header, match(dp(54)))
+
+        val intro = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(17), dp(18), dp(17))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(45, 119, 239), Color.rgb(91, 157, 250))).apply { cornerRadius = dp(22).toFloat() }
+            addView(TextView(this@MainActivity).apply {
+                text = "找到适合你的声音"; textSize = 20f
+                typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE)
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "选择音色即可设为首页朗读音色。导入的兼容 FiLM 适配器也会显示在这里。"
+                textSize = 12f; setTextColor(Color.rgb(232, 241, 255)); setPadding(0, dp(7), 0, 0)
+            })
+        }
+        root.addView(intro, cardParams())
+        root.addView(sectionTitle("我的音色"), match(dp(32)).apply { topMargin = dp(22) })
+
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(15), dp(14), dp(15), dp(14))
+            background = panel(Color.WHITE, dp(22))
+        }
+        voiceEntries.forEachIndexed { index, (id, name) ->
+            val selected = id == selectedVoiceId
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(13), dp(14), dp(13))
+                background = GradientDrawable().apply {
+                    setColor(if (selected) Color.rgb(235, 243, 255) else Color.rgb(248, 250, 254))
+                    cornerRadius = dp(16).toFloat()
+                    setStroke(dp(1), if (selected) Color.rgb(91, 145, 239) else Color.rgb(235, 239, 247))
+                }
+                addView(LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(TextView(this@MainActivity).apply {
+                        text = name; textSize = 15f; typeface = Typeface.DEFAULT_BOLD
+                        setTextColor(Color.rgb(35, 54, 91))
+                    })
+                    addView(TextView(this@MainActivity).apply {
+                        text = when (id) {
+                            "suqing" -> "温柔自然 · 适合日常聆听"
+                            "linxi" -> "清晰柔和 · 适合长篇朗读"
+                            "luchuan" -> "沉稳自然 · 适合资讯与文章"
+                            else -> "自定义音色 · FiLM 适配器"
+                        }
+                        textSize = 11f; setTextColor(Color.rgb(112, 127, 157))
+                        setPadding(0, dp(3), 0, 0)
+                    })
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(TextView(this@MainActivity).apply {
+                    text = if (selected) "当前使用" else "设为当前"
+                    textSize = 11f; typeface = Typeface.DEFAULT_BOLD
+                    setTextColor(Color.rgb(45, 119, 239)); setPadding(dp(9), dp(7), dp(9), dp(7))
+                    background = panel(if (selected) Color.rgb(215, 231, 255) else Color.rgb(235, 242, 255), dp(14))
+                })
+                isClickable = true; isFocusable = true
+                setOnClickListener {
+                    selectedVoiceId = id
+                    getSharedPreferences("mili_tts_settings", MODE_PRIVATE).edit().putString("voice_id", id).apply()
+                    showVoiceManagement()
+                }
+            }
+            list.addView(row, match(ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (index > 0) topMargin = dp(8) })
+        }
+        root.addView(list, cardParams())
+
+        importButton = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(15), dp(16), dp(15)); background = panel(Color.rgb(235, 242, 255), dp(18))
+            isClickable = true; isFocusable = true
+            addView(TextView(this@MainActivity).apply {
+                text = "+"; textSize = 27f; gravity = Gravity.CENTER
+                typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(45, 119, 239))
+            }, LinearLayout.LayoutParams(dp(42), dp(42)))
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(TextView(this@MainActivity).apply {
+                    text = "添加音色"; textSize = 15f; typeface = Typeface.DEFAULT_BOLD
+                    setTextColor(Color.rgb(35, 54, 91))
+                })
+                addView(TextView(this@MainActivity).apply {
+                    text = "导入兼容的 FiLM 音色适配器"; textSize = 11f
+                    setTextColor(Color.rgb(112, 127, 157)); setPadding(0, dp(3), 0, 0)
+                })
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(TextView(this@MainActivity).apply {
+                text = "›"; textSize = 25f; setTextColor(Color.rgb(91, 132, 205))
+            })
+            setOnClickListener { adapterPicker.launch(arrayOf("application/octet-stream", "*/*")) }
+        }
+        root.addView(importButton, cardParams())
+        root.addView(TextView(this).apply {
+            text = "仅支持兼容的 FiLM GGUF 适配器。导入后会保存在本机，并可在首页选择使用。"
+            textSize = 11f; setTextColor(Color.rgb(112, 127, 157)); setPadding(dp(4), dp(12), dp(4), 0)
+        }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(page)
     }
 
