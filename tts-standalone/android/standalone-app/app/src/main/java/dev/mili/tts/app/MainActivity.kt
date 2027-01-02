@@ -450,7 +450,7 @@ class MainActivity : ComponentActivity() {
                 setTextColor(themeColor(Color.rgb(37, 99, 235), Color.rgb(96, 165, 250)))
                 setPadding(dp(8), 0, dp(8), 0)
                 background = if (isCenter) GradientDrawable().apply {
-                    setColor(Color.WHITE)
+                    setColor(themeColor(Color.WHITE, Color.rgb(25, 36, 54)))
                     cornerRadius = dp(6).toFloat()
                     setStroke(dp(1), themeColor(Color.rgb(147, 197, 253), Color.rgb(64, 113, 177)))
                 } else null
@@ -889,11 +889,11 @@ class MainActivity : ComponentActivity() {
     /** Brand waveform mark in the header. */
     private class WaveformIconView(context: android.content.Context) : View(context) {
         private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = themeColor(Color.rgb(219, 234, 254), Color.rgb(34, 57, 91))
+            color = Color.rgb(219, 234, 254)
             style = Paint.Style.FILL
         }
         private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = themeColor(Color.rgb(37, 99, 210), Color.rgb(96, 165, 250))
+            color = Color.rgb(37, 99, 210)
             style = Paint.Style.FILL
         }
 
