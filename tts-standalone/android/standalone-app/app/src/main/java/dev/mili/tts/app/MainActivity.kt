@@ -26,6 +26,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.PopupWindow
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -55,6 +56,7 @@ class MainActivity : ComponentActivity() {
     private var voices = listOf("suqing", "linxi", "luchuan")
     private var managementPageVisible = false
     private var showHomeVoiceChoices = false
+    private var voiceWheelPopup: PopupWindow? = null
     private var managementStatus: TextView? = null
     private lateinit var pageBackCallback: OnBackPressedCallback
 
@@ -76,6 +78,8 @@ class MainActivity : ComponentActivity() {
                     buildHomeUi()
                     refreshVoices(selectedVoiceId)
                 } else if (showHomeVoiceChoices) {
+                    voiceWheelPopup?.dismiss()
+                    voiceWheelPopup = null
                     showHomeVoiceChoices = false
                     renderVoiceOptions()
                     isEnabled = false
@@ -412,82 +416,96 @@ class MainActivity : ComponentActivity() {
             setOnClickListener {
                 showHomeVoiceChoices = true
                 pageBackCallback.isEnabled = true
-                renderVoiceOptions()
+                showHomeVoiceWheel(this)
             }
         }
-        val switchWidth = (switchLabel.paint.measureText(switchLabel.text.toString()) + dp(24)).toInt()
-        val switchRegion = FrameLayout(this)
-        profile.addView(switchRegion, LinearLayout.LayoutParams(switchWidth, if (showHomeVoiceChoices) dp(164) else ViewGroup.LayoutParams.WRAP_CONTENT))
+        profile.addView(switchLabel, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        voiceOptions.addView(profile)
+    }
 
-        if (!showHomeVoiceChoices) {
-            switchRegion.addView(switchLabel, FrameLayout.LayoutParams(
+    private fun showHomeVoiceWheel(anchor: View) {
+        voiceWheelPopup?.dismiss()
+
+        val wheel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(250, 252, 255))
+                cornerRadius = dp(6).toFloat()
+                setStroke(dp(1), Color.rgb(225, 232, 242))
+            }
+            setPadding(dp(4), 0, dp(4), 0)
+        }
+        val selectorScroll = ScrollView(this).apply {
+            isFillViewport = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            isVerticalScrollBarEnabled = false
+            clipToPadding = false
+            addView(wheel, FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ))
-        } else {
-            val wheel = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
-                background = GradientDrawable().apply {
-                    setColor(Color.rgb(250, 252, 255))
-                    cornerRadius = dp(6).toFloat()
-                    setStroke(dp(1), Color.rgb(225, 232, 242))
+        }
+        wheel.addView(View(this), match(dp(61)))
+        voiceEntries.forEachIndexed { index, (id, name) ->
+            val selected = id == selectedVoiceId
+            val option = TextView(this).apply {
+                text = name
+                textSize = if (selected) 14f else 12f
+                typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                gravity = Gravity.CENTER
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                alpha = if (selected) 1f else 0.58f
+                setTextColor(if (selected) Color.rgb(37, 99, 235) else Color.rgb(75, 94, 126))
+                setPadding(dp(2), dp(8), dp(2), dp(8))
+                background = if (selected) GradientDrawable().apply {
+                    setColor(Color.rgb(232, 242, 255))
+                    cornerRadius = dp(5).toFloat()
+                } else null
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    selectedVoiceId = id
+                    getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
+                        .edit().putString("voice_id", id).apply()
+                    showHomeVoiceChoices = false
+                    pageBackCallback.isEnabled = false
+                    voiceWheelPopup?.dismiss()
+                    voiceWheelPopup = null
+                    renderVoiceOptions()
                 }
-                setPadding(dp(4), 0, dp(4), 0)
             }
-            val selectorScroll = ScrollView(this).apply {
-                isFillViewport = false
-                overScrollMode = View.OVER_SCROLL_NEVER
-                isVerticalScrollBarEnabled = false
-                clipToPadding = false
-                addView(wheel, FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ))
-            }
-            wheel.addView(View(this), match(dp(61)))
-            voiceEntries.forEachIndexed { index, (id, name) ->
-                val selected = id == selectedVoiceId
-                val option = TextView(this).apply {
-                    text = name
-                    textSize = if (selected) 14f else 12f
-                    typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                    gravity = Gravity.CENTER
-                    maxLines = 1
-                    ellipsize = android.text.TextUtils.TruncateAt.END
-                    alpha = if (selected) 1f else 0.58f
-                    setTextColor(if (selected) Color.rgb(37, 99, 235) else Color.rgb(75, 94, 126))
-                    setPadding(dp(2), dp(8), dp(2), dp(8))
-                    background = if (selected) GradientDrawable().apply {
-                        setColor(Color.rgb(232, 242, 255))
-                        cornerRadius = dp(5).toFloat()
-                    } else null
-                    isClickable = true
-                    isFocusable = true
-                    setOnClickListener {
-                        selectedVoiceId = id
-                        getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
-                            .edit().putString("voice_id", id).apply()
-                        showHomeVoiceChoices = false
-                        pageBackCallback.isEnabled = false
-                        renderVoiceOptions()
-                    }
+            wheel.addView(option, match(dp(42)).apply {
+                if (index > 0) topMargin = dp(2)
+            })
+        }
+        wheel.addView(View(this), match(dp(61)))
+
+        val popup = PopupWindow(selectorScroll, anchor.width, dp(164), true).apply {
+            isOutsideTouchable = true
+            isTouchable = true
+            elevation = dp(8).toFloat()
+            setBackgroundDrawable(GradientDrawable().apply {
+                setColor(Color.TRANSPARENT)
+            })
+            setOnDismissListener {
+                if (showHomeVoiceChoices) {
+                    showHomeVoiceChoices = false
+                    pageBackCallback.isEnabled = false
                 }
-                wheel.addView(option, match(dp(42)).apply {
-                    if (index > 0) topMargin = dp(2)
-                })
-            }
-            wheel.addView(View(this), match(dp(61)))
-            switchRegion.addView(selectorScroll, FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            ))
-            selectorScroll.post {
-                val selectedIndex = voiceEntries.indexOfFirst { it.first == selectedVoiceId }.coerceAtLeast(0)
-                selectorScroll.scrollTo(0, selectedIndex * dp(44))
+                voiceWheelPopup = null
             }
         }
-        voiceOptions.addView(profile)
+        voiceWheelPopup = popup
+        popup.showAsDropDown(anchor, 0, dp(4))
+        selectorScroll.post {
+            val selectedIndex = voiceEntries.indexOfFirst { it.first == selectedVoiceId }.coerceAtLeast(0)
+            selectorScroll.scrollTo(0, selectedIndex * dp(44))
+        }
     }
 
     private fun avatarEmoji(id: String): String = when (id) {
