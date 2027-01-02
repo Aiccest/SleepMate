@@ -30,6 +30,22 @@ class MiliApplication : Application() {
 
         private fun recoverImportedVoiceFiles(imported: File) {
             if (!imported.isDirectory) return
+            val files = imported.listFiles()?.toList().orEmpty()
+
+            // A marker means the adapter/name pair was not fully committed.
+            files.filter { it.isFile && it.name.endsWith(".importing") }.forEach { marker ->
+                val id = marker.name.removeSuffix(".importing")
+                val adapter = File(imported, "$id.film.gguf")
+                val displayName = File(imported, "$id.display-name")
+                val adapterBackup = File(imported, "$id.film.gguf.backup")
+                val nameBackup = File(imported, "$id.display-name.backup")
+                adapter.delete()
+                displayName.delete()
+                if (adapterBackup.exists()) adapterBackup.renameTo(adapter)
+                if (nameBackup.exists()) nameBackup.renameTo(displayName)
+                marker.delete()
+            }
+
             imported.listFiles()?.forEach { file ->
                 when {
                     file.name.endsWith(".film.gguf.backup") -> {
