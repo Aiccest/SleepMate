@@ -1,0 +1,13 @@
+name: CI workflow parser probe
+
+on:
+  push:
+    branches:
+      - feature/mili-tts-standalone
+
+jobs:
+  parser-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm workflow scheduling
+        run: echo "GitHub Actions created and started this job."
