@@ -519,7 +519,10 @@ class MainActivity : ComponentActivity() {
                 stagingName!!.writeText(name, Charsets.UTF_8)
                 if (target!!.exists()) check(target!!.delete()) { "无法替换残留的适配器文件" }
                 check(staging!!.renameTo(target!!)) { "无法保存适配器文件" }
-                if (nameFile!!.exists()) check(nameFile!!.delete()) { "无法替换音色名称文件" }
+                if (nameFile!!.exists() && !nameFile!!.delete()) {
+                    target!!.delete()
+                    error("无法替换音色名称文件")
+                }
                 if (!stagingName!!.renameTo(nameFile!!)) {
                     target!!.delete()
                     error("无法保存音色名称文件")
