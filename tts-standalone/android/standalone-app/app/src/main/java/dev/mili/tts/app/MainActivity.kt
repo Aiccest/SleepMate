@@ -56,52 +56,68 @@ class MainActivity : ComponentActivity() {
     private fun buildUi() {
         managementPageVisible = false
         managementStatus = null
+        window.statusBarColor = Color.rgb(218, 234, 255)
+        window.navigationBarColor = Color.rgb(241, 246, 255)
         val page = ScrollView(this).apply {
             isFillViewport = true
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.rgb(224, 235, 255), Color.rgb(247, 249, 255), Color.WHITE))
+                intArrayOf(Color.rgb(218, 234, 255), Color.rgb(239, 244, 255), Color.rgb(247, 249, 255)))
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(12), dp(20), dp(28))
+            setPadding(dp(22), dp(12), dp(22), dp(24))
         }
         page.addView(root)
 
         val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         brand.addView(TextView(this).apply {
-            text = "M"; textSize = 27f; typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
-            gravity = Gravity.CENTER; setTextColor(Color.WHITE); background = panel(Color.rgb(43,119,239), dp(17))
-        }, LinearLayout.LayoutParams(dp(54), dp(54)))
-        val brandText = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0)
-            addView(TextView(this@MainActivity).apply { text = "Mili TTS"; textSize = 23f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(22,38,72)) })
-            addView(TextView(this@MainActivity).apply { text = "离线引擎"; textSize = 13f; setTextColor(Color.rgb(100,116,148)) })
-        }
-        brand.addView(brandText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        root.addView(brand, match(dp(66)))
+            text = "◖))"; textSize = 23f; typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER; setTextColor(Color.rgb(48, 127, 245))
+        }, LinearLayout.LayoutParams(dp(48), dp(52)))
+        brand.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(TextView(this@MainActivity).apply {
+                text = "Mili TTS"; textSize = 23f; typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+                setTextColor(Color.rgb(22, 38, 72))
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "离线引擎"; textSize = 12f; setTextColor(Color.rgb(100, 116, 148))
+            })
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        brand.addView(TextView(this).apply {
+            text = "⌁  离线引擎"; textSize = 13f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.rgb(43, 111, 219)); gravity = Gravity.CENTER
+            setPadding(dp(13), dp(9), dp(13), dp(9))
+            background = panel(Color.rgb(204, 225, 255), dp(24))
+        })
+        root.addView(brand, match(dp(58)))
 
         val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(22),dp(22),dp(22),dp(22))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(45,119,239),Color.rgb(91,157,250))).apply { cornerRadius = dp(26).toFloat() }
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(24), dp(4), dp(20))
         }
+        hero.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(TextView(this@MainActivity).apply {
+                text = "让文字自然地说出来。"; textSize = 27f
+                typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                setTextColor(Color.rgb(24, 43, 82))
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "中文 · English · 中英混读"; textSize = 16f
+                setTextColor(Color.rgb(100, 116, 153)); setPadding(0, dp(10), 0, 0)
+            })
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         hero.addView(TextView(this).apply {
-            text = "让文字自然地说出来。"; textSize = 25f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); setTextColor(Color.WHITE)
-        })
-        hero.addView(TextView(this).apply {
-            text = "中文 · English · 中英混读"; textSize = 15f
-            setTextColor(Color.rgb(232,241,255)); setPadding(0,dp(9),0,0)
-        })
-        hero.addView(TextView(this).apply {
-            text = "本地神经网络合成，无需联网"; textSize = 12f
-            setTextColor(Color.rgb(232,241,255)); setPadding(0,dp(15),0,0)
-        })
-        root.addView(hero, match(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(18) })
+            text = "🎙"; textSize = 76f; gravity = Gravity.CENTER
+            setTextColor(Color.rgb(67, 148, 250))
+        }, LinearLayout.LayoutParams(dp(104), dp(132)))
+        root.addView(hero, match(ViewGroup.LayoutParams.WRAP_CONTENT))
 
         val voiceCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(17), dp(18), dp(17))
-            background = panel(Color.WHITE, dp(22))
+            orientation = LinearLayout.VERTICAL; setPadding(dp(17), dp(18), dp(17), dp(15))
+            background = panel(Color.WHITE, dp(23))
+            elevation = dp(3).toFloat()
         }
         voiceCard.addView(sectionTitle("正在使用的音色"))
         voiceOptions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -109,64 +125,61 @@ class MainActivity : ComponentActivity() {
         root.addView(voiceCard, cardParams())
 
         val textPanel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(18),dp(17),dp(18),dp(16))
-            background = panel(Color.WHITE,dp(22))
+            orientation = LinearLayout.VERTICAL; setPadding(dp(17), dp(18), dp(17), dp(13))
+            background = panel(Color.WHITE, dp(23)); elevation = dp(3).toFloat()
         }
-        val textHeader = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            addView(sectionTitle("输入要朗读的内容"),LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f))
-        }
-        textPanel.addView(textHeader)
+        textPanel.addView(sectionTitle("输入要朗读的内容"))
         textInput = EditText(this).apply {
-            hint = ""; setText("你好，欢迎使用 Mili TTS。Hello, welcome to Mili."); setSelection(text.length); minLines = 4; maxLines = 7
-            gravity = Gravity.TOP; textSize = 16f; setTextColor(Color.rgb(32,48,80))
-            setHintTextColor(Color.rgb(132,145,174)); setPadding(dp(13),dp(13),dp(13),dp(13))
-            background = panel(Color.rgb(243,246,252),dp(15))
+            hint = ""; setText("你好，欢迎使用 Mili TTS。Hello, welcome to Mili."); setSelection(text.length)
+            minLines = 4; maxLines = 7; gravity = Gravity.TOP
+            textSize = 16f; setTextColor(Color.rgb(27, 40, 70))
+            setHintTextColor(Color.rgb(132, 145, 174)); setPadding(dp(14), dp(13), dp(14), dp(13))
+            background = panel(Color.rgb(250, 251, 255), dp(16))
             filters = arrayOf(android.text.InputFilter.LengthFilter(500))
         }
-        textPanel.addView(textInput,match(dp(142)).apply { topMargin = dp(13) })
+        textPanel.addView(textInput, match(dp(142)).apply { topMargin = dp(12) })
         val count = TextView(this).apply {
-            text = "0 / 500"; textSize = 11f; gravity = Gravity.END
-            setTextColor(Color.rgb(111,125,154)); setPadding(0,dp(5),dp(3),dp(8))
+            text = "${textInput.text.length} / 500"; textSize = 12f; gravity = Gravity.START
+            setTextColor(Color.rgb(123, 134, 164)); setPadding(dp(12), dp(5), 0, 0)
         }
-        textPanel.addView(count,match(dp(23)))
+        textPanel.addView(count, match(dp(25)))
         textInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, countChanged: Int) { count.text = "${s?.length ?: 0} / 500" }
             override fun afterTextChanged(s: Editable?) = Unit
         })
-        root.addView(textPanel,cardParams())
+        root.addView(textPanel, cardParams())
 
         speakButton = Button(this).apply {
-            text = "▶   开始朗读"; isAllCaps = false; textSize = 17f; typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
+            text = "▶   开始朗读"; isAllCaps = false; textSize = 19f
+            typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE)
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(75,145,255),Color.rgb(30,111,246))).apply { cornerRadius = dp(36).toFloat() }
+                intArrayOf(Color.rgb(65, 145, 255), Color.rgb(35, 108, 244))).apply { cornerRadius = dp(40).toFloat() }
+            elevation = dp(4).toFloat()
             setOnClickListener { speak() }
         }
-        root.addView(speakButton,match(dp(58)).apply { topMargin=dp(16) })
+        root.addView(speakButton, match(dp(64)).apply { topMargin = dp(14) })
 
         val destinations = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        val systemTts = secondaryAction("▤", "系统语音引擎", "设置为 Android 默认 TTS") {
+        val systemTts = secondaryAction("⚙", "系统语音引擎", "设置为 Android 默认 TTS") {
             try { startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS")) }
             catch (_: Exception) { status.text = "无法直接打开系统 TTS 设置，请在系统设置中搜索“文字转语音”。" }
         }
-        importButton = secondaryAction("♫", "音色管理", "导入和管理自定义音色") { showVoiceManagement() }
-        destinations.addView(systemTts, LinearLayout.LayoutParams(0, dp(94), 1f).apply { marginEnd = dp(6) })
-        destinations.addView(importButton, LinearLayout.LayoutParams(0, dp(94), 1f).apply { marginStart = dp(6) })
-        root.addView(destinations, match(dp(100)).apply { topMargin = dp(14) })
+        importButton = secondaryAction("✿", "音色管理", "导入和管理自定义音色") { showVoiceManagement() }
+        destinations.addView(systemTts, LinearLayout.LayoutParams(0, dp(88), 1f).apply { marginEnd = dp(7) })
+        destinations.addView(importButton, LinearLayout.LayoutParams(0, dp(88), 1f).apply { marginStart = dp(7) })
+        root.addView(destinations, match(dp(94)).apply { topMargin = dp(16) })
 
         root.addView(TextView(this).apply {
-            text = "本地模型 · 离线合成 · 无需网络"
-            textSize = 12f; gravity = Gravity.CENTER
-            setTextColor(Color.rgb(82, 105, 145)); setPadding(dp(12), dp(15), dp(12), dp(15))
-        }, match(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
-
+            text = "—   本地模型 · 离线合成 · 无需网络   —"
+            textSize = 13f; gravity = Gravity.CENTER
+            setTextColor(Color.rgb(116, 128, 161)); setPadding(dp(8), dp(17), dp(8), dp(13))
+        }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
         status = TextView(this).apply {
-            text = "正在准备离线引擎…"; textSize = 12f
-            setTextColor(Color.rgb(105,119,146)); setPadding(dp(4),dp(13),dp(4),0)
+            text = "正在准备离线引擎…"; textSize = 11f; gravity = Gravity.CENTER
+            setTextColor(Color.rgb(105, 119, 146)); setPadding(dp(4), dp(5), dp(4), 0)
         }
-        root.addView(status,match(ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(status, match(ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(page)
     }
 
@@ -309,47 +322,62 @@ class MainActivity : ComponentActivity() {
         voiceOptions.removeAllViews()
         val selectedName = voiceEntries.firstOrNull { it.first == selectedVoiceId }?.second
             ?: availableVoiceLabel(selectedVoiceId)
-        voiceOptions.addView(TextView(this).apply {
-            text = "$selectedName · ${selectedVoiceId.replaceFirstChar { it.uppercase() }}"
-            textSize = 21f; typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.rgb(28, 54, 96)); setPadding(0, dp(10), 0, dp(3))
-        })
-        voiceOptions.addView(TextView(this).apply {
-            text = "普通话 / English"; textSize = 12f
-            setTextColor(Color.rgb(112, 127, 157)); setPadding(0, 0, 0, dp(11))
-        })
-        val switch = TextView(this).apply {
-            text = "切换音色  ›"; textSize = 13f; typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER; setTextColor(Color.rgb(38, 105, 218))
-            setPadding(dp(13), dp(9), dp(13), dp(9))
-            background = panel(Color.rgb(232, 241, 255), dp(18))
-            isClickable = true; isFocusable = true
-            setOnClickListener { showVoiceManagement() }
+        val profile = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(13), 0, dp(12))
         }
-        voiceOptions.addView(switch, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        voiceOptions.addView(TextView(this).apply {
-            text = "试听其他音色："; textSize = 12f
-            setTextColor(Color.rgb(112, 127, 157)); setPadding(0, dp(15), 0, dp(7))
-        })
-        val previews = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        voiceEntries.filter { it.first != selectedVoiceId && it.first in listOf("linxi", "luchuan") }.forEach { (id, name) ->
-            val chip = TextView(this).apply {
-                text = name; textSize = 12f; gravity = Gravity.CENTER
-                setTextColor(Color.rgb(36, 76, 143)); setPadding(dp(12), dp(9), dp(12), dp(9))
-                background = panel(Color.rgb(239, 244, 253), dp(18))
-                isClickable = true; isFocusable = true
-                contentDescription = "试听$name"
-                setOnClickListener { previewVoice(id) }
+        profile.addView(TextView(this).apply {
+            text = "👩🏻"; textSize = 48f; gravity = Gravity.CENTER
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(207, 228, 255), Color.rgb(230, 240, 255))).apply { cornerRadius = dp(18).toFloat() }
+        }, LinearLayout.LayoutParams(dp(80), dp(80)))
+        profile.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(14), 0, dp(5), 0)
+            addView(TextView(this@MainActivity).apply {
+                text = "$selectedName · ${selectedVoiceId.replaceFirstChar { it.uppercase() }}"
+                textSize = 19f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(28, 43, 78))
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "普通话 / English"; textSize = 14f
+                setTextColor(Color.rgb(89, 103, 137)); setPadding(0, dp(5), 0, 0)
+            })
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        profile.addView(TextView(this).apply {
+            text = "切换音色  ›"; textSize = 14f; typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER; setTextColor(Color.rgb(38, 111, 232))
+            setPadding(dp(13), dp(11), dp(13), dp(11))
+            background = GradientDrawable().apply {
+                setColor(Color.WHITE); cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.rgb(64, 139, 255))
             }
-            previews.addView(chip, LinearLayout.LayoutParams(0, dp(40), 1f).apply {
-                if (previews.childCount > 0) marginStart = dp(8)
-            })
+            isClickable = true; isFocusable = true; setOnClickListener { showVoiceManagement() }
+        })
+        voiceOptions.addView(profile)
+        val previews = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(9), dp(12), dp(9))
+            background = panel(Color.rgb(231, 240, 255), dp(20))
         }
-        if (previews.childCount == 0) {
-            previews.addView(TextView(this).apply {
-                text = "暂无其他内置音色"; textSize = 12f; setTextColor(Color.rgb(140, 150, 170))
-            })
-        }
+        previews.addView(TextView(this).apply {
+            text = "♬"; textSize = 24f; setTextColor(Color.rgb(45, 125, 245))
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(dp(42), dp(40)))
+        previews.addView(TextView(this).apply {
+            text = "试听其他音色："; textSize = 13f; setTextColor(Color.rgb(37, 57, 98))
+        })
+        voiceEntries.filter { it.first != selectedVoiceId && it.first in listOf("linxi", "luchuan") }
+            .forEach { (id, name) ->
+                previews.addView(TextView(this).apply {
+                    text = name; textSize = 13f; gravity = Gravity.CENTER
+                    setTextColor(Color.rgb(37, 57, 98)); setPadding(dp(4), 0, dp(5), 0)
+                    isClickable = true; isFocusable = true
+                    contentDescription = "试听$name"; setOnClickListener { previewVoice(id) }
+                })
+            }
+        previews.addView(TextView(this).apply {
+            text = "▶"; textSize = 18f; gravity = Gravity.CENTER
+            setTextColor(Color.WHITE); background = panel(Color.rgb(43, 119, 239), dp(22))
+        }, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginStart = dp(5) })
         voiceOptions.addView(previews)
     }
 
@@ -376,18 +404,27 @@ class MainActivity : ComponentActivity() {
 
     private fun secondaryAction(symbol: String, title: String, subtitle: String, action: () -> Unit): LinearLayout =
         LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            setPadding(dp(8),dp(8),dp(8),dp(8)); background = panel(Color.WHITE,dp(18))
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(10), dp(9), dp(10)); background = panel(Color.WHITE, dp(19))
+            elevation = dp(2).toFloat()
             isClickable = true; isFocusable = true; setOnClickListener { action() }
             addView(TextView(this@MainActivity).apply {
-                text=symbol; textSize=21f; gravity=Gravity.CENTER; setTextColor(Color.rgb(45,119,239))
-            })
+                text = symbol; textSize = 25f; gravity = Gravity.CENTER
+                setTextColor(Color.rgb(82, 143, 247))
+            }, LinearLayout.LayoutParams(dp(34), dp(44)))
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL; setPadding(dp(7), 0, 0, 0)
+                addView(TextView(this@MainActivity).apply {
+                    text = title; textSize = 14f; typeface = Typeface.DEFAULT_BOLD
+                    setTextColor(Color.rgb(35, 48, 83))
+                })
+                addView(TextView(this@MainActivity).apply {
+                    text = subtitle; textSize = 10f; setTextColor(Color.rgb(119, 132, 158))
+                    setPadding(0, dp(4), 0, 0)
+                })
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(TextView(this@MainActivity).apply {
-                text=title; textSize=14f; typeface=Typeface.DEFAULT_BOLD
-                setTextColor(Color.rgb(35,54,91)); gravity=Gravity.CENTER
-            })
-            addView(TextView(this@MainActivity).apply {
-                text=subtitle; textSize=10f; setTextColor(Color.rgb(119,132,158)); gravity=Gravity.CENTER
+                text = "›"; textSize = 24f; setTextColor(Color.rgb(140, 151, 181))
             })
         }
 
@@ -396,7 +433,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun sectionTitle(value: String) = TextView(this).apply {
-        text = value
+        text = "▏  $value"
         textSize = 18f
         typeface = Typeface.DEFAULT_BOLD
         setTextColor(Color.rgb(39, 48, 68))
