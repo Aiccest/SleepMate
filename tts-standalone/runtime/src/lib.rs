@@ -6,9 +6,22 @@ use mili_web::Mili;
 
 mod ffi;
 
+fn read_model_file(path: &Path) -> Result<Vec<u8>, String> {
+    std::fs::read(path)
+        .map_err(|error| format!("failed to read model {}: {error}", path.display()))
+}
+
+fn validate_adapter_bytes(trunk_bytes: &[u8], adapter_bytes: &[u8]) -> Result<(), String> {
+    // Use the exact upstream GGUF and FiLM validation while bytes are still owned.
+    let trunk_file = chibi_core::gguf::read(trunk_bytes)?;
+    let trunk = chibi_tts::model::Model::new(&trunk_file)?;
+    let adapter_file = chibi_core::gguf::read(adapter_bytes)?;
+    let _adapter = chibi_tts::film::FilmAdapter::new(&adapter_file, &trunk.config)?;
+    Ok(())
+}
+
 fn read_aligned_model(path: &Path) -> Result<&'static [u8], String> {
-    let bytes = std::fs::read(path)
-        .map_err(|error| format!("failed to read model {}: {error}", path.display()))?;
+    let bytes = read_model_file(path)?;
     Ok(chibi_core::memory::leak_aligned(&bytes))
 }
 
@@ -51,6 +64,7 @@ struct RegisteredVoice {
 
 pub struct TtsEngine {
     engine: Mili,
+    trunk_bytes: &'static [u8],
     voices: HashMap<VoiceId, RegisteredVoice>,
 }
 
@@ -91,7 +105,11 @@ impl TtsEngine {
             ("luchuan", "陆川", "adapters/mili-tts-zh-en-v0.3.0-luchuan-pn1p0-q8_0.film.gguf"),
         ];
         for (id, name, relative_path) in built_in {
-            let adapter = read_aligned_model(&root.join(relative_path))?;
+            let path = root.join(relative_path);
+            let adapter = read_model_file(&path)?;
+            validate_adapter_bytes(engine.trunk_bytes, &adapter)
+                .map_err(|error| format!("invalid adapter {}: {error}", path.display()))?;
+            let adapter = chibi_core::memory::leak_aligned(&adapter);
             engine.register_voice(id, name, adapter, true)?;
         }
         Ok(engine)
@@ -109,15 +127,19 @@ impl TtsEngine {
         if self.voices.contains_key(&id) {
             return Err(format!("voice '{}' is already registered", id));
         }
-        // Validate metadata before allocating a process-lifetime aligned model buffer.
-        let bytes = read_aligned_model(path.as_ref())?;
+        // Validate with the same upstream loader before allocating process-lifetime memory.
+        let path = path.as_ref();
+        let bytes = read_model_file(path)?;
+        validate_adapter_bytes(self.trunk_bytes, &bytes)
+            .map_err(|error| format!("invalid adapter {}: {error}", path.display()))?;
+        let bytes = chibi_core::memory::leak_aligned(&bytes);
         self.register_voice(id, display_name, bytes, false)
     }
 
     pub fn from_trunk_bytes(bytes: &'static [u8]) -> Result<Self, String> {
         let mut engine = Mili::new();
         engine.load_trunk_static(bytes)?;
-        Ok(Self { engine, voices: HashMap::new() })
+        Ok(Self { engine, trunk_bytes: bytes, voices: HashMap::new() })
     }
 
     pub fn load_yomi_bytes(&mut self, bytes: &[u8]) -> Result<(), String> {
