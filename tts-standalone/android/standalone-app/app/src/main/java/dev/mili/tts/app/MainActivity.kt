@@ -34,6 +34,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import java.io.File
+import java.security.MessageDigest
 import java.util.concurrent.Executors
 
 /**
@@ -755,8 +756,12 @@ class MainActivity : ComponentActivity() {
             try {
                 val player = MiliApplication.getOrCreatePlayer(this)
                 val name = queryDisplayName(uri).substringBeforeLast('.').take(80).ifBlank { "custom-voice" }
-                val id = "custom_" + name.lowercase().replace(Regex("[^a-z0-9_]+"), "_").trim('_')
-                require(id.length > 7) { "文件名无法生成有效音色 ID" }
+                val slug = name.lowercase().replace(Regex("[^a-z0-9_]+"), "_").trim('_')
+                    .take(40).ifBlank { "voice" }
+                val digest = MessageDigest.getInstance("SHA-256")
+                    .digest(name.toByteArray(Charsets.UTF_8))
+                    .take(6).joinToString("") { "%02x".format(it) }
+                val id = "custom_${slug}_$digest"
                 require(!player.hasVoice(id)) { "该音色 ID 已存在，请重命名适配器文件后再导入" }
                 check(adapterDir.mkdirs() || adapterDir.isDirectory) { "无法创建音色目录" }
 
@@ -767,11 +772,12 @@ class MainActivity : ComponentActivity() {
                 adapterBackup = File(adapterDir, "$id.film.gguf.backup")
                 nameBackup = File(adapterDir, "$id.display-name.backup")
                 transactionMarker = File(adapterDir, "$id.importing")
-                staging!!.delete()
-                stagingName!!.delete()
-                adapterBackup!!.delete()
-                nameBackup!!.delete()
-                transactionMarker!!.delete()
+                check(!transactionMarker!!.exists() &&
+                    !adapterBackup!!.exists() && !nameBackup!!.exists()) {
+                    "检测到未完成的音色导入事务，请重启应用后重试"
+                }
+                check(!staging!!.exists() || staging!!.delete()) { "无法清理旧的临时适配器文件" }
+                check(!stagingName!!.exists() || stagingName!!.delete()) { "无法清理旧的临时名称文件" }
 
                 contentResolver.openInputStream(uri).use { input ->
                     requireNotNull(input) { "无法读取适配器文件" }
@@ -823,13 +829,27 @@ class MainActivity : ComponentActivity() {
             } catch (error: Throwable) {
                 staging?.delete()
                 stagingName?.delete()
-                // Keep the marker until rollback is complete so startup recovery
-                // can finish restoring backups if this process is interrupted.
-                if (adapterCommitted) target?.delete()
-                if (nameCommitted) nameFile?.delete()
-                if (adapterBackup?.exists() == true) adapterBackup!!.renameTo(target!!)
-                if (nameBackup?.exists() == true) nameBackup!!.renameTo(nameFile!!)
-                transactionMarker?.delete()
+                // Keep the marker if any rollback operation fails; startup recovery
+                // will retry instead of mistaking an unrestored backup for an orphan.
+                var rollbackComplete = true
+                if (adapterCommitted && target?.exists() == true) {
+                    if (!target!!.delete()) rollbackComplete = false
+                }
+                if (nameCommitted && nameFile?.exists() == true) {
+                    if (!nameFile!!.delete()) rollbackComplete = false
+                }
+                if (adapterBackup?.exists() == true) {
+                    if (target?.exists() == true || !adapterBackup!!.renameTo(target!!)) rollbackComplete = false
+                }
+                if (nameBackup?.exists() == true) {
+                    if (nameFile?.exists() == true || !nameBackup!!.renameTo(nameFile!!)) rollbackComplete = false
+                }
+                if (rollbackComplete && transactionMarker?.exists() == true && !transactionMarker!!.delete()) {
+                    rollbackComplete = false
+                }
+                if (!rollbackComplete) {
+                    error.addSuppressed(IllegalStateException("回滚未完成，已保留恢复标记；请重启应用重试恢复"))
+                }
                 runOnUiThread {
                     setBusy(false, "导入失败：${error.message ?: error.javaClass.simpleName}")
                 }
