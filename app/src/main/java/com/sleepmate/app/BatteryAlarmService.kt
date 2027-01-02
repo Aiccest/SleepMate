@@ -187,22 +187,17 @@ class BatteryAlarmService : Service() {
                 if (lowLevel > config.low) {
                     if (BatteryAlarmPreferences.isLowLatched(this)) {
                         BatteryAlarmPreferences.setLowLatched(this, false)
+                    BatteryAlarmPreferences.setSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW, false)
                     }
                 } else if (!BatteryAlarmPreferences.isLowLatched(this)) {
                     BatteryAlarmPreferences.setLowLatched(this, true)
-                    if (BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW)) {
-                        
-                    }
+                    BatteryAlarmPreferences.setSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW, false)
                     lowTriggered = true
                     SleepMateLog.add(this, "电量达到低电量阈值：当前${lowLevel}% / 阈值${config.low}%")
                 }
             } else if (BatteryAlarmPreferences.isLowLatched(this)) {
                 BatteryAlarmPreferences.setLowLatched(this, false)
-            }
-            if (!lowConditionMet &&
-                BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW)
-            ) {
-                
+                    BatteryAlarmPreferences.setSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW, false)
             }
 
             // High threshold applies only while connected to a charger; clear its latch while unplugged.
@@ -210,22 +205,17 @@ class BatteryAlarmService : Service() {
                 if (highLevel < config.high) {
                     if (BatteryAlarmPreferences.isHighLatched(this)) {
                         BatteryAlarmPreferences.setHighLatched(this, false)
+                    BatteryAlarmPreferences.setSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH, false)
                     }
                 } else if (!BatteryAlarmPreferences.isHighLatched(this)) {
                     BatteryAlarmPreferences.setHighLatched(this, true)
-                    if (BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH)) {
-                        
-                    }
+                    BatteryAlarmPreferences.setSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH, false)
                     highTriggered = true
                     SleepMateLog.add(this, "电量达到高电量阈值：当前${highLevel}% / 阈值${config.high}%")
                 }
             } else if (BatteryAlarmPreferences.isHighLatched(this)) {
                 BatteryAlarmPreferences.setHighLatched(this, false)
-            }
-            if (!highConditionMet &&
-                BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH)
-            ) {
-                
+                    BatteryAlarmPreferences.setSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH, false)
             }
         }
 
@@ -233,11 +223,10 @@ class BatteryAlarmService : Service() {
         if (lowLevel >= 0) {
             if (!lowCriticalConditionMet) {
                 BatteryAlarmPreferences.setLowCriticalLatched(this, false)
-                if (BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW)_CRITICAL) {
-                    
-                }
+                    BatteryAlarmPreferences.setSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW_CRITICAL, false)
             } else if (!BatteryAlarmPreferences.isLowCriticalLatched(this)) {
                 BatteryAlarmPreferences.setLowCriticalLatched(this, true)
+                    BatteryAlarmPreferences.setSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW_CRITICAL, false)
                 
                 lowCriticalTriggered = true
                 SleepMateLog.add(this, "电量达到固定低电量提醒点：当前${lowLevel}% / 触发点10%")
@@ -246,11 +235,10 @@ class BatteryAlarmService : Service() {
         if (highLevel >= 0) {
             if (!highCriticalConditionMet) {
                 BatteryAlarmPreferences.setHighCriticalLatched(this, false)
-                if (BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH)_CRITICAL) {
-                    
-                }
+                    BatteryAlarmPreferences.setSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH_CRITICAL, false)
             } else if (!BatteryAlarmPreferences.isHighCriticalLatched(this)) {
                 BatteryAlarmPreferences.setHighCriticalLatched(this, true)
+                    BatteryAlarmPreferences.setSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH_CRITICAL, false)
                 
                 highCriticalTriggered = true
                 SleepMateLog.add(this, "电量达到固定高电量提醒点：当前${highLevel}% / 触发点100%")
@@ -261,14 +249,10 @@ class BatteryAlarmService : Service() {
         if (temperatureTenthsC != null) {
             if (!temperatureConditionMet) {
                 BatteryAlarmPreferences.setTemperatureLatched(this, false)
-                if (BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HOT)) {
-                    
-                }
+                    BatteryAlarmPreferences.setSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HOT, false)
             } else if (!BatteryAlarmPreferences.isTemperatureLatched(this)) {
                 BatteryAlarmPreferences.setTemperatureLatched(this, true)
-                if (BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HOT)) {
-                    
-                }
+                    BatteryAlarmPreferences.setSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HOT, false)
                 temperatureTriggered = true
                 val currentTemperature = temperatureTenthsC / 10.0
                 SleepMateLog.add(this, "电池温度达到高温警告阈值：当前${"%.1f".format(Locale.ROOT, currentTemperature)}°C / 阈值${temperatureThreshold}°C")
@@ -410,10 +394,10 @@ class BatteryAlarmService : Service() {
                 val config = BatteryAlarmPreferences.get(this)
                 val pending = when {
                     lowPercent <= 10 && !plugged && BatteryAlarmPreferences.isLowCriticalLatched(this) &&
-                        !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW)_CRITICAL ->
+                        !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW_CRITICAL) ->
                         BatteryAlarmPreferences.SpeechKind.LOW_CRITICAL to "电量严重不足，当前电量${lowPercent}%，请及时充电。"
                     highPercent >= 100 && plugged && BatteryAlarmPreferences.isHighCriticalLatched(this) &&
-                        !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH)_CRITICAL ->
+                        !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH_CRITICAL) ->
                         BatteryAlarmPreferences.SpeechKind.HIGH_CRITICAL to "电池已充满，当前电量${highPercent}%，请拔掉充电器。"
                     config.low > 0 && !plugged && lowPercent <= config.low &&
                         BatteryAlarmPreferences.isLowLatched(this) &&
