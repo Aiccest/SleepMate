@@ -175,7 +175,7 @@ class MainActivity : ComponentActivity() {
 
         val destinations = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         val systemTts = secondaryAction("▤","系统语音引擎","前往 Android TTS 设置") {
-            try { startActivity(android.content.Intent(android.provider.Settings.ACTION_TEXT_TO_SPEECH_SETTINGS)) }
+            try { startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS")) }
             catch (_: Exception) { status.text = "无法直接打开系统 TTS 设置，请在系统设置中搜索“文字转语音”。" }
         }
         importButton = secondaryAction("＋","音色管理","导入自定义 FiLM 音色") {
