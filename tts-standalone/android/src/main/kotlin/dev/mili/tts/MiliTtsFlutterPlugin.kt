@@ -9,10 +9,17 @@ import java.util.concurrent.Executors
 
 /** Flutter MethodChannel adapter; model loading and synthesis never run on the UI thread. */
 class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
+    companion object {
+        // Native model buffers are process-scoped. A FlutterEngine detach is not
+        // process teardown, so keep the player alive across engine recreation.
+        private val processLock = Any()
+        @Volatile private var processPlayer: MiliTtsPlayer? = null
+        @Volatile private var processModelDirectory: String? = null
+    }
+
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private var channel: MethodChannel? = null
-    private var player: MiliTtsPlayer? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         channel = MethodChannel(binding.binaryMessenger, "dev.mili.tts/methods").also {
@@ -30,10 +37,17 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 }
                 worker.execute {
                     try {
-                        check(player == null) {
-                            "Mili TTS is already initialized; dispose ends this engine session and process restart is required before reinitializing"
+                        synchronized(processLock) {
+                            val existing = processPlayer
+                            if (existing != null) {
+                                check(processModelDirectory == modelDirectory) {
+                                    "Mili TTS is already initialized with a different model directory"
+                                }
+                            } else {
+                                processPlayer = MiliTtsPlayer(modelDirectory)
+                                processModelDirectory = modelDirectory
+                            }
                         }
-                        player = MiliTtsPlayer(modelDirectory)
                         replySuccess(result)
                     } catch (error: Throwable) {
                         replyError(result, "initialize_failed", error)
@@ -53,7 +67,7 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 val seed = call.argument<Number>("seed")?.toInt() ?: 0
                 worker.execute {
                     try {
-                        val engine = checkNotNull(player) { "Call initialize before synthesize" }
+                        val engine = checkNotNull(processPlayer) { "Call initialize before synthesize" }
                         engine.synthesize(text, voiceId, speed, pitch, seed)
                         replySuccess(result)
                     } catch (error: Throwable) {
@@ -72,7 +86,7 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 }
                 worker.execute {
                     try {
-                        checkNotNull(player) { "Call initialize before registerVoice" }
+                        checkNotNull(processPlayer) { "Call initialize before registerVoice" }
                             .registerVoice(id, displayName, adapterPath)
                         replySuccess(result)
                     } catch (error: Throwable) {
@@ -89,7 +103,7 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 }
                 worker.execute {
                     try {
-                        val exists = checkNotNull(player) { "Call initialize before hasVoice" }
+                        val exists = checkNotNull(processPlayer) { "Call initialize before hasVoice" }
                             .hasVoice(id)
                         main.post { result.success(exists) }
                     } catch (error: Throwable) {
@@ -100,7 +114,7 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
             "availableVoices" -> worker.execute {
                 try {
-                    val voices = checkNotNull(player) { "Call initialize before availableVoices" }
+                    val voices = checkNotNull(processPlayer) { "Call initialize before availableVoices" }
                         .availableVoices()
                     main.post {
                         result.success(voices.map { mapOf(
@@ -116,8 +130,11 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
             "dispose" -> worker.execute {
                 try {
-                    player?.shutdownForProcessExit()
-                    player = null
+                    synchronized(processLock) {
+                        processPlayer?.shutdownForProcessExit()
+                        processPlayer = null
+                        processModelDirectory = null
+                    }
                     replySuccess(result)
                 } catch (error: Throwable) {
                     replyError(result, "dispose_failed", error)
@@ -131,10 +148,9 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         channel?.setMethodCallHandler(null)
         channel = null
-        worker.execute {
-            runCatching { player?.shutdownForProcessExit() }
-            player = null
-        }
+        // A FlutterEngine can be detached and recreated while the Android process
+        // remains alive. Do not destroy process-scoped native state here; queued
+        // work is allowed to finish, and a newly attached plugin reuses the player.
         worker.shutdown()
     }
 
