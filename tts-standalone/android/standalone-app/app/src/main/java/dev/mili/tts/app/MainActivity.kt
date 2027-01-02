@@ -435,7 +435,7 @@ class MainActivity : ComponentActivity() {
                 overScrollMode = View.OVER_SCROLL_NEVER
                 isVerticalScrollBarEnabled = false
                 clipToPadding = false
-                addView(choices, ScrollView.LayoutParams(
+                addView(choices, FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 ))
@@ -627,7 +627,13 @@ class MainActivity : ComponentActivity() {
 
     private fun openSystemTtsSettings() {
         // Avoid showing setup guidance when Mili TTS is already the system default.
-        if (TextToSpeech.getDefaultEngine(this) == packageName) {
+        val systemTts = TextToSpeech(this, null)
+        val isDefaultEngine = try {
+            systemTts.defaultEngine == packageName
+        } finally {
+            systemTts.shutdown()
+        }
+        if (isDefaultEngine) {
             setBusy(false, "Mili TTS 已是默认系统语音引擎。")
             return
         }
