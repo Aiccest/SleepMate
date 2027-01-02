@@ -8,7 +8,6 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.TextToSpeechService
 import android.speech.tts.Voice
 import dev.mili.tts.MiliTtsPlayer
-import java.io.File
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -52,7 +51,6 @@ class MiliSystemTtsService : TextToSpeechService() {
         val availability = onIsLanguageAvailable(lang, country, variant)
         if (availability == TextToSpeech.LANG_NOT_SUPPORTED) return availability
         return try {
-            val language = normalizedLanguage(lang)
             loadedLanguage = arrayOf("zho", "CHN", "")
             availability
         } catch (_: Throwable) {
@@ -61,34 +59,6 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onGetLanguage(): Array<String> = loadedLanguage.copyOf()
-
-    /**
-     * Android queries voice metadata while building its settings UI. Do not initialize
-     * the native model here: copying/loading the model can block the system TTS binder.
-     * Keep this list in sync with the bundled adapter assets and persisted imports.
-     */
-    private fun availableVoiceMetadata(): List<Pair<String, String>> {
-        val result = linkedMapOf(
-            "suqing" to "Suqing",
-            "linxi" to "Linxi",
-            "luchuan" to "Luchuan"
-        )
-        val imported = File(applicationContext.filesDir, "mili-models/adapters/imported")
-        imported.listFiles()
-            ?.filter { it.isFile && it.name.endsWith(".film.gguf") }
-            ?.sortedBy { it.name }
-            ?.forEach { adapter ->
-                val id = adapter.name.removeSuffix(".film.gguf")
-                val display = File(imported, "$id.display-name")
-                    .takeIf { it.isFile }
-                    ?.readText(Charsets.UTF_8)
-                    ?.take(80)
-                    ?.ifBlank { null }
-                    ?: id.removePrefix("custom_").replace('_', ' ')
-                result[id] = display
-            }
-        return result.entries.map { it.key to it.value }
-    }
 
     override fun onGetVoices(): List<Voice> = listOf(
         // Android system settings expose only Chinese (China).
@@ -108,11 +78,7 @@ class MiliSystemTtsService : TextToSpeechService() {
         return id.takeIf { it.isNotBlank() }?.let { it to suffix }
     }
 
-    /**
-     * Voice names are engine-defined identifiers (for example, mili-suqing-zh-CN),
-     * not BCP-47 language tags. Validate them against the lightweight metadata list
-     * instead of TextToSpeechService's default locale-based implementation.
-     */
+    /** Voice names are engine-defined identifiers; only the single default system voice is supported. */
     override fun onIsValidVoiceName(voiceName: String): Int {
         val parsed = parseVoiceName(voiceName) ?: return TextToSpeech.ERROR
         return if (parsed.first == systemVoiceId) TextToSpeech.SUCCESS else TextToSpeech.ERROR
@@ -147,7 +113,7 @@ class MiliSystemTtsService : TextToSpeechService() {
         // may arrive from another binder thread as soon as synthesis is dispatched.
         val cancellation = AtomicBoolean(false)
         activeCancellation = cancellation
-        val requestInfo = "收到系统试听请求：textLength=${request.text?.length ?: 0}, language=${request.language}, country=${request.country}, rate=${request.speechRate}, pitch=${request.pitch}, voice=${request.voiceName}"
+        val requestInfo = "收到系统合成请求：textLength=${request.text?.length ?: 0}, language=${request.language}, country=${request.country}, rate=${request.speechRate}, pitch=${request.pitch}, voice=${request.voiceName}"
         Log.i(TAG, requestInfo)
         var started = false
         var streamFailed = false
@@ -170,11 +136,6 @@ class MiliSystemTtsService : TextToSpeechService() {
                 .ifEmpty { normalizedLanguage(request.language.orEmpty()) }
                 .ifEmpty { normalizedLanguage(loadedLanguage[0]) }
                 .ifEmpty { "zh" }
-            if (language.isEmpty()) {
-                callback.error()
-                return
-            }
-
             val preferredVoice = getSharedPreferences(
                 "mili_tts_settings", MODE_PRIVATE
             ).getString("voice_id", "suqing") ?: "suqing"
