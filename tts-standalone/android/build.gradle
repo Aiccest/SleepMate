@@ -56,6 +56,16 @@ android {
 // Flutter plugin tooling requires its entrypoint under src/main/kotlin for plugin discovery.
 if (gradle.startParameter.projectProperties.containsKey("miliTtsStandaloneApp")) {
     android.sourceSets.main.java.exclude("**/MiliTtsFlutterPlugin.kt")
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        exclude("**/MiliTtsFlutterPlugin.kt")
+    }
+    if (!gradle.startParameter.projectProperties.containsKey("miliTtsStandaloneApp")) {
+        def flutterRoot = System.getenv("FLUTTER_ROOT")
+        if (flutterRoot != null) {
+            def flutterJar = file("$flutterRoot/bin/cache/artifacts/engine/android-arm64/flutter.jar")
+            if (flutterJar.exists()) dependencies.add("compileOnly", files(flutterJar))
+        }
+    }
 }
 
 repositories {
