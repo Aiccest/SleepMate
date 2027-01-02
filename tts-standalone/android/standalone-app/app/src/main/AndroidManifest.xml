@@ -48,7 +48,6 @@
         <service
             android:name=".MiliSystemTtsService"
             android:label="Mili TTS"
-            android:permission="android.permission.BIND_TEXT_SERVICE"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.TTS_SERVICE" />
