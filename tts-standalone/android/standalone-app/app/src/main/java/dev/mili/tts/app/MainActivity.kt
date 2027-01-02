@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
                 if (managementPageVisible) {
                     buildHomeUi()
                     refreshVoices(selectedVoiceId)
+                }
             }
         }
         onBackPressedDispatcher.addCallback(this, pageBackCallback)
