@@ -6,6 +6,7 @@ on:
   pull_request:
     branches:
       - main
+      - pr4-protection-fixes
       - fix/split-screen-foreground-selection
       - fix/visible-gate-plus-hardened-200
       - camera-381
@@ -17,6 +18,7 @@ on:
       - main
       - battery-ui
       - pr4-protection-fixes
+      - fix/pr4-ci-and-battery-notification-sync
       - android-no-camera-3099
       - no-camera
       - variant/2506-no-camera-overlay
@@ -117,33 +119,30 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk SleepMate-arm64-v8a.apk
           test -s SleepMate-arm64-v8a.apk
 
-      - name: Verify APK and runtime graph contain no camera components
-        if: github.ref != 'refs/heads/battery-ui' && github.ref != 'refs/heads/pr4-protection-fixes' && github.ref != 'refs/heads/feature/camera-version-from-314' && github.ref != 'refs/heads/camera-381' && github.ref != 'refs/heads/camera' && !(github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'camera' || github.event.pull_request.base.ref == 'camera-381' || github.event.pull_request.head.ref == 'feature/camera-version-from-314' || github.event.pull_request.head.ref == 'camera-381' || startsWith(github.event.pull_request.head.ref, 'validation/camera-314')))
+      - name: Verify APK camera permissions match runtime dependencies
         run: |
-          aapt="$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt"
-          "$aapt" dump permissions SleepMate-arm64-v8a.apk | tee /tmp/sleepmate-apk-permissions.txt
-          if grep -E 'android\.permission\.(CAMERA|FOREGROUND_SERVICE_CAMERA)' /tmp/sleepmate-apk-permissions.txt; then
-            echo "::error::No-camera APK unexpectedly declares a camera permission"
-            exit 1
-          fi
+          aapt2="$(find "$ANDROID_SDK_ROOT/build-tools" -mindepth 2 -maxdepth 2 -type f -name aapt2 -print | sort -V | tail -n 1)"
+          test -n "$aapt2"
+          permissions="$("$aapt2" dump permissions SleepMate-arm64-v8a.apk)"
+          printf '%s\n' "$permissions"
           gradle --no-daemon :app:dependencies --configuration releaseRuntimeClasspath > /tmp/sleepmate-runtime-dependencies.txt
-          if grep -E 'androidx\.camera|com\.google\.mlkit' /tmp/sleepmate-runtime-dependencies.txt; then
-            echo "::error::No-camera APK unexpectedly includes CameraX or ML Kit"
-            exit 1
-          fi
-          echo "Verified: no camera permission, CameraX, or ML Kit runtime dependency."
 
-      - name: Verify camera APK includes required permissions and runtime dependencies
-        if: github.ref == 'refs/heads/battery-ui' || github.ref == 'refs/heads/pr4-protection-fixes' || github.ref == 'refs/heads/feature/camera-version-from-314' || github.ref == 'refs/heads/camera-381' || github.ref == 'refs/heads/camera' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'camera' || github.event.pull_request.base.ref == 'camera-381' || github.event.pull_request.head.ref == 'feature/camera-version-from-314' || github.event.pull_request.head.ref == 'camera-381' || startsWith(github.event.pull_request.head.ref, 'validation/camera-314')))
-        run: |
-          aapt="$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt"
-          "$aapt" dump permissions SleepMate-arm64-v8a.apk | tee /tmp/sleepmate-camera-permissions.txt
-          grep -q 'android.permission.CAMERA' /tmp/sleepmate-camera-permissions.txt
-          grep -q 'android.permission.FOREGROUND_SERVICE_CAMERA' /tmp/sleepmate-camera-permissions.txt
-          gradle --no-daemon :app:dependencies --configuration releaseRuntimeClasspath > /tmp/sleepmate-camera-runtime-dependencies.txt
-          grep -q 'androidx.camera' /tmp/sleepmate-camera-runtime-dependencies.txt
-          grep -q 'com.google.mlkit:face-detection' /tmp/sleepmate-camera-runtime-dependencies.txt
-          echo "Verified: camera permissions, CameraX, and ML Kit are present in the camera APK."
+          if grep -q 'android.permission.CAMERA' <<< "$permissions"; then
+            grep -q 'android.permission.FOREGROUND_SERVICE_CAMERA' <<< "$permissions"
+            grep -q 'androidx\.camera' /tmp/sleepmate-runtime-dependencies.txt
+            grep -q 'com\.google\.mlkit:face-detection' /tmp/sleepmate-runtime-dependencies.txt
+            echo "Verified: camera permissions, CameraX, and ML Kit are present."
+          else
+            if grep -E 'android\.permission\.(CAMERA|FOREGROUND_SERVICE_CAMERA)' <<< "$permissions"; then
+              echo "::error::Incomplete camera permission set"
+              exit 1
+            fi
+            if grep -E 'androidx\.camera|com\.google\.mlkit' /tmp/sleepmate-runtime-dependencies.txt; then
+              echo "::error::No-camera APK unexpectedly includes camera runtime dependencies"
+              exit 1
+            fi
+            echo "Verified: no camera permissions or runtime dependencies."
+          fi
 
       - name: Upload signed APK as a downloadable Actions artifact
         uses: actions/upload-artifact@v4

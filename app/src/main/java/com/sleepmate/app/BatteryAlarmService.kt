@@ -425,43 +425,11 @@ class BatteryAlarmService : Service() {
             }
         } else if (wasInQuietHours) {
             val snapshot = registerReceiver(null, batteryFilter)
-            val level = snapshot?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-            val scale = snapshot?.getIntExtra(BatteryManager.EXTRA_SCALE, 100)?.coerceAtLeast(1) ?: 100
-            val plugged = snapshot?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
-            if (level >= 0 && !BatteryAlarmPreferences.isSpeechActive(this)) {
-                val (lowPercent, highPercent) = calculateBatteryPercentages(level, scale)
-                val config = BatteryAlarmPreferences.get(this)
-                val pending = when {
-                    lowPercent <= 10 && !plugged && BatteryAlarmPreferences.isLowCriticalLatched(this) &&
-                        !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW_CRITICAL) ->
-                        BatteryAlarmPreferences.SpeechKind.LOW_CRITICAL to "电量严重不足，当前电量${lowPercent}%，请及时充电。"
-                    highPercent >= 100 && plugged && BatteryAlarmPreferences.isHighCriticalLatched(this) &&
-                        !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH_CRITICAL) ->
-                        BatteryAlarmPreferences.SpeechKind.HIGH_CRITICAL to "电池已充满，当前电量${highPercent}%，请拔掉充电器。"
-                    config.low > 0 && !plugged && lowPercent <= config.low &&
-                        BatteryAlarmPreferences.isLowLatched(this) &&
-                        !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.LOW) ->
-                        BatteryAlarmPreferences.SpeechKind.LOW to "电量不足，当前电量${lowPercent}%，请及时充电。"
-                    snapshot?.hasExtra(BatteryManager.EXTRA_TEMPERATURE) == true &&
-                        (snapshot.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)) != Int.MIN_VALUE &&
-                        snapshot.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) >=
-                            BatteryAlarmPreferences.getTemperatureThreshold(this) * 10 &&
-                        BatteryAlarmPreferences.isTemperatureLatched(this) &&
-                        !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HOT) -> {
-                        val temperature = snapshot.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0
-                        BatteryAlarmPreferences.SpeechKind.HOT to
-                            "电池温度已达到${"%.1f".format(Locale.ROOT, temperature)}摄氏度，请停止高负载使用并让设备降温。"
-                    }
-                    config.high > 0 && plugged && highPercent >= config.high &&
-                        BatteryAlarmPreferences.isHighLatched(this) &&
-                        !BatteryAlarmPreferences.isSpeechDismissed(this, BatteryAlarmPreferences.SpeechKind.HIGH) ->
-                        BatteryAlarmPreferences.SpeechKind.HIGH to "电量已达到${highPercent}%，请拔掉充电器。"
-                    else -> null
-                }
-                if (pending != null) {
-                    SleepMateLog.add(this, "退出免打扰时段，恢复尚未解除的电量提醒")
-                    startAlarmSpeech(pending.first, pending.second)
-                }
+            if (snapshot != null &&
+                snapshot.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) >= 0
+            ) {
+                SleepMateLog.add(this, "退出免打扰时段，重新评估当前电池告警")
+                batteryReceiver.onReceive(this, snapshot)
             }
         }
         wasInQuietHours = quietNow
@@ -605,6 +573,10 @@ class BatteryAlarmService : Service() {
                                         )
                                     }
                                     BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, true)
+                                    ProtectionNotificationPublisher.publishBattery(
+                                        this@BatteryAlarmService,
+                                        batteryTemperatureTenthsC
+                                    )
                                 }
                             }
                         }
@@ -660,17 +632,16 @@ class BatteryAlarmService : Service() {
                                     } else {
                                         BatteryAlarmPreferences.setSpeechDismissed(this@BatteryAlarmService, completedKind, true)
                                         BatteryAlarmPreferences.setSpeechActive(this@BatteryAlarmService, false)
-                                        BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
                                         BatteryAlarmPreferences.clearDeferredSpeechKinds(this@BatteryAlarmService)
-                                        ProtectionNotificationPublisher.publishBattery(
-                                            this@BatteryAlarmService,
-                                            batteryTemperatureTenthsC
-                                        )
                                         SleepMateLog.add(this@BatteryAlarmService, "本轮电量语音提醒已完成，停止自动重复播报")
                                         if (latestLow != null && latestHigh != null) {
                                             evaluate(latestLow, latestHigh, batteryPlugged, batteryTemperatureTenthsC)
                                         }
                                     }
+                                    ProtectionNotificationPublisher.publishBattery(
+                                        this@BatteryAlarmService,
+                                        batteryTemperatureTenthsC
+                                    )
                                 }
                             }
                         }
@@ -689,6 +660,13 @@ class BatteryAlarmService : Service() {
                                     BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
                                     handler.removeCallbacks(repeatSpeech)
                                     BatteryAlarmPreferences.setSpeechActive(this@BatteryAlarmService, false)
+                                    // Let other valid alarms compete on the next battery update.
+                                    // Do not re-evaluate now: that could immediately retry this failed utterance.
+                                    BatteryAlarmPreferences.clearDeferredSpeechKinds(this@BatteryAlarmService)
+                                    ProtectionNotificationPublisher.publishBattery(
+                                        this@BatteryAlarmService,
+                                        batteryTemperatureTenthsC
+                                    )
                                 }
                             }
                         }
@@ -711,6 +689,10 @@ class BatteryAlarmService : Service() {
                                 handler.post {
                                     if (utteranceId == activeUtteranceId) {
                                         BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
+                                        ProtectionNotificationPublisher.publishBattery(
+                                            this@BatteryAlarmService,
+                                            batteryTemperatureTenthsC
+                                        )
                                     }
                                 }
                             }
@@ -767,6 +749,8 @@ class BatteryAlarmService : Service() {
                 handler.removeCallbacks(repeatSpeech)
                 BatteryAlarmPreferences.setSpeechPlaying(this, false)
                 BatteryAlarmPreferences.setSpeechActive(this, false)
+                BatteryAlarmPreferences.clearDeferredSpeechKinds(this)
+                ProtectionNotificationPublisher.publishBattery(this, batteryTemperatureTenthsC)
             }
         } catch (error: Exception) {
             Log.e(TAG, "Unable to speak battery alarm message", error)
@@ -775,6 +759,8 @@ class BatteryAlarmService : Service() {
                 BatteryAlarmPreferences.setSpeechPlaying(this, false)
                 handler.removeCallbacks(repeatSpeech)
                 BatteryAlarmPreferences.setSpeechActive(this, false)
+                BatteryAlarmPreferences.clearDeferredSpeechKinds(this)
+                ProtectionNotificationPublisher.publishBattery(this, batteryTemperatureTenthsC)
             }
         }
     }
@@ -783,6 +769,8 @@ class BatteryAlarmService : Service() {
         BatteryAlarmPreferences.setSpeechPlaying(this, false)
         BatteryAlarmPreferences.setSpeechActive(this, false)
         BatteryAlarmPreferences.setSpeechMessage(this, "")
+        // A stopped utterance must not leave other pending alarms permanently deferred.
+        BatteryAlarmPreferences.clearDeferredSpeechKinds(this)
         handler.removeCallbacks(repeatSpeech)
         BatteryAlarmPreferences.resetSpeechRepeatProgress(this)
         activeUtteranceId = null
