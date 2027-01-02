@@ -78,11 +78,6 @@ class MainActivity : ComponentActivity() {
             addView(TextView(this@MainActivity).apply { text = "离线引擎"; textSize = 13f; setTextColor(Color.rgb(100,116,148)) })
         }
         brand.addView(brandText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        brand.addView(TextView(this).apply {
-            text = "● 离线可用"; textSize = 12f; typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.rgb(26,132,91)); setPadding(dp(11),dp(8),dp(11),dp(8))
-            background = panel(Color.rgb(225,247,238), dp(24))
-        })
         root.addView(brand, match(dp(66)))
 
         val hero = LinearLayout(this).apply {
@@ -120,7 +115,6 @@ class MainActivity : ComponentActivity() {
         val textHeader = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             addView(sectionTitle("输入要朗读的内容"),LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f))
-            addView(TextView(this@MainActivity).apply { text = "中文 · English"; textSize = 11f; setTextColor(Color.rgb(125,139,166)) })
         }
         textPanel.addView(textHeader)
         textInput = EditText(this).apply {
@@ -141,16 +135,6 @@ class MainActivity : ComponentActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, countChanged: Int) { count.text = "${s?.length ?: 0} / 500" }
             override fun afterTextChanged(s: Editable?) = Unit
         })
-        val examples = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        listOf("你好，世界","Hello!","中英混读").forEach { sample ->
-            examples.addView(TextView(this).apply {
-                text = sample; textSize = 12f; gravity = Gravity.CENTER
-                setTextColor(Color.rgb(36,76,143)); setPadding(dp(8),dp(9),dp(8),dp(9))
-                background = panel(Color.rgb(229,238,255),dp(20))
-                setOnClickListener { textInput.setText(sample); textInput.setSelection(sample.length) }
-            },LinearLayout.LayoutParams(0,dp(40),1f).apply { marginEnd=dp(4); marginStart=dp(4) })
-        }
-        textPanel.addView(examples)
         root.addView(textPanel,cardParams())
 
         speakButton = Button(this).apply {
@@ -350,10 +334,11 @@ class MainActivity : ComponentActivity() {
         val previews = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         voiceEntries.filter { it.first != selectedVoiceId && it.first in listOf("linxi", "luchuan") }.forEach { (id, name) ->
             val chip = TextView(this).apply {
-                text = "$name · 试听"; textSize = 12f; gravity = Gravity.CENTER
+                text = name; textSize = 12f; gravity = Gravity.CENTER
                 setTextColor(Color.rgb(36, 76, 143)); setPadding(dp(12), dp(9), dp(12), dp(9))
                 background = panel(Color.rgb(239, 244, 253), dp(18))
                 isClickable = true; isFocusable = true
+                contentDescription = "试听$name"
                 setOnClickListener { previewVoice(id) }
             }
             previews.addView(chip, LinearLayout.LayoutParams(0, dp(40), 1f).apply {
@@ -562,15 +547,19 @@ class MainActivity : ComponentActivity() {
         return "custom-voice.film.gguf"
     }
 
+    private fun setViewTreeEnabled(view: View, enabled: Boolean) {
+        view.isEnabled = enabled
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) setViewTreeEnabled(view.getChildAt(index), enabled)
+        }
+    }
+
     private fun setBusy(busy: Boolean, message: String) {
         status.text = message
         if (managementPageVisible) managementStatus?.text = message
         speakButton.isEnabled = !busy
         importButton.isEnabled = !busy
-        if (::voiceOptions.isInitialized) {
-            voiceOptions.isEnabled = !busy
-            for (index in 0 until voiceOptions.childCount) voiceOptions.getChildAt(index).isEnabled = !busy
-        }
+        if (::voiceOptions.isInitialized) setViewTreeEnabled(voiceOptions, !busy)
     }
 
     override fun onDestroy() {
