@@ -440,11 +440,20 @@ class MainActivity : ComponentActivity() {
         if (voiceEntries.isEmpty()) return
 
         val rowHeight = dp(42)
-        val confirmHeight = dp(44)
         val initialIndex = voiceEntries.indexOfFirst { it.first == selectedVoiceId }
             .coerceAtLeast(0)
         var candidateIndex = initialIndex
+        lateinit var scrollView: ScrollView
         var rows: List<TextView> = emptyList()
+
+        fun applyCenteredVoice() {
+            val id = voiceEntries[candidateIndex].first
+            if (selectedVoiceId != id) {
+                selectedVoiceId = id
+                getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
+                    .edit().putString("voice_id", id).apply()
+            }
+        }
 
         fun updateRows() {
             rows.forEachIndexed { index, row ->
@@ -460,12 +469,11 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        lateinit var scrollView: ScrollView
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(6), rowHeight, dp(6), rowHeight)
         }
-        rows = voiceEntries.mapIndexed { index, entry ->
+        rows = voiceEntries.map { entry ->
             TextView(this).apply {
                 text = entry.second
                 gravity = Gravity.CENTER
@@ -475,10 +483,6 @@ class MainActivity : ComponentActivity() {
                 setPadding(dp(8), 0, dp(8), 0)
                 isClickable = true
                 isFocusable = true
-                setOnClickListener {
-                    // Tapping an item moves it to the center; confirmation applies it.
-                    scrollView?.smoothScrollTo(0, index * rowHeight)
-                }
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, rowHeight
                 )
@@ -489,9 +493,13 @@ class MainActivity : ComponentActivity() {
             private var snapping = false
             override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
                 super.onScrollChanged(l, t, oldl, oldt)
-                candidateIndex = ((t + rowHeight / 2) / rowHeight)
+                val nextIndex = ((t + rowHeight / 2) / rowHeight)
                     .coerceIn(0, voiceEntries.lastIndex)
-                updateRows()
+                if (nextIndex != candidateIndex) {
+                    candidateIndex = nextIndex
+                    updateRows()
+                    applyCenteredVoice()
+                }
             }
 
             override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -502,7 +510,7 @@ class MainActivity : ComponentActivity() {
                         if (!snapping) {
                             snapping = true
                             smoothScrollTo(0, candidateIndex * rowHeight)
-                            postDelayed({ snapping = false }, 220)
+                            postDelayed({ snapping = false }, 260)
                         }
                     }, 80)
                 }
@@ -517,50 +525,8 @@ class MainActivity : ComponentActivity() {
             ))
         }
 
-        val confirm = TextView(this).apply {
-            text = "确认使用：${voiceEntries[initialIndex].second}"
-            textSize = 13f
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            background = GradientDrawable().apply {
-                setColor(themeColor(Color.rgb(37, 99, 235), Color.rgb(59, 130, 246)))
-                cornerRadius = dp(6).toFloat()
-            }
-            setOnClickListener {
-                val chosen = voiceEntries[candidateIndex].first
-                selectedVoiceId = chosen
-                getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
-                    .edit().putString("voice_id", chosen).apply()
-                showHomeVoiceChoices = false
-                pageBackCallback.isEnabled = false
-                voiceWheelPopup?.dismiss()
-                voiceWheelPopup = null
-                renderVoiceOptions()
-            }
-        }
-
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, 0, 0, dp(4))
-            background = GradientDrawable().apply {
-                setColor(themeColor(Color.rgb(239, 246, 255), Color.rgb(20, 31, 49)))
-                cornerRadius = dp(8).toFloat()
-                setStroke(dp(1), themeColor(Color.rgb(191, 219, 254), Color.rgb(55, 83, 121)))
-            }
-            addView(scrollView, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, rowHeight * 3
-            ))
-            addView(confirm, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, confirmHeight
-            ).apply {
-                marginStart = dp(6)
-                marginEnd = dp(6)
-            })
-        }
-
         val popup = PopupWindow(
-            content, anchor.width, rowHeight * 3 + confirmHeight + dp(4), true
+            scrollView, anchor.width, rowHeight * 3, true
         ).apply {
             isOutsideTouchable = true
             isTouchable = true
@@ -570,6 +536,7 @@ class MainActivity : ComponentActivity() {
                 if (showHomeVoiceChoices) {
                     showHomeVoiceChoices = false
                     pageBackCallback.isEnabled = false
+                    renderVoiceOptions()
                 }
                 voiceWheelPopup = null
             }
@@ -577,11 +544,6 @@ class MainActivity : ComponentActivity() {
         voiceWheelPopup = popup
         updateRows()
         scrollView.post { scrollView.scrollTo(0, initialIndex * rowHeight) }
-        scrollView.viewTreeObserver.addOnScrollChangedListener {
-            if (candidateIndex in voiceEntries.indices) {
-                confirm.text = "确认使用：${voiceEntries[candidateIndex].second}"
-            }
-        }
         val location = IntArray(2)
         anchor.getLocationOnScreen(location)
         popup.showAtLocation(
