@@ -123,20 +123,20 @@ jobs:
           aapt2="$(find "$ANDROID_SDK_ROOT/build-tools" -mindepth 2 -maxdepth 2 -type f -name aapt2 -print | sort -V | tail -n 1)"
           test -n "$aapt2"
           permissions="$("$aapt2" dump permissions SleepMate-arm64-v8a.apk)"
-          printf '%s\\n' "$permissions"
+          printf '%s\n' "$permissions"
           gradle --no-daemon :app:dependencies --configuration releaseRuntimeClasspath > /tmp/sleepmate-runtime-dependencies.txt
 
           if grep -q 'android.permission.CAMERA' <<< "$permissions"; then
             grep -q 'android.permission.FOREGROUND_SERVICE_CAMERA' <<< "$permissions"
-            grep -q 'androidx\\.camera' /tmp/sleepmate-runtime-dependencies.txt
-            grep -q 'com\\.google\\.mlkit:face-detection' /tmp/sleepmate-runtime-dependencies.txt
+            grep -q 'androidx\.camera' /tmp/sleepmate-runtime-dependencies.txt
+            grep -q 'com\.google\.mlkit:face-detection' /tmp/sleepmate-runtime-dependencies.txt
             echo "Verified: camera permissions, CameraX, and ML Kit are present."
           else
-            if grep -E 'android\\.permission\\.(CAMERA|FOREGROUND_SERVICE_CAMERA)' <<< "$permissions"; then
+            if grep -E 'android\.permission\.(CAMERA|FOREGROUND_SERVICE_CAMERA)' <<< "$permissions"; then
               echo "::error::Incomplete camera permission set"
               exit 1
             fi
-            if grep -E 'androidx\\.camera|com\\.google\\.mlkit' /tmp/sleepmate-runtime-dependencies.txt; then
+            if grep -E 'androidx\.camera|com\.google\.mlkit' /tmp/sleepmate-runtime-dependencies.txt; then
               echo "::error::No-camera APK unexpectedly includes camera runtime dependencies"
               exit 1
             fi
