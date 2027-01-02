@@ -11,6 +11,13 @@ fn read_model_file(path: &Path) -> Result<Vec<u8>, String> {
         .map_err(|error| format!("failed to read model {}: {error}", path.display()))
 }
 
+fn validate_trunk_bytes(trunk_bytes: &[u8]) -> Result<(), String> {
+    // Validate the complete model layout while the file is still ordinarily owned.
+    let trunk_file = chibi_core::gguf::read(trunk_bytes)?;
+    let _trunk = chibi_tts::model::Model::new(&trunk_file)?;
+    Ok(())
+}
+
 fn validate_adapter_bytes(trunk_bytes: &[u8], adapter_bytes: &[u8]) -> Result<(), String> {
     // Use the exact upstream GGUF and FiLM validation while bytes are still owned.
     let trunk_file = chibi_core::gguf::read(trunk_bytes)?;
@@ -18,11 +25,6 @@ fn validate_adapter_bytes(trunk_bytes: &[u8], adapter_bytes: &[u8]) -> Result<()
     let adapter_file = chibi_core::gguf::read(adapter_bytes)?;
     let _adapter = chibi_tts::film::FilmAdapter::new(&adapter_file, &trunk.config)?;
     Ok(())
-}
-
-fn read_aligned_model(path: &Path) -> Result<&'static [u8], String> {
-    let bytes = read_model_file(path)?;
-    Ok(chibi_core::memory::leak_aligned(&bytes))
 }
 
 pub type VoiceId = String;
@@ -94,10 +96,22 @@ impl TtsEngine {
     /// for the process lifetime, as required by the upstream runtime.
     pub fn from_model_dir(root: impl AsRef<Path>) -> Result<Self, String> {
         let root = root.as_ref();
-        let trunk = read_aligned_model(&root.join("trunk/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf"))?;
-        let yomi = read_aligned_model(&root.join("yomi/mili-yomi-zh-q4_1.gguf"))?;
-        let mut engine = Self::from_trunk_bytes(trunk)?;
-        engine.load_yomi_bytes(yomi)?;
+        // Yomi's upstream loader copies into its own aligned, RAII-managed storage.
+        // Load it before retaining the trunk so a malformed Yomi file cannot leak trunk memory.
+        let yomi_path = root.join("yomi/mili-yomi-zh-q4_1.gguf");
+        let yomi = read_model_file(&yomi_path)?;
+        let mut engine = Mili::new();
+        engine.load_yomi_bytes(&yomi)
+            .map_err(|error| format!("invalid Yomi model {}: {error}", yomi_path.display()))?;
+
+        // Validate the full trunk layout before moving its bytes into process-lifetime memory.
+        let trunk_path = root.join("trunk/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf");
+        let trunk = read_model_file(&trunk_path)?;
+        validate_trunk_bytes(&trunk)
+            .map_err(|error| format!("invalid trunk model {}: {error}", trunk_path.display()))?;
+        let trunk = chibi_core::memory::leak_aligned(&trunk);
+        engine.load_trunk_static(trunk)?;
+        let mut engine = Self { engine, trunk_bytes: trunk, voices: HashMap::new() };
 
         let built_in = [
             ("suqing", "苏晴", "adapters/mili-tts-zh-en-v0.3.0-suqing-pn1p0-q8_0.film.gguf"),
