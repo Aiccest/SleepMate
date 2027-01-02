@@ -660,6 +660,9 @@ class BatteryAlarmService : Service() {
                                     BatteryAlarmPreferences.setSpeechPlaying(this@BatteryAlarmService, false)
                                     handler.removeCallbacks(repeatSpeech)
                                     BatteryAlarmPreferences.setSpeechActive(this@BatteryAlarmService, false)
+                                    // Let other valid alarms compete on the next battery update.
+                                    // Do not re-evaluate now: that could immediately retry this failed utterance.
+                                    BatteryAlarmPreferences.clearDeferredSpeechKinds(this@BatteryAlarmService)
                                     ProtectionNotificationPublisher.publishBattery(
                                         this@BatteryAlarmService,
                                         batteryTemperatureTenthsC
@@ -746,6 +749,7 @@ class BatteryAlarmService : Service() {
                 handler.removeCallbacks(repeatSpeech)
                 BatteryAlarmPreferences.setSpeechPlaying(this, false)
                 BatteryAlarmPreferences.setSpeechActive(this, false)
+                BatteryAlarmPreferences.clearDeferredSpeechKinds(this)
             }
         } catch (error: Exception) {
             Log.e(TAG, "Unable to speak battery alarm message", error)
@@ -754,6 +758,7 @@ class BatteryAlarmService : Service() {
                 BatteryAlarmPreferences.setSpeechPlaying(this, false)
                 handler.removeCallbacks(repeatSpeech)
                 BatteryAlarmPreferences.setSpeechActive(this, false)
+                BatteryAlarmPreferences.clearDeferredSpeechKinds(this)
             }
         }
     }
