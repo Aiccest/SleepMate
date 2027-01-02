@@ -149,10 +149,7 @@ class MainActivity : ComponentActivity() {
             addView(ImageView(this@MainActivity).apply {
                 setImageResource(R.drawable.ic_mili_tts_foreground)
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                background = GradientDrawable().apply {
-                    setColor(Color.rgb(219, 234, 254))
-                    cornerRadius = dp(28) * 0.30f
-                }
+                background = null
             }, LinearLayout.LayoutParams(dp(28), dp(28)))
 
             addView(TextView(this@MainActivity).apply {
