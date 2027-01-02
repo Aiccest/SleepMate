@@ -32,6 +32,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var status: TextView
     private lateinit var speakButton: Button
     private lateinit var importButton: View
+    private var managementPageVisible = false
+    private var managementStatus: TextView? = null
     private var voices = listOf("suqing", "linxi", "luchuan")
 
     private val adapterPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -52,6 +54,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun buildUi() {
+        managementPageVisible = false
+        managementStatus = null
         val page = ScrollView(this).apply {
             isFillViewport = true
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
@@ -188,6 +192,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showVoiceManagement() {
+        managementPageVisible = true
         val page = ScrollView(this).apply {
             isFillViewport = true
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
@@ -311,6 +316,11 @@ class MainActivity : ComponentActivity() {
             text = "仅支持兼容的 FiLM GGUF 适配器。导入后会保存在本机，并可在首页选择使用。"
             textSize = 11f; setTextColor(Color.rgb(112, 127, 157)); setPadding(dp(4), dp(12), dp(4), 0)
         }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
+        managementStatus = TextView(this).apply {
+            text = "已加载 ${voiceEntries.size} 个音色"
+            textSize = 12f; setTextColor(Color.rgb(105, 119, 146)); setPadding(dp(4), dp(12), dp(4), 0)
+        }
+        root.addView(managementStatus, match(ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(page)
     }
 
@@ -462,6 +472,7 @@ class MainActivity : ComponentActivity() {
                     renderVoiceOptions()
                     val activeId = selectedVoiceId
                     setBusy(false, "离线引擎就绪 · 系统默认音色：$activeId · ${available.size} 个音色")
+                    if (managementPageVisible) showVoiceManagement()
                 }
             } catch (error: Throwable) {
                 runOnUiThread { setBusy(false, "模型初始化失败：${error.message ?: error.javaClass.simpleName}。若此前初始化失败，请完全退出应用后重新启动。") }
@@ -553,6 +564,7 @@ class MainActivity : ComponentActivity() {
 
     private fun setBusy(busy: Boolean, message: String) {
         status.text = message
+        if (managementPageVisible) managementStatus?.text = message
         speakButton.isEnabled = !busy
         importButton.isEnabled = !busy
         voiceOptions.isEnabled = !busy
