@@ -11,6 +11,7 @@ crate-type = ["rlib", "cdylib"]
 [dependencies]
 mili-web = { path = "../vendor/mili-tts/web/wasm" }
 chibi-core = { path = "../vendor/chibi_tts_flutter/rust/crates/core" }
+chibi-tts = { path = "../vendor/chibi_tts_flutter/rust/crates/tts" }
 
 [[bin]]
 name = "mili-tts"
