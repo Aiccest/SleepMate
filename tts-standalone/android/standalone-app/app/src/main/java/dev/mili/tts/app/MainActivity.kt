@@ -426,31 +426,44 @@ class MainActivity : ComponentActivity() {
             isFocusable = true
             setOnClickListener {
                 showHomeVoiceChoices = !showHomeVoiceChoices
+                pageBackCallback.isEnabled = managementPageVisible || showHomeVoiceChoices
                 renderVoiceOptions()
             }
         })
         voiceOptions.addView(profile)
 
         if (showHomeVoiceChoices) {
-            val builtInVoices = listOf("suqing", "linxi", "luchuan")
-                .mapNotNull { id -> voiceEntries.firstOrNull { it.first == id } }
             val choices = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
+                orientation = LinearLayout.VERTICAL
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(250, 252, 255))
+                    cornerRadius = dp(6).toFloat()
+                    setStroke(dp(1), Color.rgb(225, 232, 242))
+                }
+                setPadding(dp(5), dp(4), dp(5), dp(4))
             }
-            builtInVoices.forEachIndexed { index, (id, name) ->
+            val selectorScroll = ScrollView(this).apply {
+                isFillViewport = false
+                overScrollMode = View.OVER_SCROLL_NEVER
+                isVerticalScrollBarEnabled = false
+                clipToPadding = false
+                addView(choices, ScrollView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ))
+            }
+            voiceEntries.forEachIndexed { index, (id, name) ->
                 val selected = id == selectedVoiceId
                 val option = TextView(this).apply {
-                    text = name
+                    text = "$name  ·  ${id.replaceFirstChar { it.uppercase() }}"
                     textSize = 12f
-                    typeface = Typeface.DEFAULT_BOLD
+                    typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
                     gravity = Gravity.CENTER
                     setTextColor(if (selected) Color.WHITE else Color.rgb(55, 75, 110))
-                    setPadding(dp(8), dp(9), dp(8), dp(9))
+                    setPadding(dp(8), dp(10), dp(8), dp(10))
                     background = GradientDrawable().apply {
-                        setColor(if (selected) Color.rgb(37, 99, 235) else Color.rgb(245, 248, 253))
+                        setColor(if (selected) Color.rgb(37, 99, 235) else Color.TRANSPARENT)
                         cornerRadius = dp(5).toFloat()
-                        setStroke(dp(1), if (selected) Color.rgb(37, 99, 235) else Color.rgb(225, 232, 242))
                     }
                     isClickable = true
                     isFocusable = true
@@ -459,14 +472,25 @@ class MainActivity : ComponentActivity() {
                         getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
                             .edit().putString("voice_id", id).apply()
                         showHomeVoiceChoices = false
+                        pageBackCallback.isEnabled = false
                         renderVoiceOptions()
                     }
                 }
-                choices.addView(option, LinearLayout.LayoutParams(0, dp(36), 1f).apply {
-                    if (index > 0) marginStart = dp(6)
+                choices.addView(option, match(dp(38)).apply {
+                    if (index > 0) topMargin = dp(3)
                 })
             }
-            voiceOptions.addView(choices, match(dp(36)).apply { topMargin = dp(10) })
+            val selectorRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.END
+                addView(selectorScroll, LinearLayout.LayoutParams(dp(156), dp(132)))
+            }
+            voiceOptions.addView(selectorRow, match(dp(132)).apply { topMargin = dp(8) })
+            selectorScroll.post {
+                val selectedIndex = voiceEntries.indexOfFirst { it.first == selectedVoiceId }.coerceAtLeast(0)
+                val rowHeight = dp(41)
+                selectorScroll.scrollTo(0, (selectedIndex * rowHeight - (selectorScroll.height - rowHeight) / 2).coerceAtLeast(0))
+            }
         }
     }
 
@@ -483,6 +507,7 @@ class MainActivity : ComponentActivity() {
     private fun showVoiceManagement() {
         managementPageVisible = true
         showHomeVoiceChoices = false
+        if (::pageBackCallback.isInitialized) pageBackCallback.isEnabled = true
         window.statusBarColor = Color.rgb(232, 242, 255)
         window.navigationBarColor = Color.rgb(247, 250, 255)
 
@@ -908,16 +933,6 @@ class MainActivity : ComponentActivity() {
     }
 
     // endregion
-
-    @Deprecated("Use the system back gesture")
-    override fun onBackPressed() {
-        if (managementPageVisible) {
-            buildHomeUi()
-            refreshVoices(selectedVoiceId)
-        } else {
-            super.onBackPressed()
-        }
-    }
 
     override fun onDestroy() {
         super.onDestroy()
