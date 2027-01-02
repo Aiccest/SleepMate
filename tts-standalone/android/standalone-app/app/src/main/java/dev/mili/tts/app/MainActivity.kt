@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var voicePicker: Spinner
     private lateinit var status: TextView
     private lateinit var speakButton: Button
-    private lateinit var importButton: Button
+    private lateinit var importButton: View
     private var voices = listOf("suqing", "linxi", "luchuan")
 
     private val adapterPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -55,303 +55,173 @@ class MainActivity : ComponentActivity() {
     private fun buildUi() {
         val page = ScrollView(this).apply {
             isFillViewport = true
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.rgb(224, 235, 255), Color.rgb(247, 249, 255), Color.WHITE)
-            )
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.rgb(224, 235, 255), Color.rgb(247, 249, 255), Color.WHITE))
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), 0, dp(16), dp(24))
+            setPadding(dp(20), dp(12), dp(20), dp(28))
         }
         page.addView(root)
 
-        val brand = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        brand.addView(TextView(this).apply {
+            text = "M"; textSize = 27f; typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+            gravity = Gravity.CENTER; setTextColor(Color.WHITE); background = panel(Color.rgb(43,119,239), dp(17))
+        }, LinearLayout.LayoutParams(dp(54), dp(54)))
+        val brandText = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0)
+            addView(TextView(this@MainActivity).apply { text = "Mili TTS"; textSize = 23f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(22,38,72)) })
+            addView(TextView(this@MainActivity).apply { text = "独立离线语音引擎"; textSize = 13f; setTextColor(Color.rgb(100,116,148)) })
         }
-        val waveform = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(0, 0, dp(12), 0)
-        }
-        listOf(24, 42, 64, 48, 34, 20).forEachIndexed { index, height ->
-            waveform.addView(TextView(this).apply {
-                text = " "
-                background = panel(Color.rgb(40, 125, 246), dp(8))
-            }, LinearLayout.LayoutParams(dp(7), dp(height)).apply {
-                marginStart = dp(2)
-                marginEnd = dp(2)
-            })
-        }
-        brand.addView(waveform, LinearLayout.LayoutParams(dp(64), dp(70)))
-        val brandText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        brandText.addView(TextView(this).apply {
-            text = "Mili TTS"
-            textSize = 30f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(Color.rgb(22, 38, 72))
-        })
-        brandText.addView(TextView(this).apply {
-            text = "高品质语音合成引擎"
-            textSize = 16f
-            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-            setTextColor(Color.rgb(100, 116, 148))
-        })
         brand.addView(brandText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val settings = GearIconView(this).apply {
-            setOnClickListener { adapterPicker.launch(arrayOf("application/octet-stream", "*/*")) }
-            contentDescription = "导入自定义音色"
-        }
-        brand.addView(settings, LinearLayout.LayoutParams(dp(54), dp(58)))
-        root.addView(brand, match(dp(94)))
+        brand.addView(TextView(this).apply {
+            text = "● 离线可用"; textSize = 12f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.rgb(26,132,91)); setPadding(dp(11),dp(8),dp(11),dp(8))
+            background = panel(Color.rgb(225,247,238), dp(24))
+        })
+        root.addView(brand, match(dp(66)))
 
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(22),dp(22),dp(22),dp(22))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(45,119,239),Color.rgb(91,157,250))).apply { cornerRadius = dp(26).toFloat() }
+        }
+        hero.addView(TextView(this).apply {
+            text = "让文字，自然地说出来"; textSize = 25f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); setTextColor(Color.WHITE)
+        })
+        hero.addView(TextView(this).apply {
+            text = "中文 · English · 中英混读"; textSize = 15f
+            setTextColor(Color.rgb(232,241,255)); setPadding(0,dp(9),0,0)
+        })
+        hero.addView(TextView(this).apply {
+            text = "本地神经网络合成，无需联网"; textSize = 12f
+            setTextColor(Color.rgb(232,241,255)); setPadding(0,dp(15),0,0)
+        })
+        root.addView(hero, match(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(18) })
+
+        val voiceCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(18),dp(16),dp(18),dp(16))
+            background = panel(Color.WHITE, dp(22))
+        }
+        voiceCard.addView(sectionTitle("选择朗读音色"))
+        voiceCard.addView(TextView(this).apply {
+            text = "切换内置音色，或导入兼容的 FiLM 音色适配器"; textSize = 12f
+            setTextColor(Color.rgb(112,127,157)); setPadding(0,dp(5),0,dp(10))
+        })
         voicePicker = Spinner(this).apply {
-            setPadding(dp(10), dp(2), dp(10), dp(2))
-            background = panel(Color.rgb(239, 243, 253), dp(16))
+            setPadding(dp(10),dp(4),dp(10),dp(4)); background = panel(Color.rgb(239,243,253),dp(14))
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
                     val selectedVoice = voices.getOrNull(position) ?: return
-                    getSharedPreferences("mili_tts_settings", MODE_PRIVATE).edit()
-                        .putString("voice_id", selectedVoice).apply()
-                    status.text = "当前音色：$selectedVoice"
+                    getSharedPreferences("mili_tts_settings", MODE_PRIVATE).edit().putString("voice_id",selectedVoice).apply()
+                    status.text = "当前音色：${availableVoiceLabel(selectedVoice)}"
                 }
                 override fun onNothingSelected(parent: AdapterView<*>?) = Unit
             }
         }
-        root.addView(infoCard("♫", "音色选择", voicePicker), cardParams())
-        val languageValue = TextView(this).apply {
-            text = "中文（普通话）"
-            textSize = 16f
-            setTextColor(Color.rgb(100, 116, 148))
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val languageCard = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-            background = panel(Color.WHITE, dp(24))
-        }
-        languageCard.addView(TextView(this).apply {
-            text = "◎"
-            textSize = 28f
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            background = panel(Color.rgb(48,145,246), dp(32))
-        }, LinearLayout.LayoutParams(dp(48),dp(48)))
-        val languageLabels = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(14),0,0,0)
-            addView(TextView(this@MainActivity).apply { text="语言"; textSize=20f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(22,38,72)) })
-            addView(languageValue.apply { textSize=17f; setPadding(0,dp(2),0,0) })
-        }
-        languageCard.addView(languageLabels, LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f))
-        languageCard.addView(TextView(this).apply { text="›"; textSize=38f; setTextColor(Color.rgb(87,101,132)) })
-        root.addView(languageCard, cardParams())
+        voiceCard.addView(voicePicker, match(dp(52)))
+        root.addView(voiceCard, cardParams())
 
         val textPanel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(16), dp(18), dp(16))
-            background = panel(Color.WHITE, dp(22))
+            orientation = LinearLayout.VERTICAL; setPadding(dp(18),dp(17),dp(18),dp(16))
+            background = panel(Color.WHITE,dp(22))
         }
-        textPanel.addView(sectionTitle("▤  输入文本"))
+        val textHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(sectionTitle("输入要朗读的内容"),LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f))
+            addView(TextView(this@MainActivity).apply { text = "最多 500 字"; textSize = 11f; setTextColor(Color.rgb(125,139,166)) })
+        }
+        textPanel.addView(textHeader)
         textInput = EditText(this).apply {
-            hint = "请输入要朗读的文字..."
-            minLines = 5
-            maxLines = 9
-            gravity = Gravity.TOP
-            textSize = 17f
-            setTextColor(Color.rgb(32, 48, 80))
-            setHintTextColor(Color.rgb(132, 145, 174))
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            background = panel(Color.rgb(232, 238, 251), dp(16))
-            setText("")
+            hint = "请输入中文、English，或中英混合文本…"; minLines = 5; maxLines = 8
+            gravity = Gravity.TOP; textSize = 16f; setTextColor(Color.rgb(32,48,80))
+            setHintTextColor(Color.rgb(132,145,174)); setPadding(dp(13),dp(13),dp(13),dp(13))
+            background = panel(Color.rgb(243,246,252),dp(15))
+            filters = arrayOf(android.text.InputFilter.LengthFilter(500))
         }
-        textPanel.addView(textInput, match(dp(136)))
+        textPanel.addView(textInput,match(dp(142)).apply { topMargin = dp(13) })
         val count = TextView(this).apply {
-            text = "${textInput.text.length} / 500"
-            textSize = 12f
-            gravity = Gravity.END
-            setTextColor(Color.rgb(111, 125, 154))
-            setPadding(0, dp(4), dp(4), dp(8))
+            text = "0 / 500"; textSize = 11f; gravity = Gravity.END
+            setTextColor(Color.rgb(111,125,154)); setPadding(0,dp(5),dp(3),dp(8))
         }
-        textPanel.addView(count, match(dp(24)))
+        textPanel.addView(count,match(dp(23)))
         textInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, countChanged: Int) {
-                count.text = "${s?.length ?: 0} / 500"
-            }
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, countChanged: Int) { count.text = "${s?.length ?: 0} / 500" }
             override fun afterTextChanged(s: Editable?) = Unit
         })
-        val examples = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
-        listOf("你好，世界", "Hello, World!", "中英混合测试").forEach { sample ->
-            val chip = TextView(this).apply {
-                text = sample
-                textSize = 12f
-                gravity = Gravity.CENTER
-                setTextColor(Color.rgb(36, 76, 143))
-                setPadding(dp(10), dp(10), dp(10), dp(10))
-                background = panel(Color.rgb(229, 238, 255), dp(24))
+        val examples = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        listOf("你好，世界","Hello!","中英混读").forEach { sample ->
+            examples.addView(TextView(this).apply {
+                text = sample; textSize = 12f; gravity = Gravity.CENTER
+                setTextColor(Color.rgb(36,76,143)); setPadding(dp(8),dp(9),dp(8),dp(9))
+                background = panel(Color.rgb(229,238,255),dp(20))
                 setOnClickListener { textInput.setText(sample); textInput.setSelection(sample.length) }
-            }
-            examples.addView(chip, LinearLayout.LayoutParams(0, dp(42), 1f).apply {
-                marginEnd = dp(5); marginStart = dp(5)
-            })
+            },LinearLayout.LayoutParams(0,dp(40),1f).apply { marginEnd=dp(4); marginStart=dp(4) })
         }
         textPanel.addView(examples)
-        root.addView(textPanel, cardParams())
+        root.addView(textPanel,cardParams())
 
         speakButton = Button(this).apply {
-            text = "▶   开始朗读"
-            isAllCaps = false
-            textSize = 18f
+            text = "▶   开始朗读"; isAllCaps = false; textSize = 17f; typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            background = GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(75, 145, 255), Color.rgb(30, 111, 246))
-            ).apply { cornerRadius = dp(42).toFloat() }
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(75,145,255),Color.rgb(30,111,246))).apply { cornerRadius = dp(36).toFloat() }
             setOnClickListener { speak() }
         }
-        root.addView(speakButton, match(dp(62)).apply { topMargin = dp(22) })
+        root.addView(speakButton,match(dp(58)).apply { topMargin=dp(16) })
 
-        val actions = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
+        val destinations = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        val systemTts = secondaryAction("▤","系统语音引擎","前往 Android TTS 设置") {
+            try { startActivity(android.content.Intent(android.provider.Settings.ACTION_TEXT_TO_SPEECH_SETTINGS)) }
+            catch (_: Exception) { status.text = "无法直接打开系统 TTS 设置，请在系统设置中搜索“文字转语音”。" }
         }
-        val preview = Button(this).apply {
-            text = "🎧  试听"
-            isAllCaps = false
-            textSize = 15f
-            setTextColor(Color.rgb(35, 54, 91))
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(246, 248, 255))
-                setStroke(dp(2), Color.rgb(218, 226, 245))
-                cornerRadius = dp(38).toFloat()
-            }
-            setOnClickListener {
-                textInput.setText("你好，欢迎使用 Mili TTS。Hello, welcome.")
-                textInput.setSelection(textInput.text.length)
-                speak()
-            }
+        importButton = secondaryAction("＋","音色管理","导入自定义 FiLM 音色") {
+            adapterPicker.launch(arrayOf("application/octet-stream","*/*"))
         }
-        val clear = Button(this).apply {
-            text = "▱  清空"
-            isAllCaps = false
-            textSize = 15f
-            setTextColor(Color.rgb(35, 54, 91))
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(246, 248, 255))
-                setStroke(dp(2), Color.rgb(218, 226, 245))
-                cornerRadius = dp(28).toFloat()
-            }
-            setOnClickListener { textInput.text.clear(); status.text = "文本已清空。" }
-        }
-        actions.addView(preview, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(6) })
-        actions.addView(clear, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(6) })
-        root.addView(actions, match(dp(58)).apply { topMargin = dp(8) })
+        destinations.addView(systemTts,LinearLayout.LayoutParams(0,dp(94),1f).apply { marginEnd=dp(6) })
+        destinations.addView(importButton,LinearLayout.LayoutParams(0,dp(94),1f).apply { marginStart=dp(6) })
+        root.addView(destinations,match(dp(100)).apply { topMargin=dp(14) })
 
-        val tips = TextView(this).apply {
-            text = "ⓘ   ✓  中英文混合文本，自动识别朗读\n     ✓  支持多种音色，随心选择\n     ✓  高品质语音，流畅自然"
-            textSize = 13f
-            setTextColor(Color.rgb(85, 105, 145))
-            setPadding(dp(18), dp(16), dp(18), dp(16))
-            background = panel(Color.rgb(232, 240, 255), dp(20))
-        }
-        root.addView(tips, match(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(22) })
-        root.addView(BottomWaveView(this), match(dp(76)))
+        root.addView(TextView(this).apply {
+            text = "✓  完全离线合成     ✓  中英双语混读\n✓  多种内置音色     ✓  支持扩展音色"
+            textSize = 12f; setTextColor(Color.rgb(82,105,145))
+            setPadding(dp(16),dp(15),dp(16),dp(15)); background = panel(Color.rgb(235,242,255),dp(18))
+        },match(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin=dp(16) })
 
-        importButton = Button(this).apply {
-            text = "导入自定义音色（FiLM）"
-            isAllCaps = false
-            setOnClickListener { adapterPicker.launch(arrayOf("application/octet-stream", "*/*")) }
-        }
-        importButton.visibility = android.view.View.GONE
         status = TextView(this).apply {
-            text = "首次启动将从 APK 安装离线模型。"
-            textSize = 12f
-            setTextColor(Color.rgb(105, 119, 146))
-            setPadding(dp(4), dp(8), dp(4), 0)
+            text = "正在准备离线引擎…"; textSize = 12f
+            setTextColor(Color.rgb(105,119,146)); setPadding(dp(4),dp(13),dp(4),0)
         }
-        root.addView(status, match(ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(status,match(ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(page)
     }
 
-
-    private inner class GearIconView(context: android.content.Context) : View(context) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(22, 38, 72)
-            style = Paint.Style.STROKE
-            strokeWidth = dp(2).toFloat()
-        }
-        override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-            val cx = width / 2f
-            val cy = height / 2f
-            val radius = dp(11).toFloat()
-            for (i in 0 until 8) {
-                val a = Math.PI * i / 4.0
-                canvas.drawLine(cx + kotlin.math.cos(a).toFloat() * radius,
-                    cy + kotlin.math.sin(a).toFloat() * radius,
-                    cx + kotlin.math.cos(a).toFloat() * (radius + dp(4)),
-                    cy + kotlin.math.sin(a).toFloat() * (radius + dp(4)), p)
-            }
-            canvas.drawCircle(cx, cy, radius, p)
-            canvas.drawCircle(cx, cy, dp(3).toFloat(), p)
-        }
+    private fun availableVoiceLabel(id: String): String = when (id) {
+        "suqing" -> "苏晴"
+        "linxi" -> "林溪"
+        "luchuan" -> "陆川"
+        else -> id
     }
 
-    private inner class BottomWaveView(context: android.content.Context) : View(context) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-            val w = width.toFloat()
-            val h = height.toFloat()
-            val back = Path()
-            back.moveTo(0f, h * 0.42f)
-            back.cubicTo(w * 0.24f, h * 0.05f, w * 0.52f, h * 0.92f, w, h * 0.28f)
-            back.lineTo(w, h)
-            back.lineTo(0f, h)
-            back.close()
-            p.color = Color.argb(105, 190, 214, 255)
-            canvas.drawPath(back, p)
-            val front = Path()
-            front.moveTo(0f, h * 0.68f)
-            front.cubicTo(w * 0.32f, h * 0.22f, w * 0.68f, h * 1.02f, w, h * 0.55f)
-            front.lineTo(w, h)
-            front.lineTo(0f, h)
-            front.close()
-            p.color = Color.argb(95, 220, 232, 255)
-            canvas.drawPath(front, p)
+    private fun secondaryAction(symbol: String, title: String, subtitle: String, action: () -> Unit): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            setPadding(dp(8),dp(8),dp(8),dp(8)); background = panel(Color.WHITE,dp(18))
+            isClickable = true; isFocusable = true; setOnClickListener { action() }
+            addView(TextView(this@MainActivity).apply {
+                text=symbol; textSize=21f; gravity=Gravity.CENTER; setTextColor(Color.rgb(45,119,239))
+            })
+            addView(TextView(this@MainActivity).apply {
+                text=title; textSize=14f; typeface=Typeface.DEFAULT_BOLD
+                setTextColor(Color.rgb(35,54,91)); gravity=Gravity.CENTER
+            })
+            addView(TextView(this@MainActivity).apply {
+                text=subtitle; textSize=10f; setTextColor(Color.rgb(119,132,158)); gravity=Gravity.CENTER
+            })
         }
-    }
-
-    private fun infoCard(symbol: String, title: String, content: android.view.View): LinearLayout {
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-            background = panel(Color.WHITE, dp(20))
-        }
-        card.addView(TextView(this).apply {
-            text = symbol
-            textSize = 25f
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            background = panel(if (symbol == "♫") Color.rgb(145, 111, 247) else Color.rgb(48, 145, 246), dp(32))
-        }, LinearLayout.LayoutParams(dp(48), dp(48)))
-        val body = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), 0, 0, 0)
-            addView(sectionTitle(title), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(content, LinearLayout.LayoutParams(dp(150), ViewGroup.LayoutParams.WRAP_CONTENT))
-        }
-        card.addView(body, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        return card
-    }
 
     private fun cardParams() = match(ViewGroup.LayoutParams.WRAP_CONTENT).apply {
         topMargin = dp(14)
