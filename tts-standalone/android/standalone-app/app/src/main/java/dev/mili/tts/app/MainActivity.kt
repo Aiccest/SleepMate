@@ -460,6 +460,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        lateinit var scrollView: ScrollView
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(6), rowHeight, dp(6), rowHeight)
@@ -484,7 +485,7 @@ class MainActivity : ComponentActivity() {
             }.also { list.addView(it) }
         }
 
-        val scrollView = object : ScrollView(this) {
+        scrollView = object : ScrollView(this) {
             private var snapping = false
             override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
                 super.onScrollChanged(l, t, oldl, oldt)
