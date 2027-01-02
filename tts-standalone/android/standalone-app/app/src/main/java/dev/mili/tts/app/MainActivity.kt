@@ -149,8 +149,17 @@ class MainActivity : ComponentActivity() {
 
             addView(ImageView(this@MainActivity).apply {
                 setImageResource(R.drawable.ic_mili_tts_foreground)
-                scaleType = ImageView.ScaleType.FIT_CENTER
+                scaleType = ImageView.ScaleType.MATRIX
                 background = null
+                val density = resources.displayMetrics.density
+                val markScale = 28f / 46.4f
+                imageMatrix = android.graphics.Matrix().apply {
+                    setScale(markScale, markScale)
+                    postTranslate(
+                        density * (14f - 54f * markScale),
+                        density * (14f - 54f * markScale)
+                    )
+                }
             }, LinearLayout.LayoutParams(dp(28), dp(28)))
 
             addView(TextView(this@MainActivity).apply {
