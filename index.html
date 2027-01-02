@@ -2,39 +2,36 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827">
-<meta name="description" content="SleepMate：让你安心入睡，让手机及时休息。">
-<link rel="icon" type="image/png" href="./sleepmate-icon.png">
-<title>SleepMate — 让你安心入睡，让手机及时休息</title>
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="Aiccest Projects：探索 SleepMate 睡眠保护应用与 Mili TTS 文本转语音项目。">
+<title>Aiccest Projects — SleepMate & Mili TTS</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#172438;--text:#edf3fb;--muted:#a9b8cb;--mint:#8de2c2;--line:#26364b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#1a3550,transparent 42%),var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{width:min(1080px,calc(100% - 36px));margin:auto}a{color:inherit}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18}.brand{font-size:21px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center}.mark{display:inline-block;width:36px;height:36px;margin-right:10px;border-radius:10px;object-fit:cover}.links{display:flex;gap:24px;color:var(--muted);font-size:14px}.links a{text-decoration:none}
-.hero{padding:90px 0 78px;max-width:850px}.tag{color:var(--mint);border:1px solid #8de2c255;border-radius:99px;padding:5px 12px;font-size:13px}h1{font-size:clamp(42px,7vw,72px);line-height:1.13;letter-spacing:-2px;margin:25px 0 18px}.grad{background:linear-gradient(90deg,#a4f0d2,#8ebcff);color:transparent;background-clip:text}.lead{font-size:19px;color:#c0ccda;max-width:760px}.actions{display:flex;gap:12px;margin:28px 0;flex-wrap:wrap}.btn{padding:11px 18px;border:1px solid var(--line);border-radius:12px;text-decoration:none;font-weight:700}.primary{background:var(--mint);color:#10251f;border-color:var(--mint)}.small{font-size:13px;color:var(--muted)}
-section{padding:66px 0;border-top:1px solid #ffffff12}.kicker{color:var(--mint);font-size:12px;font-weight:800;letter-spacing:1.5px}h2{font-size:clamp(28px,4vw,40px);margin:8px 0 12px}.intro{color:var(--muted);max-width:680px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}.card{background:linear-gradient(145deg,#17263a,#111b2b);border:1px solid var(--line);border-radius:18px;padding:23px}.symbol{font-size:24px;color:var(--mint)}h3{margin:8px 0;font-size:18px}.card p,.step p{margin:0;color:var(--muted);font-size:14px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}.step{padding:20px;border-top:2px solid #8de2c277;background:#ffffff08;border-radius:0 0 14px 14px}.num{color:var(--mint);font-size:12px;font-weight:800}.notice{margin-top:22px;padding:18px 20px;border:1px solid #e8bd6b55;background:#e8bd6b0d;border-radius:14px;color:#e9d8b7;font-size:14px}.notice strong{color:#ffe0a2}.foot{padding:30px 0 42px;border-top:1px solid #ffffff12;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media(max-width:760px){.hero{padding:62px 0}.grid{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.links{gap:12px}}@media(max-width:520px){.grid,.steps{grid-template-columns:1fr}.links{font-size:12px}.links a:nth-child(2){display:none}.lead{font-size:16px}section{padding:52px 0}}
-</style></head>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#142238;--text:#edf3fb;--muted:#a9b8cb;--mint:#8de2c2;--blue:#9abfff;--line:#293b53}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 18% 0%,#1b3853 0,transparent 38%),radial-gradient(ellipse at 92% 20%,#202e52 0,transparent 34%),var(--bg);color:var(--text);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}.nav{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18}.brand{font-weight:850;font-size:19px;letter-spacing:.2px;text-decoration:none}.brand span{color:var(--mint)}.nav-note{font-size:13px;color:var(--muted)}
+.hero{padding:94px 0 52px;max-width:820px}.eyebrow{display:inline-flex;gap:9px;align-items:center;color:var(--mint);font-size:12px;font-weight:800;letter-spacing:1.8px}.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 18px var(--mint)}h1{font-size:clamp(42px,7vw,76px);line-height:1.1;letter-spacing:-2.7px;margin:20px 0}.gradient{background:linear-gradient(95deg,#a4f0d2,#9abfff);color:transparent;background-clip:text}.lead{max-width:680px;color:#bfccdc;font-size:19px;margin:0}
+.projects{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:22px 0 88px}.project{position:relative;overflow:hidden;min-height:360px;padding:30px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#17283eeb,#111c2dec);text-decoration:none;display:flex;flex-direction:column;transition:transform .2s,border-color .2s}.project:hover{transform:translateY(-5px);border-color:#8de2c288}.project:focus-visible{outline:3px solid var(--mint);outline-offset:4px}.project.mili:hover{border-color:#9abfff99}.project-top{display:flex;justify-content:space-between;align-items:center}.icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:24px;background:#8de2c21b;color:var(--mint)}.mili .icon{background:#9abfff1b;color:var(--blue)}.type{font-size:11px;letter-spacing:1.4px;color:var(--muted);font-weight:800}.project h2{font-size:34px;letter-spacing:-.8px;margin:30px 0 8px}.project p{color:var(--muted);max-width:470px;margin:0}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}.chip{font-size:12px;color:#cbd7e6;border:1px solid #ffffff20;border-radius:99px;padding:4px 10px}.open{margin-top:auto;padding-top:30px;font-weight:750;color:var(--mint);font-size:14px}.mili .open{color:var(--blue)}.arrow{font-size:18px;margin-left:6px}
+.about{border-top:1px solid #ffffff16;padding:34px 0 54px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.about strong{color:var(--text)}footer{border-top:1px solid #ffffff12;padding:22px 0 34px;color:#8292a8;font-size:12px}
+@media(max-width:700px){.hero{padding:66px 0 35px}.projects{grid-template-columns:1fr;padding-bottom:58px}.project{min-height:320px}.project h2{margin-top:24px}.nav-note{display:none}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project{transition:none}}
+</style>
+</head>
 <body>
-<header class="wrap nav"><a class="brand" href="#"><img class="mark" src="./sleepmate-icon.png" alt="">SleepMate</a><nav class="links"><a href="#features">产品特点</a><a href="#how">工作方式</a><a href="#privacy">隐私与状态</a></nav></header>
-<main>
-<div class="wrap hero"><span class="tag">ANDROID · 睡眠保护</span><h1>让你安心入睡，<br><span class="grad">让手机及时休息。</span></h1><p class="lead">SleepMate 是一款面向 Android 的睡眠保护与省电应用。在你使用自己选择的应用时，它尝试识别可能的入睡状态，并在满足条件时执行屏幕保护操作，减少不必要的亮屏耗电。</p><div class="actions"><a class="btn primary" href="#how">了解它如何工作</a><a class="btn" href="https://github.com/Aiccest/SleepMate-Android">项目仓库</a></div><p class="small">当前为开发原型，尚未达到可公开发布的稳定版本。</p></div>
-<section id="features"><div class="wrap"><div class="kicker">DESIGNED FOR CALM</div><h2>把控制权交还给你</h2><p class="intro">SleepMate 的设计围绕明确选择、按需检测和本地处理展开。</p><div class="grid">
-<article class="card"><div class="symbol">◉</div><h3>只监测你选的应用</h3><p>由你逐个选择需要监测的应用。离开所选应用后，按设计暂停相应监测。</p></article>
-<article class="card"><div class="symbol">⌁</div><h3>先判断设备活动</h3><p>先等待设定的检测间隔，再利用设备活动状态判断是否适合进行下一步检测。</p></article>
-<article class="card"><div class="symbol">◌</div><h3>短时辅助识别</h3><p>满足条件后才尝试短暂使用前置摄像头，结合人脸与双眼状态提供辅助判断。</p></article>
-<article class="card"><div class="symbol">⌂</div><h3>尝试执行屏幕保护</h3><p>达到睡眠候选条件后，按系统授权情况尝试暂停媒体、返回桌面或锁定屏幕。</p></article>
-<article class="card"><div class="symbol">⌖</div><h3>尽可能本地处理</h3><p>摄像头画面在设备本地内存中处理；项目设计不上传摄像头画面或人脸数据。</p></article>
-<article class="card"><div class="symbol">⚙</div><h3>尊重 Android 系统限制</h3><p>实际表现会受到 Android 版本、权限设置、设备性能及厂商后台策略影响。</p></article>
-</div></div></section>
-<section id="how"><div class="wrap"><div class="kicker">HOW IT WORKS</div><h2>工作方式，简单四步</h2><p class="intro">这是一条辅助保护流程，不是医疗睡眠监测，也不能保证每次都准确识别入睡。</p><div class="steps">
-<article class="step"><div class="num">01 / 选择</div><h3>选择需要监测的应用</h3><p>只有你明确选择的应用处于前台时，才进入监测流程。</p></article>
-<article class="step"><div class="num">02 / 等待与感知</div><h3>判断设备是否静止</h3><p>先经过设定间隔，再检查设备活动状态；满足条件后才启动短时摄像头检测。</p></article>
-<article class="step"><div class="num">03 / 辅助判断</div><h3>分析人脸与双眼状态</h3><p>在设备本地分析检测结果。技术检测无效时，不应直接判定为入睡。</p></article>
-<article class="step"><div class="num">04 / 屏幕保护</div><h3>按授权尝试保护操作</h3><p>符合睡眠候选条件后，按现有流程尝试暂停媒体、返回桌面及锁屏。</p></article>
-</div></div></section>
-<section id="privacy"><div class="wrap"><div class="kicker">PRIVACY & TRANSPARENCY</div><h2>隐私优先，也坦诚说明边界</h2><div class="grid">
-<article class="card"><div class="symbol">⌑</div><h3>本地处理原则</h3><p>项目设计目标是在设备本地处理摄像头画面，不收集、不上传摄像头画面或人脸信息。应用不会因为诊断而自动保存人脸图片。</p></article>
-<article class="card"><div class="symbol">ⓘ</div><h3>权限与兼容性</h3><p>可能需要摄像头、使用情况访问、通知、前台服务及设备管理员授权。Android 和厂商系统对后台运行、摄像头访问有不同限制。</p></article>
-</div><div class="notice"><strong>开发状态说明：</strong> SleepMate 目前仍是开发原型，自动睡眠检测完整链路尚未完成全面构建与真机验证。不同设备上的识别效果、后台行为和省电效果仍需逐项测试。请勿将其视为医疗设备或稳定发布版本。</div></div></section>
-</main><footer class="wrap foot"><span>© 2026 SleepMate Project</span><span>Android 睡眠保护与省电应用 · <a href="https://github.com/Aiccest/SleepMate-Android">项目仓库</a></span></footer>
+<header class="wrap nav"><a class="brand" href="./">AICCEST <span> / PROJECTS</span></a><span class="nav-note">独立项目 · 同一入口</span></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow"><span class="dot"></span> TWO PROJECTS, ONE PLACE</div><h1>让技术回归日常，<br><span class="gradient">让体验简单一点。</span></h1><p class="lead">这里是 Aiccest 的项目展示入口。你可以了解两个方向不同、各自独立的项目：帮助手机在夜晚适时休息的 SleepMate，以及将文字转换为语音的 Mili TTS。</p></section>
+<section class="projects" aria-label="项目列表">
+<a class="project sleep" href="./sleepmate/">
+<div class="project-top"><span class="icon" aria-hidden="true">☾</span><span class="type">ANDROID · SLEEP PROTECTION</span></div>
+<h2>SleepMate</h2><p>让你安心入睡，让手机及时休息。面向 Android 的睡眠保护与省电应用，围绕用户选择、设备活动感知和辅助睡眠判断展开。</p>
+<div class="chips"><span class="chip">Android</span><span class="chip">睡眠保护</span><span class="chip">隐私优先设计</span></div><div class="open">了解 SleepMate <span class="arrow">↗</span></div>
+</a>
+<a class="project mili" href="./mili-tts/">
+<div class="project-top"><span class="icon" aria-hidden="true">♫</span><span class="type">TEXT TO SPEECH · TTS</span></div>
+<h2>Mili TTS</h2><p>让文字拥有声音。一个聚焦文本转语音体验的独立项目，了解项目定位、使用方向与后续更新。</p>
+<div class="chips"><span class="chip">Text to Speech</span><span class="chip">语音合成</span><span class="chip">Mili TTS</span></div><div class="open">了解 Mili TTS <span class="arrow">↗</span></div>
+</a>
+</section>
+<section class="about"><div><strong>两个独立项目</strong><br>各自拥有专属介绍页面与项目入口。</div><div><strong>持续迭代</strong><br>功能、兼容性与开发状态以各项目仓库说明为准。</div><div><strong>Open source</strong><br><a href="https://github.com/Aiccest/SleepMate">查看 GitHub 仓库 ↗</a></div></section>
+</main>
+<footer><div class="wrap">© 2027 Aiccest Projects · Built for curious minds.</div></footer>
 </body></html>
