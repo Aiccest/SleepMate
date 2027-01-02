@@ -234,8 +234,260 @@ jobs:
           flutter create --platforms=android --project-name mili_tts_compile_host "$RUNNER_TEMP/mili_tts_compile_host"
           cd "$RUNNER_TEMP/mili_tts_compile_host"
           flutter pub add mili_tts_standalone --path "$GITHUB_WORKSPACE/tts-standalone"
-          sed -i '/defaultConfig {/a\\        minSdkVersion 23' android/app/build.gradle
-          sed -i '/android {/a\\    ndkVersion "27.2.12479018"' android/app/build.gradle
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          android = Path("android/app")
+          gradle_file = next((p for p in (android / "build.gradle.kts", android / "build.gradle") if p.is_file()), None)
+          if gradle_file is None:
+              raise SystemExit("Flutter host Android app Gradle file was not generated")
+          text = gradle_file.read_text()
+          if gradle_file.suffix == ".kts":
+              text, count = re.subn(r"(?m)^(\\s*)minSdk\\s*=.*$", r"\\1minSdk = 23", text, count=1)
+              if count == 0:
+                  text, count = re.subn(r"(?m)^(\\s*)defaultConfig\\s*\\{", r"\\1defaultConfig {\\n\\1    minSdk = 23", text, count=1)
+              if count == 0:
+                  raise SystemExit("Could not configure minSdk in Kotlin DSL host")
+              if re.search(r"(?m)^\\s*ndkVersion\\s*=", text):
+                  text = re.sub(r'(?m)^\\s*ndkVersion\\s*=.*
+      - name: Compile Flutter plugin Android Kotlin and JNI integration
+        working-directory: ${{ runner.temp }}/mili_tts_compile_host
+        run: flutter build apk --debug --target-platform android-arm64
+
+  standalone-apk:
+    needs: [android-arm64, rust-check, jni-check, flutter-check]
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Android SDK and NDK
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+      - name: Download arm64 native runtime from the native build job
+        uses: actions/download-artifact@v4
+        with:
+          name: mili-tts-android-arm64-${{ github.sha }}
+          path: ${{ runner.temp }}/mili-native-artifacts
+      - name: Stage native runtime for the Android library module
+        run: |
+          RUNTIME="$(find "$RUNNER_TEMP/mili-native-artifacts" -type f -name libmili_tts_standalone.so | head -n 1)"
+          test -n "$RUNTIME" && test -s "$RUNTIME"
+          mkdir -p tts-standalone/android/src/main/jniLibs/arm64-v8a
+          cp "$RUNTIME" tts-standalone/android/src/main/jniLibs/arm64-v8a/libmili_tts_standalone.so
+      - name: Download and SHA-256 verify bundled offline models
+        run: bash tts-standalone/scripts/download-models.sh
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Prepare SleepMate release signing key
+        if: github.event_name != 'pull_request'
+        env:
+          SLEEPMATE_KEYSTORE_BASE64: ${{ secrets.SLEEPMATE_KEYSTORE_BASE64 }}
+          SLEEPMATE_STORE_PASSWORD: ${{ secrets.SLEEPMATE_STORE_PASSWORD }}
+          SLEEPMATE_KEY_ALIAS: ${{ secrets.SLEEPMATE_KEY_ALIAS }}
+          SLEEPMATE_KEY_PASSWORD: ${{ secrets.SLEEPMATE_KEY_PASSWORD }}
+        run: |
+          for name in SLEEPMATE_KEYSTORE_BASE64 SLEEPMATE_STORE_PASSWORD SLEEPMATE_KEY_ALIAS SLEEPMATE_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required GitHub secret: $name" >&2
+              exit 1
+            fi
+          done
+          KEYSTORE="$RUNNER_TEMP/sleepmate-signing-2026.jks"
+          printf '%s' "$SLEEPMATE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          {
+            echo "MILI_TTS_KEYSTORE_FILE=$KEYSTORE"
+            echo "MILI_TTS_STORE_PASSWORD=$SLEEPMATE_STORE_PASSWORD"
+            echo "MILI_TTS_KEY_ALIAS=$SLEEPMATE_KEY_ALIAS"
+            echo "MILI_TTS_KEY_PASSWORD=$SLEEPMATE_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - name: Build debug and optimized release APKs
+        run: |
+          gradle --no-daemon --stacktrace \
+            -PmiliTtsStandaloneApp=true \
+            -p tts-standalone/android/standalone-app \
+            :app:assembleDebug :app:assembleRelease
+      - name: Verify debug and optimized release APK payloads
+        run: |
+          for APK in \
+            tts-standalone/android/standalone-app/app/build/outputs/apk/debug/app-debug.apk \
+            tts-standalone/android/standalone-app/app/build/outputs/apk/release/app-release.apk; do
+            test -s "$APK"
+            unzip -Z1 "$APK" > "$RUNNER_TEMP/mili-apk-files.txt"
+          for entry in \
+            lib/arm64-v8a/libmili_tts_standalone.so \
+            lib/arm64-v8a/libmili_tts_jni.so \
+            assets/trunk/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf \
+            assets/yomi/mili-yomi-zh-q4_1.gguf \
+            assets/adapters/mili-tts-zh-en-v0.3.0-suqing-pn1p0-q8_0.film.gguf \
+            assets/adapters/mili-tts-zh-en-v0.3.0-linxi-pn1p0-q8_0.film.gguf \
+            assets/adapters/mili-tts-zh-en-v0.3.0-luchuan-pn1p0-q8_0.film.gguf; do
+            grep -Fxq "$entry" "$RUNNER_TEMP/mili-apk-files.txt" || {
+              echo "APK is missing required payload: $entry" >&2
+              exit 1
+            }
+          done
+          ls -lh "$APK"
+            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml > "$RUNNER_TEMP/mili-manifest.txt"
+            grep -Fq 'dev.mili.tts.app.MiliSystemTtsService' "$RUNNER_TEMP/mili-manifest.txt"
+            grep -Fq 'android.intent.action.TTS_SERVICE' "$RUNNER_TEMP/mili-manifest.txt"
+            grep -Fq 'android.intent.category.DEFAULT' "$RUNNER_TEMP/mili-manifest.txt"
+            if grep -Fq 'android.permission.BIND_TEXT_SERVICE' "$RUNNER_TEMP/mili-manifest.txt"; then
+              echo "TTS service must not use the spellchecker-only BIND_TEXT_SERVICE signature permission" >&2
+              exit 1
+            fi
+          done
+      - name: Upload standalone optimized release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mili-tts-standalone-arm64-release-apk
+          path: tts-standalone/android/standalone-app/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload standalone debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mili-tts-standalone-arm64-debug-apk
+          path: tts-standalone/android/standalone-app/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+, '    ndkVersion = "27.2.12479018"', text, count=1)
+              else:
+                  text = re.sub(r"(?m)^(\\s*)android\\s*\\{", r'\\1android {\\n\\1    ndkVersion = "27.2.12479018"', text, count=1)
+          else:
+              text, count = re.subn(r"(?m)^(\\s*)minSdkVersion\\s+.*$", r"\\1minSdkVersion 23", text, count=1)
+              if count == 0:
+                  text, count = re.subn(r"(?m)^(\\s*)defaultConfig\\s*\\{", r"\\1defaultConfig {\\n\\1    minSdkVersion 23", text, count=1)
+              if count == 0:
+                  raise SystemExit("Could not configure minSdk in Groovy host")
+              if re.search(r"(?m)^\\s*ndkVersion\\s+", text):
+                  text = re.sub(r'(?m)^\\s*ndkVersion\\s+.*
+      - name: Compile Flutter plugin Android Kotlin and JNI integration
+        working-directory: ${{ runner.temp }}/mili_tts_compile_host
+        run: flutter build apk --debug --target-platform android-arm64
+
+  standalone-apk:
+    needs: [android-arm64, rust-check, jni-check, flutter-check]
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Android SDK and NDK
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+      - name: Download arm64 native runtime from the native build job
+        uses: actions/download-artifact@v4
+        with:
+          name: mili-tts-android-arm64-${{ github.sha }}
+          path: ${{ runner.temp }}/mili-native-artifacts
+      - name: Stage native runtime for the Android library module
+        run: |
+          RUNTIME="$(find "$RUNNER_TEMP/mili-native-artifacts" -type f -name libmili_tts_standalone.so | head -n 1)"
+          test -n "$RUNTIME" && test -s "$RUNTIME"
+          mkdir -p tts-standalone/android/src/main/jniLibs/arm64-v8a
+          cp "$RUNTIME" tts-standalone/android/src/main/jniLibs/arm64-v8a/libmili_tts_standalone.so
+      - name: Download and SHA-256 verify bundled offline models
+        run: bash tts-standalone/scripts/download-models.sh
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Prepare SleepMate release signing key
+        if: github.event_name != 'pull_request'
+        env:
+          SLEEPMATE_KEYSTORE_BASE64: ${{ secrets.SLEEPMATE_KEYSTORE_BASE64 }}
+          SLEEPMATE_STORE_PASSWORD: ${{ secrets.SLEEPMATE_STORE_PASSWORD }}
+          SLEEPMATE_KEY_ALIAS: ${{ secrets.SLEEPMATE_KEY_ALIAS }}
+          SLEEPMATE_KEY_PASSWORD: ${{ secrets.SLEEPMATE_KEY_PASSWORD }}
+        run: |
+          for name in SLEEPMATE_KEYSTORE_BASE64 SLEEPMATE_STORE_PASSWORD SLEEPMATE_KEY_ALIAS SLEEPMATE_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required GitHub secret: $name" >&2
+              exit 1
+            fi
+          done
+          KEYSTORE="$RUNNER_TEMP/sleepmate-signing-2026.jks"
+          printf '%s' "$SLEEPMATE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          {
+            echo "MILI_TTS_KEYSTORE_FILE=$KEYSTORE"
+            echo "MILI_TTS_STORE_PASSWORD=$SLEEPMATE_STORE_PASSWORD"
+            echo "MILI_TTS_KEY_ALIAS=$SLEEPMATE_KEY_ALIAS"
+            echo "MILI_TTS_KEY_PASSWORD=$SLEEPMATE_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - name: Build debug and optimized release APKs
+        run: |
+          gradle --no-daemon --stacktrace \
+            -PmiliTtsStandaloneApp=true \
+            -p tts-standalone/android/standalone-app \
+            :app:assembleDebug :app:assembleRelease
+      - name: Verify debug and optimized release APK payloads
+        run: |
+          for APK in \
+            tts-standalone/android/standalone-app/app/build/outputs/apk/debug/app-debug.apk \
+            tts-standalone/android/standalone-app/app/build/outputs/apk/release/app-release.apk; do
+            test -s "$APK"
+            unzip -Z1 "$APK" > "$RUNNER_TEMP/mili-apk-files.txt"
+          for entry in \
+            lib/arm64-v8a/libmili_tts_standalone.so \
+            lib/arm64-v8a/libmili_tts_jni.so \
+            assets/trunk/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf \
+            assets/yomi/mili-yomi-zh-q4_1.gguf \
+            assets/adapters/mili-tts-zh-en-v0.3.0-suqing-pn1p0-q8_0.film.gguf \
+            assets/adapters/mili-tts-zh-en-v0.3.0-linxi-pn1p0-q8_0.film.gguf \
+            assets/adapters/mili-tts-zh-en-v0.3.0-luchuan-pn1p0-q8_0.film.gguf; do
+            grep -Fxq "$entry" "$RUNNER_TEMP/mili-apk-files.txt" || {
+              echo "APK is missing required payload: $entry" >&2
+              exit 1
+            }
+          done
+          ls -lh "$APK"
+            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml > "$RUNNER_TEMP/mili-manifest.txt"
+            grep -Fq 'dev.mili.tts.app.MiliSystemTtsService' "$RUNNER_TEMP/mili-manifest.txt"
+            grep -Fq 'android.intent.action.TTS_SERVICE' "$RUNNER_TEMP/mili-manifest.txt"
+            grep -Fq 'android.intent.category.DEFAULT' "$RUNNER_TEMP/mili-manifest.txt"
+            if grep -Fq 'android.permission.BIND_TEXT_SERVICE' "$RUNNER_TEMP/mili-manifest.txt"; then
+              echo "TTS service must not use the spellchecker-only BIND_TEXT_SERVICE signature permission" >&2
+              exit 1
+            fi
+          done
+      - name: Upload standalone optimized release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mili-tts-standalone-arm64-release-apk
+          path: tts-standalone/android/standalone-app/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload standalone debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mili-tts-standalone-arm64-debug-apk
+          path: tts-standalone/android/standalone-app/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+, '    ndkVersion "27.2.12479018"', text, count=1)
+              else:
+                  text = re.sub(r"(?m)^(\\s*)android\\s*\\{", r'\\1android {\\n\\1    ndkVersion "27.2.12479018"', text, count=1)
+          gradle_file.write_text(text)
+          print(f"Configured {gradle_file}: minSdk 23, NDK 27.2.12479018")
+          PY
       - name: Compile Flutter plugin Android Kotlin and JNI integration
         working-directory: ${{ runner.temp }}/mili_tts_compile_host
         run: flutter build apk --debug --target-platform android-arm64
