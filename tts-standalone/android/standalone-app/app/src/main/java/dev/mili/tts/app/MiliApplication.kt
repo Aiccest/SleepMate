@@ -51,6 +51,8 @@ class MiliApplication : Application() {
         }
 
         private fun installModelsIfNeeded(context: Context, destination: File) {
+            val backup = File(context.filesDir, "mili-models.backup")
+            val staging = File(context.filesDir, "mili-models.installing")
             val required = listOf(
                 "trunk/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf",
                 "yomi/mili-yomi-zh-q4_1.gguf",
@@ -58,10 +60,16 @@ class MiliApplication : Application() {
                 "adapters/mili-tts-zh-en-v0.3.0-linxi-pn1p0-q8_0.film.gguf",
                 "adapters/mili-tts-zh-en-v0.3.0-luchuan-pn1p0-q8_0.film.gguf"
             )
+
+            // Recover an interrupted replacement before deciding whether installation is needed.
+            if (!destination.exists() && backup.exists()) {
+                check(backup.renameTo(destination)) { "Cannot recover previous model installation" }
+            } else if (destination.exists() && backup.exists()) {
+                backup.deleteRecursively()
+            }
+            staging.deleteRecursively()
             if (required.all { File(destination, it).isFile && File(destination, it).length() > 0L }) return
 
-            val staging = File(context.filesDir, "mili-models.installing")
-            staging.deleteRecursively()
             check(staging.mkdirs()) { "Cannot create model staging directory" }
             try {
                 required.forEach { relative ->
@@ -76,10 +84,25 @@ class MiliApplication : Application() {
                 if (existingImports.isDirectory) {
                     existingImports.copyRecursively(File(staging, "adapters/imported"), overwrite = true)
                 }
-                destination.deleteRecursively()
-                check(staging.renameTo(destination)) { "Cannot install bundled model assets" }
+
+                // Keep the previous complete directory until the new one is in place.
+                if (destination.exists()) {
+                    check(destination.renameTo(backup)) { "Cannot back up existing model installation" }
+                }
+                try {
+                    check(staging.renameTo(destination)) { "Cannot install bundled model assets" }
+                } catch (installError: Throwable) {
+                    if (!destination.exists() && backup.exists() && !backup.renameTo(destination)) {
+                        installError.addSuppressed(IllegalStateException("Could not restore model backup at ${backup.absolutePath}"))
+                    }
+                    throw installError
+                }
+                backup.deleteRecursively()
             } catch (error: Throwable) {
                 staging.deleteRecursively()
+                if (!destination.exists() && backup.exists()) {
+                    check(backup.renameTo(destination)) { "Installation failed and previous models could not be restored" }
+                }
                 throw error
             }
         }
