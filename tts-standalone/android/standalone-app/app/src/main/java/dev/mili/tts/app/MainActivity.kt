@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var charCount: TextView
     private lateinit var voiceOptions: LinearLayout
     private lateinit var status: TextView
-    private lateinit var speakButton: TextView
+    private lateinit var speakButton: FrameLayout
     private lateinit var speakButtonLabel: TextView
     private lateinit var importButton: View
     private lateinit var pageRoot: ViewGroup
