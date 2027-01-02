@@ -440,6 +440,7 @@ class MainActivity : ComponentActivity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ))
         }
+        wheel.addView(View(this), match(dp(60)))
         voiceEntries.forEachIndexed { index, (id, name) ->
             val selected = id == selectedVoiceId
             val option = TextView(this).apply {
@@ -469,6 +470,7 @@ class MainActivity : ComponentActivity() {
                 if (index > 0) topMargin = dp(2)
             })
         }
+        wheel.addView(View(this), match(dp(60)))
         voiceOptions.addView(selectorScroll, match(dp(164)))
         selectorScroll.post {
             val selectedIndex = voiceEntries.indexOfFirst { it.first == selectedVoiceId }.coerceAtLeast(0)
