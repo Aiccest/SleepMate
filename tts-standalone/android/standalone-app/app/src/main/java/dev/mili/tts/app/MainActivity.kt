@@ -823,11 +823,13 @@ class MainActivity : ComponentActivity() {
             } catch (error: Throwable) {
                 staging?.delete()
                 stagingName?.delete()
-                transactionMarker?.delete()
+                // Keep the marker until rollback is complete so startup recovery
+                // can finish restoring backups if this process is interrupted.
                 if (adapterCommitted) target?.delete()
                 if (nameCommitted) nameFile?.delete()
                 if (adapterBackup?.exists() == true) adapterBackup!!.renameTo(target!!)
                 if (nameBackup?.exists() == true) nameBackup!!.renameTo(nameFile!!)
+                transactionMarker?.delete()
                 runOnUiThread {
                     setBusy(false, "导入失败：${error.message ?: error.javaClass.simpleName}")
                 }
