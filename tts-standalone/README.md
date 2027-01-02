@@ -206,7 +206,7 @@ CI verifies both native shared libraries and uploads them together. It does not 
 
 ### Android system TTS voices and cancellation
 
-Android system settings expose one selectable Mili voice per supported locale (zh-CN and en-US). These are locale entries backed by the single `default` system voice; the actual Suqing, Linxi, Luchuan, or imported adapter is selected in the app's voice picker. Individual adapters are not independently selectable as Android system voices.
+Android system TTS settings expose exactly one selectable locale: Chinese (China, `zh-CN`). English (United States/United Kingdom), Chinese (Taiwan), Chinese (Hong Kong), and language-only requests are not advertised or accepted by the system TTS service. The locale is backed by the single `default` system voice; the actual Suqing, Linxi, Luchuan, or imported adapter is selected in the app's voice picker. Individual adapters are not independently selectable as Android system voices. The bilingual model itself remains capable of reading English and mixed-language text.
 
 System TTS cancellation is cooperative at sentence-chunk boundaries. The upstream native runtime synthesizes a complete sentence before invoking the PCM callback, so `onStop()` cannot interrupt CPU work in the middle of a sentence. A long sentence may therefore continue synthesizing until its next callback before cancellation is observed. Cancellation is not an immediate native abort.
 
