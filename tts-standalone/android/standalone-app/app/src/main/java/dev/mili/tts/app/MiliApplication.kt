@@ -39,11 +39,25 @@ class MiliApplication : Application() {
                 val displayName = File(imported, "$id.display-name")
                 val adapterBackup = File(imported, "$id.film.gguf.backup")
                 val nameBackup = File(imported, "$id.display-name.backup")
-                adapter.delete()
-                displayName.delete()
-                if (adapterBackup.exists()) adapterBackup.renameTo(adapter)
-                if (nameBackup.exists()) nameBackup.renameTo(displayName)
-                marker.delete()
+                // Do not remove the marker until both files are restored. If any
+                // operation fails, keep it so the next startup can retry recovery.
+                check(!adapter.exists() || adapter.delete()) {
+                    "Cannot remove incomplete imported adapter: ${adapter.name}"
+                }
+                check(!displayName.exists() || displayName.delete()) {
+                    "Cannot remove incomplete imported voice name: ${displayName.name}"
+                }
+                if (adapterBackup.exists()) {
+                    check(adapterBackup.renameTo(adapter)) {
+                        "Cannot restore imported adapter backup: ${adapterBackup.name}"
+                    }
+                }
+                if (nameBackup.exists()) {
+                    check(nameBackup.renameTo(displayName)) {
+                        "Cannot restore imported voice name backup: ${nameBackup.name}"
+                    }
+                }
+                check(marker.delete()) { "Cannot clear imported voice recovery marker: ${marker.name}" }
             }
 
             imported.listFiles()?.forEach { file ->
