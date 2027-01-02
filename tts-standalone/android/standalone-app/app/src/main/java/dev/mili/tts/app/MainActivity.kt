@@ -33,9 +33,8 @@ import java.io.File
 import java.util.concurrent.Executors
 
 /**
- * Home screen layout matched to the Mili TTS product mock:
- * brand header, hero copy + mic, active voice card, text input,
- * primary speak CTA, system-engine / voice-management entries.
+ * Home screen: compact hero headline, active voice card, expanded text input,
+ * primary speak CTA, and slim system-engine / voice-management entries.
  */
 class MainActivity : ComponentActivity() {
     private val worker = Executors.newSingleThreadExecutor()
@@ -152,27 +151,23 @@ class MainActivity : ComponentActivity() {
 
     private fun buildHero(): LinearLayout =
         LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(2), dp(10), dp(0), dp(8))
 
-            val copy = LinearLayout(this@MainActivity).apply {
-                orientation = LinearLayout.VERTICAL
-                addView(TextView(this@MainActivity).apply {
-                    text = heroTitleSpan()
-                    textSize = 28f
-                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                    setLineSpacing(dp(4).toFloat(), 1f)
-                })
-                addView(TextView(this@MainActivity).apply {
-                    text = "中文 · English · 中英混读"
-                    textSize = 14f
-                    setTextColor(Color.rgb(110, 130, 168))
-                    setPadding(0, dp(10), 0, 0)
-                })
-            }
-            addView(copy, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(MicIllustrationView(this@MainActivity), LinearLayout.LayoutParams(dp(110), dp(120)))
+            addView(TextView(this@MainActivity).apply {
+                text = heroTitleSpan()
+                textSize = 25f
+                maxLines = 1
+                includeFontPadding = false
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(TextView(this@MainActivity).apply {
+                text = "中文 · English · 中英混读"
+                textSize = 14f
+                setTextColor(Color.rgb(110, 130, 168))
+                setPadding(0, dp(10), 0, 0)
+            })
         }
 
     private fun heroTitleSpan(): CharSequence {
@@ -182,7 +177,8 @@ class MainActivity : ComponentActivity() {
         val deep = Color.rgb(30, 64, 175)
         // 自然地 slightly deeper blue as in the mock
         val start = full.indexOf("自然地")
-        span.setSpan(ForegroundColorSpan(accent), 0, full.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        span.setSpan(ForegroundColorSpan(Color.rgb(32, 43, 58)), 0, full.indexOf("自然地"), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        span.setSpan(ForegroundColorSpan(accent), full.indexOf("自然地"), full.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         if (start >= 0) {
             span.setSpan(
                 ForegroundColorSpan(deep),
@@ -198,7 +194,7 @@ class MainActivity : ComponentActivity() {
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(16), dp(16), dp(14))
-            background = whiteCard(dp(22))
+            background = whiteCard(dp(14))
             elevation = dp(2).toFloat()
 
             addView(sectionTitle("正在使用的音色"))
@@ -231,13 +227,13 @@ class MainActivity : ComponentActivity() {
                 setPadding(dp(14), dp(14), dp(14), dp(14))
                 background = GradientDrawable().apply {
                     setColor(Color.rgb(250, 251, 255))
-                    cornerRadius = dp(16).toFloat()
+                    cornerRadius = dp(12).toFloat()
                     setStroke(dp(1), Color.rgb(236, 240, 248))
                 }
                 filters = arrayOf(InputFilter.LengthFilter(500))
                 setLineSpacing(dp(2).toFloat(), 1.15f)
             }
-            addView(textInput, match(dp(128)).apply { topMargin = dp(12) })
+            addView(textInput, match(dp(190)).apply { topMargin = dp(12) })
 
             charCount = TextView(this@MainActivity).apply {
                 text = "${textInput.text.length} / 500"
@@ -302,8 +298,8 @@ class MainActivity : ComponentActivity() {
                 subtitle = "导入和管理自定义音色"
             ) { showVoiceManagement() }
 
-            addView(system, LinearLayout.LayoutParams(0, dp(78), 1f).apply { marginEnd = dp(8) })
-            addView(importButton, LinearLayout.LayoutParams(0, dp(78), 1f).apply { marginStart = dp(8) })
+            addView(system, LinearLayout.LayoutParams(0, dp(58), 1f).apply { marginEnd = dp(6) })
+            addView(importButton, LinearLayout.LayoutParams(0, dp(58), 1f).apply { marginStart = dp(6) })
         }
 
     private fun actionTile(
@@ -316,8 +312,8 @@ class MainActivity : ComponentActivity() {
         LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(12), dp(10), dp(12))
-            background = whiteCard(dp(18))
+            setPadding(dp(10), dp(7), dp(8), dp(7))
+            background = whiteCard(dp(12))
             elevation = dp(1).toFloat()
             isClickable = true
             isFocusable = true
@@ -325,27 +321,27 @@ class MainActivity : ComponentActivity() {
 
             addView(TextView(this@MainActivity).apply {
                 text = glyph
-                textSize = 18f
+                textSize = 15f
                 gravity = Gravity.CENTER
                 setTextColor(iconColor)
                 background = GradientDrawable().apply {
                     setColor(Color.rgb(235, 244, 255))
                     cornerRadius = dp(12).toFloat()
                 }
-            }, LinearLayout.LayoutParams(dp(36), dp(36)))
+            }, LinearLayout.LayoutParams(dp(28), dp(28)))
 
             addView(LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(10), 0, 0, 0)
                 addView(TextView(this@MainActivity).apply {
                     text = title
-                    textSize = 13.5f
+                    textSize = 12.5f
                     typeface = Typeface.DEFAULT_BOLD
                     setTextColor(Color.rgb(30, 45, 80))
                 })
                 addView(TextView(this@MainActivity).apply {
                     text = subtitle
-                    textSize = 11f
+                    textSize = 10f
                     setTextColor(Color.rgb(120, 138, 170))
                     setPadding(0, dp(3), 0, 0)
                 })
@@ -389,25 +385,15 @@ class MainActivity : ComponentActivity() {
             ?: availableVoiceLabel(selectedVoiceId)
         val latin = selectedVoiceId.replaceFirstChar { it.uppercase() }
 
-        // Active voice row
+        // Compact active voice row: name and language on the left, switch action on the right.
         val profile = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
-        profile.addView(TextView(this).apply {
-            text = avatarEmoji(selectedVoiceId)
-            textSize = 36f
-            gravity = Gravity.CENTER
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(210, 232, 255), Color.rgb(236, 245, 255))
-            ).apply { cornerRadius = dp(16).toFloat() }
-        }, LinearLayout.LayoutParams(dp(64), dp(64)))
-
         profile.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), 0, dp(8), 0)
+            setPadding(0, 0, dp(8), 0)
             addView(TextView(this@MainActivity).apply {
                 text = "$selectedName · $latin"
                 textSize = 17f
@@ -431,7 +417,7 @@ class MainActivity : ComponentActivity() {
             setPadding(dp(12), dp(9), dp(12), dp(9))
             background = GradientDrawable().apply {
                 setColor(Color.WHITE)
-                cornerRadius = dp(16).toFloat()
+                cornerRadius = dp(12).toFloat()
                 setStroke(dp(1), Color.rgb(147, 197, 253))
             }
             isClickable = true
@@ -439,60 +425,6 @@ class MainActivity : ComponentActivity() {
             setOnClickListener { showVoiceManagement() }
         })
         voiceOptions.addView(profile)
-
-        // Preview other voices strip
-        val others = voiceEntries
-            .filter { it.first != selectedVoiceId }
-            .take(2)
-            .ifEmpty {
-                listOf("linxi" to "林溪", "luchuan" to "陆川").filter { it.first != selectedVoiceId }
-            }
-
-        val previews = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(10), dp(10), dp(10))
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(237, 244, 255))
-                cornerRadius = dp(16).toFloat()
-            }
-        }
-        previews.addView(TextView(this).apply {
-            text = "🎧"
-            textSize = 16f
-            setPadding(0, 0, dp(6), 0)
-        })
-        previews.addView(TextView(this).apply {
-            text = "试听其他音色： " + others.joinToString(" · ") { it.second }
-            textSize = 13f
-            setTextColor(Color.rgb(70, 100, 150))
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-
-        val play = TextView(this).apply {
-            text = "▶"
-            textSize = 14f
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(37, 99, 235))
-                shape = GradientDrawable.OVAL
-            }
-            isClickable = true
-            isFocusable = true
-            val previewId = others.firstOrNull()?.first ?: selectedVoiceId
-            setOnClickListener { previewVoice(previewId) }
-        }
-        previews.addView(play, LinearLayout.LayoutParams(dp(34), dp(34)))
-        // Tapping the strip also previews the first alternate voice
-        previews.isClickable = true
-        previews.setOnClickListener {
-            val previewId = others.firstOrNull()?.first ?: return@setOnClickListener
-            previewVoice(previewId)
-        }
-
-        voiceOptions.addView(previews, match(ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = dp(12)
-        })
     }
 
     private fun avatarEmoji(id: String): String = when (id) {
