@@ -20,7 +20,7 @@ class CheckVoiceData : Activity() {
     private fun intentResult() = android.content.Intent().apply {
         putStringArrayListExtra(
             TextToSpeech.Engine.EXTRA_AVAILABLE_VOICES,
-            arrayListOf("zho-CHN", "zho-TWN", "zho-HKG", "eng-USA", "eng-GBR")
+            arrayListOf("zho-CHN")
         )
         putStringArrayListExtra(
             TextToSpeech.Engine.EXTRA_UNAVAILABLE_VOICES,
