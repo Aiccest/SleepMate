@@ -158,10 +158,12 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onSynthesizeText(request: SynthesisRequest, callback: SynthesisCallback) {
-        val requestInfo = "收到系统试听请求：textLength=${request.text?.length ?: 0}, language=${request.language}, country=${request.country}, rate=${request.speechRate}, pitch=${request.pitch}, voice=${request.voiceName}"
-        Log.i(TAG, requestInfo)
+        // Publish the new request token before logging or doing any other work. onStop()
+        // may arrive from another binder thread as soon as synthesis is dispatched.
         val cancellation = AtomicBoolean(false)
         activeCancellation = cancellation
+        val requestInfo = "收到系统试听请求：textLength=${request.text?.length ?: 0}, language=${request.language}, country=${request.country}, rate=${request.speechRate}, pitch=${request.pitch}, voice=${request.voiceName}"
+        Log.i(TAG, requestInfo)
         var started = false
         var streamFailed = false
         var sampleRate = 0
