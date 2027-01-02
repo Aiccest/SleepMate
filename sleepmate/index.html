@@ -3,38 +3,47 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
-<meta name="description" content="SleepMate：让你安心入睡，让手机及时休息。">
+<meta name="description" content="SleepMate：基于整机亮屏会话、设备静止检测与本地摄像头识别的 Android 睡眠保护应用，并提供独立电量提醒。">
 <link rel="icon" type="image/png" href="../sleepmate-icon.png">
-<title>SleepMate — 让你安心入睡，让手机及时休息</title>
+<title>SleepMate — Android 睡眠保护与电量提醒</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#172438;--text:#edf3fb;--muted:#a9b8cb;--mint:#8de2c2;--line:#26364b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#1a3550,transparent 42%),var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{width:min(1080px,calc(100% - 36px));margin:auto}a{color:inherit}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18}.brand{font-size:21px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center}.mark{display:inline-block;width:36px;height:36px;margin-right:10px;border-radius:10px;object-fit:cover}.links{display:flex;gap:24px;color:var(--muted);font-size:14px}.links a{text-decoration:none}
 .hero{padding:90px 0 78px;max-width:850px}.tag{color:var(--mint);border:1px solid #8de2c255;border-radius:99px;padding:5px 12px;font-size:13px}h1{font-size:clamp(42px,7vw,72px);line-height:1.13;letter-spacing:-2px;margin:25px 0 18px}.grad{background:linear-gradient(90deg,#a4f0d2,#8ebcff);color:transparent;background-clip:text}.lead{font-size:19px;color:#c0ccda;max-width:760px}.actions{display:flex;gap:12px;margin:28px 0;flex-wrap:wrap}.btn{padding:11px 18px;border:1px solid var(--line);border-radius:12px;text-decoration:none;font-weight:700}.primary{background:var(--mint);color:#10251f;border-color:var(--mint)}.small{font-size:13px;color:var(--muted)}
-section{padding:66px 0;border-top:1px solid #ffffff12}.kicker{color:var(--mint);font-size:12px;font-weight:800;letter-spacing:1.5px}h2{font-size:clamp(28px,4vw,40px);margin:8px 0 12px}.intro{color:var(--muted);max-width:680px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}.card{background:linear-gradient(145deg,#17263a,#111b2b);border:1px solid var(--line);border-radius:18px;padding:23px}.symbol{font-size:24px;color:var(--mint)}h3{margin:8px 0;font-size:18px}.card p,.step p{margin:0;color:var(--muted);font-size:14px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}.step{padding:20px;border-top:2px solid #8de2c277;background:#ffffff08;border-radius:0 0 14px 14px}.num{color:var(--mint);font-size:12px;font-weight:800}.notice{margin-top:22px;padding:18px 20px;border:1px solid #e8bd6b55;background:#e8bd6b0d;border-radius:14px;color:#e9d8b7;font-size:14px}.notice strong{color:#ffe0a2}.foot{padding:30px 0 42px;border-top:1px solid #ffffff12;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+section{padding:66px 0;border-top:1px solid #ffffff12}.kicker{color:var(--mint);font-size:12px;font-weight:800;letter-spacing:1.5px}h2{font-size:clamp(28px,4vw,40px);margin:8px 0 12px}.intro{color:var(--muted);max-width:760px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}.card{background:linear-gradient(145deg,#17263a,#111b2b);border:1px solid var(--line);border-radius:18px;padding:23px}.symbol{font-size:24px;color:var(--mint)}h3{margin:8px 0;font-size:18px}.card p,.step p{margin:0;color:var(--muted);font-size:14px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}.step{padding:20px;border-top:2px solid #8de2c277;background:#ffffff08;border-radius:0 0 14px 14px}.num{color:var(--mint);font-size:12px;font-weight:800}.notice{margin-top:22px;padding:18px 20px;border:1px solid #e8bd6b55;background:#e8bd6b0d;border-radius:14px;color:#e9d8b7;font-size:14px}.notice strong{color:#ffe0a2}.foot{padding:30px 0 42px;border-top:1px solid #ffffff12;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:760px){.hero{padding:62px 0}.grid{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.links{gap:12px}}@media(max-width:520px){.grid,.steps{grid-template-columns:1fr}.links{font-size:12px}.links a:nth-child(2){display:none}.lead{font-size:16px}section{padding:52px 0}}
 </style></head>
 <body>
-<header class="wrap nav"><a class="brand" href="../"><img class="mark" src="../sleepmate-icon.png" alt="">SleepMate</a><nav class="links"><a href="#features">产品特点</a><a href="#how">工作方式</a><a href="#privacy">隐私与状态</a></nav></header>
+<header class="wrap nav"><a class="brand" href="../"><img class="mark" src="../sleepmate-icon.png" alt="">SleepMate</a><nav class="links"><a href="#features">核心功能</a><a href="#how">保护流程</a><a href="#privacy">权限与隐私</a></nav></header>
 <main>
-<div class="wrap hero"><span class="tag">ANDROID · 睡眠保护</span><h1>让你安心入睡，<br><span class="grad">让手机及时休息。</span></h1><p class="lead">SleepMate 是一款面向 Android 的睡眠保护与省电应用。在你使用自己选择的应用时，它尝试识别可能的入睡状态，并在满足条件时执行屏幕保护操作，减少不必要的亮屏耗电。</p><div class="actions"><a class="btn primary" href="#how">了解它如何工作</a><a class="btn" href="https://github.com/Aiccest/SleepMate-Android">项目仓库</a></div><p class="small">当前为开发原型，尚未达到可公开发布的稳定版本。</p></div>
-<section id="features"><div class="wrap"><div class="kicker">DESIGNED FOR CALM</div><h2>把控制权交还给你</h2><p class="intro">SleepMate 的设计围绕明确选择、按需检测和本地处理展开。</p><div class="grid">
-<article class="card"><div class="symbol">◉</div><h3>只监测你选的应用</h3><p>由你逐个选择需要监测的应用。离开所选应用后，按设计暂停相应监测。</p></article>
-<article class="card"><div class="symbol">⌁</div><h3>先判断设备活动</h3><p>先等待设定的检测间隔，再利用设备活动状态判断是否适合进行下一步检测。</p></article>
-<article class="card"><div class="symbol">◌</div><h3>短时辅助识别</h3><p>满足条件后才尝试短暂使用前置摄像头，结合人脸与双眼状态提供辅助判断。</p></article>
-<article class="card"><div class="symbol">⌂</div><h3>尝试执行屏幕保护</h3><p>达到睡眠候选条件后，按系统授权情况尝试暂停媒体、返回桌面或锁定屏幕。</p></article>
-<article class="card"><div class="symbol">⌖</div><h3>尽可能本地处理</h3><p>摄像头画面在设备本地内存中处理；项目设计不上传摄像头画面或人脸数据。</p></article>
-<article class="card"><div class="symbol">⚙</div><h3>尊重 Android 系统限制</h3><p>实际表现会受到 Android 版本、权限设置、设备性能及厂商后台策略影响。</p></article>
+<div class="wrap hero"><span class="tag">ANDROID · 睡眠保护 + 电量监测</span><h1>整机亮屏会话检测，<br><span class="grad">在合适的时候让手机休息。</span></h1><p class="lead">SleepMate 是一款 Android 睡眠保护与省电应用。屏幕点亮后开始累计本次亮屏时长，熄屏即清零；达到设定间隔且设备持续静止后，才短时启用前置摄像头进行本地识别。独立的电量阈值监测可单独运行，不依赖睡眠保护。</p><div class="actions"><a class="btn primary" href="#how">查看睡眠保护流程</a><a class="btn" href="https://github.com/Aiccest/SleepMate">查看 GitHub 仓库</a></div><p class="small">当前变体：1.3.1-camera · 目标 ABI：arm64-v8a。自动化构建验证不代表所有设备均已完成真机验收。</p></div>
+<section id="features"><div class="wrap"><div class="kicker">CORE FEATURES</div><h2>两项独立功能，各自清晰运行</h2><p class="intro">睡眠保护关注整机亮屏会话；电量监测关注充放电状态。切换应用不会重置亮屏计时，也不需要选择要监测的应用。</p><div class="grid">
+<article class="card"><div class="symbol">◷</div><h3>整机亮屏会话计时</h3><p>屏幕点亮开始累计本次亮屏时长，熄屏时清零。切换前台应用不会重置计时，不依赖使用情况访问权限。</p></article>
+<article class="card"><div class="symbol">⌁</div><h3>静止后才启动检测</h3><p>达到用户设置的检测间隔后检查设备运动状态；设备明显移动时继续等待，连续静止约 8 秒后才进入摄像头识别。</p></article>
+<article class="card"><div class="symbol">◉</div><h3>短时前置摄像头识别</h3><p>摄像头识别窗口最长约 5 秒，在本地分析人脸与眼睛状态，不上传摄像头画面或人脸数据。</p></article>
+<article class="card"><div class="symbol">⌂</div><h3>不确定时先询问</h3><p>识别结果不可靠时，在拥有悬浮窗权限的情况下显示“你还醒着吗？”确认叠层，最多等待 10 秒。</p></article>
+<article class="card"><div class="symbol">▣</div><h3>独立电量阈值提醒</h3><p>低电量提醒只在未充电时判断，高电量提醒只在充电时判断。两个阈值可分别设置，设为 0% 即关闭对应提醒。</p></article>
+<article class="card"><div class="symbol">♫</div><h3>系统语音提醒</h3><p>电量提醒使用系统文字转语音引擎播报；若引擎或语音播放失败，会停止本次重复播报。</p></article>
 </div></div></section>
-<section id="how"><div class="wrap"><div class="kicker">HOW IT WORKS</div><h2>工作方式，简单四步</h2><p class="intro">这是一条辅助保护流程，不是医疗睡眠监测，也不能保证每次都准确识别入睡。</p><div class="steps">
-<article class="step"><div class="num">01 / 选择</div><h3>选择需要监测的应用</h3><p>只有你明确选择的应用处于前台时，才进入监测流程。</p></article>
-<article class="step"><div class="num">02 / 等待与感知</div><h3>判断设备是否静止</h3><p>先经过设定间隔，再检查设备活动状态；满足条件后才启动短时摄像头检测。</p></article>
-<article class="step"><div class="num">03 / 辅助判断</div><h3>分析人脸与双眼状态</h3><p>在设备本地分析检测结果。技术检测无效时，不应直接判定为入睡。</p></article>
-<article class="step"><div class="num">04 / 屏幕保护</div><h3>按授权尝试保护操作</h3><p>符合睡眠候选条件后，按现有流程尝试暂停媒体、返回桌面及锁屏。</p></article>
+<section id="how"><div class="wrap"><div class="kicker">SLEEP PROTECTION FLOW</div><h2>从亮屏计时到保护处理</h2><p class="intro">识别不是简单的“闭眼即锁屏”。流程会区分确认清醒、可靠闭眼证据和不可靠结果，避免把不确定结果直接当作睡着。</p><div class="steps">
+<article class="step"><div class="num">01 / 亮屏会话</div><h3>累计整机亮屏时长</h3><p>屏幕点亮开始计时；屏幕熄灭、用户关闭保护或服务停止时，停止相应监测并清零本次会话。</p></article>
+<article class="step"><div class="num">02 / 静止检查</div><h3>等待设备连续静止</h3><p>达到设定检测间隔后检查运动状态。设备移动则重新等待；连续静止约 8 秒才进入下一阶段。</p></article>
+<article class="step"><div class="num">03 / 最长约 5 秒识别</div><h3>处理三类识别结果</h3><p>确认清醒：结束本轮；获得可靠闭眼证据：进入保护处理；结果不可靠：有悬浮窗权限时请求用户确认。</p></article>
+<article class="step"><div class="num">04 / 保护处理</div><h3>按步骤尝试保护</h3><p>不可靠结果的确认叠层最多等待 10 秒；用户确认清醒则取消本轮。否则按步骤尝试暂停媒体、返回桌面并锁屏。</p></article>
+</div><div class="notice"><strong>无悬浮窗权限时：</strong>如果摄像头结果不可靠，应用会跳过本轮，不会把不可靠识别直接判定为睡着。暂停媒体、返回桌面和锁屏均受目标应用、系统策略及设备管理员权限影响，属于尽力执行，不保证所有设备都支持。</div></div></section>
+<section id="battery"><div class="wrap"><div class="kicker">INDEPENDENT BATTERY MONITOR</div><h2>电量监测可以单独开关</h2><p class="intro">电量阈值提醒与睡眠保护相互独立：你可以只使用电量提醒，也可以只使用睡眠保护。</p><div class="grid">
+<article class="card"><div class="symbol">↓</div><h3>低电量提醒</h3><p>仅在设备未连接充电器时判断低电量阈值。低阈值设为 0% 可关闭此提醒。</p></article>
+<article class="card"><div class="symbol">↑</div><h3>高电量提醒</h3><p>仅在设备连接充电器时判断高电量阈值。高阈值设为 0% 可关闭此提醒。</p></article>
+<article class="card"><div class="symbol">◫</div><h3>服务通知彼此独立</h3><p>睡眠保护和电量监测使用各自独立的前台服务通知。停止其中一项不会主动取消另一项的通知；两个阈值均为 0% 时不能开启电量监测。</p></article>
 </div></div></section>
-<section id="privacy"><div class="wrap"><div class="kicker">PRIVACY & TRANSPARENCY</div><h2>隐私优先，也坦诚说明边界</h2><div class="grid">
-<article class="card"><div class="symbol">⌑</div><h3>本地处理原则</h3><p>项目设计目标是在设备本地处理摄像头画面，不收集、不上传摄像头画面或人脸信息。应用不会因为诊断而自动保存人脸图片。</p></article>
-<article class="card"><div class="symbol">ⓘ</div><h3>权限与兼容性</h3><p>可能需要摄像头、使用情况访问、通知、前台服务及设备管理员授权。Android 和厂商系统对后台运行、摄像头访问有不同限制。</p></article>
-</div><div class="notice"><strong>开发状态说明：</strong> SleepMate 目前仍是开发原型，自动睡眠检测完整链路尚未完成全面构建与真机验证。不同设备上的识别效果、后台行为和省电效果仍需逐项测试。请勿将其视为医疗设备或稳定发布版本。</div></div></section>
-</main><footer class="wrap foot"><span>© 2026 SleepMate Project</span><span>Android 睡眠保护与省电应用 · <a href="https://github.com/Aiccest/SleepMate-Android">项目仓库</a></span></footer>
+<section id="privacy"><div class="wrap"><div class="kicker">PERMISSIONS & PRIVACY</div><h2>权限用途与能力边界</h2><div class="grid">
+<article class="card"><div class="symbol">◉</div><h3>摄像头</h3><p>仅在亮屏计时、检测间隔和设备静止条件满足后短时使用前置摄像头进行识别。</p></article>
+<article class="card"><div class="symbol">▱</div><h3>悬浮窗特殊访问</h3><p>只在摄像头结果不可靠时显示清醒确认叠层；没有该权限时跳过这次不确定检测。</p></article>
+<article class="card"><div class="symbol">⌑</div><h3>设备管理员</h3><p>需由用户主动激活，用于执行锁屏操作。锁屏能力取决于授权状态。</p></article>
+<article class="card"><div class="symbol">♧</div><h3>通知与前台服务</h3><p>按 Android 要求维持用户主动开启的监测任务，并分别显示睡眠保护和电量监测通知。</p></article>
+<article class="card"><div class="symbol">⌖</div><h3>本地处理</h3><p>摄像头图像、人脸和眼睛状态在设备本地处理，不上传摄像头画面或人脸数据。</p></article>
+<article class="card"><div class="symbol">ⓘ</div><h3>识别并非绝对准确</h3><p>光线、姿态、遮挡、眼镜和画面质量都可能影响识别。亮屏时长也不等同于实际使用时长。</p></article>
+</div><div class="notice"><strong>系统兼容性说明：</strong>Android 版本、厂商后台管理策略、摄像头可用性、悬浮窗权限和设备管理员状态都可能影响监测与保护结果。SleepMate 不要求使用情况访问权限，也不会根据所选应用的前台状态决定是否继续整机亮屏计时。它不是医疗睡眠监测设备。</div></div></section>
+</main><footer class="wrap foot"><span>© 2027 SleepMate Project</span><span>Android 睡眠保护与电量提醒 · <a href="https://github.com/Aiccest/SleepMate">项目仓库</a> · <a href="../">返回项目总览</a></span></footer>
 </body></html>
