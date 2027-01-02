@@ -3,7 +3,8 @@
         android:name=".MiliApplication"
         android:allowBackup="false"
         android:label="Mili TTS"
-        android:icon="@drawable/ic_mili_tts"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
