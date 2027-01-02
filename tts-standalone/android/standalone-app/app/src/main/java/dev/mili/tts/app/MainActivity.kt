@@ -21,6 +21,7 @@ import android.text.Spanned
 import android.text.TextWatcher
 import android.text.style.ForegroundColorSpan
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
@@ -67,9 +68,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applySystemBars()
-        @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility =
-            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         buildHomeUi()
         pageBackCallback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
@@ -242,6 +240,18 @@ class MainActivity : ComponentActivity() {
                 }
                 filters = arrayOf(InputFilter.LengthFilter(500))
                 setLineSpacing(dp(2).toFloat(), 1.15f)
+                isVerticalScrollBarEnabled = true
+                scrollBarStyle = View.SCROLLBARS_INSIDE_INSET
+                overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+                setOnTouchListener { view, event ->
+                    when (event.actionMasked) {
+                        MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE ->
+                            view.parent?.requestDisallowInterceptTouchEvent(true)
+                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                            view.parent?.requestDisallowInterceptTouchEvent(false)
+                    }
+                    false
+                }
             }
             addView(textInput, match(dp(190)).apply { topMargin = dp(12) })
 
@@ -942,7 +952,7 @@ class MainActivity : ComponentActivity() {
             micPaint.style = Paint.Style.FILL
             micPaint.shader = LinearGradient(
                 cx, cy - h * 0.22f, cx, cy + h * 0.18f,
-                Color.rgb(96, 165, 250), themeColor(Color.rgb(37, 99, 235), Color.rgb(96, 165, 250)),
+                Color.rgb(96, 165, 250), micThemeColor(Color.rgb(37, 99, 235), Color.rgb(96, 165, 250)),
                 Shader.TileMode.CLAMP
             )
             val capsule = RectF(cx - w * 0.13f, cy - h * 0.22f, cx + w * 0.13f, cy + h * 0.18f)
@@ -950,7 +960,7 @@ class MainActivity : ComponentActivity() {
 
             // Mic stand
             micPaint.shader = null
-            micPaint.color = themeColor(Color.rgb(59, 130, 246), Color.rgb(96, 165, 250))
+            micPaint.color = micThemeColor(Color.rgb(59, 130, 246), Color.rgb(96, 165, 250))
             micPaint.strokeWidth = dpF(3f)
             micPaint.style = Paint.Style.STROKE
             micPaint.strokeCap = Paint.Cap.ROUND
@@ -965,6 +975,13 @@ class MainActivity : ComponentActivity() {
             micPaint.style = Paint.Style.FILL
             micPaint.color = Color.argb(90, 255, 255, 255)
             canvas.drawCircle(cx - w * 0.04f, cy - h * 0.1f, w * 0.035f, micPaint)
+        }
+
+        private fun micThemeColor(light: Int, dark: Int): Int {
+            val isDark = (resources.configuration.uiMode and
+                android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            return if (isDark) dark else light
         }
 
         private fun dpF(v: Float): Float = v * resources.displayMetrics.density
