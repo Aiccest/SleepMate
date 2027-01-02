@@ -22,6 +22,7 @@ class MiliTtsFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private var channel: MethodChannel? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        if (worker.isShutdown) worker = Executors.newSingleThreadExecutor()
         channel = MethodChannel(binding.binaryMessenger, "dev.mili.tts/methods").also {
             it.setMethodCallHandler(this)
         }
