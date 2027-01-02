@@ -30,30 +30,21 @@ class MiliSystemTtsService : TextToSpeechService() {
         return MiliApplication.getOrCreatePlayer(this).also { player = it }
     }
 
-    private fun normalizedLanguage(lang: String): String = when (lang.lowercase(Locale.ROOT)) {
-        "zh", "zho", "cmn" -> "zh"
-        "en", "eng" -> "en"
-        else -> ""
-    }
+    private fun normalizedLanguage(lang: String): String =
+        if (lang.lowercase(Locale.ROOT) in setOf("zh", "zho", "cmn")) "zh" else ""
 
     private fun normalizedRegion(language: String, country: String): String {
         val region = country.uppercase(Locale.ROOT)
-        return when {
-            language == "zh" && region in setOf("CN", "CHN") -> "CN"
-            language == "zh" && region in setOf("TW", "TWN") -> "TW"
-            language == "zh" && region in setOf("HK", "HKG") -> "HK"
-            language == "en" && region in setOf("US", "USA") -> "US"
-            language == "en" && region in setOf("GB", "GBR") -> "GB"
-            else -> ""
-        }
+        return if (language == "zh" && region in setOf("CN", "CHN")) "CN" else ""
     }
 
     override fun onIsLanguageAvailable(lang: String, country: String, variant: String): Int {
         val language = normalizedLanguage(lang)
         if (language.isEmpty()) return TextToSpeech.LANG_NOT_SUPPORTED
-        if (country.isBlank()) return TextToSpeech.LANG_AVAILABLE
+        // Expose exactly one locale in Android TTS settings: Chinese (China).
+        // Language-only, English, Taiwan, and Hong Kong requests are unsupported.
         val region = normalizedRegion(language, country)
-        return if (region.isNotEmpty()) TextToSpeech.LANG_COUNTRY_AVAILABLE
+        return if (region == "CN") TextToSpeech.LANG_COUNTRY_AVAILABLE
         else TextToSpeech.LANG_NOT_SUPPORTED
     }
 
@@ -62,15 +53,7 @@ class MiliSystemTtsService : TextToSpeechService() {
         if (availability == TextToSpeech.LANG_NOT_SUPPORTED) return availability
         return try {
             val language = normalizedLanguage(lang)
-            val region = normalizedRegion(language, country)
-            loadedLanguage = when (language) {
-                "en" -> arrayOf("eng", if (region == "GB") "GBR" else "USA", variant)
-                else -> arrayOf("zho", when (region) {
-                    "TW" -> "TWN"
-                    "HK" -> "HKG"
-                    else -> "CHN"
-                }, variant)
-            }
+            loadedLanguage = arrayOf("zho", "CHN", "")
             availability
         } catch (_: Throwable) {
             TextToSpeech.LANG_NOT_SUPPORTED
@@ -108,11 +91,9 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onGetVoices(): List<Voice> = listOf(
-        // Android system settings get exactly one selectable Voice. The app's own
-        // voice picker continues to manage built-in and imported adapters.
+        // Android system settings expose only Chinese (China).
+        // The app's own voice picker still manages built-in and imported adapters.
         Voice(voiceName(systemVoiceId, "zh-CN"), Locale.SIMPLIFIED_CHINESE,
-            Voice.QUALITY_NORMAL, Voice.LATENCY_NORMAL, false, emptySet()),
-        Voice(voiceName(systemVoiceId, "en-US"), Locale.US,
             Voice.QUALITY_NORMAL, Voice.LATENCY_NORMAL, false, emptySet())
     )
 
@@ -122,7 +103,7 @@ class MiliSystemTtsService : TextToSpeechService() {
 
     private fun parseVoiceName(name: String?): Pair<String, String>? {
         if (name.isNullOrBlank() || !name.startsWith("mili-")) return null
-        val suffix = listOf("-zh-CN", "-en-US").firstOrNull(name::endsWith) ?: return null
+        val suffix = "-zh-CN".takeIf(name::endsWith) ?: return null
         val id = name.removePrefix("mili-").removeSuffix(suffix)
         return id.takeIf { it.isNotBlank() }?.let { it to suffix }
     }
@@ -148,9 +129,8 @@ class MiliSystemTtsService : TextToSpeechService() {
     }
 
     override fun onGetDefaultVoiceNameFor(lang: String, country: String, variant: String): String {
-        // Publish a locale-matching system voice; the model still detects mixed-language segments.
-        return if (normalizedLanguage(lang) == "en") voiceName(systemVoiceId, "en-US")
-        else voiceName(systemVoiceId, "zh-CN")
+        // Chinese (China) is the only locale published by this engine.
+        return voiceName(systemVoiceId, "zh-CN")
     }
 
     override fun onStop() {
