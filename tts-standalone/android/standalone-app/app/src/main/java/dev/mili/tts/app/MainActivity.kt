@@ -701,7 +701,7 @@ class MainActivity : ComponentActivity() {
                     selectedVoiceId = preferredId?.takeIf { it in ids } ?: ids.firstOrNull() ?: "suqing"
                     if (!managementPageVisible) renderVoiceOptions()
                     val activeId = selectedVoiceId
-                    setBusy(false, "离线引擎就绪 · ${available.size} 个音色 · 当前 $activeId")
+                    setBusy(false, "")
                     if (managementPageVisible) showVoiceManagement()
                 }
             } catch (error: Throwable) {
