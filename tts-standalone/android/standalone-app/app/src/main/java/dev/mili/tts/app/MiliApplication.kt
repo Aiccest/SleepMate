@@ -39,22 +39,40 @@ class MiliApplication : Application() {
                 val displayName = File(imported, "$id.display-name")
                 val adapterBackup = File(imported, "$id.film.gguf.backup")
                 val nameBackup = File(imported, "$id.display-name.backup")
-                // Do not remove the marker until both files are restored. If any
-                // operation fails, keep it so the next startup can retry recovery.
-                check(!adapter.exists() || adapter.delete()) {
-                    "Cannot remove incomplete imported adapter: ${adapter.name}"
-                }
-                check(!displayName.exists() || displayName.delete()) {
-                    "Cannot remove incomplete imported voice name: ${displayName.name}"
-                }
+                // New markers record whether each target existed before import.
+                // Legacy/unknown markers are handled conservatively: restore a backup
+                // when present, otherwise preserve the target rather than risk data loss.
+                val markerState = marker.readLines(Charsets.UTF_8)
+                    .mapNotNull { line ->
+                        val parts = line.split("=", limit = 2)
+                        if (parts.size == 2) parts[0] to parts[1].toBooleanStrictOrNull() else null
+                    }.toMap()
+                val adapterExisted = markerState["adapterExisted"]
+                val nameExisted = markerState["nameExisted"]
+
                 if (adapterBackup.exists()) {
+                    check(!adapter.exists() || adapter.delete()) {
+                        "Cannot replace incomplete imported adapter: ${adapter.name}"
+                    }
                     check(adapterBackup.renameTo(adapter)) {
                         "Cannot restore imported adapter backup: ${adapterBackup.name}"
                     }
+                } else if (adapterExisted == false) {
+                    check(!adapter.exists() || adapter.delete()) {
+                        "Cannot remove incomplete imported adapter: ${adapter.name}"
+                    }
                 }
+
                 if (nameBackup.exists()) {
+                    check(!displayName.exists() || displayName.delete()) {
+                        "Cannot replace incomplete imported voice name: ${displayName.name}"
+                    }
                     check(nameBackup.renameTo(displayName)) {
                         "Cannot restore imported voice name backup: ${nameBackup.name}"
+                    }
+                } else if (nameExisted == false) {
+                    check(!displayName.exists() || displayName.delete()) {
+                        "Cannot remove incomplete imported voice name: ${displayName.name}"
                     }
                 }
                 check(marker.delete()) { "Cannot clear imported voice recovery marker: ${marker.name}" }
