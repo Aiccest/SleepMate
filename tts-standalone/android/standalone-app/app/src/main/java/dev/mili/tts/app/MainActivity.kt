@@ -185,7 +185,7 @@ class MainActivity : ComponentActivity() {
             try { startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS")) }
             catch (_: Exception) { status.text = "无法直接打开系统 TTS 设置，请在系统设置中搜索“文字转语音”。" }
         }
-        importButton = secondaryAction("＋","音色管理","查看与添加音色") { showVoiceManagement() }
+        importButton = secondaryAction("＋","音色管理","管理内置与导入音色") { showVoiceManagement() }
         destinations.addView(systemTts,LinearLayout.LayoutParams(0,dp(94),1f).apply { marginEnd=dp(6) })
         destinations.addView(importButton,LinearLayout.LayoutParams(0,dp(94),1f).apply { marginStart=dp(6) })
         root.addView(destinations, match(dp(100)).apply { topMargin = dp(14) })
