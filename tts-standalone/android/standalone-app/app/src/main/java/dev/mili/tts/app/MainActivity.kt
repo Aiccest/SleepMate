@@ -12,10 +12,13 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.AdapterView
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Spinner
 import android.widget.TextView
 import android.text.Editable
 import android.text.TextWatcher
@@ -26,7 +29,7 @@ import java.util.concurrent.Executors
 class MainActivity : ComponentActivity() {
     private val worker = Executors.newSingleThreadExecutor()
     private lateinit var textInput: EditText
-    private lateinit var voiceOptions: LinearLayout
+    private lateinit var voicePicker: Spinner
     private var selectedVoiceId: String = "suqing"
     private var voiceEntries: List<Pair<String, String>> = emptyList()
     private lateinit var status: TextView
@@ -110,12 +113,22 @@ class MainActivity : ComponentActivity() {
         }
         voiceCard.addView(sectionTitle("选择朗读音色"))
         voiceCard.addView(TextView(this).apply {
-            text = "选择喜欢的声音；更多音色可在音色管理中添加"; textSize = 12f
+            text = "切换内置音色，或导入兼容的 FiLM 音色适配器"; textSize = 12f
             setTextColor(Color.rgb(112,127,157)); setPadding(0,dp(5),0,dp(10))
         })
-        voiceOptions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        voiceCard.addView(voiceOptions, match(ViewGroup.LayoutParams.WRAP_CONTENT))
-        importButton = View(this) // Replaced with the management-page action when opened.
+        voicePicker = Spinner(this).apply {
+            setPadding(dp(10),dp(4),dp(10),dp(4)); background = panel(Color.rgb(239,243,253),dp(14))
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    val selectedVoice = voices.getOrNull(position) ?: return
+                    selectedVoiceId = selectedVoice
+                    getSharedPreferences("mili_tts_settings", MODE_PRIVATE).edit().putString("voice_id", selectedVoice).apply()
+                    status.text = "当前音色：${availableVoiceLabel(selectedVoice)}"
+                }
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            }
+        }
+        voiceCard.addView(voicePicker, match(dp(52)))
         root.addView(voiceCard, cardParams())
 
         val textPanel = LinearLayout(this).apply {
@@ -168,13 +181,13 @@ class MainActivity : ComponentActivity() {
         root.addView(speakButton,match(dp(58)).apply { topMargin=dp(16) })
 
         val destinations = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        val voiceManagement = secondaryAction("♫","音色管理","查看与添加音色") { showVoiceManagement() }
         val systemTts = secondaryAction("▤","系统语音引擎","前往 Android TTS 设置") {
             try { startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS")) }
             catch (_: Exception) { status.text = "无法直接打开系统 TTS 设置，请在系统设置中搜索“文字转语音”。" }
         }
-        destinations.addView(voiceManagement, LinearLayout.LayoutParams(0, dp(94), 1f).apply { marginEnd = dp(6) })
-        destinations.addView(systemTts, LinearLayout.LayoutParams(0, dp(94), 1f).apply { marginStart = dp(6) })
+        importButton = secondaryAction("＋","音色管理","查看与添加音色") { showVoiceManagement() }
+        destinations.addView(systemTts,LinearLayout.LayoutParams(0,dp(94),1f).apply { marginEnd=dp(6) })
+        destinations.addView(importButton,LinearLayout.LayoutParams(0,dp(94),1f).apply { marginStart=dp(6) })
         root.addView(destinations, match(dp(100)).apply { topMargin = dp(14) })
 
         root.addView(TextView(this).apply {
@@ -280,7 +293,8 @@ class MainActivity : ComponentActivity() {
                 setOnClickListener {
                     selectedVoiceId = id
                     getSharedPreferences("mili_tts_settings", MODE_PRIVATE).edit().putString("voice_id", id).apply()
-                    showVoiceManagement()
+                    buildUi()
+                    refreshVoices(id)
                 }
             }
             list.addView(row, match(ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (index > 0) topMargin = dp(8) })
@@ -469,7 +483,12 @@ class MainActivity : ComponentActivity() {
                         ?: getSharedPreferences("mili_tts_settings", MODE_PRIVATE)
                             .getString("voice_id", "suqing")
                     selectedVoiceId = preferredId?.takeIf { it in ids } ?: ids.firstOrNull() ?: "suqing"
-                    renderVoiceOptions()
+                    voicePicker.adapter = ArrayAdapter(
+                        this, android.R.layout.simple_spinner_dropdown_item,
+                        available.map { "${it.displayName} · ${it.id}" }
+                    )
+                    val selectedIndex = ids.indexOf(selectedVoiceId)
+                    if (selectedIndex >= 0) voicePicker.setSelection(selectedIndex)
                     val activeId = selectedVoiceId
                     setBusy(false, "离线引擎就绪 · 系统默认音色：$activeId · ${available.size} 个音色")
                     if (managementPageVisible) showVoiceManagement()
@@ -567,9 +586,7 @@ class MainActivity : ComponentActivity() {
         if (managementPageVisible) managementStatus?.text = message
         speakButton.isEnabled = !busy
         importButton.isEnabled = !busy
-        voiceOptions.isEnabled = !busy
-        importButton.isEnabled = !busy
-        for (index in 0 until voiceOptions.childCount) voiceOptions.getChildAt(index).isEnabled = !busy
+        if (::voicePicker.isInitialized) voicePicker.isEnabled = !busy
     }
 
     override fun onDestroy() {
