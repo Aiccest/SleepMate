@@ -28,8 +28,26 @@ class MiliApplication : Application() {
             return instance
         }
 
+        private fun recoverImportedVoiceFiles(imported: File) {
+            if (!imported.isDirectory) return
+            imported.listFiles()?.forEach { file ->
+                when {
+                    file.name.endsWith(".film.gguf.backup") -> {
+                        val target = File(imported, file.name.removeSuffix(".backup"))
+                        if (target.exists()) file.delete() else file.renameTo(target)
+                    }
+                    file.name.endsWith(".display-name.backup") -> {
+                        val target = File(imported, file.name.removeSuffix(".backup"))
+                        if (target.exists()) file.delete() else file.renameTo(target)
+                    }
+                    file.name.endsWith(".partial") -> file.delete()
+                }
+            }
+        }
+
         private fun restoreImportedVoices(player: MiliTtsPlayer, modelDir: File) {
             val imported = File(modelDir, "adapters/imported")
+            recoverImportedVoiceFiles(imported)
             imported.listFiles()
                 ?.filter { it.isFile && it.name.endsWith(".film.gguf") }
                 ?.sortedBy { it.name }
