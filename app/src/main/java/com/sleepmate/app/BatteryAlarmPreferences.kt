@@ -207,6 +207,38 @@ internal object BatteryAlarmPreferences {
             .getOrDefault(SpeechKind.UNKNOWN)
     }
 
+
+    private const val SPEECH_DISMISSED_MIGRATED = "speech_dismissed_per_kind_migrated"
+
+    @Synchronized
+    private fun migrateDismissedSpeechKinds(context: Context) {
+        val preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (preferences.getBoolean(SPEECH_DISMISSED_MIGRATED, false)) return
+        val legacy = runCatching {
+            SpeechKind.valueOf(preferences.getString(SPEECH_DISMISSED_KIND, SpeechKind.UNKNOWN.name)
+                ?: SpeechKind.UNKNOWN.name)
+        }.getOrDefault(SpeechKind.UNKNOWN)
+        val editor = preferences.edit()
+        SpeechKind.values().filter { it != SpeechKind.UNKNOWN }.forEach { kind ->
+            editor.putBoolean("speech_dismissed_${kind.name.lowercase()}", legacy == kind)
+        }
+        editor.putBoolean(SPEECH_DISMISSED_MIGRATED, true).apply()
+    }
+
+    fun isSpeechDismissed(context: Context, kind: SpeechKind): Boolean {
+        if (kind == SpeechKind.UNKNOWN) return false
+        migrateDismissedSpeechKinds(context)
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("speech_dismissed_${kind.name.lowercase()}", false)
+    }
+
+    fun setSpeechDismissed(context: Context, kind: SpeechKind, dismissed: Boolean) {
+        if (kind == SpeechKind.UNKNOWN) return
+        migrateDismissedSpeechKinds(context)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean("speech_dismissed_${kind.name.lowercase()}", dismissed).apply()
+    }
+
     fun setDismissedSpeechKind(context: Context, value: SpeechKind) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(SPEECH_DISMISSED_KIND, value.name).apply()
