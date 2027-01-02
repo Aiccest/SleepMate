@@ -686,7 +686,11 @@ class MainActivity : ComponentActivity() {
             systemTts.shutdown()
         }
         if (isDefaultEngine) {
-            setBusy(false, "Mili TTS 已是默认系统语音引擎。")
+            android.widget.Toast.makeText(
+                this,
+                "Mili TTS 已是默认系统语音引擎。",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
             return
         }
         val intents = listOf(
