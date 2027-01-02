@@ -66,8 +66,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(232, 242, 255)
-        window.navigationBarColor = Color.rgb(247, 250, 255)
+        applySystemBars()
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility =
             View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
@@ -102,7 +101,7 @@ class MainActivity : ComponentActivity() {
             overScrollMode = View.OVER_SCROLL_NEVER
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.rgb(232, 242, 255), Color.rgb(247, 250, 255))
+                intArrayOf(themeColor(Color.rgb(232, 242, 255), Color.rgb(18, 27, 43)), themeColor(Color.rgb(247, 250, 255), Color.rgb(13, 20, 33)))
             )
         }
         val root = LinearLayout(this).apply {
@@ -128,7 +127,7 @@ class MainActivity : ComponentActivity() {
             text = "正在准备离线引擎…"
             textSize = 12f
             gravity = Gravity.CENTER
-            setTextColor(Color.rgb(120, 138, 170))
+            setTextColor(themeColor(Color.rgb(120, 138, 170), Color.rgb(145, 161, 185)))
             setPadding(dp(8), dp(14), dp(8), dp(4))
         }
         root.addView(status, match(ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -137,7 +136,7 @@ class MainActivity : ComponentActivity() {
             text = "本地模型 · 离线合成 · 无需网络"
             textSize = 12f
             gravity = Gravity.CENTER
-            setTextColor(Color.rgb(150, 168, 198))
+            setTextColor(themeColor(Color.rgb(150, 168, 198), Color.rgb(119, 139, 169)))
             setPadding(0, dp(6), 0, 0)
         }, match(ViewGroup.LayoutParams.WRAP_CONTENT))
     }
@@ -154,7 +153,7 @@ class MainActivity : ComponentActivity() {
                 text = "Mili TTS"
                 textSize = 20f
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                setTextColor(Color.rgb(30, 64, 140))
+                setTextColor(themeColor(Color.rgb(30, 64, 140), Color.rgb(190, 211, 245)))
                 setPadding(dp(8), 0, dp(10), 0)
             })
 
@@ -162,10 +161,10 @@ class MainActivity : ComponentActivity() {
                 text = "离线引擎"
                 textSize = 12f
                 typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.rgb(55, 120, 230))
+                setTextColor(themeColor(Color.rgb(55, 120, 230), Color.rgb(110, 165, 255)))
                 setPadding(dp(12), dp(5), dp(12), dp(5))
                 background = GradientDrawable().apply {
-                    setColor(Color.rgb(219, 234, 254))
+                    setColor(themeColor(Color.rgb(219, 234, 254), Color.rgb(34, 57, 91)))
                     cornerRadius = dp(20).toFloat()
                 }
             })
@@ -187,7 +186,7 @@ class MainActivity : ComponentActivity() {
             addView(TextView(this@MainActivity).apply {
                 text = "中文 · English · 中英混读"
                 textSize = 14f
-                setTextColor(Color.rgb(110, 130, 168))
+                setTextColor(themeColor(Color.rgb(110, 130, 168), Color.rgb(153, 170, 195)))
                 setPadding(0, dp(10), 0, 0)
             })
         }
@@ -195,8 +194,8 @@ class MainActivity : ComponentActivity() {
     private fun heroTitleSpan(): CharSequence {
         val full = "让文字自然地说出来。"
         val span = SpannableString(full)
-        val accent = Color.rgb(37, 99, 235)
-        span.setSpan(ForegroundColorSpan(Color.rgb(32, 43, 58)), 0, full.indexOf("自然地"), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val accent = themeColor(Color.rgb(37, 99, 235), Color.rgb(96, 165, 250))
+        span.setSpan(ForegroundColorSpan(themeColor(Color.rgb(32, 43, 58), Color.rgb(230, 237, 248))), 0, full.indexOf("自然地"), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         span.setSpan(ForegroundColorSpan(accent), full.indexOf("自然地"), full.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         return span
     }
@@ -233,13 +232,13 @@ class MainActivity : ComponentActivity() {
                 maxLines = 6
                 gravity = Gravity.TOP or Gravity.START
                 textSize = 15.5f
-                setTextColor(Color.rgb(35, 48, 78))
-                setHintTextColor(Color.rgb(150, 162, 188))
+                setTextColor(themeColor(Color.rgb(35, 48, 78), Color.rgb(222, 231, 245)))
+                setHintTextColor(themeColor(Color.rgb(150, 162, 188), Color.rgb(123, 141, 168)))
                 setPadding(dp(14), dp(14), dp(14), dp(14))
                 background = GradientDrawable().apply {
-                    setColor(Color.rgb(250, 251, 255))
+                    setColor(themeColor(Color.rgb(250, 251, 255), Color.rgb(22, 32, 49)))
                     cornerRadius = dp(6).toFloat()
-                    setStroke(dp(1), Color.rgb(236, 240, 248))
+                    setStroke(dp(1), themeColor(Color.rgb(236, 240, 248), Color.rgb(48, 62, 82)))
                 }
                 filters = arrayOf(InputFilter.LengthFilter(500))
                 setLineSpacing(dp(2).toFloat(), 1.15f)
@@ -249,7 +248,7 @@ class MainActivity : ComponentActivity() {
             charCount = TextView(this@MainActivity).apply {
                 text = "${textInput.text.length} / 500"
                 textSize = 12f
-                setTextColor(Color.rgb(150, 162, 188))
+                setTextColor(themeColor(Color.rgb(150, 162, 188), Color.rgb(123, 141, 168)))
                 setPadding(dp(4), dp(8), 0, 0)
             }
             addView(charCount, match(ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -274,7 +273,7 @@ class MainActivity : ComponentActivity() {
         speakButton = FrameLayout(this).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(59, 140, 255), Color.rgb(37, 99, 235))
+                intArrayOf(themeColor(Color.rgb(59, 140, 255), Color.rgb(37, 99, 235)), themeColor(Color.rgb(37, 99, 235), Color.rgb(96, 165, 250)))
             ).apply { cornerRadius = dp(28).toFloat() }
             elevation = dp(3).toFloat()
             isClickable = true
@@ -331,12 +330,12 @@ class MainActivity : ComponentActivity() {
                     text = title
                     textSize = 12.5f
                     typeface = Typeface.DEFAULT_BOLD
-                    setTextColor(Color.rgb(30, 45, 80))
+                    setTextColor(themeColor(Color.rgb(30, 45, 80), Color.rgb(224, 233, 247)))
                 })
                 addView(TextView(this@MainActivity).apply {
                     text = subtitle
                     textSize = 10f
-                    setTextColor(Color.rgb(120, 138, 170))
+                    setTextColor(themeColor(Color.rgb(120, 138, 170), Color.rgb(145, 161, 185)))
                     setPadding(0, dp(3), 0, 0)
                 })
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -344,7 +343,7 @@ class MainActivity : ComponentActivity() {
             addView(TextView(this@MainActivity).apply {
                 text = "›"
                 textSize = 20f
-                setTextColor(Color.rgb(160, 176, 200))
+                setTextColor(themeColor(Color.rgb(160, 176, 200), Color.rgb(111, 130, 157)))
             })
         }
 
@@ -354,7 +353,7 @@ class MainActivity : ComponentActivity() {
             gravity = Gravity.CENTER_VERTICAL
             addView(View(this@MainActivity).apply {
                 background = GradientDrawable().apply {
-                    setColor(Color.rgb(59, 130, 246))
+                    setColor(themeColor(Color.rgb(59, 130, 246), Color.rgb(96, 165, 250)))
                     cornerRadius = dp(2).toFloat()
                 }
             }, LinearLayout.LayoutParams(dp(3), dp(14)))
@@ -362,7 +361,7 @@ class MainActivity : ComponentActivity() {
                 text = label
                 textSize = 14f
                 typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.rgb(35, 50, 85))
+                setTextColor(themeColor(Color.rgb(35, 50, 85), Color.rgb(218, 228, 244)))
                 setPadding(dp(8), 0, 0, 0)
             })
         }
@@ -389,12 +388,12 @@ class MainActivity : ComponentActivity() {
                 text = "$selectedName · $latin"
                 textSize = 17f
                 typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.rgb(28, 40, 72))
+                setTextColor(themeColor(Color.rgb(28, 40, 72), Color.rgb(229, 236, 248)))
             })
             addView(TextView(this@MainActivity).apply {
                 text = "普通话 / English"
                 textSize = 13f
-                setTextColor(Color.rgb(110, 126, 158))
+                setTextColor(themeColor(Color.rgb(110, 126, 158), Color.rgb(151, 168, 192)))
                 setPadding(0, dp(4), 0, 0)
             })
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -404,12 +403,12 @@ class MainActivity : ComponentActivity() {
             textSize = 13f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setTextColor(Color.rgb(37, 99, 235))
+            setTextColor(themeColor(Color.rgb(37, 99, 235), Color.rgb(96, 165, 250)))
             setPadding(dp(12), dp(9), dp(12), dp(9))
             background = GradientDrawable().apply {
-                setColor(Color.WHITE)
+                setColor(themeColor(Color.WHITE, Color.rgb(25, 36, 54)))
                 cornerRadius = dp(6).toFloat()
-                setStroke(dp(1), Color.rgb(147, 197, 253))
+                setStroke(dp(1), themeColor(Color.rgb(147, 197, 253), Color.rgb(64, 113, 177)))
             }
             isClickable = true
             isFocusable = true
@@ -448,12 +447,12 @@ class MainActivity : ComponentActivity() {
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 alpha = if (isCenter) 1f else 0.62f
-                setTextColor(Color.rgb(37, 99, 235))
+                setTextColor(themeColor(Color.rgb(37, 99, 235), Color.rgb(96, 165, 250)))
                 setPadding(dp(8), 0, dp(8), 0)
                 background = if (isCenter) GradientDrawable().apply {
                     setColor(Color.WHITE)
                     cornerRadius = dp(6).toFloat()
-                    setStroke(dp(1), Color.rgb(147, 197, 253))
+                    setStroke(dp(1), themeColor(Color.rgb(147, 197, 253), Color.rgb(64, 113, 177)))
                 } else null
                 isClickable = true
                 isFocusable = true
@@ -518,14 +517,14 @@ class MainActivity : ComponentActivity() {
         managementPageVisible = true
         showHomeVoiceChoices = false
         if (::pageBackCallback.isInitialized) pageBackCallback.isEnabled = true
-        window.statusBarColor = Color.rgb(232, 242, 255)
-        window.navigationBarColor = Color.rgb(247, 250, 255)
+        window.statusBarColor = themeColor(Color.rgb(232, 242, 255), Color.rgb(18, 27, 43))
+        window.navigationBarColor = themeColor(Color.rgb(247, 250, 255), Color.rgb(13, 20, 33))
 
         val page = ScrollView(this).apply {
             isFillViewport = true
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.rgb(232, 242, 255), Color.rgb(247, 250, 255))
+                intArrayOf(themeColor(Color.rgb(232, 242, 255), Color.rgb(18, 27, 43)), themeColor(Color.rgb(247, 250, 255), Color.rgb(13, 20, 33)))
             )
         }
         val root = LinearLayout(this).apply {
@@ -539,14 +538,14 @@ class MainActivity : ComponentActivity() {
             text = "音色管理"
             textSize = 22f
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.rgb(28, 40, 72))
+            setTextColor(themeColor(Color.rgb(28, 40, 72), Color.rgb(229, 236, 248)))
             setPadding(dp(2), dp(8), 0, dp(8))
         })
 
         root.addView(TextView(this).apply {
             text = "选择当前朗读音色，或导入兼容的 FiLM 适配器。"
             textSize = 13f
-            setTextColor(Color.rgb(110, 126, 158))
+            setTextColor(themeColor(Color.rgb(110, 126, 158), Color.rgb(151, 168, 192)))
             setPadding(0, dp(8), 0, dp(16))
         })
 
@@ -563,9 +562,9 @@ class MainActivity : ComponentActivity() {
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(12), dp(10), dp(12), dp(10))
                 background = GradientDrawable().apply {
-                    setColor(if (selected) Color.rgb(239, 246, 255) else Color.WHITE)
+                    setColor(if (selected) themeColor(Color.rgb(239, 246, 255), Color.rgb(27, 43, 65)) else themeColor(Color.WHITE, Color.rgb(25, 36, 54)))
                     cornerRadius = dp(6).toFloat()
-                    setStroke(dp(1), if (selected) Color.rgb(147, 197, 253) else Color.rgb(236, 240, 248))
+                    setStroke(dp(1), if (selected) themeColor(Color.rgb(147, 197, 253), Color.rgb(64, 113, 177)) else themeColor(Color.rgb(236, 240, 248), Color.rgb(48, 62, 82)))
                 }
                 isClickable = true
                 isFocusable = true
@@ -583,12 +582,12 @@ class MainActivity : ComponentActivity() {
                     text = "$name · ${id.replaceFirstChar { it.uppercase() }}"
                     textSize = 15f
                     typeface = Typeface.DEFAULT_BOLD
-                    setTextColor(Color.rgb(28, 40, 72))
+                    setTextColor(themeColor(Color.rgb(28, 40, 72), Color.rgb(229, 236, 248)))
                 })
                 addView(TextView(this@MainActivity).apply {
                     text = if (id in listOf("suqing", "linxi", "luchuan")) "普通话 / English · 内置音色" else "普通话 / English · 已导入"
                     textSize = 12f
-                    setTextColor(Color.rgb(110, 126, 158))
+                    setTextColor(themeColor(Color.rgb(110, 126, 158), Color.rgb(151, 168, 192)))
                     setPadding(0, dp(2), 0, 0)
                 })
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -597,10 +596,10 @@ class MainActivity : ComponentActivity() {
                     text = "使用中"
                     textSize = 12f
                     typeface = Typeface.DEFAULT_BOLD
-                    setTextColor(Color.rgb(37, 99, 235))
+                    setTextColor(themeColor(Color.rgb(37, 99, 235), Color.rgb(96, 165, 250)))
                     setPadding(dp(8), dp(4), dp(8), dp(4))
                     background = GradientDrawable().apply {
-                        setColor(Color.rgb(219, 234, 254))
+                        setColor(themeColor(Color.rgb(219, 234, 254), Color.rgb(34, 57, 91)))
                         cornerRadius = dp(5).toFloat()
                     }
                 })
@@ -616,12 +615,12 @@ class MainActivity : ComponentActivity() {
             textSize = 15f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setTextColor(Color.rgb(37, 99, 235))
+            setTextColor(themeColor(Color.rgb(37, 99, 235), Color.rgb(96, 165, 250)))
             setPadding(dp(16), dp(14), dp(16), dp(14))
             background = GradientDrawable().apply {
-                setColor(Color.rgb(239, 246, 255))
+                setColor(themeColor(Color.rgb(239, 246, 255), Color.rgb(27, 43, 65)))
                 cornerRadius = dp(6).toFloat()
-                setStroke(dp(1), Color.rgb(191, 219, 254))
+                setStroke(dp(1), themeColor(Color.rgb(191, 219, 254), Color.rgb(55, 83, 121)))
             }
             isClickable = true
             isFocusable = true
@@ -637,7 +636,7 @@ class MainActivity : ComponentActivity() {
             text = status.text
             textSize = 12f
             gravity = Gravity.CENTER
-            setTextColor(Color.rgb(120, 138, 170))
+            setTextColor(themeColor(Color.rgb(120, 138, 170), Color.rgb(145, 161, 185)))
             setPadding(0, dp(16), 0, 0)
         }
         root.addView(managementStatus)
@@ -854,11 +853,25 @@ class MainActivity : ComponentActivity() {
 
     // endregion
 
+    private val isDarkTheme: Boolean
+        get() = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+    private fun themeColor(light: Int, dark: Int): Int = if (isDarkTheme) dark else light
+
+    private fun applySystemBars() {
+        window.statusBarColor = themeColor(Color.rgb(232, 242, 255), Color.rgb(18, 27, 43))
+        window.navigationBarColor = themeColor(Color.rgb(247, 250, 255), Color.rgb(13, 20, 33))
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = if (isDarkTheme) 0 else
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+    }
+
     // region Drawing helpers
 
     private fun whiteCard(radiusDp: Int): GradientDrawable =
         GradientDrawable().apply {
-            setColor(Color.WHITE)
+            setColor(themeColor(Color.WHITE, Color.rgb(25, 36, 54)))
             cornerRadius = dp(radiusDp).toFloat()
         }
 
@@ -876,11 +889,11 @@ class MainActivity : ComponentActivity() {
     /** Brand waveform mark in the header. */
     private class WaveformIconView(context: android.content.Context) : View(context) {
         private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(219, 234, 254)
+            color = themeColor(Color.rgb(219, 234, 254), Color.rgb(34, 57, 91))
             style = Paint.Style.FILL
         }
         private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(37, 99, 210)
+            color = themeColor(Color.rgb(37, 99, 210), Color.rgb(96, 165, 250))
             style = Paint.Style.FILL
         }
 
@@ -929,7 +942,7 @@ class MainActivity : ComponentActivity() {
             micPaint.style = Paint.Style.FILL
             micPaint.shader = LinearGradient(
                 cx, cy - h * 0.22f, cx, cy + h * 0.18f,
-                Color.rgb(96, 165, 250), Color.rgb(37, 99, 235),
+                Color.rgb(96, 165, 250), themeColor(Color.rgb(37, 99, 235), Color.rgb(96, 165, 250)),
                 Shader.TileMode.CLAMP
             )
             val capsule = RectF(cx - w * 0.13f, cy - h * 0.22f, cx + w * 0.13f, cy + h * 0.18f)
@@ -937,7 +950,7 @@ class MainActivity : ComponentActivity() {
 
             // Mic stand
             micPaint.shader = null
-            micPaint.color = Color.rgb(59, 130, 246)
+            micPaint.color = themeColor(Color.rgb(59, 130, 246), Color.rgb(96, 165, 250))
             micPaint.strokeWidth = dpF(3f)
             micPaint.style = Paint.Style.STROKE
             micPaint.strokeCap = Paint.Cap.ROUND
