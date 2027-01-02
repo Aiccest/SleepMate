@@ -104,25 +104,32 @@ impl TtsEngine {
         engine.load_yomi_bytes(&yomi)
             .map_err(|error| format!("invalid Yomi model {}: {error}", yomi_path.display()))?;
 
-        // Validate the full trunk layout before moving its bytes into process-lifetime memory.
+        // Validate every bundled file while all buffers are still ordinarily owned.
+        // A missing or malformed adapter must not leak the already-read trunk or earlier adapters.
         let trunk_path = root.join("trunk/mili-tts-zh-en-v0.3.0-trunk-pn1p0-q8_0.gguf");
         let trunk = read_model_file(&trunk_path)?;
         validate_trunk_bytes(&trunk)
             .map_err(|error| format!("invalid trunk model {}: {error}", trunk_path.display()))?;
-        let trunk = chibi_core::memory::leak_aligned(&trunk);
-        engine.load_trunk_static(trunk)?;
-        let mut engine = Self { engine, trunk_bytes: trunk, voices: HashMap::new() };
 
         let built_in = [
             ("suqing", "苏晴", "adapters/mili-tts-zh-en-v0.3.0-suqing-pn1p0-q8_0.film.gguf"),
             ("linxi", "林溪", "adapters/mili-tts-zh-en-v0.3.0-linxi-pn1p0-q8_0.film.gguf"),
             ("luchuan", "陆川", "adapters/mili-tts-zh-en-v0.3.0-luchuan-pn1p0-q8_0.film.gguf"),
         ];
+        let mut adapters = Vec::with_capacity(built_in.len());
         for (id, name, relative_path) in built_in {
             let path = root.join(relative_path);
             let adapter = read_model_file(&path)?;
-            validate_adapter_bytes(engine.trunk_bytes, &adapter)
+            validate_adapter_bytes(&trunk, &adapter)
                 .map_err(|error| format!("invalid adapter {}: {error}", path.display()))?;
+            adapters.push((id, name, adapter));
+        }
+
+        // All fallible file reads and model-format validation are complete.
+        let trunk = chibi_core::memory::leak_aligned(&trunk);
+        engine.load_trunk_static(trunk)?;
+        let mut engine = Self { engine, trunk_bytes: trunk, voices: HashMap::new() };
+        for (id, name, adapter) in adapters {
             let adapter = chibi_core::memory::leak_aligned(&adapter);
             engine.register_voice(id, name, adapter, true)?;
         }
